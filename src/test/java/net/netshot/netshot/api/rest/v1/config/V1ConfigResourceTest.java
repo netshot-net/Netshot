@@ -165,7 +165,7 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/configs?bogus=1").status());
 
 		JsonNode paged = this.reader.get("/configs?limit=2&offset=1&count=false").json();
-		Assertions.assertTrue(paged.get("count").isNull());
+		Assertions.assertFalse(paged.has("count"));
 		Assertions.assertEquals(2, paged.get("results").size());
 	}
 

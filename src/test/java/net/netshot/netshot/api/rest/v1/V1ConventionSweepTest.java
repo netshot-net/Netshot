@@ -150,7 +150,9 @@ class V1ConventionSweepTest {
 				JsonNode json = page.json();
 				Set<String> keys = new TreeSet<>();
 				json.fieldNames().forEachRemaining(keys::add);
-				Assertions.assertEquals(Set.of("count", "limit", "next", "offset", "previous", "results"), keys, path);
+				// The count is written only when asked (count=true), always given by an unpaged list
+				Assertions.assertEquals(endpoint.isUnpaged() ? Set.of("count", "limit", "next", "offset", "previous", "results")
+					: Set.of("limit", "next", "offset", "previous", "results"), keys, path);
 				Assertions.assertTrue(json.get("results").isArray(), path);
 
 				Answer unknown = this.admin.get(path + "?zzzUnknown=1");
@@ -167,7 +169,8 @@ class V1ConventionSweepTest {
 					Assertions.assertEquals(200, all.status(), path + "?limit=0 -> " + all);
 					Assertions.assertEquals(0, all.json().get("limit").asInt(), path + "?limit=0");
 					Assertions.assertTrue(all.json().get("next").isNull(), path + "?limit=0");
-					Assertions.assertTrue(json.get("count").isNull(), path + ": not counted by default");
+					Assertions.assertFalse(json.has("count"), path + ": not counted by default");
+					Assertions.assertFalse(all.json().has("count"), path + "?count=false");
 					Answer counted = this.admin.get(path + "?limit=0&count=true");
 					Assertions.assertEquals(counted.json().get("results").size(), counted.json().get("count").asInt(), path + "?count=true");
 				}

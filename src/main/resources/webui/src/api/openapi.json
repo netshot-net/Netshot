@@ -42631,14 +42631,13 @@
         "x-netshot-brief" : [ "id", "url", "display", "description", "level" ]
       },
       "ListResponseApiToken" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -43455,14 +43454,13 @@
         "x-netshot-brief" : [ "id", "url", "display", "type", "name", "enabled", "policy" ]
       },
       "ListResponseDeviceComplianceResult" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -43951,14 +43949,13 @@
         "description" : "Definition of a hardware compliance rule"
       },
       "ListResponseHardwareRule" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44012,14 +44009,13 @@
         "description" : "Definition of a compliance policy"
       },
       "ListResponsePolicy" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44052,14 +44048,13 @@
         }
       },
       "ListResponseRule" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44252,14 +44247,13 @@
         "x-netshot-brief" : [ "device", "expirationDate" ]
       },
       "ListResponseExemption" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44474,14 +44468,13 @@
         "description" : "Definition of a software compliance rule"
       },
       "ListResponseSoftwareRule" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44814,14 +44807,13 @@
         "x-netshot-brief" : [ ]
       },
       "ListResponseConfig" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -44979,14 +44971,13 @@
         "description" : "Location of a secret in a Vault instance"
       },
       "ListResponseCredentialSet" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -45039,14 +45030,13 @@
         "x-netshot-brief" : [ "driver", "family", "deviceCount" ]
       },
       "ListResponseDeviceFamily" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -45152,14 +45142,13 @@
         "x-netshot-brief" : [ ]
       },
       "ListResponseDeviceInterface" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -45233,14 +45222,13 @@
         "x-netshot-brief" : [ "id", "display", "slot", "partNumber", "serialNumber" ]
       },
       "ListResponseDeviceModule" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -45649,14 +45637,13 @@
         "description" : "Options of a compliance check of a device"
       },
       "ListResponseDevice" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -45899,14 +45886,13 @@
         "x-netshot-brief" : [ "name", "deviceCount" ]
       },
       "ListResponseDeviceTag" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46079,14 +46065,13 @@
         "x-netshot-brief" : [ "name", "description", "version" ]
       },
       "ListResponseDeviceType" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46165,14 +46150,13 @@
         "x-netshot-brief" : [ ]
       },
       "ListResponsePartNumber" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46221,14 +46205,13 @@
         "x-netshot-brief" : [ "partNumber", "moduleCount" ]
       },
       "ListResponseSoftwareVersion" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46407,14 +46390,13 @@
         "description" : "Definition of a diagnostic"
       },
       "ListResponseDiagnostic" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46482,14 +46464,13 @@
         "x-netshot-brief" : [ "display", "diagnostic", "type", "value" ]
       },
       "ListResponseDiagnosticResult" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46539,14 +46520,13 @@
         "description" : "Definition of a device domain"
       },
       "ListResponseDomain" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46615,14 +46595,13 @@
         "description" : "Definition of a device group"
       },
       "ListResponseGroup" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46824,14 +46803,13 @@
         "description" : "Definition of a hook calling a URL"
       },
       "ListResponseHook" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -46980,14 +46958,13 @@
         "description" : "Definition of a command script"
       },
       "ListResponseScript" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -47141,14 +47118,13 @@
         "x-netshot-brief" : [ "display" ]
       },
       "ListResponseClusterMember" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -47181,14 +47157,13 @@
         }
       },
       "ListResponseService" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -47254,14 +47229,13 @@
         "x-netshot-brief" : [ "display" ]
       },
       "ListResponseTask" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -47468,14 +47442,13 @@
         "description" : "Definition of a Netshot user"
       },
       "ListResponseUser" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",
@@ -47586,14 +47559,13 @@
         "description" : "Definition of a Vault instance"
       },
       "ListResponseVaultInstance" : {
-        "required" : [ "count", "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
-            "description" : "Total number of matching items (null unless count=true)",
-            "format" : "int64",
-            "nullable" : true
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
           },
           "offset" : {
             "type" : "integer",

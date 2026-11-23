@@ -1681,9 +1681,9 @@ export interface components {
         ListResponseApiToken: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -1936,9 +1936,9 @@ export interface components {
         ListResponseDeviceComplianceResult: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2108,9 +2108,9 @@ export interface components {
         ListResponseHardwareRule: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2137,9 +2137,9 @@ export interface components {
         ListResponsePolicy: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2160,9 +2160,9 @@ export interface components {
         ListResponseRule: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2240,9 +2240,9 @@ export interface components {
         ListResponseExemption: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2326,9 +2326,9 @@ export interface components {
         ListResponseSoftwareRule: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2448,9 +2448,9 @@ export interface components {
         ListResponseConfig: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2527,9 +2527,9 @@ export interface components {
         ListResponseCredentialSet: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2557,9 +2557,9 @@ export interface components {
         ListResponseDeviceFamily: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2603,9 +2603,9 @@ export interface components {
         ListResponseDeviceInterface: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2640,9 +2640,9 @@ export interface components {
         ListResponseDeviceModule: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2802,9 +2802,9 @@ export interface components {
         ListResponseDevice: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2899,9 +2899,9 @@ export interface components {
         ListResponseDeviceTag: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2960,9 +2960,9 @@ export interface components {
         ListResponseDeviceType: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -2996,9 +2996,9 @@ export interface components {
         ListResponsePartNumber: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3025,9 +3025,9 @@ export interface components {
         ListResponseSoftwareVersion: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3097,9 +3097,9 @@ export interface components {
         ListResponseDiagnostic: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3131,9 +3131,9 @@ export interface components {
         ListResponseDiagnosticResult: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3160,9 +3160,9 @@ export interface components {
         ListResponseDomain: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3194,9 +3194,9 @@ export interface components {
         ListResponseGroup: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3273,9 +3273,9 @@ export interface components {
         ListResponseHook: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3333,9 +3333,9 @@ export interface components {
         ListResponseScript: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3397,9 +3397,9 @@ export interface components {
         ListResponseClusterMember: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3420,9 +3420,9 @@ export interface components {
         ListResponseService: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3454,9 +3454,9 @@ export interface components {
         ListResponseTask: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3542,9 +3542,9 @@ export interface components {
         ListResponseUser: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page
@@ -3596,9 +3596,9 @@ export interface components {
         ListResponseVaultInstance: {
             /**
              * Format: int64
-             * @description Total number of matching items (null unless count=true)
+             * @description Total number of matching items; absent unless count=true
              */
-            count: number | null;
+            count?: number;
             /**
              * Format: int32
              * @description Offset of the first item of the page

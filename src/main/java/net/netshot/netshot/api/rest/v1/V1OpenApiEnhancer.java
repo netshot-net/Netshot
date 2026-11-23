@@ -196,7 +196,8 @@ final class V1OpenApiEnhancer {
 	}
 
 	/**
-	 * Keeps the search query of the lists only in the device lists, where it is optional (written when given).
+	 * Makes the count of the lists optional (written only with count=true, never null), and keeps their search query
+	 * only in the device lists, where it is optional (written when given).
 	 *
 	 * @param schema the schema of a list
 	 * @param name the name of the schema
@@ -204,7 +205,11 @@ final class V1OpenApiEnhancer {
 	@SuppressWarnings("rawtypes")
 	private static void listQuery(Schema schema, String name) {
 		if (schema.getRequired() != null) {
+			schema.getRequired().remove("count");
 			schema.getRequired().remove("query");
+		}
+		if (schema.getProperties() != null && schema.getProperties().get("count") instanceof Schema count) {
+			count.setNullable(null);
 		}
 		if (!("ListResponse" + DEVICE_SCHEMA).equals(name) && schema.getProperties() != null) {
 			schema.getProperties().remove("query");

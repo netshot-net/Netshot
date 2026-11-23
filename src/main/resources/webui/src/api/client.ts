@@ -21,7 +21,8 @@ export type Brief = briefs
 
 /** A page of a list. */
 export type ListResponse<T> = {
-  count?: number | null
+  /** The total number of matching items, only on the lists requested with count=true. */
+  count?: number
   offset: number
   limit: number
   next?: string | null

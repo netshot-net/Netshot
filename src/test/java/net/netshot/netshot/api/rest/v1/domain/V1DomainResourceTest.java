@@ -178,9 +178,9 @@ class V1DomainResourceTest {
 
 		// Not counted by default: a next page as long as a page is full
 		JsonNode uncounted = this.admin.get("/domains?limit=2").json();
-		Assertions.assertTrue(uncounted.get("count").isNull());
+		Assertions.assertFalse(uncounted.has("count"), "no count key unless counted");
 		Assertions.assertFalse(uncounted.get("next").isNull());
-		Assertions.assertTrue(this.admin.get("/domains?limit=2&count=false").json().get("count").isNull());
+		Assertions.assertFalse(this.admin.get("/domains?limit=2&count=false").json().has("count"));
 		JsonNode beyond = this.admin.get("/domains?limit=5").json();
 		Assertions.assertEquals("/api/v1/domains?offset=5&limit=5", beyond.get("next").asText(), "full page: maybe more");
 		Assertions.assertEquals(0, this.admin.get("/domains?limit=5&offset=5").json().get("results").size());

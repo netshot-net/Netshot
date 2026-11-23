@@ -62,6 +62,8 @@ public class V1EntityProvider implements MessageBodyReader<Object>, MessageBodyW
 
 	private static final String QUERY = "query";
 
+	private static final String COUNT = "count";
+
 	@Context
 	private HttpServletRequest request;
 
@@ -135,6 +137,10 @@ public class V1EntityProvider implements MessageBodyReader<Object>, MessageBodyW
 		for (DtoModel.Prop prop : DtoModel.of(ListResponse.class).props()) {
 			if (QUERY.equals(prop.name()) && list.query() == null) {
 				// Only the device lists given a search query have one
+				continue;
+			}
+			if (COUNT.equals(prop.name()) && list.count() == null) {
+				// Only the lists asked to count (count=true) have one
 				continue;
 			}
 			generator.writeFieldName(prop.name());
