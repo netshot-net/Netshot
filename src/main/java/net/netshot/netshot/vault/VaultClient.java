@@ -40,6 +40,8 @@ import com.nimbusds.oauth2.sdk.auth.Secret;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
+import org.glassfish.jersey.client.ClientProperties;
+
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
@@ -53,6 +55,10 @@ import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
  * Low-level HTTP client for a HashiCorp Vault KV v2 instance: AppRole/JWT
  * login, and reading a KV v2 secret path. Stateless - callers (VaultManager)
  * own token/secret caching.
+ * <p>
+ * The paths sent to Vault are checked and URL-encoded segment by segment ({@link VaultKeyPath#checkPath(String, String)}),
+ * and redirections are not followed: Vault answers a request to an unclean path ({@code a/../b}) with a redirection
+ * to the clean one, which would read another secret than the one named.
  */
 @Slf4j
 final class VaultClient {
@@ -80,6 +86,7 @@ final class VaultClient {
 				settings.httpConnectTimeoutMs(), java.util.concurrent.TimeUnit.MILLISECONDS);
 			clientBuilder.readTimeout(
 				settings.httpReadTimeoutMs(), java.util.concurrent.TimeUnit.MILLISECONDS);
+			clientBuilder.property(ClientProperties.FOLLOW_REDIRECTS, false);
 			return clientBuilder.build();
 		}
 		catch (GeneralSecurityException | java.io.IOException e) {
@@ -100,13 +107,13 @@ final class VaultClient {
 		log.trace("Logging in to Vault instance '{}' using {} auth.", instance.name(), instance.authMethod());
 		if (instance.authMethod() == AuthMethod.JWT) {
 			String jwt = obtainJwtFromIdp(instance);
-			return loginWithPayload(instance, settings, "%s/login".formatted(instance.jwtMountPath()), Map.of(
+			return loginWithPayload(instance, settings, instance.jwtMountPath(), Map.of(
 				"role", instance.jwtVaultRole(),
 				"jwt", jwt
 			));
 		}
 		else {
-			return loginWithPayload(instance, settings, "%s/login".formatted(instance.appRoleMountPath()), Map.of(
+			return loginWithPayload(instance, settings, instance.appRoleMountPath(), Map.of(
 				"role_id", instance.appRoleId(),
 				"secret_id", instance.appRoleSecretId().reveal()
 			));
@@ -145,11 +152,13 @@ final class VaultClient {
 		}
 	}
 
-	private static VaultToken loginWithPayload(HashicorpVaultKv2Instance instance, VaultManager.Settings settings, String authPath,
+	private static VaultToken loginWithPayload(HashicorpVaultKv2Instance instance, VaultManager.Settings settings, String authMountPath,
 			Map<String, String> payload) throws VaultException {
+		String mount = stripSlashes(authMountPath == null ? "" : authMountPath);
+		VaultKeyPath.checkPath("Vault auth mount path", mount);
 		Client client = buildHttpClient(instance, settings);
 		try {
-			String uri = "%s/v1/auth/%s".formatted(stripTrailingSlash(instance.baseUrl()), authPath);
+			URI uri = URI.create("%s/v1/auth/%s/login".formatted(stripTrailingSlash(instance.baseUrl()), VaultKeyPath.encodePath(mount)));
 			log.trace("POSTing Vault login request to '{}'.", uri);
 			jakarta.ws.rs.client.Invocation.Builder request = client.target(uri).request(MediaType.APPLICATION_JSON);
 			if (instance.namespace() != null && !instance.namespace().isBlank()) {
@@ -189,7 +198,7 @@ final class VaultClient {
 	/**
 	 * Reads a KV v2 secret path, returning its full JSON data node.
 	 * @param instance the Vault instance
-	 * @param path the KV v2 secret path (relative to the mount)
+	 * @param path the KV v2 secret path (relative to the mount), checked by {@link VaultKeyPath#checkPath(String, String)}
 	 * @param clientToken the Vault client token to authenticate with
 	 * @param settings the settings of the Vault client (HTTP timeouts)
 	 * @return the secret's data node
@@ -197,12 +206,15 @@ final class VaultClient {
 	 */
 	static JsonNode readKv2(HashicorpVaultKv2Instance instance, String path, String clientToken, VaultManager.Settings settings)
 			throws VaultException {
+		String mount = stripSlashes(instance.kvMountPath() == null || instance.kvMountPath().isBlank()
+			? "secret" : instance.kvMountPath());
+		String secretPath = stripSlashes(path);
+		VaultKeyPath.checkPath("Vault KV mount path", mount);
+		VaultKeyPath.checkPath("Vault path", secretPath);
 		Client client = buildHttpClient(instance, settings);
 		try {
-			String mount = instance.kvMountPath() == null || instance.kvMountPath().isBlank()
-				? "secret" : instance.kvMountPath();
-			String uri = "%s/v1/%s/data/%s".formatted(
-				stripTrailingSlash(instance.baseUrl()), stripSlashes(mount), stripSlashes(path));
+			URI uri = URI.create("%s/v1/%s/data/%s".formatted(
+				stripTrailingSlash(instance.baseUrl()), VaultKeyPath.encodePath(mount), VaultKeyPath.encodePath(secretPath)));
 			log.trace("GETting Vault secret data from '{}'.", uri);
 			jakarta.ws.rs.client.Invocation.Builder request = client.target(uri).request(MediaType.APPLICATION_JSON)
 				.header("X-Vault-Token", clientToken);

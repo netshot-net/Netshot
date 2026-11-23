@@ -157,6 +157,15 @@ class VaultTest {
 		}
 
 		@Test
+		@DisplayName("A path going up with '..' (which Vault redirects to the clean path) doesn't resolve")
+		void resolutionFailsForDotDotPath() {
+			for (String path : new String[] {"other/../%s/password", "other/%%2e%%2e/%s/password", "../secret/data/%s/password"}) {
+				Secret secret = Secret.vault(vaultInstanceId, path.formatted(SECRET_PATH));
+				Assertions.assertThrows(VaultException.class, () -> this.vault.resolve(secret), path);
+			}
+		}
+
+		@Test
 		@DisplayName("Resolution fails fast with wrong AppRole credentials")
 		void resolutionFailsForWrongCredentials() {
 			HashicorpVaultKv2Instance wrongInstance = HashicorpVaultKv2Instance.builder("test-vault-bad-creds")

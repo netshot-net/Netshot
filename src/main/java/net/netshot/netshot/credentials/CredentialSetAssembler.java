@@ -28,12 +28,14 @@ import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.vault.SecretChange;
+import net.netshot.netshot.vault.VaultException;
 import net.netshot.netshot.vault.VaultInstanceRepository;
+import net.netshot.netshot.vault.VaultKeyPath;
 
 /**
  * Builds a credential set from a {@link CredentialSetDefinition}, over the existing one (whose secrets are kept
  * unless the definition changes them), and checks that the result is complete: the secrets each kind needs are
- * set (locally or in a Vault instance), and the referenced Vault instances exist.
+ * set (locally or in a Vault instance), and the referenced Vault instances exist (with valid paths).
  */
 public final class CredentialSetAssembler {
 
@@ -70,12 +72,20 @@ public final class CredentialSetAssembler {
 	 * @param current the current state of the field (null if not set)
 	 * @param required whether the field must be set at the end
 	 * @return the new state (null if not set)
-	 * @throws NetshotException if the Vault instance doesn't exist, or a required field is empty
+	 * @throws NetshotException if the Vault instance doesn't exist, the Vault path is invalid, or a required field is empty
 	 */
 	private Secret apply(DSLContext dsl, String property, SecretChange change, Secret current, boolean required) {
 		SecretChange effective = change == null ? SecretChange.UNCHANGED : change;
-		if (effective instanceof SecretChange.Referenced r && this.vaultInstanceRepository.find(dsl, r.vaultInstanceId()) == null) {
-			throw NetshotException.invalidParameter(property + "Vault", "The Vault instance %d doesn't exist.".formatted(r.vaultInstanceId()));
+		if (effective instanceof SecretChange.Referenced r) {
+			if (this.vaultInstanceRepository.find(dsl, r.vaultInstanceId()) == null) {
+				throw NetshotException.invalidParameter(property + "Vault", "The Vault instance %d doesn't exist.".formatted(r.vaultInstanceId()));
+			}
+			try {
+				VaultKeyPath.parse(r.vaultPath());
+			}
+			catch (VaultException e) {
+				throw NetshotException.invalidParameter(property + "Vault", e.getMessage());
+			}
 		}
 		Secret result = effective.applyTo(current);
 		if (required && result == null) {

@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.vault;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -32,6 +33,12 @@ import com.fasterxml.jackson.databind.JsonNode;
  * The key part may itself use {@code .} to address a value nested inside a
  * JSON object, e.g. {@code secret/app/creds/parent.child}. A literal
  * {@code .} or {@code \} in a key segment is written as {@code \.} / {@code \\}.
+ * <p>
+ * The secret path is checked so that it can't designate another secret than the one it names: Vault cleans the
+ * request path (redirecting {@code a/../b} to {@code b}, even out of the KV mount), so a path has no empty,
+ * {@code .} or {@code ..} segment, and none of the characters {@code %}, {@code ?}, {@code #} or a control character
+ * (see {@link #checkPath(String, String)}). The other characters are URL-encoded when the path is sent
+ * ({@link #encodePath(String)}).
  */
 public final class VaultKeyPath {
 
@@ -45,23 +52,73 @@ public final class VaultKeyPath {
 
 	/**
 	 * Parses a merged path+key value.
-	 * @param value the value to parse, e.g. {@code "secret/app/creds/username"}
+	 * @param value the value to parse, e.g. {@code "secret/app/creds/username"} (leading slashes are ignored)
 	 * @return the parsed path and key
-	 * @throws VaultException if the value doesn't hold both a path and a key
+	 * @throws VaultException if the value doesn't hold both a path and a key, or the path is invalid
 	 */
 	public static VaultKeyPath parse(String value) throws VaultException {
-		int lastSlash = value.lastIndexOf('/');
+		String trimmed = value == null ? "" : value.replaceFirst("^/+", "");
+		int lastSlash = trimmed.lastIndexOf('/');
 		if (lastSlash < 0) {
 			throw new VaultException(
 				"Vault path '%s' must be of the form <secret path>/<key>".formatted(value));
 		}
-		String kvPath = value.substring(0, lastSlash);
-		String rawKey = value.substring(lastSlash + 1);
+		String kvPath = trimmed.substring(0, lastSlash);
+		String rawKey = trimmed.substring(lastSlash + 1);
 		if (kvPath.isEmpty() || rawKey.isEmpty()) {
 			throw new VaultException(
 				"Vault path '%s' must be of the form <secret path>/<key>".formatted(value));
 		}
+		checkPath("Vault path", kvPath);
 		return new VaultKeyPath(kvPath, splitKey(rawKey));
+	}
+
+	/**
+	 * Checks a path to be sent to Vault (a secret path, or the path of a mount): its segments are not empty,
+	 * {@code .} or {@code ..}, and it has no {@code %}, {@code ?}, {@code #} or control character.
+	 * @param what what the path is, for the error message (e.g. "Vault path")
+	 * @param path the path, without leading or trailing slash
+	 * @throws VaultException if the path is invalid
+	 */
+	public static void checkPath(String what, String path) throws VaultException {
+		if (path == null || path.isEmpty()) {
+			throw new VaultException("%s is empty".formatted(what));
+		}
+		for (String segment : path.split("/", -1)) {
+			if (segment.isEmpty() || ".".equals(segment) || "..".equals(segment)) {
+				throw new VaultException(
+					"%s '%s' is invalid: empty, '.' and '..' segments are not allowed".formatted(what, path));
+			}
+		}
+		for (int i = 0; i < path.length(); i++) {
+			char c = path.charAt(i);
+			if (c == '%' || c == '?' || c == '#' || Character.isISOControl(c)) {
+				throw new VaultException(
+					"%s '%s' is invalid: the characters '%%', '?', '#' and control characters are not allowed".formatted(what, path));
+			}
+		}
+	}
+
+	/**
+	 * URL-encodes a (checked) path, segment by segment: the unreserved characters of RFC 3986 are kept, the other
+	 * ones are percent-encoded (in UTF-8).
+	 * @param path the path, as checked by {@link #checkPath(String, String)}
+	 * @return the encoded path
+	 */
+	public static String encodePath(String path) {
+		StringBuilder encoded = new StringBuilder();
+		for (byte b : path.getBytes(StandardCharsets.UTF_8)) {
+			int c = b & 0xff;
+			if (c == '/' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+				|| c == '-' || c == '.' || c == '_' || c == '~') {
+				encoded.append((char) c);
+			}
+			else {
+				encoded.append('%').append(Character.toUpperCase(Character.forDigit(c >> 4, 16)))
+					.append(Character.toUpperCase(Character.forDigit(c & 0xf, 16)));
+			}
+		}
+		return encoded.toString();
 	}
 
 	/**

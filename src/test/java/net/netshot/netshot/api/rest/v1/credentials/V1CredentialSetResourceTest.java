@@ -376,6 +376,15 @@ class V1CredentialSetResourceTest {
 		Assertions.assertInstanceOf(VaultSecret.class, stored.password(), "the local value is dropped");
 		Assertions.assertEquals(vaultId, Secret.vaultInstanceId(stored.password()));
 
+		// A path which could designate another secret is refused
+		for (String path : List.of("app/../admin/password", "app/%2e%2e/admin/password", "app//creds/password", "app/creds?x/password", "password")) {
+			Answer unsafe = this.admin.patch("/credential-sets/" + id,
+				"{\"passwordVault\": {\"vaultInstance\": " + vaultId + ", \"path\": \"" + path + "\"}}");
+			Assertions.assertEquals(400, unsafe.status(), path + " -> " + unsafe);
+			Assertions.assertEquals("passwordVault", unsafe.json().get("errors").get(0).get("field").asText(), path + " -> " + unsafe);
+		}
+		Assertions.assertEquals("app/creds/password", Secret.vaultPath(((DeviceSshAccount) TestDevices.findCredentialSet(id)).password()));
+
 		// Unrelated changes keep the Vault location; a value replaces it
 		Assertions.assertEquals(200, this.admin.patch("/credential-sets/" + id, "{\"name\": \"Still vaulted\"}").status());
 		Assertions.assertEquals(vaultId, Secret.vaultInstanceId(((DeviceSshAccount) TestDevices.findCredentialSet(id)).password()));

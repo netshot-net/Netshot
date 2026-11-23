@@ -277,7 +277,7 @@ class CredentialSetServiceTest {
 	@DisplayName("list() returns credential sets whose domain and Vault references can be read without a session")
 	void listIsReadable() {
 		DeviceCredentialSet created = this.service.create(new CredentialSetDefinition(Kind.SSH, this.nextName(), this.domainId, local("u"),
-			new SecretChange.Referenced(this.vaultId, "p"), null, null, null, null, null, null, null));
+			new SecretChange.Referenced(this.vaultId, "app/p"), null, null, null, null, null, null, null));
 		DeviceSshAccount listed = (DeviceSshAccount) this.service.list(ListQuery.ALL).items().stream()
 			.filter(cs -> cs.id() == created.id()).findFirst().orElseThrow();
 		Assertions.assertEquals("Credentials domain", listed.mgmtDomain().name());

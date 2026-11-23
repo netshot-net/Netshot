@@ -148,6 +148,12 @@ class V1VaultInstanceResourceTest {
 			"{\"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\"}|name",
 			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"color\": 1}|color",
 			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"NONE\"}|authMethod",
+			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
+				+ "\"appRoleSecretId\": \"s\", \"kvMountPath\": \"secret/../sys\"}|kvMountPath",
+			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
+				+ "\"appRoleSecretId\": \"s\", \"appRoleMountPath\": \"approle?x\"}|appRoleMountPath",
+			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"JWT\", \"jwtIdpTokenEndpoint\": \"http://i\", "
+				+ "\"jwtClientId\": \"c\", \"jwtClientSecret\": \"s\", \"jwtVaultRole\": \"r\", \"jwtMountPath\": \"\"}|jwtMountPath",
 		};
 		for (String test : invalid) {
 			String[] parts = test.split("\\|");

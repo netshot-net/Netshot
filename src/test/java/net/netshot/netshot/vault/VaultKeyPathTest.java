@@ -85,4 +85,30 @@ class VaultKeyPathTest {
 	void rejectsValueEndingWithSlash() {
 		Assertions.assertThrows(VaultException.class, () -> VaultKeyPath.parse("secret/app/creds/"));
 	}
+
+	@Test
+	@DisplayName("A path with a dot segment, an empty segment, '%', '?', '#' or a control character is refused")
+	void rejectsUnsafePath() {
+		for (String value : new String[] {
+			"netshot/../admin/creds/password", "../../other/data/z/password", "netshot/./creds/password", "netshot//creds/password",
+			"netshot/%2e%2e/admin/password", "netshot%2F..%2Fadmin/password", "admin/creds?x=netshot/password", "admin/creds#netshot/password",
+			"netshot/cre\nds/password",
+		}) {
+			Assertions.assertThrows(VaultException.class, () -> VaultKeyPath.parse(value), value);
+		}
+	}
+
+	@Test
+	@DisplayName("Leading slashes are ignored, and the key is not restricted (it is not sent to Vault)")
+	void acceptsLeadingSlashAndAnyKey() throws VaultException {
+		VaultKeyPath keyPath = VaultKeyPath.parse("/secret/app/creds/a?b#%c");
+		Assertions.assertEquals("secret/app/creds", keyPath.getKvPath());
+		Assertions.assertEquals("a?b#%c", keyPath.toString());
+	}
+
+	@Test
+	@DisplayName("A path is URL-encoded segment by segment, keeping the unreserved characters")
+	void encodesPath() {
+		Assertions.assertEquals("net-shot/my%20app/cr%C3%A9ds/a.b_c~d/x%2By%3Bz", VaultKeyPath.encodePath("net-shot/my app/créds/a.b_c~d/x+y;z"));
+	}
 }

@@ -168,6 +168,9 @@ public class VaultInstanceService {
 		if (instance.authMethod() == null) {
 			throw NetshotException.invalidParameter("authMethod", "The authentication method is required.");
 		}
+		checkMountPath("kvMountPath", instance.kvMountPath());
+		checkMountPath(instance.authMethod() == AuthMethod.APPROLE ? "appRoleMountPath" : "jwtMountPath",
+			instance.authMethod() == AuthMethod.APPROLE ? instance.appRoleMountPath() : instance.jwtMountPath());
 		if (instance.authMethod() == AuthMethod.APPROLE) {
 			requireValue("appRoleId", instance.appRoleId());
 			requireValue("appRoleSecretId", instance.appRoleSecretId());
@@ -179,6 +182,15 @@ public class VaultInstanceService {
 			requireValue("jwtVaultRole", instance.jwtVaultRole());
 		}
 		return instance;
+	}
+
+	private static void checkMountPath(String property, String path) {
+		try {
+			VaultKeyPath.checkPath("The mount path", path == null ? "" : path.replaceAll("^/|/$", ""));
+		}
+		catch (VaultException e) {
+			throw NetshotException.invalidParameter(property, e.getMessage());
+		}
 	}
 
 	private static void requireValue(String property, String value) {
