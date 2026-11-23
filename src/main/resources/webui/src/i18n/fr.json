@@ -1089,7 +1089,9 @@
       "local": "Local",
       "selectSource": "Local ou Vault",
       "pathPlaceholder": "Chemin du secret/clé",
-      "pathHelperText": "Chemin du secret, terminé par la clé contenant la valeur, p. ex. « app/creds/username »."
+      "pathHelperText": "Chemin du secret, terminé par la clé contenant la valeur, p. ex. « app/creds/username ».",
+      "nonAdminUse": "Utilisation par les non-administrateurs",
+      "nonAdminUseDescription": "Si activée, les utilisateurs qui ne sont pas administrateurs peuvent voir cette instance et l'utiliser pour les secrets qu'ils déclarent sur les équipements. Sinon, seuls les jeux d'identifiants globaux peuvent l'utiliser."
     }
   }
 }

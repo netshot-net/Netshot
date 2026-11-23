@@ -51,7 +51,11 @@ export function useCredentialSets() {
 export function useVaultInstanceChoices() {
   return useQuery({
     queryKey: ["vault-instance-choices"],
-    queryFn: async () => listAll<Schemas["VaultInstance"]>("/vault-instances", { fields: "name", sort: "name" }),
+    queryFn: async () => listAll<Schemas["VaultInstance"]>("/vault-instances", {
+      fields: "name",
+      sort: "name",
+      nonAdminUse: true,
+    }),
   })
 }
 

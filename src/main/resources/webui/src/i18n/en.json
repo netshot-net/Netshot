@@ -1089,7 +1089,9 @@
       "local": "Local",
       "selectSource": "Local or Vault-backed",
       "pathPlaceholder": "Secret path/key",
-      "pathHelperText": "Secret path, ending with the key holding the value, e.g. \"app/creds/username\"."
+      "pathHelperText": "Secret path, ending with the key holding the value, e.g. \"app/creds/username\".",
+      "nonAdminUse": "Non-admin use",
+      "nonAdminUseDescription": "When enabled, users who are not administrators can see this instance and use it for the secrets they declare on devices. Otherwise, only the global credential sets can use it."
     }
   }
 }

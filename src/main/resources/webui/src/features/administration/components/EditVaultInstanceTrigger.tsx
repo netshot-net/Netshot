@@ -41,6 +41,7 @@ function formValues(full: VaultInstance): Partial<VaultInstanceForm> {
     jwtClientSecret: PASSWORD_UNCHANGED,
     jwtVaultRole: full.jwtVaultRole ?? "",
     jwtScope: full.jwtScope ?? "",
+    nonAdminUse: full.nonAdminUse ?? false,
   }
 }
 
@@ -86,7 +87,7 @@ export default function EditVaultInstanceTrigger({ vaultInstance, children, ...r
         <VaultInstanceTestConnectionButton id={vaultInstance.id} freezeSecrets />
       ),
       form,
-      size: "lg",
+      size: "xl",
       async onSubmit(values) {
         // buildVaultInstancePayload already turns the PASSWORD_UNCHANGED (null)
         // sentinel into `undefined`, which is dropped from the JSON body -

@@ -2,6 +2,7 @@ import api from "@/api"
 import { VaultInstanceRequest } from "@/api/admin"
 import { NetshotError } from "@/api/httpClient"
 import { FormControl } from "@/components"
+import Switch from "@/components/Switch"
 import { FormControlType, PASSWORD_UNCHANGED } from "@/components/FormControl"
 import { Select } from "@/components/Select"
 import { MUTATIONS } from "@/constants"
@@ -32,6 +33,7 @@ export type VaultInstanceForm = {
   jwtClientSecret: string | null
   jwtVaultRole: string
   jwtScope: string
+  nonAdminUse: boolean
 }
 
 export type VaultInstanceFormProps = {
@@ -72,6 +74,7 @@ export function buildVaultInstancePayload(values: VaultInstanceForm): VaultInsta
         : undefined,
     kvMountPath: values.kvMountPath,
     authMethod: values.authMethod,
+    nonAdminUse: values.nonAdminUse,
   } as VaultInstanceRequest
 
   if (values.authMethod === VaultAuthMethod.AppRole) {
@@ -106,143 +109,156 @@ export default function VaultInstanceForm({ freezeType = false, freezeSecrets = 
   const httpsCaTrustMode = useWatch({ control: form.control, name: "httpsCaTrustMode" })
 
   return (
-    <Stack gap="6">
-      <FormControl
-        label={t("common.name")}
-        placeholder={t("common.eG", { example: t("vault.namePlaceholder") })}
-        required
-        control={form.control}
-        name="name"
-      />
-      <Select
-        required
-        disabled={freezeType}
-        label={t("common.type")}
-        control={form.control}
-        name="type"
-        options={vaultInstanceTypeOptions.options}
-      />
-      <FormControl
-        label={t("vault.baseUrl")}
-        placeholder="https://vault.example.com:8200"
-        type={FormControlType.Url}
-        required
-        control={form.control}
-        name="baseUrl"
-      />
-      <FormControl
-        label={t("vault.namespace")}
-        helperText={t("vault.namespaceHelperText")}
-        control={form.control}
-        name="namespace"
-      />
-      <FormControl
-        label={t("vault.kvMountPath")}
-        placeholder="secret"
-        required
-        control={form.control}
-        name="kvMountPath"
-      />
-      <Stack direction="column" gap="3">
-        <Select
-          label={t("device.httpsCaTrustMode")}
+    <Stack direction={{ base: "column", md: "row" }} gap="7" alignItems="start">
+      {/* Left - the instance and how to reach it */}
+      <Stack gap="6" flex="1" minW="0" w="full">
+        <FormControl
+          label={t("common.name")}
+          placeholder={t("common.eG", { example: t("vault.namePlaceholder") })}
+          required
           control={form.control}
-          name="httpsCaTrustMode"
-          options={HTTPS_CA_TRUST_MODE_OPTIONS.map((option) => ({
-            label: t(option.label),
-            description: t(option.description),
-            value: option.value,
-          }))}
+          name="name"
         />
-        {httpsCaTrustMode === HttpsCaTrustMode.CustomCa && (
-          <FormControl
-            autosize
-            mono
-            clearable
-            required
-            rows={4}
-            type={FormControlType.LongText}
-            label={t("device.httpsCustomCaCertificate")}
-            placeholder={t("device.httpsCustomCaCertificatePlaceholder")}
+        <Select
+          required
+          disabled={freezeType}
+          label={t("common.type")}
+          control={form.control}
+          name="type"
+          options={vaultInstanceTypeOptions.options}
+        />
+        <FormControl
+          label={t("vault.baseUrl")}
+          placeholder="https://vault.example.com:8200"
+          type={FormControlType.Url}
+          required
+          control={form.control}
+          name="baseUrl"
+        />
+        <Stack direction="column" gap="3">
+          <Select
+            label={t("device.httpsCaTrustMode")}
             control={form.control}
-            name="httpsCustomCaCertificate"
+            name="httpsCaTrustMode"
+            options={HTTPS_CA_TRUST_MODE_OPTIONS.map((option) => ({
+              label: t(option.label),
+              description: t(option.description),
+              value: option.value,
+            }))}
           />
+          {httpsCaTrustMode === HttpsCaTrustMode.CustomCa && (
+            <FormControl
+              autosize
+              mono
+              clearable
+              required
+              rows={4}
+              type={FormControlType.LongText}
+              label={t("device.httpsCustomCaCertificate")}
+              placeholder={t("device.httpsCustomCaCertificatePlaceholder")}
+              control={form.control}
+              name="httpsCustomCaCertificate"
+            />
+          )}
+        </Stack>
+        <Switch
+          control={form.control}
+          name="nonAdminUse"
+          label={t("vault.nonAdminUse")}
+          description={t("vault.nonAdminUseDescription")}
+        />
+      </Stack>
+
+      {/* Right - the secrets engine and the authentication */}
+      <Stack gap="6" flex="1" minW="0" w="full">
+        <FormControl
+          label={t("vault.namespace")}
+          helperText={t("vault.namespaceHelperText")}
+          control={form.control}
+          name="namespace"
+        />
+        <FormControl
+          label={t("vault.kvMountPath")}
+          placeholder="secret"
+          required
+          control={form.control}
+          name="kvMountPath"
+        />
+        <Select
+          required
+          label={t("vault.authMethod")}
+          control={form.control}
+          name="authMethod"
+          options={vaultAuthMethodOptions.options}
+        />
+        {authMethod === VaultAuthMethod.AppRole && (
+          <>
+            <FormControl
+              label={t("vault.appRoleMountPath")}
+              helperText={t("vault.appRoleMountPathHelperText")}
+              placeholder="approle"
+              required
+              control={form.control}
+              name="appRoleMountPath"
+            />
+            <FormControl
+              label={t("vault.roleId")}
+              required
+              control={form.control}
+              name="appRoleId"
+            />
+            <FormControl
+              label={t("vault.secretId")}
+              type={FormControlType.Password}
+              required={!freezeSecrets}
+              allowUnchanged={freezeSecrets}
+              control={form.control}
+              name="appRoleSecretId"
+            />
+          </>
+        )}
+        {authMethod === VaultAuthMethod.Jwt && (
+          <>
+            <FormControl
+              label={t("vault.jwtMountPath")}
+              helperText={t("vault.jwtMountPathHelperText")}
+              placeholder="jwt"
+              required
+              control={form.control}
+              name="jwtMountPath"
+            />
+            <FormControl
+              label={t("vault.idpTokenEndpoint")}
+              type={FormControlType.Url}
+              required
+              control={form.control}
+              name="jwtIdpTokenEndpoint"
+            />
+            <FormControl
+              label={t("vault.clientId")}
+              required
+              control={form.control}
+              name="jwtClientId"
+            />
+            <FormControl
+              label={t("vault.clientSecret")}
+              type={FormControlType.Password}
+              required={!freezeSecrets}
+              allowUnchanged={freezeSecrets}
+              control={form.control}
+              name="jwtClientSecret"
+            />
+            <FormControl
+              label={t("vault.vaultRole")}
+              helperText={t("vault.vaultRoleHelperText")}
+              required
+              control={form.control}
+              name="jwtVaultRole"
+            />
+            <FormControl label={t("vault.scope")} control={form.control} name="jwtScope" />
+          </>
         )}
       </Stack>
-      <Select
-        required
-        label={t("vault.authMethod")}
-        control={form.control}
-        name="authMethod"
-        options={vaultAuthMethodOptions.options}
-      />
-      {authMethod === VaultAuthMethod.AppRole && (
-        <>
-          <FormControl
-            label={t("vault.appRoleMountPath")}
-            helperText={t("vault.appRoleMountPathHelperText")}
-            placeholder="approle"
-            required
-            control={form.control}
-            name="appRoleMountPath"
-          />
-          <FormControl
-            label={t("vault.roleId")}
-            required
-            control={form.control}
-            name="appRoleId"
-          />
-          <FormControl
-            label={t("vault.secretId")}
-            type={FormControlType.Password}
-            required={!freezeSecrets}
-            allowUnchanged={freezeSecrets}
-            control={form.control}
-            name="appRoleSecretId"
-          />
-        </>
-      )}
-      {authMethod === VaultAuthMethod.Jwt && (
-        <>
-          <FormControl
-            label={t("vault.jwtMountPath")}
-            helperText={t("vault.jwtMountPathHelperText")}
-            placeholder="jwt"
-            required
-            control={form.control}
-            name="jwtMountPath"
-          />
-          <FormControl
-            label={t("vault.idpTokenEndpoint")}
-            type={FormControlType.Url}
-            required
-            control={form.control}
-            name="jwtIdpTokenEndpoint"
-          />
-          <FormControl
-            label={t("vault.clientId")}
-            required
-            control={form.control}
-            name="jwtClientId"
-          />
-          <FormControl
-            label={t("vault.clientSecret")}
-            type={FormControlType.Password}
-            required={!freezeSecrets}
-            allowUnchanged={freezeSecrets}
-            control={form.control}
-            name="jwtClientSecret"
-          />
-          <FormControl
-            label={t("vault.vaultRole")}
-            helperText={t("vault.vaultRoleHelperText")}
-            required
-            control={form.control}
-            name="jwtVaultRole"
-          />
-          <FormControl label={t("vault.scope")} control={form.control} name="jwtScope" />
-        </>
-      )}
     </Stack>
   )
 }

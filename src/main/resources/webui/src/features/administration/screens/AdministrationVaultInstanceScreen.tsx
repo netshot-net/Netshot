@@ -16,7 +16,7 @@ import {
 } from "@chakra-ui/react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
-import { LuSquarePen, LuPlus, LuShieldOff, LuTrash } from "react-icons/lu"
+import { LuCheck, LuSquarePen, LuPlus, LuShieldOff, LuTrash } from "react-icons/lu"
 import { useTranslation } from "react-i18next"
 import AddVaultInstanceTrigger from "../components/AddVaultInstanceTrigger"
 import EditVaultInstanceTrigger from "../components/EditVaultInstanceTrigger"
@@ -87,6 +87,19 @@ export default function AdministrationVaultInstanceScreen() {
         header: t("vault.authMethod"),
         enableSorting: true,
         size: 10000,
+      }),
+      columnHelper.accessor("nonAdminUse", {
+        cell: (info) =>
+          info.getValue() ? (
+            <Tooltip content={t("vault.nonAdminUseDescription")}>
+              <Icon size="sm" color="green.solid" aria-label={t("vault.nonAdminUse")}>
+                <LuCheck />
+              </Icon>
+            </Tooltip>
+          ) : null,
+        header: t("vault.nonAdminUse"),
+        enableSorting: false,
+        size: 8000,
       }),
       columnHelper.display({
         id: "actions",
