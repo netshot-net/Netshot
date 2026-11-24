@@ -2862,6 +2862,9 @@ export interface components {
             userInputValues?: {
                 [key: string]: string;
             } | null;
+            secretInputs?: {
+                [key: string]: components["schemas"]["SecretInputReference"];
+            } | null;
             runSnapshot?: boolean | null;
             runDiagnostics?: boolean | null;
             checkCompliance?: boolean | null;
@@ -2875,6 +2878,12 @@ export interface components {
             /** Format: int32 */
             priority?: number | null;
             debugEnabled?: boolean | null;
+        };
+        /** @description Location of the value of a secret script input in a Vault instance */
+        SecretInputReference: {
+            /** Format: int64 */
+            vaultInstanceId: number;
+            vaultPath: string;
         };
         /** @description Options of a snapshot of a device */
         SnapshotRequest: {
@@ -3323,6 +3332,7 @@ export interface components {
             description: string | null;
             choices: string[] | null;
             defaultValue: string | null;
+            secret: boolean;
         };
         /** @description Definition of a command script */
         ScriptRequest: {

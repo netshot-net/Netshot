@@ -101,6 +101,8 @@ async function runScript(
     script: string
     deviceDriver: string
     userInputValues: Record<string, string>
+    /** Where to read the values of secret inputs from (Vault references), by input name. */
+    secretInputs: Record<string, { vaultInstanceId: number; vaultPath: string }>
     runSnapshot: boolean
     runDiagnostics: boolean
     checkCompliance: boolean

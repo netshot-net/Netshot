@@ -998,7 +998,11 @@
       "overwrite": "Écraser",
       "folder": "Dossier",
       "newScript": "Nouveau script",
-      "writeNew": "Écrire un nouveau script"
+      "writeNew": "Écrire un nouveau script",
+      "secretHidden": "Secret (masqué)",
+      "secretErased": "Secret (effacé à la fin de la tâche)",
+      "secretFromVault": "Depuis Vault : {{instance}}, {{path}}",
+      "secretInputsDebugWarning": "Ce script a des paramètres secrets : la trace complète peut enregistrer leurs valeurs (tout ce que le script envoie à l'équipement), et le journal de débogage est conservé avec la tâche."
     },
     "domain": {
       "create": "Créer un domaine",

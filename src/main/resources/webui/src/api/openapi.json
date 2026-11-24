@@ -45800,6 +45800,13 @@
             },
             "nullable" : true
           },
+          "secretInputs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/SecretInputReference"
+            },
+            "nullable" : true
+          },
           "runSnapshot" : {
             "type" : "boolean",
             "nullable" : true
@@ -45842,6 +45849,20 @@
           }
         },
         "description" : "Script to run on a device"
+      },
+      "SecretInputReference" : {
+        "required" : [ "vaultInstanceId", "vaultPath" ],
+        "type" : "object",
+        "properties" : {
+          "vaultInstanceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vaultPath" : {
+            "type" : "string"
+          }
+        },
+        "description" : "Location of the value of a secret script input in a Vault instance"
       },
       "SnapshotRequest" : {
         "type" : "object",
@@ -46918,7 +46939,7 @@
         "x-netshot-brief" : [ "id", "url", "display", "name", "folder", "deviceDriver", "deviceDriverDescription", "author" ]
       },
       "UserInputDefinition" : {
-        "required" : [ "choices", "defaultValue", "description", "label", "name", "type" ],
+        "required" : [ "choices", "defaultValue", "description", "label", "name", "secret", "type" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -46948,6 +46969,9 @@
           "defaultValue" : {
             "type" : "string",
             "nullable" : true
+          },
+          "secret" : {
+            "type" : "boolean"
           }
         },
         "description" : "User input of a command script",

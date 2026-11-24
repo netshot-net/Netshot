@@ -48,9 +48,10 @@ export function useCredentialSets() {
 }
 
 /** The Vault instances (to read the secrets of an access from). */
-export function useVaultInstanceChoices() {
+export function useVaultInstanceChoices(enabled = true) {
   return useQuery({
     queryKey: ["vault-instance-choices"],
+    enabled,
     queryFn: async () => listAll<Schemas["VaultInstance"]>("/vault-instances", {
       fields: "name",
       sort: "name",
