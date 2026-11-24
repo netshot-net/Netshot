@@ -38,6 +38,7 @@ import net.netshot.netshot.task.Task.Status;
 import net.netshot.netshot.task.type.GroupBasedTask;
 import net.netshot.netshot.task.type.RunDeviceGroupScriptTask;
 import net.netshot.netshot.task.type.RunDeviceScriptTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
@@ -148,5 +149,41 @@ class RunDeviceGroupScriptHandlerTest {
 		Task task = TaskRunner.load(id);
 		Assertions.assertEquals(Status.CANCELLED, task.status());
 		Assertions.assertTrue(task.log().contains("Neither a device group nor a device list is set"), task.log());
+	}
+
+	@Test
+	@DisplayName("Gives the secret inputs to the child tasks, erasing them from the group task; the values are erased when the tasks end")
+	void secretInputs() throws Exception {
+		ScriptSecretInputs secrets = ScriptSecretInputs.of(Map.of("password", "S3cr3t"), Map.of());
+		Task task = GroupBasedTask.of(new RunDeviceGroupScriptTask(this.group.id(), null, SCRIPT, this.driver.getName(),
+			Map.of("name", "value"), secrets, false, false, false), this.group.name(), "Test", "tester");
+
+		long id = this.runner.run(task);
+
+		Assertions.assertEquals(Status.SUCCESS, TaskRunner.load(id).status());
+		Assertions.assertEquals(2, this.runner.scheduledChildren().size());
+		Assertions.assertTrue(this.runner.parentErasedWhenScheduling(), "Erased from the group task once the children are created");
+		for (Task child : this.runner.scheduledChildren()) {
+			Assertions.assertEquals(Map.of("password", "S3cr3t"), ((RunDeviceScriptTask) child.spec()).secretInputs().revealLocalValues());
+		}
+		Assertions.assertTrue(((RunDeviceGroupScriptTask) TaskRunner.load(id).spec()).secretInputs().localValuesErased());
+		for (Task child : TaskRunner.children(id)) {
+			Assertions.assertTrue(((RunDeviceScriptTask) child.spec()).secretInputs().localValuesErased());
+		}
+	}
+
+	@Test
+	@DisplayName("Fails at start without the values of the secret inputs (next occurrence of a repeating task), without child task")
+	void failsWithoutTheSecretValues() throws Exception {
+		ScriptSecretInputs secrets = ScriptSecretInputs.of(Map.of("password", "S3cr3t"), Map.of());
+		Task task = GroupBasedTask.of(new RunDeviceGroupScriptTask(this.group.id(), null, SCRIPT, this.driver.getName(),
+			Map.of(), secrets, false, false, false), this.group.name(), "Test", "tester").nextOccurrence();
+
+		long id = this.runner.run(task);
+
+		Task result = TaskRunner.load(id);
+		Assertions.assertEquals(Status.FAILURE, result.status());
+		Assertions.assertTrue(result.log().contains("The values of the secret inputs (password) are not available anymore"), result.log());
+		Assertions.assertEquals(List.of(), TaskRunner.children(id));
 	}
 }

@@ -181,4 +181,23 @@ function run(cli, device) {
 
 When the script runs, Netshot shows a form for the declared inputs (here `snmpLocation` and `snmpContact`), and the values become available in `cli.userInputs`.
 
+The fields of an input definition: `label` (the input name, capitalized, by default), `description`, `type` (`text` by default, or `boolean`), `optional` (`false` by default), `choices` (the allowed values of a text input), `regExp` (a regular expression the value of a text input must match), `default` and `secret`.
+
+**Secret inputs.** A text input declared with `secret: true` takes a secret, such as a password (it can't have `choices` or a `default` value):
+
+```js
+const Input = {
+    adminPassword: {
+        label: "New admin password",
+        secret: true,
+    },
+};
+```
+
+Its value is typed in a password field, or read from a Vault instance instead (the key button of the field picks the source, then type the path and key of the secret, as for the device credentials). Only the Vault instances allowing the [non-admin use](administration.md#vault-instances) are offered. Netshot stores the typed value encrypted, apart from the other inputs, and erases it as soon as the task ends, whatever its result. It is never shown back: the task shows *Secret (hidden)*, *Secret (erased when the task ended)* or the Vault instance and path. A Vault secret is read when the script runs.
+
+The script gets the value in clear text in `cli.userInputs`, as any other input: Netshot doesn't hide it from the script, and doesn't mask it in the logs. So don't log it, and don't enable the full trace of the CLI session when running such a script (the dialog warns about it): the trace records whatever the script sends to the device, and the debug log is kept with the task.
+
+A typed secret value is only given to one run: the next occurrences of a repeating task fail at start, saying the values aren't available anymore, and the task isn't repeated after them. To repeat a script with a secret input, read the secret from Vault.
+
 Scripts can be organized into folders for easier management, and saved/reloaded with the **Load**/**Save** buttons. When running a script against a device, you can also ask Netshot to automatically take a snapshot afterwards, and/or chain a diagnostics run and a compliance check once the script completes.

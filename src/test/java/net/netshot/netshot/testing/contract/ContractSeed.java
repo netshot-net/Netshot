@@ -118,7 +118,6 @@ import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.CheckGroupComplianceTask;
 import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
@@ -636,7 +635,7 @@ public final class ContractSeed {
 		if (log != null) {
 			builder.log(log);
 		}
-		return new TaskRepository().add(dsl, builder.build());
+		return TestWiring.get().core().repositories().task().add(dsl, builder.build());
 	}
 
 	private void seedTasks() {

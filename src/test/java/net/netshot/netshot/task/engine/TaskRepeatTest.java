@@ -20,6 +20,8 @@ package net.netshot.netshot.task.engine;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -31,7 +33,11 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.Task.ScheduleType;
+import net.netshot.netshot.platform.secret.Secret;
+import net.netshot.netshot.task.type.GroupBasedTask;
 import net.netshot.netshot.task.type.PurgeDatabaseTask;
+import net.netshot.netshot.task.type.RunDeviceGroupScriptTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestTasks;
@@ -100,5 +106,32 @@ class TaskRepeatTest {
 		List<Task> others = others(taskId);
 		Assertions.assertEquals(1, others.size(), "A new occurrence of the recurring task should have been persisted");
 		Assertions.assertEquals(groupId, ((PurgeDatabaseTask) others.get(0).spec()).deviceGroupId());
+	}
+
+	@Test
+	@DisplayName("A recurring script task is repeated without the values of its secret inputs, but with their Vault references; "
+		+ "the occurrence without the values is not repeated")
+	void recurringScriptTaskWithSecretInputs() {
+		long groupId = TestDevices.addStaticGroup("Group for secret repeat test").id();
+		ScriptSecretInputs secrets = ScriptSecretInputs.of(Map.of("password", "S3cr3t"), Map.of("token", Secret.vault(5, "app/creds/token", true)));
+		Task task = GroupBasedTask.of(new RunDeviceGroupScriptTask(groupId, null, "function run(cli, device) {}", "CiscoIOS12", Map.of("user", "admin"),
+			secrets, false, false, false), "Group for secret repeat test", "Test", "tester").scheduled(Instant.now(), ScheduleType.DAILY, 1);
+		long taskId = TestTasks.add(task).id();
+		Task reloaded = TestTasks.find(taskId);
+		Assertions.assertEquals(Map.of("password", "S3cr3t"), ((RunDeviceGroupScriptTask) reloaded.spec()).secretInputs().revealLocalValues());
+
+		Assertions.assertDoesNotThrow(() -> TestWiring.get().task().taskManager().repeatTask(reloaded));
+
+		List<Task> others = others(taskId);
+		Assertions.assertEquals(1, others.size(), "A new occurrence of the recurring task should have been persisted");
+		RunDeviceGroupScriptTask next = (RunDeviceGroupScriptTask) others.get(0).spec();
+		Assertions.assertTrue(next.secretInputs().localValuesErased(), "The values of the secret inputs are not repeated");
+		Assertions.assertEquals(Set.of("password"), next.secretInputs().localNames());
+		Assertions.assertEquals(Map.of("token", Secret.vault(5, "app/creds/token", true)), next.secretInputs().references());
+		Assertions.assertEquals(Map.of("user", "admin"), next.userInputValues());
+
+		Task occurrence = others.get(0);
+		Assertions.assertDoesNotThrow(() -> TestWiring.get().task().taskManager().repeatTask(occurrence));
+		Assertions.assertEquals(2, TestTasks.all().size(), "The occurrence without the values of its secret inputs is not repeated");
 	}
 }

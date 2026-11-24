@@ -66,7 +66,6 @@ import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.report.GroupConfigComplianceStat;
 import net.netshot.netshot.report.PolicyRuleDevice;
 import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
@@ -180,7 +179,8 @@ class V0ReportsTest {
 
 	private void snapshot(DSLContext dsl, long deviceId, Task.Status status, long date) {
 		Instant when = Instant.ofEpochMilli(date);
-		new TaskRepository().add(dsl, TakeSnapshotTask.of(TestWiring.get().core().repositories().device().find(dsl, deviceId), "snapshot", "tester", true, false, false)
+		TestWiring.get().core().repositories().task().add(dsl,
+			TakeSnapshotTask.of(TestWiring.get().core().repositories().device().find(dsl, deviceId), "snapshot", "tester", true, false, false)
 			.toBuilder()
 			.status(status)
 			.creationDate(when)

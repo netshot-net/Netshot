@@ -28,7 +28,6 @@ import org.jooq.DSLContext;
 import net.netshot.netshot.inventory.group.DeviceGroup;
 import net.netshot.netshot.inventory.group.GroupRepository;
 import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.CheckGroupSoftwareTask;
 import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
 import net.netshot.netshot.task.type.GroupBasedTask;
@@ -114,7 +113,7 @@ final class HookTaskSeed {
 	}
 
 	private static Task taskData(DSLContext dsl, Task task, Task.Status status, long created, String log) {
-		return new TaskRepository().add(dsl, task.toBuilder()
+		return TestWiring.get().core().repositories().task().add(dsl, task.toBuilder()
 			.status(status)
 			.creationDate(Instant.ofEpochMilli(created))
 			.changeDate(Instant.ofEpochMilli(created + 2000))

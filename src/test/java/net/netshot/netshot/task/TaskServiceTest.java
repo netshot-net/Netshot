@@ -47,6 +47,8 @@ import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
 import net.netshot.netshot.platform.query.StatsQuery;
+import net.netshot.netshot.platform.secret.Secret;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.GroupBasedTask;
 import net.netshot.netshot.task.type.PurgeDatabaseTask;
@@ -60,6 +62,7 @@ import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestTasks;
 import net.netshot.netshot.testing.TestWiring;
+import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
 
 /**
  * Tests of the task use cases, against a real database, a recording task submitter and a fake task engine.
@@ -118,8 +121,9 @@ class TaskServiceTest {
 				return 7;
 			}
 		};
-		this.service = new TaskService(this.transactions, new TaskRepository(), submitter, engine, TestDrivers.registry(),
-			TestWiring.get().core().repositories().device(), TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().group());
+		this.service = new TaskService(this.transactions, TestWiring.get().core().repositories().task(), submitter, engine, TestDrivers.registry(),
+			TestWiring.get().core().repositories().device(), TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().group(),
+			TestWiring.get().core().repositories().vaultInstance());
 		Domain domain = TestDevices.addDomain("Lab", "Test domain");
 		this.domainId = domain.id();
 		Device device = TestDevices.add(Device.create("CiscoIOS12", "10.30.0.1", domain, AUTHOR).toBuilder().name("router-1").build());
@@ -346,6 +350,46 @@ class TaskServiceTest {
 	}
 
 	@Test
+	@DisplayName("create() stores the values of the secret inputs apart, and checks their Vault references")
+	void createWithSecretInputs() {
+		String code = "var Input = { user: {}, password: { secret: true, regExp: /^p/ }, token: { secret: true, optional: true } };"
+			+ " function run(cli, device) {}";
+		long allowed = this.transactions.write(dsl -> TestWiring.get().core().repositories().vaultInstance().add(dsl,
+			HashicorpVaultKv2Instance.builder("Script vault").baseUrl("https://vault.example.net")
+				.authMethod(HashicorpVaultKv2Instance.AuthMethod.APPROLE).nonAdminUse(true).build()).id());
+		long adminOnly = this.transactions.write(dsl -> TestWiring.get().core().repositories().vaultInstance().add(dsl,
+			HashicorpVaultKv2Instance.builder("Admin vault").baseUrl("https://vault.example.net")
+				.authMethod(HashicorpVaultKv2Instance.AuthMethod.APPROLE).build()).id());
+
+		RunDeviceScriptTask script = (RunDeviceScriptTask) this.service.create(creation("RunDeviceScriptTask").device(this.deviceId)
+			.driver("CiscoIOS12").script(code).userInputs(Map.of("user", "admin", "password", "pass"))
+			.secretInputs(Map.of("token", Secret.vault(allowed, "app/creds/token"))).build()).spec();
+		Assertions.assertEquals(Map.of("user", "admin"), script.userInputValues(), "The secret value is not with the other ones");
+		Assertions.assertEquals(Map.of("password", "pass"), script.secretInputs().revealLocalValues());
+		Assertions.assertEquals(Map.of("token", Secret.vault(allowed, "app/creds/token", true)), script.secretInputs().references(),
+			"A device-level reference");
+
+		// The Vault reference stands for the value (not checked against the regExp yet)
+		RunDeviceScriptTask fromVault = (RunDeviceScriptTask) this.service.create(creation("RunDeviceScriptTask").device(this.deviceId)
+			.driver("CiscoIOS12").script(code).userInputs(Map.of("user", "admin"))
+			.secretInputs(Map.of("password", Secret.vault(allowed, "app/creds/password"))).build()).spec();
+		Assertions.assertEquals(Set.of(), fromVault.secretInputs().localNames());
+
+		CreationBuilder base = creation("RunDeviceScriptTask").device(this.deviceId).driver("CiscoIOS12").script(code);
+		assertError(ErrorCode.NETSHOT_INVALID_SCRIPT, () -> this.service.create(base.userInputs(Map.of("user", "admin", "password", "x")).build()));
+		assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.service.create(base.userInputs(Map.of("user", "admin"))
+			.secretInputs(Map.of("user", Secret.vault(allowed, "app/creds/user"))).build()));
+		assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.service.create(base.userInputs(Map.of("user", "admin", "password", "pass"))
+			.secretInputs(Map.of("password", Secret.vault(allowed, "app/creds/password"))).build()));
+		assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.service.create(base.userInputs(Map.of("user", "admin"))
+			.secretInputs(Map.of("password", Secret.vault(adminOnly, "app/creds/password"))).build()));
+		assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.service.create(base.userInputs(Map.of("user", "admin"))
+			.secretInputs(Map.of("password", Secret.vault(allowed, "app/../sys/password"))).build()));
+		assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.service.create(base.userInputs(Map.of("user", "admin"))
+			.secretInputs(Map.of("password", Secret.vault(99_999_999L, "app/creds/password"))).build()));
+	}
+
+	@Test
 	@DisplayName("create() reports the unknown devices and the unknown groups")
 	void createUnknownTargets() {
 		assertError(ErrorCode.NETSHOT_INVALID_DEVICE, () -> this.service.create(creation("TakeSnapshotTask").device(99_999_999L).build()));
@@ -486,6 +530,8 @@ class TaskServiceTest {
 		private String script = "";
 		private String driver;
 		private Map<String, String> userInputs;
+
+		private Map<String, VaultSecret> secretInputs;
 		private boolean dontRunDiagnostics;
 		private boolean runSnapshot;
 
@@ -595,6 +641,11 @@ class TaskServiceTest {
 			return this;
 		}
 
+		CreationBuilder secretInputs(Map<String, VaultSecret> value) {
+			this.secretInputs = value;
+			return this;
+		}
+
 		CreationBuilder dontRunDiagnostics(boolean value) {
 			this.dontRunDiagnostics = value;
 			return this;
@@ -609,7 +660,7 @@ class TaskServiceTest {
 			return new TaskCreation(AUTHOR, this.type, this.device, this.group, this.deviceList, this.scheduleMode,
 				this.stopOnFailure, this.domain, this.subnets, this.scheduleReference, this.scheduleType, this.scheduleFactor,
 				this.priority, this.comments, false, this.limitHours, this.days, this.configDays, this.configSize,
-				this.configKeepDays, this.moduleDays, this.removeOrphanFiles, this.script, this.driver, this.userInputs,
+				this.configKeepDays, this.moduleDays, this.removeOrphanFiles, this.script, this.driver, this.userInputs, this.secretInputs,
 				this.dontRunDiagnostics, false, this.runSnapshot, false, false);
 		}
 	}

@@ -539,6 +539,34 @@ public class TaskRecord extends UpdatableRecordImpl<TaskRecord> {
 		return (String) get(36);
 	}
 
+	/**
+	 * Setter for <code>task.secret_inputs</code>.
+	 */
+	public void setSecretInputs(JSONB value) {
+		set(37, value);
+	}
+
+	/**
+	 * Getter for <code>task.secret_inputs</code>.
+	 */
+	public JSONB getSecretInputs() {
+		return (JSONB) get(37);
+	}
+
+	/**
+	 * Setter for <code>task.secret_input_values</code>.
+	 */
+	public void setSecretInputValues(String value) {
+		set(38, value);
+	}
+
+	/**
+	 * Getter for <code>task.secret_input_values</code>.
+	 */
+	public String getSecretInputValues() {
+		return (String) get(38);
+	}
+
 	// -------------------------------------------------------------------------
 	// Primary key information
 	// -------------------------------------------------------------------------
@@ -562,7 +590,7 @@ public class TaskRecord extends UpdatableRecordImpl<TaskRecord> {
 	/**
 	 * Create a detached, initialised TaskRecord
 	 */
-	public TaskRecord(Long id, String author, Instant changeDate, String comments, Instant creationDate, Instant executionDate, String log, Instant scheduleReference, String scheduleType, String status, String target, Integer version, Boolean debugEnabled, Long debugLog, Integer scheduleFactor, String runnerId, Integer priority, String dtype, Long device, Long deviceGroup, Long domain, Long discoverResultDevice, String deviceDriver, String script, JSONB userInputValues, JSONB attributes, Boolean runSnapshot, Boolean runDiagnostics, Boolean checkCompliance, Boolean dontRunDiagnostics, Boolean dontCheckCompliance, Long parentTaskId, Integer childOrder, String scheduleMode, Boolean stopOnFailure, Boolean cancelRequested, String deviceAddress) {
+	public TaskRecord(Long id, String author, Instant changeDate, String comments, Instant creationDate, Instant executionDate, String log, Instant scheduleReference, String scheduleType, String status, String target, Integer version, Boolean debugEnabled, Long debugLog, Integer scheduleFactor, String runnerId, Integer priority, String dtype, Long device, Long deviceGroup, Long domain, Long discoverResultDevice, String deviceDriver, String script, JSONB userInputValues, JSONB attributes, Boolean runSnapshot, Boolean runDiagnostics, Boolean checkCompliance, Boolean dontRunDiagnostics, Boolean dontCheckCompliance, Long parentTaskId, Integer childOrder, String scheduleMode, Boolean stopOnFailure, Boolean cancelRequested, String deviceAddress, JSONB secretInputs, String secretInputValues) {
 		super(Task.TASK);
 
 		setId(id);
@@ -602,6 +630,8 @@ public class TaskRecord extends UpdatableRecordImpl<TaskRecord> {
 		setStopOnFailure(stopOnFailure);
 		setCancelRequested(cancelRequested);
 		setDeviceAddress(deviceAddress);
+		setSecretInputs(secretInputs);
+		setSecretInputValues(secretInputValues);
 		resetTouchedOnNotNull();
 	}
 }

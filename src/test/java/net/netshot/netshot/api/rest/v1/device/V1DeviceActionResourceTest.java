@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import net.netshot.netshot.aaa.user.UiUser;
 import net.netshot.netshot.domain.Domain;
 import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.RunDeviceScriptTask;
@@ -54,6 +55,7 @@ import net.netshot.netshot.userscript.DeviceJsScript;
 import net.netshot.netshot.userscript.ScriptDefinition;
 import net.netshot.netshot.userscript.ScriptRepository;
 import net.netshot.netshot.userscript.ScriptService;
+import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
 
 /**
  * The actions on a device of the v1 API (snapshot, compliance check, diagnostics, script run), over HTTP: each creates a task.
@@ -215,6 +217,43 @@ class V1DeviceActionResourceTest {
 		Task task = this.accepted(ok, "RunDeviceScriptTask");
 		Assertions.assertEquals(Map.of("location", "FR - Paris"), ((RunDeviceScriptTask) task.spec()).userInputValues());
 		Assertions.assertEquals("FR - Paris", ok.json().get("parameters").get("userInputValues").get("location").asText());
+	}
+
+	@Test
+	@DisplayName("Script run: the values of the secret inputs are stored apart and never returned, their Vault references are")
+	void scriptRunSecretInputs() throws Exception {
+		long vaultId = TestWiring.get().core().transactions().write(dsl -> TestWiring.get().core().repositories().vaultInstance().add(dsl,
+			HashicorpVaultKv2Instance.builder("Script vault " + System.nanoTime()).baseUrl("https://vault.example.net")
+				.authMethod(HashicorpVaultKv2Instance.AuthMethod.APPROLE).nonAdminUse(true).build()).id());
+		String script = quote("const Input = {\n  user: {},\n  password: { secret: true },\n  token: { secret: true },\n};\n"
+			+ "function run(cli, device) {\n  cli.command('show clock');\n}");
+		Answer ok = this.admin.post(this.path("script-runs"), "{\"script\": " + script + ", \"deviceDriver\": \"CiscoIOS12\", "
+			+ "\"userInputValues\": {\"user\": \"admin\", \"password\": \"S3cr3t\"}, "
+			+ "\"secretInputs\": {\"token\": {\"vaultInstanceId\": " + vaultId + ", \"vaultPath\": \"app/creds/token\"}}}");
+		Task task = this.accepted(ok, "RunDeviceScriptTask");
+		RunDeviceScriptTask spec = (RunDeviceScriptTask) task.spec();
+		Assertions.assertEquals(Map.of("user", "admin"), spec.userInputValues());
+		Assertions.assertEquals(Map.of("password", "S3cr3t"), spec.secretInputs().revealLocalValues());
+		Assertions.assertEquals(Map.of("token", Secret.vault(vaultId, "app/creds/token", true)), spec.secretInputs().references());
+		String fetched = this.admin.get("/tasks/" + task.id()).body();
+		Assertions.assertFalse(fetched.contains("S3cr3t"), fetched);
+		JsonNode parameters = this.admin.get("/tasks/" + task.id()).json().get("parameters");
+		Assertions.assertEquals("admin", parameters.get("userInputValues").get("user").asText());
+		Assertions.assertFalse(parameters.get("userInputValues").has("password"));
+		Assertions.assertTrue(parameters.get("secretInputs").get("password").get("valueStored").asBoolean());
+		Assertions.assertEquals(vaultId, parameters.get("secretInputs").get("token").get("vaultInstanceId").asLong());
+		Assertions.assertEquals("app/creds/token", parameters.get("secretInputs").get("token").get("vaultPath").asText());
+
+		// Through the task resource too
+		Answer created = this.admin.post("/tasks", "{\"type\": \"RunDeviceScriptTask\", \"device\": " + this.router1.id() + ", \"parameters\": {"
+			+ "\"script\": " + script + ", \"deviceDriver\": \"CiscoIOS12\", \"userInputValues\": {\"user\": \"admin\"}, \"secretInputs\": {"
+			+ "\"password\": {\"vaultInstanceId\": " + vaultId + ", \"vaultPath\": \"app/creds/password\"}, "
+			+ "\"token\": {\"vaultInstanceId\": " + vaultId + ", \"vaultPath\": \"app/creds/token\"}}}}");
+		Assertions.assertEquals(202, created.status(), created.toString());
+		Assertions.assertEquals("app/creds/password", created.json().get("parameters").get("secretInputs").get("password").get("vaultPath").asText());
+		Assertions.assertEquals(400, this.admin.post("/tasks", "{\"type\": \"RunDeviceScriptTask\", \"device\": " + this.router1.id()
+			+ ", \"parameters\": {\"script\": " + script + ", \"deviceDriver\": \"CiscoIOS12\", \"userInputValues\": {\"user\": \"admin\"},"
+			+ " \"secretInputs\": {\"password\": \"S3cr3t\"}}}").status());
 	}
 
 	@Test

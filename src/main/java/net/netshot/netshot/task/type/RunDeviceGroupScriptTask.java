@@ -28,24 +28,49 @@ import java.util.Map;
  * @param deviceIds the IDs of the target devices, when there is no group
  * @param script the script
  * @param deviceDriver the name of the driver the script is written for
- * @param userInputValues the values of the user inputs of the script (or null)
+ * @param userInputValues the values of the user inputs of the script (or null), except the secret ones
+ * @param secretInputs the secret user inputs of the script
  * @param runSnapshot true to take a snapshot of each device afterwards
  * @param runDiagnostics true to run the diagnostics on each device afterwards
  * @param checkCompliance true to check the compliance of each device afterwards
  */
 public record RunDeviceGroupScriptTask(Long deviceGroupId, List<Long> deviceIds, String script, String deviceDriver, Map<String, String> userInputValues,
-	boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) implements TaskSpec, GroupBasedTask, ChildOrchestratingTask {
+	ScriptSecretInputs secretInputs, boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) implements TaskSpec, GroupBasedTask, ChildOrchestratingTask {
 
 	/**
-	 * Canonical constructor: a null list of devices is replaced by an empty one.
+	 * Canonical constructor: a null list of devices is replaced by an empty one, null secret inputs by none.
 	 */
 	public RunDeviceGroupScriptTask {
 		deviceIds = deviceIds == null ? List.of() : List.copyOf(deviceIds);
+		secretInputs = secretInputs == null ? ScriptSecretInputs.EMPTY : secretInputs;
+	}
+
+	/**
+	 * Builds the specification of a script without secret input.
+	 *
+	 * @param deviceGroupId the ID of the target group (null for a device list)
+	 * @param deviceIds the IDs of the target devices, when there is no group
+	 * @param script the script
+	 * @param deviceDriver the name of the driver the script is written for
+	 * @param userInputValues the values of the user inputs of the script (or null)
+	 * @param runSnapshot true to take a snapshot of each device afterwards
+	 * @param runDiagnostics true to run the diagnostics on each device afterwards
+	 * @param checkCompliance true to check the compliance of each device afterwards
+	 */
+	public RunDeviceGroupScriptTask(Long deviceGroupId, List<Long> deviceIds, String script, String deviceDriver, Map<String, String> userInputValues,
+		boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) {
+		this(deviceGroupId, deviceIds, script, deviceDriver, userInputValues, ScriptSecretInputs.EMPTY, runSnapshot, runDiagnostics, checkCompliance);
 	}
 
 	@Override
 	public String description() {
 		return "Group script execution";
+	}
+
+	@Override
+	public TaskSpec forNextOccurrence() {
+		return new RunDeviceGroupScriptTask(this.deviceGroupId, this.deviceIds, this.script, this.deviceDriver, this.userInputValues,
+			this.secretInputs.withoutLocalValues(), this.runSnapshot, this.runDiagnostics, this.checkCompliance);
 	}
 
 	@Override

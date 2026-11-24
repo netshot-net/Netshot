@@ -36,6 +36,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import lombok.extern.slf4j.Slf4j;
+import net.netshot.netshot.devicescript.UserDeviceScript.UserInputDefinition;
 import net.netshot.netshot.domain.Domain;
 import net.netshot.netshot.domain.DomainRepository;
 import net.netshot.netshot.driver.DeviceDriver;
@@ -54,6 +55,7 @@ import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.Task.ScheduleType;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.CheckGroupComplianceTask;
@@ -66,10 +68,15 @@ import net.netshot.netshot.task.type.RunDeviceScriptTask;
 import net.netshot.netshot.task.type.RunDiagnosticsTask;
 import net.netshot.netshot.task.type.RunGroupDiagnosticsTask;
 import net.netshot.netshot.task.type.ScanSubnetsTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.task.type.TaskSpec;
 import net.netshot.netshot.userscript.DeviceJsScript;
+import net.netshot.netshot.vault.VaultException;
+import net.netshot.netshot.vault.VaultInstance;
+import net.netshot.netshot.vault.VaultInstanceRepository;
+import net.netshot.netshot.vault.VaultKeyPath;
 
 /**
  * The task use cases: list, read, cancel, create, and the statistics.
@@ -97,6 +104,7 @@ public class TaskService {
 	private final DeviceRepository deviceRepository;
 	private final DomainRepository domainRepository;
 	private final GroupRepository groupRepository;
+	private final VaultInstanceRepository vaultInstanceRepository;
 
 	/**
 	 * Instantiates the service.
@@ -109,9 +117,11 @@ public class TaskService {
 	 * @param deviceRepository the device repository (to find the target devices)
 	 * @param domainRepository the domain repository (to find the target domains)
 	 * @param groupRepository the group repository (to find the target groups)
+	 * @param vaultInstanceRepository the Vault instance repository (to check the Vault references of the secret inputs)
 	 */
 	public TaskService(Transactions transactions, TaskRepository repository, TaskSubmitter taskSubmitter, TaskEngine taskEngine,
-		DriverRegistry driverRegistry, DeviceRepository deviceRepository, DomainRepository domainRepository, GroupRepository groupRepository) {
+		DriverRegistry driverRegistry, DeviceRepository deviceRepository, DomainRepository domainRepository, GroupRepository groupRepository,
+		VaultInstanceRepository vaultInstanceRepository) {
 		this.transactions = transactions;
 		this.repository = repository;
 		this.taskSubmitter = taskSubmitter;
@@ -120,6 +130,7 @@ public class TaskService {
 		this.deviceRepository = deviceRepository;
 		this.domainRepository = domainRepository;
 		this.groupRepository = groupRepository;
+		this.vaultInstanceRepository = vaultInstanceRepository;
 	}
 
 	/**
@@ -431,15 +442,15 @@ public class TaskService {
 		else if ("RunDeviceScriptTask".equals(type)) {
 			DeviceDriver driver = this.validateScript(c);
 			Device device = this.loadDevice(c.device());
-			this.validateUserInputs(c);
-			return RunDeviceScriptTask.of(device, new RunDeviceScriptTask(null, c.script(), driver.getName(), c.userInputs(),
-				c.runSnapshot(), c.runDiagnostics(), c.checkCompliance()), c.comments(), c.author());
+			ScriptInputs inputs = this.scriptInputs(c);
+			return RunDeviceScriptTask.of(device, new RunDeviceScriptTask(null, c.script(), driver.getName(), inputs.values(),
+				inputs.secrets(), c.runSnapshot(), c.runDiagnostics(), c.checkCompliance()), c.comments(), c.author());
 		}
 		else if ("RunDeviceGroupScriptTask".equals(type)) {
 			DeviceDriver driver = this.validateScript(c);
-			this.validateUserInputs(c);
+			ScriptInputs inputs = this.scriptInputs(c);
 			return this.buildGroupTask(c, (groupId, deviceIds) -> new RunDeviceGroupScriptTask(groupId, deviceIds, c.script(),
-				driver.getName(), c.userInputs(), c.runSnapshot(), c.runDiagnostics(), c.checkCompliance()), true);
+				driver.getName(), inputs.values(), inputs.secrets(), c.runSnapshot(), c.runDiagnostics(), c.checkCompliance()), true);
 		}
 		else if ("CheckComplianceTask".equals(type)) {
 			Device device = this.loadDevice(c.device());
@@ -631,16 +642,87 @@ public class TaskService {
 		return driver;
 	}
 
-	// Checks the user inputs against the declarations of the script.
-	private void validateUserInputs(TaskCreation c) {
+	/**
+	 * The user inputs of a script task, as stored.
+	 *
+	 * @param values the values of the inputs which are not secret
+	 * @param secrets the secret inputs
+	 */
+	private record ScriptInputs(Map<String, String> values, ScriptSecretInputs secrets) {
+	}
+
+	// Splits the user inputs into the secret ones (as declared by the script) and the others, checks the Vault
+	// references, and checks the values against the declarations of the script.
+	private ScriptInputs scriptInputs(TaskCreation c) {
+		DeviceJsScript jsScript = DeviceJsScript.of("__toValidate", c.driver(), c.script(), c.author());
+		Map<String, UserInputDefinition> definitions;
 		try {
-			DeviceJsScript jsScript = DeviceJsScript.of("__toValidate", c.driver(), c.script(), c.author());
-			jsScript.validateUserInputs(this.driverRegistry, c.userInputs());
+			definitions = jsScript.withUserInputDefinitions(this.driverRegistry).userInputDefinitions();
 		}
 		catch (IllegalArgumentException e) {
 			log.warn("Invalid script.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_SCRIPT, e.getMessage());
 		}
+		Map<String, String> values = new HashMap<>();
+		Map<String, String> secretValues = new HashMap<>();
+		if (c.userInputs() != null) {
+			c.userInputs().forEach((name, value) -> {
+				UserInputDefinition definition = definitions.get(name);
+				if (definition != null && definition.isSecret()) {
+					if (value != null && !value.isEmpty()) {
+						secretValues.put(name, value);
+					}
+				}
+				else {
+					values.put(name, value);
+				}
+			});
+		}
+		Map<String, VaultSecret> references = new HashMap<>();
+		if (c.secretInputReferences() != null) {
+			for (Map.Entry<String, VaultSecret> entry : c.secretInputReferences().entrySet()) {
+				references.put(entry.getKey(), this.checkSecretInputReference(entry.getKey(), entry.getValue(), definitions, secretValues));
+			}
+		}
+		Map<String, String> allValues = new HashMap<>(values);
+		allValues.putAll(secretValues);
+		try {
+			jsScript.validateUserInputs(this.driverRegistry, allValues, references.keySet());
+		}
+		catch (IllegalArgumentException e) {
+			log.warn("Invalid script.");
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_SCRIPT, e.getMessage());
+		}
+		return new ScriptInputs(c.userInputs() == null ? null : values, ScriptSecretInputs.of(secretValues, references));
+	}
+
+	// Checks the Vault reference of a secret input: the input is a secret one without other value, the path is valid,
+	// and the Vault instance can be used by the non-admin users; returns the device-level reference
+	private VaultSecret checkSecretInputReference(String name, VaultSecret reference, Map<String, UserInputDefinition> definitions,
+		Map<String, String> secretValues) {
+		String property = "secretInputs." + name;
+		UserInputDefinition definition = definitions.get(name);
+		if (definition == null || !definition.isSecret()) {
+			throw NetshotException.invalidParameter(property, "The script has no secret input '%s'.".formatted(name));
+		}
+		if (secretValues.containsKey(name)) {
+			throw NetshotException.invalidParameter(property, "The input '%s' has both a value and a Vault reference.".formatted(name));
+		}
+		if (reference == null) {
+			throw NetshotException.invalidParameter(property, "The Vault reference can't be null.");
+		}
+		try {
+			VaultKeyPath.parse(reference.vaultPath());
+		}
+		catch (VaultException e) {
+			throw NetshotException.invalidParameter(property, e.getMessage());
+		}
+		VaultInstance instance = this.inTransaction(dsl -> this.vaultInstanceRepository.find(dsl, reference.vaultInstanceId()));
+		if (instance == null || !instance.nonAdminUse()) {
+			throw NetshotException.invalidParameter(property,
+				"The Vault instance %d doesn't exist or can't be used for the secret inputs.".formatted(reference.vaultInstanceId()));
+		}
+		return new VaultSecret(reference.vaultInstanceId(), reference.vaultPath(), true);
 	}
 
 	// Loads the target device of a device-based task.

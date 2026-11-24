@@ -225,11 +225,42 @@ class UserDeviceScriptTest {
 		cases.put("var Input = { a: { default: 1 } }; function run() {}", "The 'default' field in 'a' input definition should be a string.");
 		cases.put("var Input = { a: { choices: ['x', 'y'], default: 'z' } }; function run() {}",
 			"The 'default' field in 'a' input definition should be one of 'choices'.");
+		cases.put("var Input = { a: { secret: 'yes' } }; function run() {}", "The 'secret' field in 'a' input definition should be a boolean.");
+		cases.put("var Input = { a: { type: 'boolean', secret: true } }; function run() {}",
+			"The 'secret' field is not applicable to boolean input 'a'.");
+		cases.put("var Input = { a: { secret: true, choices: ['x'] } }; function run() {}", "The secret input 'a' can't have 'choices'.");
+		cases.put("var Input = { a: { secret: true, default: 'x' } }; function run() {}", "The secret input 'a' can't have a 'default' value.");
 		for (Map.Entry<String, String> entry : cases.entrySet()) {
 			UserDeviceScript script = this.buildScript(entry.getKey(), new HashMap<>());
 			IllegalArgumentException error = Assertions.assertThrows(IllegalArgumentException.class, script::extractInputDefinitions, entry.getKey());
 			Assertions.assertEquals(entry.getValue(), error.getMessage(), entry.getKey());
 		}
+	}
+
+	@Test
+	@DisplayName("A secret input is flagged, the other ones are not")
+	void secretInput() throws Exception {
+		UserDeviceScript script = this.buildScript("var Input = { password: { secret: true, regExp: /^p/ }, user: {} }; function run() {}", new HashMap<>());
+		Map<String, UserInputDefinition> definitions = script.extractInputDefinitions();
+		Assertions.assertTrue(definitions.get("password").isSecret());
+		Assertions.assertEquals(DriverValueType.TEXT, definitions.get("password").getType());
+		Assertions.assertFalse(definitions.get("user").isSecret());
+	}
+
+	@Test
+	@DisplayName("An input whose value is read later (from Vault) is taken as given by the validation, the other ones are checked")
+	void deferredInputs() {
+		String code = "var Input = { password: { secret: true, regExp: /^p/ }, user: {} }; function run() {}";
+		UserDeviceScript missing = this.buildScript(code, Map.of("user", "admin"));
+		Assertions.assertThrows(IllegalArgumentException.class, missing::validateUserInputs);
+		UserDeviceScript deferred = this.buildScript(code, Map.of("user", "admin"));
+		deferred.setDeferredUserInputs(Set.of("password"));
+		Assertions.assertDoesNotThrow(deferred::validateUserInputs);
+		UserDeviceScript invalid = this.buildScript(code, Map.of("user", "admin", "password", "x"));
+		Assertions.assertThrows(IllegalArgumentException.class, invalid::validateUserInputs, "The regExp applies to a given secret value");
+		UserDeviceScript otherMissing = this.buildScript(code, Map.of());
+		otherMissing.setDeferredUserInputs(Set.of("password"));
+		Assertions.assertThrows(IllegalArgumentException.class, otherMissing::validateUserInputs);
 	}
 
 }

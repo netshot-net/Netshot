@@ -86,6 +86,11 @@ public class RunDeviceGroupScriptHandler implements TaskHandler<RunDeviceGroupSc
 			? String.format("Started due to %d-device script list", devices.size())
 			: String.format("Started due to group %s script task", targets.group().name());
 
+		if (spec.secretInputs().localValuesErased()) {
+			run.logger.error(spec.secretInputs().erasedValuesMessage());
+			run.setStatus(Status.FAILURE);
+			return;
+		}
 		DeviceDriver driver = this.driverRegistry.getDriverByName(spec.deviceDriver());
 		if (driver == null) {
 			log.error("Task {}. No such device driver {}.", task.id(), spec.deviceDriver());
@@ -107,7 +112,7 @@ public class RunDeviceGroupScriptHandler implements TaskHandler<RunDeviceGroupSc
 
 	private static Task buildChild(Task task, RunDeviceGroupScriptTask spec, Device device, DeviceDriver driver, String comment) {
 		return RunDeviceScriptTask.of(device, new RunDeviceScriptTask(null, spec.script(), driver.getName(), spec.userInputValues(),
-			spec.runSnapshot(), spec.runDiagnostics(), spec.checkCompliance()), comment, task.author());
+			spec.secretInputs(), spec.runSnapshot(), spec.runDiagnostics(), spec.checkCompliance()), comment, task.author());
 	}
 
 }

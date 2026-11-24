@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.devicescript.helper;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -75,6 +76,15 @@ public final class JsDeviceScriptOptions {
 	}))
 	private ProxyObject userInputs;
 
+	/**
+	 * The names of the inputs whose values are not known when the inputs are validated (read from Vault when the
+	 * script runs), as an object (name: true): the validation takes them as given.
+	 */
+	@Getter(onMethod = @__({
+		@Export
+	}))
+	private ProxyObject deferredUserInputs;
+
 	@Getter(onMethod = @__({
 		@Export
 	}))
@@ -95,6 +105,21 @@ public final class JsDeviceScriptOptions {
 		if (inputs != null) {
 			this.userInputs = ProxyObject.fromMap(new HashMap<>(inputs));
 		}
+	}
+
+	/**
+	 * Sets the names of the inputs whose values are not known when the inputs are validated.
+	 *
+	 * @param names the names of the inputs (or null)
+	 */
+	public void setDeferredUserInputs(Collection<String> names) {
+		Map<String, Object> deferred = new HashMap<>();
+		if (names != null) {
+			for (String name : names) {
+				deferred.put(name, Boolean.TRUE);
+			}
+		}
+		this.deferredUserInputs = ProxyObject.fromMap(deferred);
 	}
 
 }

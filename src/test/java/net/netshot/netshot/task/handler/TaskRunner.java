@@ -35,6 +35,7 @@ import net.netshot.netshot.task.engine.ChildTaskOrchestrator;
 import net.netshot.netshot.task.engine.TaskJob;
 import net.netshot.netshot.task.type.GroupBasedTask;
 import net.netshot.netshot.task.type.TaskSpec;
+import net.netshot.netshot.task.type.TaskSpecs;
 import net.netshot.netshot.testing.TestConnectors;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestTasks;
@@ -60,6 +61,12 @@ final class TaskRunner {
 	/** The IDs of the child tasks scheduled by the group tasks, in order. */
 	private final List<Long> scheduledChildIds = Collections.synchronizedList(new ArrayList<>());
 
+	/** The child tasks scheduled by the group tasks, as stored when they were scheduled (before getting their status). */
+	private final List<Task> scheduledChildren = Collections.synchronizedList(new ArrayList<>());
+
+	/** Whether the values of the secret inputs of the parent task were erased when the last child task was scheduled. */
+	private volatile boolean parentErasedWhenScheduling;
+
 	/** The status given to the scheduled child tasks. */
 	private volatile Status childStatus = Status.SUCCESS;
 
@@ -77,6 +84,9 @@ final class TaskRunner {
 		};
 		ChildTaskOrchestrator orchestrator = new ChildTaskOrchestrator(wiring.core().transactions(), child -> {
 			this.scheduledChildIds.add(child.id());
+			this.scheduledChildren.add(TestTasks.find(child.id()));
+			Task parent = TestTasks.find(child.parentTaskId());
+			this.parentErasedWhenScheduling = TaskSpecs.secretInputs(parent.spec()).localValuesErased();
 			TestTasks.setStatus(child.id(), this.childStatus);
 			return TestTasks.find(child.id());
 		}, r.task(), TestConfig.store());
@@ -133,6 +143,24 @@ final class TaskRunner {
 	 */
 	List<Long> scheduledChildIds() {
 		return List.copyOf(this.scheduledChildIds);
+	}
+
+	/**
+	 * Gets the child tasks scheduled so far, as stored when they were scheduled.
+	 *
+	 * @return the tasks, in scheduling order
+	 */
+	List<Task> scheduledChildren() {
+		return List.copyOf(this.scheduledChildren);
+	}
+
+	/**
+	 * Tells whether the values of the secret inputs of the parent task were erased when the last child task was scheduled.
+	 *
+	 * @return true if they were erased
+	 */
+	boolean parentErasedWhenScheduling() {
+		return this.parentErasedWhenScheduling;
 	}
 
 	/**

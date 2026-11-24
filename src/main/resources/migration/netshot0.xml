@@ -2506,4 +2506,12 @@
 				WHERE v.vault_instance_id IS NOT NULL)
 		</sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_18">
+		<!-- The secret user inputs of the script tasks: their names and Vault references (secret_inputs), and the values
+			given at creation, encrypted (secret_input_values, erased when the task ends). -->
+		<addColumn tableName="task">
+			<column name="secret_inputs" type="${JSON}"/>
+			<column name="secret_input_values" type="TEXT"/>
+		</addColumn>
+	</changeSet>
 </databaseChangeLog>

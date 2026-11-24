@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
 import org.graalvm.polyglot.Context;
@@ -86,6 +87,11 @@ public class UserDeviceScript extends DeviceScript {
 		@Setter
 		private String defaultValue;
 
+		/** Whether the value is a secret (a TEXT input): stored encrypted, and erased when the task ends. */
+		@Getter
+		@Setter
+		private boolean secret;
+
 		public UserInputDefinition(String name) {
 			this.name = name;
 			this.label = StringUtils.capitalize(name);
@@ -111,6 +117,11 @@ public class UserDeviceScript extends DeviceScript {
 	@Getter
 	@Setter
 	private Map<String, String> userInputValues;
+
+	/** The names of the inputs whose values are not known when they are validated (read from Vault when the script runs). */
+	@Getter
+	@Setter
+	private Set<String> deferredUserInputs;
 
 	/**
 	 * Instantiates a JS-based script.
@@ -172,6 +183,7 @@ public class UserDeviceScript extends DeviceScript {
 			context.eval("js", this.code);
 			JsDeviceScriptOptions options = new JsDeviceScriptOptions(null, null, null);
 			options.setUserInputs(this.userInputValues);
+			options.setDeferredUserInputs(this.deferredUserInputs);
 			context
 				.getBindings("js")
 				.getMember("_validate")
@@ -258,6 +270,10 @@ public class UserDeviceScript extends DeviceScript {
 						choices.add(choicesValue.getArrayElement(i).asString());
 					}
 					definition.setChoices(choices);
+				}
+				final Value secretValue = member.getMember("secret");
+				if (secretValue != null && secretValue.isBoolean()) {
+					definition.setSecret(secretValue.asBoolean());
 				}
 				final Value defaultValue = member.getMember("default");
 				if (defaultValue != null) {

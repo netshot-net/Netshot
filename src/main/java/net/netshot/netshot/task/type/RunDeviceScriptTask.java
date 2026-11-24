@@ -29,13 +29,37 @@ import net.netshot.netshot.task.Task;
  * @param deviceId the ID of the device (null if it was deleted)
  * @param script the script
  * @param deviceDriver the name of the driver the script is written for
- * @param userInputValues the values of the user inputs of the script (or null)
+ * @param userInputValues the values of the user inputs of the script (or null), except the secret ones
+ * @param secretInputs the secret user inputs of the script
  * @param runSnapshot true to take a snapshot afterwards
  * @param runDiagnostics true to run the diagnostics afterwards
  * @param checkCompliance true to check the compliance afterwards
  */
 public record RunDeviceScriptTask(Long deviceId, String script, String deviceDriver, Map<String, String> userInputValues,
-	boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) implements TaskSpec, DeviceBasedTask {
+	ScriptSecretInputs secretInputs, boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) implements TaskSpec, DeviceBasedTask {
+
+	/**
+	 * Canonical constructor: null secret inputs are replaced by none.
+	 */
+	public RunDeviceScriptTask {
+		secretInputs = secretInputs == null ? ScriptSecretInputs.EMPTY : secretInputs;
+	}
+
+	/**
+	 * Builds the specification of a script without secret input.
+	 *
+	 * @param deviceId the ID of the device (null if it was deleted)
+	 * @param script the script
+	 * @param deviceDriver the name of the driver the script is written for
+	 * @param userInputValues the values of the user inputs of the script (or null)
+	 * @param runSnapshot true to take a snapshot afterwards
+	 * @param runDiagnostics true to run the diagnostics afterwards
+	 * @param checkCompliance true to check the compliance afterwards
+	 */
+	public RunDeviceScriptTask(Long deviceId, String script, String deviceDriver, Map<String, String> userInputValues,
+		boolean runSnapshot, boolean runDiagnostics, boolean checkCompliance) {
+		this(deviceId, script, deviceDriver, userInputValues, ScriptSecretInputs.EMPTY, runSnapshot, runDiagnostics, checkCompliance);
+	}
 
 	/**
 	 * Builds a new script task.
@@ -47,13 +71,19 @@ public record RunDeviceScriptTask(Long deviceId, String script, String deviceDri
 	 * @return the new task
 	 */
 	public static Task of(Device device, RunDeviceScriptTask spec, String comments, String author) {
-		return Task.of(new RunDeviceScriptTask(device.id(), spec.script, spec.deviceDriver, spec.userInputValues,
+		return Task.of(new RunDeviceScriptTask(device.id(), spec.script, spec.deviceDriver, spec.userInputValues, spec.secretInputs,
 			spec.runSnapshot, spec.runDiagnostics, spec.checkCompliance), comments, DeviceBasedTask.targetOf(device), author);
 	}
 
 	@Override
 	public String description() {
 		return "Device script execution";
+	}
+
+	@Override
+	public TaskSpec forNextOccurrence() {
+		return new RunDeviceScriptTask(this.deviceId, this.script, this.deviceDriver, this.userInputValues, this.secretInputs.withoutLocalValues(),
+			this.runSnapshot, this.runDiagnostics, this.checkCompliance);
 	}
 
 	@Override

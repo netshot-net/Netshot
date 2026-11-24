@@ -60,7 +60,6 @@ import net.netshot.netshot.inventory.group.GroupRepository;
 import net.netshot.netshot.inventory.group.StaticDeviceGroup;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
@@ -166,7 +165,8 @@ class ReportServiceTest {
 
 	private void snapshot(DSLContext dsl, long deviceId, Task.Status status, long date) {
 		Instant when = Instant.ofEpochMilli(date);
-		new TaskRepository().add(dsl, TakeSnapshotTask.of(TestWiring.get().core().repositories().device().find(dsl, deviceId), "snapshot", "tester", true, false, false)
+		TestWiring.get().core().repositories().task().add(dsl,
+			TakeSnapshotTask.of(TestWiring.get().core().repositories().device().find(dsl, deviceId), "snapshot", "tester", true, false, false)
 			.toBuilder()
 			.status(status)
 			.creationDate(when)

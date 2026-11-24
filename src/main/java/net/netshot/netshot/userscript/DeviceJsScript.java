@@ -20,6 +20,7 @@ package net.netshot.netshot.userscript;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.event.Level;
 
@@ -141,17 +142,21 @@ public record DeviceJsScript(long id, int version, Instant changeDate, String na
 	}
 
 	/**
-	 * Validate passed user inputs against input definitions.
+	 * Checks the values of the user inputs against their definitions in the script.
 	 *
 	 * @param driverRegistry the loaded device drivers
-	 * @param userInputs the data to validate
-	 * @throws IllegalArgumentException if validation fails
+	 * @param userInputs the values of the inputs, by name
+	 * @param deferredInputs the names of the inputs whose values are not known yet (read from Vault when the script
+	 *        runs), taken as given
+	 * @throws IllegalArgumentException if a value is invalid
 	 */
-	public void validateUserInputs(DriverRegistry driverRegistry, Map<String, String> userInputs) throws IllegalArgumentException {
+	public void validateUserInputs(DriverRegistry driverRegistry, Map<String, String> userInputs, Set<String> deferredInputs) throws IllegalArgumentException {
 		final UserDeviceScript jsScript = new UserDeviceScript(driverRegistry, Connectors.OFFLINE, this.deviceDriver, this.script, makeVoidLogger());
 		jsScript.setUserInputValues(userInputs);
+		jsScript.setDeferredUserInputs(deferredInputs);
 		jsScript.validateUserInputs();
 	}
+
 
 	@Override
 	public String toString() {
