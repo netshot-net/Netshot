@@ -112,9 +112,12 @@ Instead of storing device credential secrets locally, Netshot can resolve them a
 - **Namespace** *(optional)* — a Vault Enterprise namespace.
 - **KV mount path** — where the KV v2 secrets engine is mounted (defaults to `secret`).
 - **Certificate trust** — Trust any / System truststore / Custom CA, same model as [device HTTPS access](devices.md#connection-security).
+- **Non-admin use** — whether the users who are not administrators can use the instance, to declare secrets on the devices: the credentials specific to a device (set in the device dialog). Otherwise, only the global credential sets, which only an administrator defines, can use it. Off by default. An instance without it isn't offered in the device dialog (even to an administrator), is refused in the specific credentials of a device, and isn't visible to the users who are not administrators (in the web UI and the REST API v1); a specific credential which still refers to it (the setting was turned off afterwards) fails to resolve, so the connection to the device fails.
 - **Authentication method** — one of:
     - **AppRole** — a static `role_id`/`secret_id` pair, optionally against a non-default AppRole mount path.
     - **JWT** — Netshot obtains a JWT from an external OAuth2 IdP (client-credentials grant, with client ID/secret and optional scope), then exchanges it with Vault's JWT auth method against a configured Vault role and mount path.
+
+Anyone who can edit a device can make Netshot read any secret which the Vault policy of an instance allowing the non-admin use grants (a specific credential set refers to any path of the instance, and its value is sent to the device): give such an instance a Vault role whose policy only grants the secrets meant for the device-specific credentials, and keep the broader one (used by the global credential sets) without the non-admin use. Two Netshot instances can point to the same Vault server with different roles.
 
 Use **Test connection** after configuring an instance to confirm it can authenticate and reach the KV mount. Instances configured over plain HTTP (rather than HTTPS) are flagged with a warning.
 

@@ -146,7 +146,7 @@ public class CredentialSetService {
 		try {
 			created = this.transactions.write(dsl -> {
 				Domain domain = this.findDomain(dsl, definition.mgmtDomainId());
-				return this.repository.add(dsl, this.assembler.assemble(dsl, null, definition, domain));
+				return this.repository.add(dsl, this.assembler.assemble(dsl, null, definition, domain, false));
 			});
 		}
 		catch (DataAccessException e) {
@@ -189,7 +189,7 @@ public class CredentialSetService {
 				}
 				Versions.check("credential set", version, expectedVersion);
 				Domain domain = this.findDomain(dsl, definition.mgmtDomainId());
-				return this.repository.save(dsl, this.assembler.assemble(dsl, existing, definition, domain));
+				return this.repository.save(dsl, this.assembler.assemble(dsl, existing, definition, domain, false));
 			});
 		}
 		catch (DataAccessException e) {

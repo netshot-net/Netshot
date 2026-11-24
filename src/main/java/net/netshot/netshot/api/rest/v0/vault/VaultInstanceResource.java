@@ -50,6 +50,7 @@ import net.netshot.netshot.api.rest.v0.V0Errors;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.vault.VaultConnectionTestResult;
+import net.netshot.netshot.vault.VaultInstanceChange;
 import net.netshot.netshot.vault.VaultInstanceDefinition;
 import net.netshot.netshot.vault.VaultInstanceService;
 
@@ -151,7 +152,8 @@ public class VaultInstanceResource {
 	public VaultInstanceDto addVaultInstance(VaultInstanceRequest vaultInstance)
 		throws WebApplicationException {
 		log.debug("REST request, add Vault instance.");
-		VaultInstanceDto created = VaultInstanceMapper.toDto(this.vaultInstanceService.create(VaultInstanceMapper.toDefinition(vaultInstance)));
+		VaultInstanceDto created = VaultInstanceMapper.toDto(this.vaultInstanceService.create(
+			new VaultInstanceChange(VaultInstanceMapper.toDefinition(vaultInstance), null)));
 		ResponseCodeFilter.suggest(this.request, Response.Status.CREATED);
 		return created;
 	}
@@ -178,7 +180,8 @@ public class VaultInstanceResource {
 			VaultInstanceRequest rsVaultInstance) throws WebApplicationException {
 		log.debug("REST request, edit Vault instance {}", id);
 		VaultInstanceDefinition definition = VaultInstanceMapper.toDefinition(rsVaultInstance);
-		return VaultInstanceMapper.toDto(V0Errors.translate(() -> this.vaultInstanceService.update(id, _ -> definition, null), NOT_FOUND));
+		return VaultInstanceMapper.toDto(V0Errors.translate(() -> this.vaultInstanceService.update(id,
+			_ -> new VaultInstanceChange(definition, null), null), NOT_FOUND));
 	}
 
 	/**

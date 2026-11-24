@@ -268,6 +268,7 @@ Filters: `id`, `name`, `type`, `mgmtDomain` (`mgmtDomain__empty=true` for none),
 
 - `authMethod` `APPROLE` needs `appRoleId` and `appRoleSecretId`; `JWT` needs `jwtIdpTokenEndpoint`, `jwtClientId`, `jwtVaultRole` and `jwtClientSecret`. The secrets `appRoleSecretId` and `jwtClientSecret` are write-only (`hasAppRoleSecretId`, `hasJwtClientSecret`).
 - Defaults: `httpsCaTrustMode` `SYSTEM_TRUSTSTORE` (`CUSTOM_CA` needs a certificate), `kvMountPath` `secret`, `appRoleMountPath` `approle`, `jwtMountPath` `jwt`.
+- `nonAdminUse` (`false` if absent, filterable) tells whether the users who are not administrators can use the instance, to declare secrets on the devices: only such an instance is accepted in the credential set specific to a device access (`accesses[].specificCredentialSet` of the devices), which refuses the other instances (400, field `...Vault`). A user who is not an administrator only lists and gets these instances (404 for the others).
 - `POST /api/v1/vault-instances/{id}/test` tests a saved instance, `POST /api/v1/vault-instances/test` a complete definition (secrets included) which isn't saved. Both answer 200 with `{"success": true|false, "message": ...}`: a failed connection isn't an error status.
 
 Filters: `id`, `name`, `type`, `baseUrl`, `namespace`, `authMethod`, `changeDate`; `q` searches the name and base URL.

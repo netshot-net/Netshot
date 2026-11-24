@@ -50,6 +50,8 @@ import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
  * @param hasJwtClientSecret whether a client secret is set (the secret is never returned)
  * @param jwtVaultRole the Vault role to log in with
  * @param jwtScope the scope to request
+ * @param nonAdminUse whether the users who are not administrators can use the instance to declare secrets on the devices
+ *        (credentials specific to a device); they only see these instances
  */
 @Schema(name = "VaultInstance", description = "Vault instance, an external secret store (secrets are never returned)")
 public record VaultInstanceDto(
@@ -74,5 +76,6 @@ public record VaultInstanceDto(
 	String jwtClientId,
 	@Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean hasJwtClientSecret,
 	String jwtVaultRole,
-	String jwtScope) {
+	String jwtScope,
+	@Brief boolean nonAdminUse) {
 }

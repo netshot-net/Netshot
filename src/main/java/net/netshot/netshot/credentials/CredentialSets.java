@@ -47,7 +47,7 @@ public final class CredentialSets {
 	 * @param expectedClass the class of credential set the access takes
 	 * @return the stored credential set
 	 * @throws NetshotException if the definition is invalid or incomplete, a referenced Vault instance doesn't
-	 *         exist, or the credential set is not of the class the access takes
+	 *         exist or doesn't allow the non-admin use, or the credential set is not of the class the access takes
 	 */
 	public static DeviceCredentialSet applySpecificDefinition(DSLContext dsl, CredentialSetRepository repository, CredentialSetAssembler assembler,
 			String accessName,
@@ -57,7 +57,7 @@ public final class CredentialSets {
 		CredentialSetDefinition named = new CredentialSetDefinition(definition.kind(), name, null, definition.username(),
 			definition.password(), definition.superPassword(), definition.privateKey(), definition.community(), definition.authType(),
 			definition.authKey(), definition.privType(), definition.privKey());
-		DeviceCredentialSet assembled = assembler.assemble(dsl, base, named, null);
+		DeviceCredentialSet assembled = assembler.assemble(dsl, base, named, null, true);
 		if (!expectedClass.isInstance(assembled)) {
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_CREDENTIALS_TYPE,
 				"The specific credential set is not compatible with access '" + accessName + "'.");

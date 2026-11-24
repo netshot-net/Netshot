@@ -161,6 +161,11 @@ public class VaultInstance extends TableImpl<VaultInstanceRecord> {
 	 */
 	public final TableField<VaultInstanceRecord, String> JWT_SCOPE = createField(DSL.name("jwt_scope"), SQLDataType.VARCHAR(255), this, "");
 
+	/**
+	 * The column <code>vault_instance.non_admin_use</code>.
+	 */
+	public final TableField<VaultInstanceRecord, Boolean> NON_ADMIN_USE = createField(DSL.name("non_admin_use"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("false"), SQLDataType.BOOLEAN)), this, "");
+
 	private VaultInstance(Name alias, Table<VaultInstanceRecord> aliased) {
 		this(alias, aliased, (Field<?>[]) null, null);
 	}

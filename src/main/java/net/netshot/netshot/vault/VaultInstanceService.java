@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.vault;
 
+import java.util.List;
 import java.util.function.Function;
 
 import org.jooq.exception.DataAccessException;
@@ -30,8 +31,10 @@ import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
+import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.secret.LocalSecret;
 import net.netshot.netshot.platform.secret.Secret;
@@ -104,6 +107,36 @@ public class VaultInstanceService {
 	}
 
 	/**
+	 * Lists the Vault instances matching a query, which a user can see: an administrator sees all of them, the other
+	 * users only those allowing the non-admin use (the others are only used by the global credential sets,
+	 * which only an administrator defines).
+	 *
+	 * @param query the query
+	 * @param admin whether the user is an administrator
+	 * @return the Vault instances of the window, with the total number of matching ones if the query asks for it
+	 * @throws NetshotException if a filter is invalid, or the Vault instances can't be read
+	 */
+	public ListResult<VaultInstance> listVisible(ListQuery query, boolean admin) {
+		return this.list(admin ? query : query.and(new Criterion("nonAdminUse", Lookup.EXACT, List.of(Boolean.TRUE))));
+	}
+
+	/**
+	 * Gets a Vault instance, which a user can see (see {@link #listVisible}).
+	 *
+	 * @param id the Vault instance ID
+	 * @param admin whether the user is an administrator
+	 * @return the Vault instance
+	 * @throws NetshotException if there is no such Vault instance (or the user can't see it), or it can't be read
+	 */
+	public VaultInstance getVisible(long id, boolean admin) {
+		VaultInstance vaultInstance = this.get(id);
+		if (!admin && !vaultInstance.nonAdminUse()) {
+			throw new NetshotException(ErrorCode.NETSHOT_VAULT_INSTANCE_NOT_FOUND, "The Vault instance doesn't exist.");
+		}
+		return vaultInstance;
+	}
+
+	/**
 	 * Gets a Vault instance.
 	 *
 	 * @param id the Vault instance ID
@@ -135,6 +168,20 @@ public class VaultInstanceService {
 	 * @throws NetshotException if the definition is invalid
 	 */
 	private static HashicorpVaultKv2Instance assemble(HashicorpVaultKv2Instance existing, VaultInstanceDefinition definition) {
+		return assemble(existing, new VaultInstanceChange(definition, null));
+	}
+
+	/**
+	 * Builds a Vault instance from a definition and its settings, over the existing one (whose secrets and settings
+	 * are kept unless the change sets them), and checks that it is complete.
+	 *
+	 * @param existing the existing Vault instance, or null for a new one
+	 * @param vaultChange the definition, with the settings
+	 * @return the Vault instance (to store)
+	 * @throws NetshotException if the definition is invalid
+	 */
+	private static HashicorpVaultKv2Instance assemble(HashicorpVaultKv2Instance existing, VaultInstanceChange vaultChange) {
+		VaultInstanceDefinition definition = vaultChange.definition();
 		String name = definition.name() == null ? "" : definition.name().trim();
 		if (name.isEmpty()) {
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, "Invalid name for the Vault instance");
@@ -157,6 +204,7 @@ public class VaultInstanceService {
 			.jwtClientSecret(Secret.localValue(definition.jwtClientSecret().applyTo(base.jwtClientSecret())))
 			.jwtVaultRole(definition.jwtVaultRole())
 			.jwtScope(definition.jwtScope())
+			.nonAdminUse(vaultChange.nonAdminUse() == null ? base.nonAdminUse() : vaultChange.nonAdminUse())
 			.build();
 		if (instance.baseUrl() == null || !instance.baseUrl().matches("(?i)^https?://[^/\\s]+.*$")) {
 			throw NetshotException.invalidParameter("baseUrl", "The base URL must be an http or https URL.");
@@ -206,12 +254,12 @@ public class VaultInstanceService {
 	/**
 	 * Adds a Vault instance.
 	 *
-	 * @param definition the definition
+	 * @param vaultChange the definition, with the settings (the non-admin use is off unless set)
 	 * @return the new Vault instance
 	 * @throws NetshotException if the definition is invalid, the name is already used, or the instance can't be stored
 	 */
-	public VaultInstance create(VaultInstanceDefinition definition) {
-		HashicorpVaultKv2Instance vaultInstance = assemble(null, definition);
+	public VaultInstance create(VaultInstanceChange vaultChange) {
+		HashicorpVaultKv2Instance vaultInstance = assemble(null, vaultChange);
 		VaultInstance created;
 		try {
 			created = this.transactions.write(dsl -> this.repository.add(dsl, vaultInstance));
@@ -225,18 +273,18 @@ public class VaultInstanceService {
 	}
 
 	/**
-	 * Replaces the definition of a Vault instance, if it is still at a given version: the new definition is
+	 * Replaces the definition (and settings) of a Vault instance, if it is still at a given version: the new definition is
 	 * computed from the instance as it is, which can't change meanwhile (to apply a patch). The secrets the
-	 * definition leaves unchanged are kept.
+	 * definition leaves unchanged, and the settings the change doesn't set, are kept.
 	 *
 	 * @param id the Vault instance ID
-	 * @param change gives the new definition from the current instance
+	 * @param change gives the new definition and settings from the current instance
 	 * @param expectedVersion the version the instance must be at, or null for any
 	 * @return the edited Vault instance
 	 * @throws NetshotException if the instance doesn't exist or isn't at the expected version, the definition is
 	 *         invalid, the name is already used, or the instance can't be stored
 	 */
-	public VaultInstance update(long id, Function<VaultInstance, VaultInstanceDefinition> change, Long expectedVersion) {
+	public VaultInstance update(long id, Function<VaultInstance, VaultInstanceChange> change, Long expectedVersion) {
 		VaultInstance vaultInstance;
 		try {
 			vaultInstance = this.transactions.write(dsl -> {

@@ -951,6 +951,52 @@ class DatabaseMigrationTest {
 	}
 
 	@Nested
+	@DisplayName("0.26.0_17 - non-admin use of the Vault instances")
+	class VaultNonAdminUseMigrationTest {
+
+		@Test
+		@DisplayName("Only the Vault instances which the specific credentials of a device access use allow the non-admin use")
+		void setsNonAdminUse() throws Exception {
+			TestConfig.init(DatabaseMigrationTest.this.getFreshDatabaseConfig("vaultnonadminusemigrationtest"));
+			updateToChangeSet("0.26.0_16", "netshot");
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				statement.execute("insert into vault_instance (id, dtype, name, version, base_url, https_ca_trust_mode, auth_method) values "
+					+ "(1, 'HashicorpVaultKv2Instance', 'specific-password', 0, 'http://v', 'TRUST_ANY', 'APPROLE'), "
+					+ "(2, 'HashicorpVaultKv2Instance', 'specific-snmpv3-priv', 0, 'http://v', 'TRUST_ANY', 'APPROLE'), "
+					+ "(3, 'HashicorpVaultKv2Instance', 'global', 0, 'http://v', 'TRUST_ANY', 'APPROLE'), "
+					+ "(4, 'HashicorpVaultKv2Instance', 'unused-specific', 0, 'http://v', 'TRUST_ANY', 'APPROLE'), "
+					+ "(5, 'HashicorpVaultKv2Instance', 'unused', 0, 'http://v', 'TRUST_ANY', 'APPROLE')");
+				statement.execute("insert into device_credential_set (id, dtype, name, version, device_specific, username, "
+					+ "password_vault_instance_id, password_vault_path, priv_key_vault_instance_id, priv_key_vault_path) values "
+					+ "(11, 'DeviceSshAccount', 'specific-ssh', 0, true, 'u', 1, 'a/b', null, null), "
+					+ "(12, 'DeviceSnmpv3Community', 'specific-snmp', 0, true, 'u', null, null, 2, 'a/c'), "
+					+ "(13, 'DeviceSshAccount', 'global-ssh', 0, false, 'u', 3, 'a/d', null, null), "
+					+ "(14, 'DeviceSshAccount', 'orphan-ssh', 0, true, 'u', 4, 'a/e', null, null)");
+				statement.execute("insert into device (id, version, name, status) values (1401, 0, 'r1', 'INPRODUCTION')");
+				statement.execute("insert into device_access (device, access_name, specific_credential_set, global_credential_set, "
+					+ "ssh_host_key_verification, https_ca_trust_mode) values (1401, 'ssh', 11, null, 'TRUST_ANY', 'TRUST_ANY'), "
+					+ "(1401, 'snmp', 12, null, 'TRUST_ANY', 'TRUST_ANY'), (1401, 'telnet', null, 13, 'TRUST_ANY', 'TRUST_ANY')");
+			}
+
+			Database.migrate(TestConfig.store().current());
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				Assertions.assertEquals(
+					List.of(List.of("specific-password", "t"), List.of("specific-snmpv3-priv", "t"), List.of("global", "f"),
+						List.of("unused-specific", "f"), List.of("unused", "f")),
+					rows(statement, "select name, non_admin_use from vault_instance order by id", 2));
+				statement.execute("insert into vault_instance (id, dtype, name, version, base_url, https_ca_trust_mode, auth_method) values "
+					+ "(6, 'HashicorpVaultKv2Instance', 'new', 0, 'http://v', 'TRUST_ANY', 'APPROLE')");
+				Assertions.assertEquals(List.of(List.of("f")), rows(statement, "select non_admin_use from vault_instance where id = 6", 1),
+					"Off by default");
+			}
+		}
+	}
+
+	@Nested
 	@DisplayName("0.21.0_1 - DeviceCredentialsReencryptChange (credentials re-encrypted from MD5/DES to SHA-2/AES)")
 	class DeviceCredentialsReencryptTest {
 

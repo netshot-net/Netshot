@@ -46,12 +46,13 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  * @param jwtClientSecret the client secret at the identity provider
  * @param jwtVaultRole the Vault role to log in with
  * @param jwtScope the scope to request
+ * @param nonAdminUse whether the users who are not administrators can use the instance (device-specific credentials)
  */
 @Builder(builderMethodName = "defaults", toBuilder = true)
 public record HashicorpVaultKv2Instance(long id, int version, Instant changeDate, String name, String baseUrl, String namespace,
 	HttpsCaTrustMode httpsCaTrustMode, String httpsCustomCaCertificate, String kvMountPath, AuthMethod authMethod,
 	String appRoleMountPath, String appRoleId, LocalSecret appRoleSecretId, String jwtMountPath, String jwtIdpTokenEndpoint,
-	String jwtClientId, LocalSecret jwtClientSecret, String jwtVaultRole, String jwtScope) implements VaultInstance {
+	String jwtClientId, LocalSecret jwtClientSecret, String jwtVaultRole, String jwtScope, boolean nonAdminUse) implements VaultInstance {
 
 	/** The authentication methods of Netshot to Vault. */
 	public enum AuthMethod {

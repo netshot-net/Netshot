@@ -39,6 +39,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.aaa.user.User;
@@ -53,7 +54,7 @@ import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.vault.VaultInstance;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
+import net.netshot.netshot.vault.VaultInstanceChange;
 import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
@@ -78,6 +79,9 @@ public class VaultInstanceResource {
 
 	@Context
 	private HttpHeaders headers;
+
+	@Context
+	private SecurityContext securityContext;
 
 	/**
 	 * Instantiates the resource.
@@ -105,13 +109,15 @@ public class VaultInstanceResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the Vault instances", description = "Lists the Vault instances, in their brief view by default. "
-		+ "The secrets are never returned.")
+		+ "The secrets are never returned. A user who is not an administrator only sees the instances "
+		+ "allowing the non-admin use (nonAdminUse).")
 	@ListFilters(ListSchema.VAULT_INSTANCES)
 	public ListResponse<VaultInstanceDto> listVaultInstances() {
 		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.VAULT_INSTANCES.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.BRIEF),
 			VaultInstanceDto.class);
-		return ListResponse.of(this.uriInfo, query, this.vaultInstanceService.list(query), this.vaultInstanceMapper::toDto);
+		return ListResponse.of(this.uriInfo, query, this.vaultInstanceService.listVisible(query, this.isAdmin()),
+			this.vaultInstanceMapper::toDto);
 	}
 
 	/**
@@ -125,11 +131,15 @@ public class VaultInstanceResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Get a Vault instance", description = "Gets a Vault instance. The secrets are never returned, "
-		+ "only whether they are set.")
+		+ "only whether they are set. A user who is not an administrator only gets the instances allowing the non-admin use.")
 	public VaultInstanceDto getVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.FULL);
-		return this.respond(this.vaultInstanceService.get(id), selection);
+		return this.respond(this.vaultInstanceService.getVisible(id, this.isAdmin()), selection);
+	}
+
+	private boolean isAdmin() {
+		return this.securityContext.isUserInRole(User.ROLE_ADMIN);
 	}
 
 	/**
@@ -146,7 +156,7 @@ public class VaultInstanceResource {
 		+ "the authentication method must be given.")
 	public VaultInstanceDto createVaultInstance(VaultInstanceRequest vaultInstanceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		VaultInstance vaultInstance = this.vaultInstanceService.create(this.vaultInstanceMapper.toDefinition(vaultInstanceRequest));
+		VaultInstance vaultInstance = this.vaultInstanceService.create(this.vaultInstanceMapper.toChange(vaultInstanceRequest));
 		V1Response.created(this.request, this.links.of(VaultInstanceMapper.PATH, vaultInstance.id()));
 		return this.respond(vaultInstance, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.FULL));
 	}
@@ -169,8 +179,8 @@ public class VaultInstanceResource {
 	public VaultInstanceDto replaceVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id,
 		VaultInstanceRequest vaultInstanceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		VaultInstanceDefinition definition = this.vaultInstanceMapper.toDefinition(vaultInstanceRequest);
-		VaultInstance vaultInstance = this.vaultInstanceService.update(id, _ -> definition, V1Response.ifMatch(this.headers));
+		VaultInstanceChange vaultChange = this.vaultInstanceMapper.toChange(vaultInstanceRequest);
+		VaultInstance vaultInstance = this.vaultInstanceService.update(id, _ -> vaultChange, V1Response.ifMatch(this.headers));
 		return this.respond(vaultInstance, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.FULL));
 	}
 
@@ -193,7 +203,7 @@ public class VaultInstanceResource {
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		VaultInstance vaultInstance = this.vaultInstanceService.update(id, MergePatch.of(patch, this.headers.getMediaType(),
-			VaultInstanceRequest.class, this.vaultInstanceMapper::toRequest, this.vaultInstanceMapper::toDefinition), V1Response.ifMatch(this.headers));
+			VaultInstanceRequest.class, this.vaultInstanceMapper::toRequest, this.vaultInstanceMapper::toChange), V1Response.ifMatch(this.headers));
 		return this.respond(vaultInstance, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.FULL));
 	}
 

@@ -49,6 +49,8 @@ import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
  * @param jwtClientSecret the client secret (write-only; required with JWT; absent: unchanged)
  * @param jwtVaultRole the Vault role to log in with (required with JWT)
  * @param jwtScope the scope to request
+ * @param nonAdminUse whether the users who are not administrators can use the instance to declare secrets on the devices
+ *        (credentials specific to a device) (false if absent)
  */
 @Schema(name = "VaultInstanceRequest", description = "Definition of a Vault instance")
 @ReadOnlyFrom(VaultInstanceDto.class)
@@ -69,5 +71,6 @@ public record VaultInstanceRequest(
 	String jwtClientId,
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret jwtClientSecret,
 	String jwtVaultRole,
-	String jwtScope) {
+	String jwtScope,
+	Boolean nonAdminUse) {
 }
