@@ -65,7 +65,7 @@ public final class Wiring {
 		this.task = TaskModule.create(this.core, this.access, this.compliance);
 		this.inventory = InventoryModule.create(this.core, this.task);
 		this.credentials = CredentialsModule.create(this.core, this.task);
-		this.aaa = AaaModule.create(this.core);
+		this.aaa = AaaModule.create(this.core, this.task);
 		// The lifecycle of the services (filled once they are all built), and the report of their state
 		this.services = new ServiceManager(List.of());
 		this.system = SystemModule.create(this.aaa, this.services);

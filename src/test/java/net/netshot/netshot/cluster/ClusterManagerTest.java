@@ -50,6 +50,7 @@ import net.netshot.netshot.cluster.ClusterMember.MastershipStatus;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.database.DatabaseService;
 import net.netshot.netshot.task.engine.TaskManager.Mode;
+import net.netshot.netshot.testing.ClusterPeer;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.DatabaseTest.Boot;
 import net.netshot.netshot.testing.TestDatabase;
@@ -153,7 +154,7 @@ class ClusterManagerTest {
 	 * @param peer the peer
 	 */
 	private static void awaitMember(ClusterManager manager, ClusterPeer peer) throws InterruptedException {
-		await(() -> members(manager).containsKey(peer.instanceId), "the node sees the peer");
+		await(() -> members(manager).containsKey(peer.instanceId()), "the node sees the peer");
 	}
 
 	/**
@@ -359,6 +360,16 @@ class ClusterManagerTest {
 		}
 
 		@Test
+		@DisplayName("The sessions of the users are ended, by any member")
+		void userSessionsRevoked() throws Exception {
+			this.join(false);
+			ObjectNode message = this.peer.message("UserSessionsRevoked");
+			message.putArray("usernames").add("alice").add("bob");
+			this.peer.send(message);
+			await(() -> this.node.revokedSessions.equals(Set.of("alice", "bob")), "the node ends the user sessions");
+		}
+
+		@Test
 		@DisplayName("The master assigns the new tasks")
 		void assignTasksOnMaster() throws Exception {
 			this.join(true);
@@ -417,7 +428,7 @@ class ClusterManagerTest {
 		}
 
 		@Test
-		@DisplayName("The driver reload, task load and Vault requests are sent to all members")
+		@DisplayName("The driver reload, task load, Vault and user session requests are sent to all members")
 		void broadcastRequests() throws Exception {
 			ClusterPeer peer = peer(ID_1, 100);
 			peer.announce("MEMBER");
@@ -427,10 +438,16 @@ class ClusterManagerTest {
 			manager.requestTasksLoad();
 			manager.requestVaultInstanceReload(3);
 			manager.requestVaultInstanceReload(4);
+			manager.requestUserSessionsRevocation("alice");
+			manager.requestUserSessionsRevocation("bob");
 			peer.await("ReloadDrivers", _ -> true);
 			peer.await("LoadTasks", _ -> true);
 			JsonNode vault = peer.await("VaultInstanceChanged", _ -> true);
 			Assertions.assertEquals(Set.of(3L, 4L), ids(vault.path("vaultInstanceIds")));
+			JsonNode sessions = peer.await("UserSessionsRevoked", _ -> true);
+			Set<String> usernames = new HashSet<>();
+			sessions.path("usernames").forEach(name -> usernames.add(name.asText()));
+			Assertions.assertEquals(Set.of("alice", "bob"), usernames);
 		}
 
 		@Test

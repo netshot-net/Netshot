@@ -20,6 +20,7 @@ package net.netshot.netshot.cluster;
 
 import java.util.Collection;
 
+import net.netshot.netshot.aaa.user.UserSessions;
 import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.task.AutoSnapshotScheduler;
 import net.netshot.netshot.task.engine.TaskManager;
@@ -27,8 +28,8 @@ import net.netshot.netshot.task.engine.TaskManager.Mode;
 import net.netshot.netshot.vault.VaultManager;
 
 /**
- * What the cluster manager drives on the local node: its task engine, drivers, automatic snapshots
- * and Vault caches (replaced by a fake in the tests of the cluster manager).
+ * What the cluster manager drives on the local node: its task engine, drivers, automatic snapshots,
+ * Vault caches and user sessions (replaced by a fake in the tests of the cluster manager).
  */
 interface LocalNode {
 
@@ -90,15 +91,22 @@ interface LocalNode {
 	void invalidateVault(long vaultInstanceId);
 
 	/**
+	 * Ends the web sessions of a user on the local node.
+	 * @param username the name of the user
+	 */
+	void invalidateUserSessions(String username);
+
+	/**
 	 * Builds the local node from the server components.
 	 * @param driverRegistry the loaded device drivers
 	 * @param autoSnapshotScheduler the scheduler of the automatic snapshots
 	 * @param taskManager the task manager
 	 * @param vaultManager the Vault client
+	 * @param userSessions the web sessions of the users
 	 * @return the local node
 	 */
 	static LocalNode of(DriverRegistry driverRegistry, AutoSnapshotScheduler autoSnapshotScheduler,
-		TaskManager taskManager, VaultManager vaultManager) {
+		TaskManager taskManager, VaultManager vaultManager, UserSessions userSessions) {
 		return new LocalNode() {
 			@Override
 			public void setTaskMode(Mode mode) {
@@ -158,6 +166,11 @@ interface LocalNode {
 			@Override
 			public void invalidateVault(long vaultInstanceId) {
 				vaultManager.invalidate(vaultInstanceId);
+			}
+
+			@Override
+			public void invalidateUserSessions(String username) {
+				userSessions.invalidate(username);
 			}
 		};
 	}

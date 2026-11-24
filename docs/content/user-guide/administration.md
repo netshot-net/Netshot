@@ -36,6 +36,12 @@ netshot.aaa.tacacs1.secret = MyKey#1
 
 See the [configuration reference](../configuration-reference.md#user-authentication) for every available authentication setting.
 
+### Changing or deleting a user
+
+Saving or deleting a user in the Admin page logs that user out: their open sessions end on all the cluster members, and they must log in again, with their new permission level or password. Creating a user also logs out a remote (RADIUS, TACACS+ or OIDC) user of that name, so that the permission level set in Netshot applies (e.g. set it to 0 to block that user). A user who changes their own password stays logged in, but their other sessions end.
+
+The permission level of a remote user who isn't defined in Netshot comes from the RADIUS/TACACS+ server or the IdP at login: a change on that side applies at the next login only. API tokens are not affected.
+
 ### Permission levels
 
 Netshot has five permission levels, from least to most privileged:

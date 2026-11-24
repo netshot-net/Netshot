@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.boot;
 
+import net.netshot.netshot.aaa.user.UserSessions;
 import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.config.ConfigStore;
@@ -29,7 +30,8 @@ import net.netshot.netshot.vault.VaultManager;
 
 /**
  * The objects every feature uses: the configuration, the database access and the repositories, the secrets, the
- * domain events, the device drivers, the refresher of the dynamic groups and the Vault manager.
+ * domain events, the device drivers, the refresher of the dynamic groups, the Vault manager and the web sessions of the
+ * users.
  *
  * @param config the configuration store
  * @param database the database access (the connection pools, a service)
@@ -40,6 +42,7 @@ import net.netshot.netshot.vault.VaultManager;
  * @param driverRegistry the device drivers (a service)
  * @param dynamicGroups the refresher of the dynamic groups
  * @param vaultManager the Vault manager (the secret resolver of the device accesses)
+ * @param userSessions the web sessions of the users (held by the REST server, ended on user changes)
  */
 public record CoreModule(
 	ConfigStore config,
@@ -50,7 +53,8 @@ public record CoreModule(
 	DomainEvents domainEvents,
 	DriverRegistry driverRegistry,
 	DynamicGroups dynamicGroups,
-	VaultManager vaultManager) {
+	VaultManager vaultManager,
+	UserSessions userSessions) {
 
 	/**
 	 * Builds the module.
@@ -66,6 +70,6 @@ public record CoreModule(
 		Repositories repositories = Repositories.create(transactions, secretConverter, config);
 		return new CoreModule(config, database, transactions, secretConverter, repositories, new DomainEvents(), driverRegistry,
 			new DynamicGroups(transactions, driverRegistry, repositories.group()),
-			new VaultManager(transactions, repositories.vaultInstance(), config));
+			new VaultManager(transactions, repositories.vaultInstance(), config), new UserSessions());
 	}
 }

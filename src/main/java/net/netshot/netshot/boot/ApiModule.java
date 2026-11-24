@@ -65,7 +65,7 @@ public record ApiModule(
 			inventory.configService(), aaa.userService(), aaa.apiTokenService(), aaa.loginService(), aaa.oidc(), aaa.tacacs(),
 			tasks.clusterService(), system.serverInfoService(), system.serviceHealthService(), inventory.diagnosticService(),
 			inventory.scriptService(), inventory.reportService(), credentials.credentialSetService(), credentials.vaultInstanceService(),
-			hookService);
+			hookService, core.userSessions());
 		Optional<RestServer> restServer = core.config().current().get(RestServer.ENABLED)
 			? Optional.of(new RestServer(restDependencies, core.config()))
 			: Optional.empty();

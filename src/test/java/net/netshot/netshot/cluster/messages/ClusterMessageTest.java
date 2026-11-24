@@ -71,6 +71,25 @@ class ClusterMessageTest {
 		VaultInstanceChangedMessage vault = new VaultInstanceChangedMessage(MEMBER);
 		vault.addVaultInstanceIds(List.of(3L));
 		Assertions.assertEquals(Set.of(3L), ((VaultInstanceChangedMessage) roundTrip(vault)).getVaultInstanceIds());
+
+		UserSessionsRevokedMessage sessions = new UserSessionsRevokedMessage(MEMBER);
+		sessions.addUsernames(List.of("alice", "bob"));
+		Assertions.assertEquals(Set.of("alice", "bob"), ((UserSessionsRevokedMessage) roundTrip(sessions)).getUsernames());
+	}
+
+	@Test
+	@DisplayName("A message ending user sessions splits into two halves of the users")
+	void splitUserSessions() {
+		UserSessionsRevokedMessage message = new UserSessionsRevokedMessage(MEMBER);
+		message.addUsernames(List.of("alice", "bob", "carol"));
+		List<ClusterMessage> parts = message.split();
+		Assertions.assertEquals(2, parts.size());
+		Set<String> usernames = new HashSet<>();
+		for (ClusterMessage part : parts) {
+			Assertions.assertEquals(message.getInstanceId(), part.getInstanceId());
+			usernames.addAll(((UserSessionsRevokedMessage) part).getUsernames());
+		}
+		Assertions.assertEquals(message.getUsernames(), usernames);
 	}
 
 	@Test

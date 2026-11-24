@@ -51,6 +51,9 @@ final class RecordingNode implements LocalNode {
 	/** The invalidated Vault instances. */
 	final Set<Long> invalidatedVaults = ConcurrentHashMap.newKeySet();
 
+	/** The users whose sessions were ended. */
+	final Set<String> revokedSessions = ConcurrentHashMap.newKeySet();
+
 	@Override
 	public void setTaskMode(Mode newMode) {
 		this.mode = newMode;
@@ -108,5 +111,10 @@ final class RecordingNode implements LocalNode {
 	@Override
 	public void invalidateVault(long vaultInstanceId) {
 		this.invalidatedVaults.add(vaultInstanceId);
+	}
+
+	@Override
+	public void invalidateUserSessions(String username) {
+		this.revokedSessions.add(username);
 	}
 }

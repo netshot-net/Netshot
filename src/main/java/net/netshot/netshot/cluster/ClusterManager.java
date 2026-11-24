@@ -46,6 +46,7 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.ObjectWriter;
 
 import lombok.extern.slf4j.Slf4j;
+import net.netshot.netshot.aaa.user.UserSessions;
 import net.netshot.netshot.cluster.ClusterMember.MastershipStatus;
 import net.netshot.netshot.cluster.messages.AssignTasksMessage;
 import net.netshot.netshot.cluster.messages.AutoSnapshotMessage;
@@ -53,6 +54,7 @@ import net.netshot.netshot.cluster.messages.ClusterMessage;
 import net.netshot.netshot.cluster.messages.HelloClusterMessage;
 import net.netshot.netshot.cluster.messages.LoadTasksMessage;
 import net.netshot.netshot.cluster.messages.ReloadDriversMessage;
+import net.netshot.netshot.cluster.messages.UserSessionsRevokedMessage;
 import net.netshot.netshot.cluster.messages.VaultInstanceChangedMessage;
 import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.platform.concurrent.NamedThreadFactory;
@@ -86,7 +88,7 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 	private static final String NOTIFICATION_CHANNEL = "clustering";
 
 	/** Netshot clustering version. */
-	protected static final int CLUSTERING_VERSION = 1;
+	public static final int CLUSTERING_VERSION = 1;
 
 	/** Maximum size of a message (PostgreSQL notification payloads must be shorter than 8000 bytes). */
 	private static final int MAX_MESSAGE_BYTES = 7999;
@@ -167,7 +169,7 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 		}
 	}
 
-	/** What the cluster manager drives on the local node (tasks, drivers, automatic snapshots, Vault caches). */
+	/** What the cluster manager drives on the local node (tasks, drivers, automatic snapshots, Vault caches, user sessions). */
 	private final LocalNode node;
 
 	/** The timers. */
@@ -193,6 +195,9 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 
 	/** IDs of Vault instances whose cache should be invalidated cluster-wide. */
 	private Set<Long> vaultInstanceReloadIds = new HashSet<>();
+
+	/** Names of the users whose web sessions should be ended cluster-wide. */
+	private Set<String> revokedSessionUsernames = new HashSet<>();
 
 	@Override
 	public String localInstanceId() {
@@ -259,6 +264,13 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 		}
 	}
 
+	@Override
+	public void requestUserSessionsRevocation(String username) {
+		synchronized (this.revokedSessionUsernames) {
+			this.revokedSessionUsernames.add(username);
+		}
+	}
+
 	/** JSON reader. */
 	private ObjectReader jsonReader;
 
@@ -321,12 +333,13 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 	 * @param autoSnapshotScheduler the scheduler of the automatic snapshots
 	 * @param taskManager the task manager
 	 * @param vaultManager the Vault client (its caches are invalidated on request of the other members)
+	 * @param userSessions the web sessions of the users (ended on request of the other members)
 	 * @param database the database (the connection of the cluster notifications)
 	 * @param config the configuration store
 	 */
 	public ClusterManager(DriverRegistry driverRegistry, AutoSnapshotScheduler autoSnapshotScheduler, TaskManager taskManager, VaultManager vaultManager,
-		DatabaseService database, ConfigStore config) {
-		this(LocalNode.of(driverRegistry, autoSnapshotScheduler, taskManager, vaultManager), database, config, Timers.DEFAULT);
+		UserSessions userSessions, DatabaseService database, ConfigStore config) {
+		this(LocalNode.of(driverRegistry, autoSnapshotScheduler, taskManager, vaultManager, userSessions), database, config, Timers.DEFAULT);
 	}
 
 	/**
@@ -682,6 +695,17 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 					if (vaultReloadMessage != null) {
 						this.sendMessage(dbConnection, vaultReloadMessage);
 					}
+					UserSessionsRevokedMessage sessionsRevokedMessage = null;
+					synchronized (this.revokedSessionUsernames) {
+						if (this.revokedSessionUsernames.size() > 0) {
+							sessionsRevokedMessage = new UserSessionsRevokedMessage(this.localMember);
+							sessionsRevokedMessage.addUsernames(this.revokedSessionUsernames);
+						}
+						this.revokedSessionUsernames.clear();
+					}
+					if (sessionsRevokedMessage != null) {
+						this.sendMessage(dbConnection, sessionsRevokedMessage);
+					}
 					if (!MastershipStatus.MASTER.equals(this.localMember.getStatus())) {
 						if (this.assignTasksRequested) {
 							AssignTasksMessage taskMessage = new AssignTasksMessage(this.localMember);
@@ -791,6 +815,14 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 								this.submit("VAULT_INVALIDATE", () -> {
 									for (long vaultInstanceId : vaultInstanceIds) {
 										this.node.invalidateVault(vaultInstanceId);
+									}
+								});
+							}
+							else if (message instanceof UserSessionsRevokedMessage sessionsMessage) {
+								final Set<String> usernames = new HashSet<>(sessionsMessage.getUsernames());
+								this.submit("USER_SESSIONS_REVOKE", () -> {
+									for (String username : usernames) {
+										this.node.invalidateUserSessions(username);
 									}
 								});
 							}

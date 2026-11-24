@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.aaa.user.PasswordPolicy.PasswordPolicyException;
 import net.netshot.netshot.aaa.user.PasswordPolicy;
+import net.netshot.netshot.aaa.user.SessionRevoker;
 import net.netshot.netshot.aaa.user.UiUser.WrongPasswordException;
 import net.netshot.netshot.aaa.user.UiUser;
 import net.netshot.netshot.aaa.user.UserRepository;
@@ -57,6 +58,8 @@ public class LoginService {
 	private final ConfigStore.Binding<PasswordPolicy> passwordPolicy;
 	/** The settings of the users (the max idle time of the sessions), from the configuration. */
 	private final ConfigStore.Binding<UiUser.Settings> userSettings;
+	/** Ends the other sessions of a user who changes their password while logging in. */
+	private final SessionRevoker sessionRevoker;
 
 	/**
 	 * Instantiates the service.
@@ -65,11 +68,14 @@ public class LoginService {
 	 * @param repository the user queries
 	 * @param remote the remote authentication methods
 	 * @param config the configuration store (the password policy, the max idle time of the sessions)
+	 * @param sessionRevoker ends the other sessions of a user who changes their password while logging in
 	 */
-	public LoginService(Transactions transactions, UserRepository repository, RemoteAuthenticator remote, ConfigStore config) {
+	public LoginService(Transactions transactions, UserRepository repository, RemoteAuthenticator remote, ConfigStore config,
+		SessionRevoker sessionRevoker) {
 		this.transactions = transactions;
 		this.repository = repository;
 		this.remote = remote;
+		this.sessionRevoker = sessionRevoker;
 		this.passwordPolicy = config.bind(PasswordPolicy::from);
 		this.userSettings = config.bind(UiUser.Settings::from);
 	}
@@ -191,6 +197,7 @@ public class LoginService {
 					this.changePassword(user.id(), attempt.newPassword());
 					AAA_LOG.info(
 						"User {} changed its password.", username, remoteAddress);
+					this.sessionRevoker.revoke(user.username());
 				}
 			}
 			catch (WrongPasswordException e) {

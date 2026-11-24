@@ -43,7 +43,8 @@ import net.netshot.netshot.platform.query.QuerySchema;
  * change the own password of the current user.
  *
  * <p>The service knows nothing of the HTTP session: the name of the user making the request is
- * given by the caller.</p>
+ * given by the caller. A user who is created, edited or deleted, or changes their password, is logged out by the
+ * {@link SessionRevoker} (their other sessions only, for a password change).</p>
  */
 @Slf4j
 public class UserService {
@@ -54,6 +55,8 @@ public class UserService {
 	private final UserRepository repository;
 	/** The password policy of the local users, from the configuration. */
 	private final ConfigStore.Binding<PasswordPolicy> passwordPolicy;
+	/** Ends the sessions of the changed users. */
+	private final SessionRevoker sessionRevoker;
 
 	/**
 	 * Instantiates the service.
@@ -61,11 +64,13 @@ public class UserService {
 	 * @param transactions the transaction support
 	 * @param repository the user queries
 	 * @param config the configuration store (the password policy)
+	 * @param sessionRevoker ends the sessions of the users who are changed
 	 */
-	public UserService(Transactions transactions, UserRepository repository, ConfigStore config) {
+	public UserService(Transactions transactions, UserRepository repository, ConfigStore config, SessionRevoker sessionRevoker) {
 		this.transactions = transactions;
 		this.repository = repository;
 		this.passwordPolicy = config.bind(PasswordPolicy::from);
+		this.sessionRevoker = sessionRevoker;
 	}
 
 	/**
@@ -118,7 +123,8 @@ public class UserService {
 	}
 
 	/**
-	 * Creates a user. The password of a local user must comply with the password policy.
+	 * Creates a user. The password of a local user must comply with the password policy. A remote user of that name
+	 * is logged out (the level of the new user overrides the one given by the remote authentication).
 	 *
 	 * @param creation the user to create
 	 * @return the new user
@@ -171,12 +177,14 @@ public class UserService {
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to add the user to the database");
 		}
 		AAA_LOG.info("{} has been created", user);
+		this.sessionRevoker.revoke(user.username());
 		return user;
 	}
 
 	/**
 	 * Edits a user, if it is at a given version: the new settings are computed from the user as it is, which can't
-	 * change meanwhile (to apply a patch). The user making the request cannot edit itself.
+	 * change meanwhile (to apply a patch). The user making the request cannot edit itself. The edited user is logged
+	 * out (under the old and the new name), to get the new settings at the next login.
 	 *
 	 * @param id the ID of the user to edit
 	 * @param currentUsername the name of the user making the request
@@ -187,9 +195,17 @@ public class UserService {
 	 *         new settings are invalid
 	 */
 	public UiUser update(long id, String currentUsername, Function<UiUser, UserDefinition> change, Long expectedVersion) {
-		UiUser user;
+		/**
+		 * The result of the edition.
+		 *
+		 * @param oldUsername the name of the user before the edition
+		 * @param user the edited user
+		 */
+		record Edition(String oldUsername, UiUser user) {
+		}
+		Edition edition;
 		try {
-			user = this.transactions.write(dsl -> {
+			edition = this.transactions.write(dsl -> {
 				Integer version = this.repository.lock(dsl, id);
 				if (version == null) {
 					log.error("Unable to find the user {} to be edited.", id);
@@ -231,7 +247,7 @@ public class UserService {
 					edited = edited.withHashedPassword("");
 				}
 				this.repository.save(dsl, edited);
-				return this.repository.find(dsl, id);
+				return new Edition(existing.username(), this.repository.find(dsl, id));
 			});
 		}
 		catch (DataAccessException e) {
@@ -241,12 +257,18 @@ public class UserService {
 			}
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to save the user.");
 		}
+		UiUser user = edition.user();
 		AAA_LOG.info("{} has been edited", user);
+		this.sessionRevoker.revoke(edition.oldUsername());
+		if (!edition.oldUsername().equals(user.username())) {
+			this.sessionRevoker.revoke(user.username());
+		}
 		return user;
 	}
 
 	/**
-	 * Deletes a user, if it is at a given version. The user making the request cannot delete itself.
+	 * Deletes a user, if it is at a given version. The user making the request cannot delete itself. The deleted
+	 * user is logged out.
 	 *
 	 * @param id the ID of the user to delete
 	 * @param currentUsername the name of the user making the request
@@ -274,11 +296,13 @@ public class UserService {
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to delete the user.");
 		}
 		AAA_LOG.info("User {} of ID {} has been deleted", user.username(), user.id());
+		this.sessionRevoker.revoke(user.username());
 	}
 
 	/**
 	 * Changes the password of the current user, who must be a local user. The current password
-	 * is checked (an expired password is accepted), the new one must comply with the password policy.
+	 * is checked (an expired password is accepted), the new one must comply with the password policy. The other
+	 * sessions of the user are ended (not the one making the request).
 	 *
 	 * @param currentUsername the name of the user making the request
 	 * @param username the name of the user the request is for (must be the current user)
@@ -330,6 +354,7 @@ public class UserService {
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to retrieve the user.");
 		}
 		AAA_LOG.warn("Password successfully changed by user {} for user {}.", currentUsername, username);
+		this.sessionRevoker.revoke(user.username());
 		return user;
 	}
 }

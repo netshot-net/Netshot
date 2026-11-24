@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.netshot.netshot.cluster;
+package net.netshot.netshot.testing;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -35,8 +35,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import net.netshot.netshot.cluster.ClusterManager;
 import net.netshot.netshot.platform.database.Database;
-import net.netshot.netshot.testing.TestConfig;
 import org.postgresql.PGConnection;
 import org.postgresql.PGNotification;
 
@@ -44,10 +44,10 @@ import org.postgresql.PGNotification;
  * A fake cluster member, talking to the cluster manager under test through the PostgreSQL channel of the
  * clustering, with messages written as raw JSON (the wire format the other Netshot versions rely on).
  */
-final class ClusterPeer implements AutoCloseable {
+public final class ClusterPeer implements AutoCloseable {
 
 	/** The channel of the cluster messages. */
-	static final String CHANNEL = "clustering";
+	public static final String CHANNEL = "clustering";
 
 	/** Interval between the hello messages (ms). */
 	private static final int HELLO_INTERVAL = 200;
@@ -55,7 +55,7 @@ final class ClusterPeer implements AutoCloseable {
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 
 	/** The instance ID of the peer. */
-	final String instanceId;
+	private final String instanceId;
 
 	/** The master priority of the peer. */
 	private final int masterPriority;
@@ -84,7 +84,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @param masterPriority the master priority
 	 * @throws SQLException on error
 	 */
-	ClusterPeer(String instanceId, int masterPriority) throws SQLException {
+	public ClusterPeer(String instanceId, int masterPriority) throws SQLException {
 		this.instanceId = instanceId;
 		this.masterPriority = masterPriority;
 		this.listenConnection = Database.openUnpooledConnection(TestConfig.store().current());
@@ -108,10 +108,18 @@ final class ClusterPeer implements AutoCloseable {
 	}
 
 	/**
+	 * Gets the instance ID of the peer.
+	 * @return the instance ID
+	 */
+	public String instanceId() {
+		return this.instanceId;
+	}
+
+	/**
 	 * Starts sending hello messages with the given status, or stops sending them (null).
 	 * @param newStatus the mastership status (MEMBER, MASTER...)
 	 */
-	void announce(String newStatus) {
+	public void announce(String newStatus) {
 		this.status = newStatus;
 	}
 
@@ -120,7 +128,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @param type the type of message (Hello, LoadTasks...)
 	 * @return the message
 	 */
-	ObjectNode message(String type) {
+	public ObjectNode message(String type) {
 		ObjectNode message = MAPPER.createObjectNode();
 		message.put("type", type);
 		message.put("instanceId", this.instanceId);
@@ -135,7 +143,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @param memberStatus the mastership status
 	 * @return the message
 	 */
-	ObjectNode hello(String memberStatus) {
+	public ObjectNode hello(String memberStatus) {
 		ObjectNode message = this.message("Hello");
 		ObjectNode member = message.putObject("memberInfo");
 		member.put("instanceId", this.instanceId);
@@ -155,7 +163,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * Sends a message on the channel.
 	 * @param message the message
 	 */
-	void send(JsonNode message) {
+	public void send(JsonNode message) {
 		this.sendRaw(message.toString());
 	}
 
@@ -163,7 +171,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * Sends a text on the channel, as is.
 	 * @param payload the text
 	 */
-	synchronized void sendRaw(String payload) {
+	public synchronized void sendRaw(String payload) {
 		try (PreparedStatement statement = this.sendConnection.prepareStatement("SELECT pg_notify(?, ?)")) {
 			statement.setString(1, CHANNEL);
 			statement.setString(2, payload);
@@ -179,7 +187,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @return the number of ended connections
 	 * @throws SQLException on error
 	 */
-	synchronized int terminateOtherConnections() throws SQLException {
+	public synchronized int terminateOtherConnections() throws SQLException {
 		int listenPid = this.listenConnection.unwrap(PGConnection.class).getBackendPID();
 		try (PreparedStatement statement = this.sendConnection.prepareStatement(
 			"SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity "
@@ -215,7 +223,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @param type the type of message
 	 * @return the messages, in the order they were received
 	 */
-	List<JsonNode> received(String type) {
+	public List<JsonNode> received(String type) {
 		return this.received.stream().filter(m -> type.equals(m.path("type").asText())).toList();
 	}
 
@@ -226,7 +234,7 @@ final class ClusterPeer implements AutoCloseable {
 	 * @return the first matching message
 	 * @throws InterruptedException if interrupted
 	 */
-	JsonNode await(String type, Predicate<JsonNode> condition) throws InterruptedException {
+	public JsonNode await(String type, Predicate<JsonNode> condition) throws InterruptedException {
 		long deadline = System.currentTimeMillis() + 10_000;
 		while (System.currentTimeMillis() < deadline) {
 			for (JsonNode message : this.received(type)) {

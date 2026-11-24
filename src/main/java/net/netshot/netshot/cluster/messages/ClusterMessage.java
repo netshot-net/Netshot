@@ -51,6 +51,7 @@ import net.netshot.netshot.platform.rest.RestViews.ClusteringView;
 	@Type(value = AssignTasksMessage.class, name = "AssignTasks"),
 	@Type(value = AutoSnapshotMessage.class, name = "AutoSnapshot"),
 	@Type(value = VaultInstanceChangedMessage.class, name = "VaultInstanceChanged"),
+	@Type(value = UserSessionsRevokedMessage.class, name = "UserSessionsRevoked"),
 })
 public abstract class ClusterMessage {
 

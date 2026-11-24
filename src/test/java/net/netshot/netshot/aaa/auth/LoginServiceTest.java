@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Assertions;
@@ -108,6 +109,8 @@ class LoginServiceTest {
 	private final AtomicInteger counter = new AtomicInteger();
 	private final UserRepository repository = new UserRepository();
 	private final FakeRemote remote = new FakeRemote();
+	/** The names of the users whose sessions were revoked, in order. */
+	private final List<String> revoked = new CopyOnWriteArrayList<>();
 	private Transactions transactions;
 	private UserService users;
 	private LoginService service;
@@ -115,8 +118,8 @@ class LoginServiceTest {
 	@BeforeAll
 	void initDb() throws Exception {
 		this.transactions = TestWiring.get().core().transactions();
-		this.users = new UserService(this.transactions, this.repository, TestConfig.store());
-		this.service = new LoginService(this.transactions, this.repository, this.remote, TestConfig.store());
+		this.users = new UserService(this.transactions, this.repository, TestConfig.store(), this.revoked::add);
+		this.service = new LoginService(this.transactions, this.repository, this.remote, TestConfig.store(), this.revoked::add);
 	}
 
 	@BeforeEach
@@ -135,7 +138,9 @@ class LoginServiceTest {
 	}
 
 	private UiUser createLocal(int level) {
-		return this.users.create(new UserDefinition(this.nextName(), true, PASSWORD, level));
+		UiUser user = this.users.create(new UserDefinition(this.nextName(), true, PASSWORD, level));
+		this.revoked.clear();
+		return user;
 	}
 
 	private UiUser reload(String name) {
@@ -226,10 +231,14 @@ class LoginServiceTest {
 		// A wrong password is still a plain failure
 		Assertions.assertNull(this.service.authenticate(password(name, "wrong")));
 
+		Assertions.assertEquals(List.of(), this.revoked, "No logout without a password change");
+
 		UiUser result = this.service.authenticate(new LoginAttempt(name, PASSWORD, "New-passw0rd", null, null, ADDRESS));
 		Assertions.assertNotNull(result);
 		this.reload(name).checkPassword("New-passw0rd", PasswordPolicy.from(TestConfig.store().current()));
+		Assertions.assertEquals(List.of(name), this.revoked, "The other sessions of the user are ended on a password change");
 		Assertions.assertNotNull(this.service.authenticate(password(name, "New-passw0rd")));
+		Assertions.assertEquals(List.of(name), this.revoked, "No logout on a plain login");
 	}
 
 	@Test
@@ -241,6 +250,7 @@ class LoginServiceTest {
 			() -> this.service.authenticate(new LoginAttempt(name, PASSWORD, "short", null, null, ADDRESS)));
 		Assertions.assertTrue(failed.getMessage().startsWith("The password doesn't match the defined policy"), failed.getMessage());
 		this.reload(name).checkPassword(PASSWORD, PasswordPolicy.from(TestConfig.store().current()));
+		Assertions.assertEquals(List.of(), this.revoked, "No logout when the password isn't changed");
 	}
 
 	@Test

@@ -112,7 +112,8 @@ public record TaskModule(
 		TaskSubmitter submitter = taskManager::addTask;
 		AutoSnapshotScheduler autoSnapshotScheduler = new AutoSnapshotScheduler(submitter, config, taskManager, autoSnapshots, r.device());
 		Optional<ClusterManager> clusterManager = clustered
-			? Optional.of(new ClusterManager(drivers, autoSnapshotScheduler, taskManager, core.vaultManager(), core.database(), config))
+			? Optional.of(new ClusterManager(drivers, autoSnapshotScheduler, taskManager, core.vaultManager(), core.userSessions(),
+				core.database(), config))
 			: Optional.empty();
 		clusterManager.ifPresent(taskManager::setCluster);
 		ClusterLink cluster = clusterManager.<ClusterLink>map(m -> m).orElse(ClusterLink.NONE);

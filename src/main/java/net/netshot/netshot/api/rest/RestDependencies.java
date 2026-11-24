@@ -25,6 +25,7 @@ import net.netshot.netshot.aaa.auth.Oidc;
 import net.netshot.netshot.aaa.auth.Tacacs;
 import net.netshot.netshot.aaa.user.ApiTokenService;
 import net.netshot.netshot.aaa.user.UserService;
+import net.netshot.netshot.aaa.user.UserSessions;
 import net.netshot.netshot.cluster.ClusterService;
 import net.netshot.netshot.compliance.HardwareRuleService;
 import net.netshot.netshot.compliance.PolicyService;
@@ -85,6 +86,7 @@ import net.netshot.netshot.vault.VaultInstanceService;
  * @param credentialSetService the credential set use cases
  * @param vaultInstanceService the vault instance use cases
  * @param hookService the hook use cases
+ * @param userSessions the web sessions of the users (the server attaches its sessions, not injected into the resources)
  */
 public record RestDependencies(
 	ConfigStore config,
@@ -116,7 +118,8 @@ public record RestDependencies(
 	ReportService reportService,
 	CredentialSetService credentialSetService,
 	VaultInstanceService vaultInstanceService,
-	HookService hookService) {
+	HookService hookService,
+	UserSessions userSessions) {
 
 	/**
 	 * Gets a dependency injection binder exposing the dependencies to the resources of a web application (HK2, the

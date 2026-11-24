@@ -40,6 +40,10 @@ public interface ClusterLink {
 		@Override
 		public void requestVaultInstanceReload(long vaultInstanceId) {
 		}
+
+		@Override
+		public void requestUserSessionsRevocation(String username) {
+		}
 	};
 
 	/**
@@ -61,4 +65,11 @@ public interface ClusterLink {
 	 * @param vaultInstanceId the ID of the Vault instance
 	 */
 	void requestVaultInstanceReload(long vaultInstanceId);
+
+	/**
+	 * Requests all the members to end the web sessions of a user (e.g. after the user was changed or deleted).
+	 *
+	 * @param username the name of the user
+	 */
+	void requestUserSessionsRevocation(String username);
 }

@@ -42,13 +42,19 @@ import io.undertow.server.handlers.ResponseCodeHandler;
 import io.undertow.server.handlers.resource.ClassPathResourceManager;
 import io.undertow.server.handlers.resource.Resource;
 import io.undertow.server.handlers.resource.ResourceHandler;
+import io.undertow.server.session.Session;
+import io.undertow.server.session.SessionManager;
 import io.undertow.servlet.Servlets;
 import io.undertow.servlet.api.DeploymentInfo;
 import io.undertow.servlet.api.DeploymentManager;
 import io.undertow.servlet.api.ServletInfo;
 import io.undertow.servlet.api.ServletSessionConfig;
+import io.undertow.servlet.handlers.ServletRequestContext;
 import io.undertow.servlet.util.ImmediateInstanceFactory;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
+import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.aaa.user.UserSessions;
 import net.netshot.netshot.api.rest.v0.V0Application;
 import net.netshot.netshot.api.rest.v1.V1Application;
 import net.netshot.netshot.api.rest.v1.V1Links;
@@ -144,6 +150,9 @@ public final class RestServer implements Service {
 
 	/** The number of handled requests. */
 	private final AtomicLong requests = new AtomicLong();
+
+	/** The store of the web sessions, attached to the user sessions while the server runs. */
+	private final UserSessions.Store sessionStore = this::invalidateSessions;
 
 	/** The number of handled requests by status class (1xx to 5xx). */
 	private final AtomicLongArray requestsByClass = new AtomicLongArray(5);
@@ -260,6 +269,7 @@ public final class RestServer implements Service {
 		this.servletBuilder = deployment;
 		deploymentManager.deploy();
 		HttpHandler servletHandler = deploymentManager.start();
+		this.dependencies.userSessions().attach(this.sessionStore);
 
 		// === Static files from /www/ (classpath) ===
 		ClassPathResourceManager staticResourceManager =
@@ -303,8 +313,51 @@ public final class RestServer implements Service {
 		log.info("The Web/REST server listens on {}.", baseUri);
 	}
 
+	/**
+	 * Invalidates the sessions of a user, but the session making the current request (if any: a user changing their
+	 * own password keeps it).
+	 *
+	 * @param username the name of the user
+	 * @return the number of invalidated sessions
+	 */
+	private int invalidateSessions(String username) {
+		DeploymentManager currentManager = this.manager;
+		if (currentManager == null) {
+			return 0;
+		}
+		SessionManager sessionManager = currentManager.getDeployment().getSessionManager();
+		String keptSessionId = null;
+		ServletRequestContext request = ServletRequestContext.current();
+		if (request != null) {
+			HttpSession requestSession = request.getOriginalRequest().getSession(false);
+			keptSessionId = requestSession == null ? null : requestSession.getId();
+		}
+		int count = 0;
+		for (String sessionId : sessionManager.getAllSessions()) {
+			if (sessionId.equals(keptSessionId)) {
+				continue;
+			}
+			// Reading a session doesn't count as an access (its idle time goes on)
+			Session session = sessionManager.getSession(sessionId);
+			if (session == null) {
+				continue;
+			}
+			try {
+				if (session.getAttribute(SessionAuthenticator.USER_ATTRIBUTE) instanceof User user && username.equals(user.username())) {
+					session.invalidate(null);
+					count++;
+				}
+			}
+			catch (IllegalStateException e) {
+				// Invalidated meanwhile (logout, expiration)
+			}
+		}
+		return count;
+	}
+
 	@Override
 	public synchronized void stop() throws Exception {
+		this.dependencies.userSessions().detach(this.sessionStore);
 		if (this.server != null) {
 			this.server.stop();
 			this.server = null;

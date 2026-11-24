@@ -21,6 +21,7 @@ package net.netshot.netshot.aaa.user;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Assertions;
@@ -61,13 +62,15 @@ class UserServiceTest {
 
 	private final AtomicInteger counter = new AtomicInteger();
 	private final UserRepository repository = new UserRepository();
+	/** The names of the users whose sessions were revoked, in order. */
+	private final List<String> revoked = new CopyOnWriteArrayList<>();
 	private Transactions transactions;
 	private UserService service;
 
 	@BeforeAll
 	void initDb() throws Exception {
 		this.transactions = TestWiring.get().core().transactions();
-		this.service = new UserService(this.transactions, this.repository, TestConfig.store());
+		this.service = new UserService(this.transactions, this.repository, TestConfig.store(), this.revoked::add);
 	}
 
 	private String nextName() {
@@ -272,6 +275,55 @@ class UserServiceTest {
 		this.service.delete(other.id(), self.username(), null);
 		Assertions.assertNull(this.reload(other.id()));
 		assertError(ErrorCode.NETSHOT_USER_NOT_FOUND, () -> this.service.delete(other.id(), self.username(), null));
+	}
+
+	// ------------------------------------------------------------------
+	// Logout of the changed users
+	// ------------------------------------------------------------------
+
+	@Test
+	@DisplayName("Logout: the created user (a remote user of that name), the edited user under its old and new names, the deleted user")
+	void sessionsRevoked() {
+		this.revoked.clear();
+		UiUser user = this.create(this.nextName(), false, null, 10);
+		Assertions.assertEquals(List.of(user.username()), this.revoked);
+
+		this.revoked.clear();
+		this.service.update(user.id(), ADMIN, _ -> new UserDefinition(user.username(), false, null, 0), null);
+		Assertions.assertEquals(List.of(user.username()), this.revoked, "An edition with the same name");
+
+		this.revoked.clear();
+		String newName = this.nextName();
+		this.service.update(user.id(), ADMIN, _ -> new UserDefinition(newName, false, null, 10), null);
+		Assertions.assertEquals(List.of(user.username(), newName), this.revoked, "A renaming");
+
+		this.revoked.clear();
+		this.service.delete(user.id(), ADMIN, null);
+		Assertions.assertEquals(List.of(newName), this.revoked);
+	}
+
+	@Test
+	@DisplayName("Logout: a user changing their own password (other sessions)")
+	void sessionsRevokedOnOwnPassword() {
+		UiUser user = this.create(this.nextName(), true, PASSWORD, 10);
+		this.revoked.clear();
+		this.service.changeOwnPassword(user.username(), user.username(), PASSWORD, "An0ther-password");
+		Assertions.assertEquals(List.of(user.username()), this.revoked);
+	}
+
+	@Test
+	@DisplayName("Logout: nobody when the change fails")
+	void sessionsKeptOnFailure() {
+		UiUser first = this.create(this.nextName(), true, PASSWORD, 10);
+		UiUser second = this.create(this.nextName(), false, null, 10);
+		this.revoked.clear();
+		assertError(ErrorCode.NETSHOT_DUPLICATE_USER, () -> this.create(first.username(), false, null, 10));
+		assertError(ErrorCode.NETSHOT_DUPLICATE_USER,
+			() -> this.service.update(second.id(), ADMIN, _ -> new UserDefinition(first.username(), false, null, 10), null));
+		assertError(ErrorCode.NETSHOT_LOCKED_USER, () -> this.service.delete(second.id(), second.username(), null));
+		assertError(ErrorCode.NETSHOT_INVALID_PASSWORD,
+			() -> this.service.changeOwnPassword(first.username(), first.username(), "wrong", "An0ther-password"));
+		Assertions.assertEquals(List.of(), this.revoked);
 	}
 
 	// ------------------------------------------------------------------

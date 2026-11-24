@@ -25,7 +25,10 @@ import net.netshot.netshot.aaa.auth.OidcDiscovery;
 import net.netshot.netshot.aaa.auth.Radius;
 import net.netshot.netshot.aaa.auth.Tacacs;
 import net.netshot.netshot.aaa.user.ApiTokenService;
+import net.netshot.netshot.aaa.user.SessionRevoker;
 import net.netshot.netshot.aaa.user.UserService;
+import net.netshot.netshot.aaa.user.UserSessions;
+import net.netshot.netshot.cluster.ClusterLink;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.database.Transactions;
 
@@ -51,16 +54,26 @@ public record AaaModule(
 	 * Builds the module.
 	 *
 	 * @param core the core module
+	 * @param tasks the task module (the cluster, notified of the user changes)
 	 * @return the module
 	 */
-	public static AaaModule create(CoreModule core) {
+	public static AaaModule create(CoreModule core, TaskModule tasks) {
 		ConfigStore config = core.config();
 		Transactions transactions = core.transactions();
 		Repositories r = core.repositories();
 		Oidc oidc = new Oidc(config);
 		Tacacs tacacs = new Tacacs(config);
-		return new AaaModule(oidc, tacacs, new UserService(transactions, r.user(), config), new ApiTokenService(transactions, r.apiToken()),
-			new LoginService(transactions, r.user(), new ConfiguredRemoteAuthenticator(oidc, new Radius(config), tacacs), config),
+		UserSessions userSessions = core.userSessions();
+		ClusterLink cluster = tasks.cluster();
+		// A changed user is logged out, on this server and on the other cluster members
+		SessionRevoker sessionRevoker = username -> {
+			userSessions.invalidate(username);
+			cluster.requestUserSessionsRevocation(username);
+		};
+		return new AaaModule(oidc, tacacs, new UserService(transactions, r.user(), config, sessionRevoker),
+			new ApiTokenService(transactions, r.apiToken()),
+			new LoginService(transactions, r.user(), new ConfiguredRemoteAuthenticator(oidc, new Radius(config), tacacs), config,
+				sessionRevoker),
 			new OidcDiscovery(oidc, config));
 	}
 }
