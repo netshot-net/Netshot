@@ -532,6 +532,17 @@ public class DeviceResource {
 		parameters.put("script", script);
 		parameters.put("deviceDriver", driver);
 		parameters.put("userInputValues", scriptRunRequest.userInputValues());
+		if (scriptRunRequest.secretInputs() != null) {
+			Map<String, Object> secretInputs = new LinkedHashMap<>();
+			scriptRunRequest.secretInputs().forEach((name, reference) -> {
+				if (reference == null) {
+					throw NetshotException.invalidParameter("secretInputs." + name, "The Vault reference can't be null.");
+				}
+				secretInputs.put(name, Map.of("vaultInstanceId", reference.vaultInstanceId(), "vaultPath",
+					reference.vaultPath() == null ? "" : reference.vaultPath()));
+			});
+			parameters.put("secretInputs", secretInputs);
+		}
 		parameters.put("runSnapshot", Boolean.TRUE.equals(scriptRunRequest.runSnapshot()));
 		parameters.put("runDiagnostics", Boolean.TRUE.equals(scriptRunRequest.runDiagnostics()));
 		parameters.put("checkCompliance", Boolean.TRUE.equals(scriptRunRequest.checkCompliance()));

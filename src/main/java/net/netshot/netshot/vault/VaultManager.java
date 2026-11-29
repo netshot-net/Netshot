@@ -214,7 +214,8 @@ public final class VaultManager implements SecretResolver {
 	 * @param secret the field to resolve (may be null)
 	 * @return the resolved value, null if the field is not set
 	 * @throws VaultException if the field is Vault-backed and the value
-	 *         couldn't be resolved (unreachable/auth failure/missing key) -
+	 *         couldn't be resolved (unreachable/auth failure/missing key, device-level
+	 *         reference to an instance which doesn't allow the non-admin use) -
 	 *         callers must treat this as a hard failure, there is no fallback
 	 */
 	@Override
@@ -234,6 +235,10 @@ public final class VaultManager implements SecretResolver {
 		if (!(instance instanceof HashicorpVaultKv2Instance hcInstance)) {
 			throw new VaultException(
 				"Vault-backed field references an unsupported or unresolved Vault instance");
+		}
+		if (secret.deviceLevel() && !hcInstance.nonAdminUse()) {
+			throw new VaultException(
+				"Vault instance '%s' can't be used in device-specific credentials".formatted(hcInstance.name()));
 		}
 		if (secret.vaultPath() == null || secret.vaultPath().isBlank()) {
 			throw new VaultException(

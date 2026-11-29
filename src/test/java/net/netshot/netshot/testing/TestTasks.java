@@ -42,7 +42,14 @@ public final class TestTasks {
 		return TestWiring.get().core().transactions();
 	}
 
-	private static final TaskRepository REPOSITORY = new TaskRepository();
+	/**
+	 * Gets the task repository of the test wiring.
+	 *
+	 * @return the repository
+	 */
+	private static TaskRepository repository() {
+		return TestWiring.get().core().repositories().task();
+	}
 
 	private TestTasks() {
 	}
@@ -54,7 +61,7 @@ public final class TestTasks {
 	 * @return the stored task
 	 */
 	public static Task add(Task task) {
-		return transactions().write(dsl -> REPOSITORY.add(dsl, task));
+		return transactions().write(dsl -> repository().add(dsl, task));
 	}
 
 	/**
@@ -75,7 +82,7 @@ public final class TestTasks {
 	 * @return the task, null if there is no such task
 	 */
 	public static Task find(long id) {
-		return transactions().read(dsl -> REPOSITORY.find(dsl, id));
+		return transactions().read(dsl -> repository().find(dsl, id));
 	}
 
 	/**
@@ -84,7 +91,7 @@ public final class TestTasks {
 	 * @return the tasks
 	 */
 	public static List<Task> all() {
-		return transactions().read(dsl -> REPOSITORY.findWhere(dsl, org.jooq.impl.DSL.noCondition()));
+		return transactions().read(dsl -> repository().findWhere(dsl, org.jooq.impl.DSL.noCondition()));
 	}
 
 	/**
@@ -94,7 +101,7 @@ public final class TestTasks {
 	 * @return the children
 	 */
 	public static List<Task> children(long parentId) {
-		return transactions().read(dsl -> REPOSITORY.findChildren(dsl, parentId));
+		return transactions().read(dsl -> repository().findChildren(dsl, parentId));
 	}
 
 	/**
@@ -104,7 +111,7 @@ public final class TestTasks {
 	 * @return the debug log, null for none
 	 */
 	public static String debugLog(long id) {
-		return transactions().read(dsl -> REPOSITORY.findDebugLog(dsl, id));
+		return transactions().read(dsl -> repository().findDebugLog(dsl, id));
 	}
 
 	/**
@@ -139,7 +146,7 @@ public final class TestTasks {
 	 * @param status the new status
 	 */
 	public static void setStatus(long id, Task.Status status) {
-		transactions().run(dsl -> REPOSITORY.setStatus(dsl, id, status));
+		transactions().run(dsl -> repository().setStatus(dsl, id, status));
 	}
 
 	/**

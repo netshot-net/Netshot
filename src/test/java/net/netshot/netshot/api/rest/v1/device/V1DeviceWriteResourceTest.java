@@ -43,6 +43,7 @@ import net.netshot.netshot.inventory.device.Device;
 import net.netshot.netshot.inventory.device.DeviceAccess;
 import net.netshot.netshot.inventory.device.DeviceAccess.SshHostKeyVerification;
 import net.netshot.netshot.platform.secret.Secret;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
@@ -142,15 +143,27 @@ class V1DeviceWriteResourceTest {
 			{"name": "Global-%d", "type": "TELNET", "username": "g", "passwordVault": {"vaultInstance": %d, "path": "app/global"}}"""
 			.formatted(System.nanoTime(), vaultId));
 		Assertions.assertEquals(201, global.status(), global.toString());
-		Answer patched = this.admin.patch("/devices/" + this.router1.id(), """
+		String accesses = """
 			{"accesses": [
 			{"accessName": "ssh", "specificCredentialSet": {"type": "SSH", "username": "u", "passwordVault": {"vaultInstance": %d, "path": "app/s"}}},
-			{"accessName": "telnet", "globalCredentialSet": %d}]}""".formatted(vaultId, global.json().get("id").asLong()));
+			{"accessName": "telnet", "globalCredentialSet": %d}]}""".formatted(vaultId, global.json().get("id").asLong());
+		// The instance doesn't allow the non-admin use (default): it can't be used in the specific credentials, even by an administrator
+		Answer refused = this.admin.patch("/devices/" + this.router1.id(), accesses);
+		Assertions.assertEquals(400, refused.status(), refused.toString());
+		Assertions.assertTrue(refused.toString().contains("device-specific credentials"), refused.toString());
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + vaultId, "{\"nonAdminUse\": true}").status());
+		Answer patched = this.admin.patch("/devices/" + this.router1.id(), accesses);
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 
 		JsonNode read = this.admin.get("/devices/" + this.router1.id()).json();
 		JsonNode instance = read.get("accesses").get(0).get("specificCredentialSet").get("passwordVault").get("vaultInstance");
 		Assertions.assertEquals(vaultId, instance.get("id").asLong());
+		// The stored references are device-level ones for the specific credentials, global ones for the global credential set
+		VaultSecret specific = (VaultSecret) ((DeviceSshAccount) TestDevices.findCredentialSet(
+			read.get("accesses").get(0).get("specificCredentialSet").get("id").asLong())).password();
+		Assertions.assertTrue(specific.deviceLevel());
+		Assertions.assertFalse(((VaultSecret) ((DeviceTelnetAccount) TestDevices.findCredentialSet(global.json().get("id").asLong()))
+			.password()).deviceLevel());
 		Assertions.assertEquals(vaultName, instance.get("display").asText(), instance.toString());
 		JsonNode listed = this.admin.get("/devices?fields=accesses&expand=accesses.globalCredentialSet&id=" + this.router1.id()).json()
 			.get("results").get(0);

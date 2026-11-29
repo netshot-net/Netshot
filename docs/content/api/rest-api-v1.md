@@ -178,7 +178,9 @@ With a `query`, the list (`/devices`, `/groups/{id}/devices`) also gives the que
 | `POST /api/v1/devices/{id}/snapshot` | operator | `dontRunDiagnostics`, `dontCheckCompliance` |
 | `POST /api/v1/devices/{id}/compliance-check` | operator | |
 | `POST /api/v1/devices/{id}/diagnostics-run` | operator | `dontCheckCompliance` |
-| `POST /api/v1/devices/{id}/script-runs` | execute-read-write | `savedScript` (a reference) or `script` and `deviceDriver`; `userInputValues`, `runSnapshot`, `runDiagnostics`, `checkCompliance` |
+| `POST /api/v1/devices/{id}/script-runs` | execute-read-write | `savedScript` (a reference) or `script` and `deviceDriver`; `userInputValues`, `secretInputs`, `runSnapshot`, `runDiagnostics`, `checkCompliance` |
+
+**Secret script inputs**: the values of the inputs a script declares with `secret: true` are given in `userInputValues` as the others, but stored apart, encrypted, and erased when the task ends; or they are read from a Vault instance (one allowing the non-admin use, `nonAdminUse`), with `secretInputs`: by input name, a `vaultInstanceId` and a `vaultPath` (the path and key of the secret). The `parameters` of the task never give the values: `userInputValues` leaves the secret inputs out, and `secretInputs` gives, by input name, either the Vault reference (`vaultInstanceId`, `vaultPath`) or `valueStored` (whether the value given at creation is still stored: until the end of the task). The next occurrence of a repeating task doesn't get the values (it fails).
 
 The body is optional (except for the scripts), and takes the scheduling properties of the tasks too: `comments`, `scheduleType` (`ASAP` by default, `AT`, `HOURLY`, `DAILY`, `WEEKLY`, `MONTHLY`), `scheduleReference`, `scheduleFactor`, `priority` (1 to 9, 5 by default), `debugEnabled`.
 
@@ -268,6 +270,7 @@ Filters: `id`, `name`, `type`, `mgmtDomain` (`mgmtDomain__empty=true` for none),
 
 - `authMethod` `APPROLE` needs `appRoleId` and `appRoleSecretId`; `JWT` needs `jwtIdpTokenEndpoint`, `jwtClientId`, `jwtVaultRole` and `jwtClientSecret`. The secrets `appRoleSecretId` and `jwtClientSecret` are write-only (`hasAppRoleSecretId`, `hasJwtClientSecret`).
 - Defaults: `httpsCaTrustMode` `SYSTEM_TRUSTSTORE` (`CUSTOM_CA` needs a certificate), `kvMountPath` `secret`, `appRoleMountPath` `approle`, `jwtMountPath` `jwt`.
+- `nonAdminUse` (`false` if absent, filterable) tells whether the users who are not administrators can use the instance, to declare secrets on the devices: only such an instance is accepted in the credential set specific to a device access (`accesses[].specificCredentialSet` of the devices), which refuses the other instances (400, field `...Vault`). A user who is not an administrator only lists and gets these instances (404 for the others).
 - `POST /api/v1/vault-instances/{id}/test` tests a saved instance, `POST /api/v1/vault-instances/test` a complete definition (secrets included) which isn't saved. Both answer 200 with `{"success": true|false, "message": ...}`: a failed connection isn't an error status.
 
 Filters: `id`, `name`, `type`, `baseUrl`, `namespace`, `authMethod`, `changeDate`; `q` searches the name and base URL.

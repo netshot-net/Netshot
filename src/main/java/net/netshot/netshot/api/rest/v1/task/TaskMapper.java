@@ -20,6 +20,7 @@ package net.netshot.netshot.api.rest.v1.task;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
@@ -42,6 +43,7 @@ import net.netshot.netshot.task.type.RunDeviceScriptTask;
 import net.netshot.netshot.task.type.RunDiagnosticsTask;
 import net.netshot.netshot.task.type.RunGroupDiagnosticsTask;
 import net.netshot.netshot.task.type.ScanSubnetsTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.task.type.TaskSpecs;
@@ -156,6 +158,24 @@ public class TaskMapper {
 	}
 
 	/**
+	 * Maps the secret inputs of a script, without their values: by input name, the Vault reference
+	 * ({@code vaultInstanceId} and {@code vaultPath}), or whether the value given at creation is still stored
+	 * ({@code valueStored}, until the end of the task).
+	 *
+	 * @param inputs the secret inputs
+	 * @return the secret inputs, by name
+	 */
+	Map<String, Object> secretInputs(ScriptSecretInputs inputs) {
+		Map<String, Object> result = new TreeMap<>();
+		for (String name : inputs.localNames()) {
+			result.put(name, Map.of("valueStored", !inputs.localValuesErased()));
+		}
+		inputs.references().forEach((name, reference) ->
+			result.put(name, Map.of("vaultInstanceId", reference.vaultInstanceId(), "vaultPath", reference.vaultPath())));
+		return result;
+	}
+
+	/**
 	 * Gets the parameters of the type of a task (the target device or group is a reference of its own).
 	 *
 	 * @param task the task
@@ -176,6 +196,7 @@ public class TaskMapper {
 				p.put("script", s.script());
 				p.put("deviceDriver", s.deviceDriver());
 				p.put("userInputValues", s.userInputValues());
+				p.put("secretInputs", this.secretInputs(s.secretInputs()));
 				p.put("runSnapshot", s.runSnapshot());
 				p.put("runDiagnostics", s.runDiagnostics());
 				p.put("checkCompliance", s.checkCompliance());
@@ -216,6 +237,7 @@ public class TaskMapper {
 				p.put("script", s.script());
 				p.put("deviceDriver", s.deviceDriver());
 				p.put("userInputValues", s.userInputValues());
+				p.put("secretInputs", this.secretInputs(s.secretInputs()));
 				p.put("runSnapshot", s.runSnapshot());
 				p.put("runDiagnostics", s.runDiagnostics());
 				p.put("checkCompliance", s.checkCompliance());

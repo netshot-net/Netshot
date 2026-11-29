@@ -67,7 +67,8 @@ public class VaultInstanceRepository {
 				r.get(VAULT_INSTANCE.AUTH_METHOD) == null ? null : AuthMethod.valueOf(r.get(VAULT_INSTANCE.AUTH_METHOD)),
 				r.get(VAULT_INSTANCE.APP_ROLE_MOUNT_PATH), r.get(VAULT_INSTANCE.APP_ROLE_ID), this.secrets.from(r.get(VAULT_INSTANCE.APP_ROLE_SECRET_ID)),
 				r.get(VAULT_INSTANCE.JWT_MOUNT_PATH), r.get(VAULT_INSTANCE.JWT_IDP_TOKEN_ENDPOINT), r.get(VAULT_INSTANCE.JWT_CLIENT_ID),
-				this.secrets.from(r.get(VAULT_INSTANCE.JWT_CLIENT_SECRET)), r.get(VAULT_INSTANCE.JWT_VAULT_ROLE), r.get(VAULT_INSTANCE.JWT_SCOPE));
+				this.secrets.from(r.get(VAULT_INSTANCE.JWT_CLIENT_SECRET)), r.get(VAULT_INSTANCE.JWT_VAULT_ROLE), r.get(VAULT_INSTANCE.JWT_SCOPE),
+				r.get(VAULT_INSTANCE.NON_ADMIN_USE));
 		}
 		throw new IllegalStateException("Unknown type of Vault instance '%s'".formatted(type));
 	}
@@ -93,6 +94,7 @@ public class VaultInstanceRepository {
 		.string("namespace", VAULT_INSTANCE.NAMESPACE, Option.SEARCHABLE)
 		.enumeration("authMethod", VAULT_INSTANCE.AUTH_METHOD, AuthMethod.class, Option.SORTABLE)
 		.date("changeDate", VAULT_INSTANCE.CHANGE_DATE, Option.SORTABLE)
+		.bool("nonAdminUse", VAULT_INSTANCE.NON_ADMIN_USE)
 		.build();
 
 	/**
@@ -160,6 +162,7 @@ public class VaultInstanceRepository {
 				.set(VAULT_INSTANCE.JWT_CLIENT_SECRET, this.secrets.to(hc.jwtClientSecret()))
 				.set(VAULT_INSTANCE.JWT_VAULT_ROLE, hc.jwtVaultRole())
 				.set(VAULT_INSTANCE.JWT_SCOPE, hc.jwtScope())
+				.set(VAULT_INSTANCE.NON_ADMIN_USE, hc.nonAdminUse())
 				.returning(VAULT_INSTANCE.ID)
 				.fetchOne(VAULT_INSTANCE.ID);
 		};
@@ -194,6 +197,7 @@ public class VaultInstanceRepository {
 				.set(VAULT_INSTANCE.JWT_CLIENT_SECRET, this.secrets.to(hc.jwtClientSecret()))
 				.set(VAULT_INSTANCE.JWT_VAULT_ROLE, hc.jwtVaultRole())
 				.set(VAULT_INSTANCE.JWT_SCOPE, hc.jwtScope())
+				.set(VAULT_INSTANCE.NON_ADMIN_USE, hc.nonAdminUse())
 				.where(VAULT_INSTANCE.ID.eq(hc.id()), VAULT_INSTANCE.DTYPE.eq(HASHICORP_KV2), VAULT_INSTANCE.VERSION.eq(hc.version()))
 				.execute();
 		};

@@ -222,6 +222,20 @@ class VaultManagerTest {
 	}
 
 	@Test
+	@DisplayName("A device-level reference is only read from an instance which allows the non-admin use")
+	void nonAdminUse() throws Exception {
+		VaultManager vault = manager(this.appRole("good-secret"));
+		VaultException refused = Assertions.assertThrows(VaultException.class,
+			() -> vault.resolve(Secret.vault(1, "lab/device1/password", true)));
+		Assertions.assertTrue(refused.getMessage().contains("device-specific"), refused.getMessage());
+		Assertions.assertEquals(0, this.count("GET /v1/kv/data/lab/device1"), "Vault is not asked");
+		Assertions.assertEquals("Secret1", vault.resolve(Secret.vault(1, "lab/device1/password", false)), "A global reference is read");
+
+		VaultManager allowed = manager(this.appRole("good-secret").toBuilder().nonAdminUse(true).build());
+		Assertions.assertEquals("Secret1", allowed.resolve(Secret.vault(1, "lab/device1/password", true)));
+	}
+
+	@Test
 	@DisplayName("A secret is read once, then from the cache; the namespace and the mount path are used")
 	void readAndCache() throws Exception {
 		VaultManager vault = manager(this.appRole("good-secret"));

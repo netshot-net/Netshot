@@ -1548,7 +1548,7 @@ export interface paths {
         };
         /**
          * List the Vault instances
-         * @description Lists the Vault instances, in their brief view by default. The secrets are never returned.
+         * @description Lists the Vault instances, in their brief view by default. The secrets are never returned. A user who is not an administrator only sees the instances allowing the non-admin use (nonAdminUse).
          */
         get: operations["listVaultInstances"];
         put?: never;
@@ -1572,7 +1572,7 @@ export interface paths {
         };
         /**
          * Get a Vault instance
-         * @description Gets a Vault instance. The secrets are never returned, only whether they are set.
+         * @description Gets a Vault instance. The secrets are never returned, only whether they are set. A user who is not an administrator only gets the instances allowing the non-admin use.
          */
         get: operations["getVaultInstance"];
         /**
@@ -2064,6 +2064,7 @@ export interface components {
             readonly hasJwtClientSecret: boolean;
             jwtVaultRole: string | null;
             jwtScope: string | null;
+            nonAdminUse: boolean;
         };
         /** @description Location of a secret in a Vault instance */
         VaultSecret: {
@@ -2861,6 +2862,9 @@ export interface components {
             userInputValues?: {
                 [key: string]: string;
             } | null;
+            secretInputs?: {
+                [key: string]: components["schemas"]["SecretInputReference"];
+            } | null;
             runSnapshot?: boolean | null;
             runDiagnostics?: boolean | null;
             checkCompliance?: boolean | null;
@@ -2874,6 +2878,12 @@ export interface components {
             /** Format: int32 */
             priority?: number | null;
             debugEnabled?: boolean | null;
+        };
+        /** @description Location of the value of a secret script input in a Vault instance */
+        SecretInputReference: {
+            /** Format: int64 */
+            vaultInstanceId: number;
+            vaultPath: string;
         };
         /** @description Options of a snapshot of a device */
         SnapshotRequest: {
@@ -3322,6 +3332,8 @@ export interface components {
             description: string | null;
             choices: string[] | null;
             defaultValue: string | null;
+            optional: boolean;
+            secret: boolean;
         };
         /** @description Definition of a command script */
         ScriptRequest: {
@@ -3592,6 +3604,7 @@ export interface components {
             jwtClientSecret?: string | null;
             jwtVaultRole?: string | null;
             jwtScope?: string | null;
+            nonAdminUse?: boolean | null;
         };
         ListResponseVaultInstance: {
             /**
@@ -13098,6 +13111,8 @@ export interface operations {
                 changeDate__gte?: string[];
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
+                /** @description Filter: nonAdminUse equal to */
+                nonAdminUse?: boolean[];
             };
             header?: never;
             path?: never;
@@ -13383,7 +13398,7 @@ export interface briefs {
     Policy: Pick<components["schemas"]["Policy"], "id" | "url" | "display" | "name">;
     PythonRule: Pick<components["schemas"]["PythonRule"], "id" | "url" | "display" | "type" | "name" | "enabled" | "policy">;
     TextRule: Pick<components["schemas"]["TextRule"], "id" | "url" | "display" | "type" | "name" | "enabled" | "policy">;
-    VaultInstance: Pick<components["schemas"]["VaultInstance"], "id" | "url" | "display" | "name" | "type" | "baseUrl" | "httpsCaTrustMode" | "authMethod">;
+    VaultInstance: Pick<components["schemas"]["VaultInstance"], "id" | "url" | "display" | "name" | "type" | "baseUrl" | "httpsCaTrustMode" | "authMethod" | "nonAdminUse">;
     HardwareRule: Pick<components["schemas"]["HardwareRule"], "id" | "url" | "display" | "partNumber" | "endOfSale" | "endOfLife" | "group" | "driver" | "family" | "familyRegExp" | "partNumberRegExp">;
     Exemption: Pick<components["schemas"]["Exemption"], "device" | "expirationDate">;
     SoftwareRule: Pick<components["schemas"]["SoftwareRule"], "id" | "url" | "display" | "priority" | "level" | "group" | "driver" | "family" | "familyRegExp" | "softwareVersion" | "softwareVersionRegExp" | "partNumber" | "partNumberRegExp">;

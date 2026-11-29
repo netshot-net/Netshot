@@ -84,6 +84,15 @@ public sealed interface VaultInstance permits HashicorpVaultKv2Instance {
 	String httpsCustomCaCertificate();
 
 	/**
+	 * Tells whether the users who are not administrators can use the instance, to declare secrets on the devices (the
+	 * credentials specific to a device); otherwise, only the global credential sets (which only an administrator defines)
+	 * can use it.
+	 *
+	 * @return true if the instance allows the non-admin use
+	 */
+	boolean nonAdminUse();
+
+	/**
 	 * Gets a copy of the instance with another ID.
 	 *
 	 * @param id the ID

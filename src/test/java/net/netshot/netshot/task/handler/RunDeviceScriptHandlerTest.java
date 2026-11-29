@@ -20,6 +20,7 @@ package net.netshot.netshot.task.handler;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -34,11 +35,13 @@ import org.testcontainers.junit.jupiter.Container;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.driver.DeviceDriver;
 import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.Task.Status;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.RunDeviceScriptTask;
 import net.netshot.netshot.task.type.RunDiagnosticsTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.DeviceSimulators;
@@ -216,5 +219,56 @@ class RunDeviceScriptHandlerTest {
 		Task result = TaskRunner.load(id);
 		Assertions.assertEquals(Status.CANCELLED, result.status());
 		Assertions.assertTrue(result.log().contains("The device is not enabled (not in production)."), result.log());
+	}
+
+	/** A script writing its inputs into the comments of the device. */
+	private static final String INPUT_SCRIPT = """
+		var Input = { user: {}, password: { secret: true } };
+		function run(cli, device) {
+			device.set("comments", cli.userInputs.user + "/" + cli.userInputs.password);
+		}
+		""";
+
+	private Task secretScript(Device device, ScriptSecretInputs secrets) {
+		return RunDeviceScriptTask.of(device, new RunDeviceScriptTask(null, INPUT_SCRIPT, this.driver.getName(), Map.of("user", "admin"),
+			secrets, false, false, false), "Test", "tester");
+	}
+
+	@Test
+	@DisplayName("The script gets the values of the secret inputs, which are erased when the task ends")
+	void secretInputs() throws Exception {
+		Device device = SimulatedRouter.persist(CONTAINER);
+
+		long id = this.runner.run(this.secretScript(device, ScriptSecretInputs.of(Map.of("password", "S3cr3t"), Map.of())));
+
+		assertSucceeded(id);
+		Assertions.assertEquals("admin/S3cr3t", TestDevices.find(device.id()).comments());
+		Assertions.assertTrue(((RunDeviceScriptTask) TaskRunner.load(id).spec()).secretInputs().localValuesErased());
+	}
+
+	@Test
+	@DisplayName("Fails at start without the values of the secret inputs (next occurrence of a repeating task)")
+	void failsWithoutTheSecretValues() throws Exception {
+		Device device = SimulatedRouter.persist(CONTAINER);
+		Task task = this.secretScript(device, ScriptSecretInputs.of(Map.of("password", "S3cr3t"), Map.of())).nextOccurrence();
+
+		long id = this.runner.run(task);
+
+		Task result = TaskRunner.load(id);
+		Assertions.assertEquals(Status.FAILURE, result.status());
+		Assertions.assertTrue(result.log().contains("The values of the secret inputs (password) are not available anymore"), result.log());
+		Assertions.assertNotEquals("admin/S3cr3t", TestDevices.find(device.id()).comments());
+	}
+
+	@Test
+	@DisplayName("Fails when the value of a secret input can't be read from Vault")
+	void failsWhenTheVaultSecretIsUnavailable() throws Exception {
+		Device device = SimulatedRouter.persist(CONTAINER);
+
+		long id = this.runner.run(this.secretScript(device, ScriptSecretInputs.of(Map.of(), Map.of("password", Secret.vault(999_999, "app/creds/password", true)))));
+
+		Task result = TaskRunner.load(id);
+		Assertions.assertEquals(Status.FAILURE, result.status());
+		Assertions.assertTrue(result.log().contains("Unable to read the value of the secret input password from Vault"), result.log());
 	}
 }

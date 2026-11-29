@@ -29,13 +29,15 @@ import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.vault.SecretChange;
 import net.netshot.netshot.vault.VaultException;
+import net.netshot.netshot.vault.VaultInstance;
 import net.netshot.netshot.vault.VaultInstanceRepository;
 import net.netshot.netshot.vault.VaultKeyPath;
 
 /**
  * Builds a credential set from a {@link CredentialSetDefinition}, over the existing one (whose secrets are kept
  * unless the definition changes them), and checks that the result is complete: the secrets each kind needs are
- * set (locally or in a Vault instance), and the referenced Vault instances exist (with valid paths).
+ * set (locally or in a Vault instance), and the referenced Vault instances exist (with valid paths), and allow the
+ * non-admin use for a credential set specific to a device.
  */
 public final class CredentialSetAssembler {
 
@@ -67,18 +69,27 @@ public final class CredentialSetAssembler {
 	 * Applies the change of a field, checking the Vault instance it refers to.
 	 *
 	 * @param dsl the jOOQ context
+	 * @param deviceSpecific whether the credential set is specific to a device (its Vault references are device-level
+	 *        ones, which need a Vault instance allowing the non-admin use)
 	 * @param property the name of the property (for the error)
 	 * @param change what to do, null for unchanged
 	 * @param current the current state of the field (null if not set)
 	 * @param required whether the field must be set at the end
 	 * @return the new state (null if not set)
-	 * @throws NetshotException if the Vault instance doesn't exist, the Vault path is invalid, or a required field is empty
+	 * @throws NetshotException if the Vault instance doesn't exist (or doesn't allow the non-admin use, for a device-specific
+	 *         credential set), the Vault path is invalid, or a required field is empty
 	 */
-	private Secret apply(DSLContext dsl, String property, SecretChange change, Secret current, boolean required) {
+	private Secret apply(DSLContext dsl, boolean deviceSpecific, String property, SecretChange change, Secret current, boolean required) {
 		SecretChange effective = change == null ? SecretChange.UNCHANGED : change;
 		if (effective instanceof SecretChange.Referenced r) {
-			if (this.vaultInstanceRepository.find(dsl, r.vaultInstanceId()) == null) {
+			VaultInstance instance = this.vaultInstanceRepository.find(dsl, r.vaultInstanceId());
+			if (instance == null) {
 				throw NetshotException.invalidParameter(property + "Vault", "The Vault instance %d doesn't exist.".formatted(r.vaultInstanceId()));
+			}
+			if (deviceSpecific && !instance.nonAdminUse()) {
+				// The message doesn't tell whether it exists: the users who aren't administrators don't see such instances
+				throw NetshotException.invalidParameter(property + "Vault",
+					"The Vault instance %d doesn't exist or can't be used in device-specific credentials.".formatted(r.vaultInstanceId()));
 			}
 			try {
 				VaultKeyPath.parse(r.vaultPath());
@@ -87,7 +98,7 @@ public final class CredentialSetAssembler {
 				throw NetshotException.invalidParameter(property + "Vault", e.getMessage());
 			}
 		}
-		Secret result = effective.applyTo(current);
+		Secret result = effective.applyTo(current, deviceSpecific);
 		if (required && result == null) {
 			throw NetshotException.invalidParameter(property, "The property '%s' is required for this type of credential set.".formatted(property));
 		}
@@ -101,10 +112,13 @@ public final class CredentialSetAssembler {
 	 * @param existing the stored credential set to change, or null for a new one
 	 * @param definition the definition
 	 * @param domain the domain the credential set is restricted to, or null
+	 * @param deviceSpecific whether the credential set is specific to a device (it can then only refer to the Vault
+	 *        instances which allow the non-admin use)
 	 * @return the credential set, to store
 	 * @throws NetshotException if the definition is invalid or incomplete
 	 */
-	public DeviceCredentialSet assemble(DSLContext dsl, DeviceCredentialSet existing, CredentialSetDefinition definition, Domain domain) {
+	public DeviceCredentialSet assemble(DSLContext dsl, DeviceCredentialSet existing, CredentialSetDefinition definition, Domain domain,
+			boolean deviceSpecific) {
 		String name = definition.name() == null ? "" : definition.name().trim();
 		if (name.isEmpty()) {
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_CREDENTIALS_NAME, "Invalid name for the credential set");
@@ -112,30 +126,30 @@ public final class CredentialSetAssembler {
 		DeviceCredentialSet base = existing != null ? existing : blank(definition.kind());
 		DeviceCredentialSet result = switch (base) {
 			case DeviceSshAccount b -> b.toBuilder()
-				.username(apply(dsl, "username", definition.username(), b.username(), true))
-				.password(apply(dsl, "password", definition.password(), b.password(), true))
-				.superPassword(apply(dsl, "superPassword", definition.superPassword(), b.superPassword(), false))
+				.username(apply(dsl, deviceSpecific, "username", definition.username(), b.username(), true))
+				.password(apply(dsl, deviceSpecific, "password", definition.password(), b.password(), true))
+				.superPassword(apply(dsl, deviceSpecific, "superPassword", definition.superPassword(), b.superPassword(), false))
 				.build();
 			case DeviceSshKeyAccount b -> b.toBuilder()
-				.username(apply(dsl, "username", definition.username(), b.username(), true))
-				.password(apply(dsl, "password", definition.password(), b.password(), false))
-				.superPassword(apply(dsl, "superPassword", definition.superPassword(), b.superPassword(), false))
-				.privateKey(apply(dsl, "privateKey", definition.privateKey(), b.privateKey(), true))
+				.username(apply(dsl, deviceSpecific, "username", definition.username(), b.username(), true))
+				.password(apply(dsl, deviceSpecific, "password", definition.password(), b.password(), false))
+				.superPassword(apply(dsl, deviceSpecific, "superPassword", definition.superPassword(), b.superPassword(), false))
+				.privateKey(apply(dsl, deviceSpecific, "privateKey", definition.privateKey(), b.privateKey(), true))
 				.build();
 			case DeviceTelnetAccount b -> b.toBuilder()
-				.username(apply(dsl, "username", definition.username(), b.username(), true))
-				.password(apply(dsl, "password", definition.password(), b.password(), true))
-				.superPassword(apply(dsl, "superPassword", definition.superPassword(), b.superPassword(), false))
+				.username(apply(dsl, deviceSpecific, "username", definition.username(), b.username(), true))
+				.password(apply(dsl, deviceSpecific, "password", definition.password(), b.password(), true))
+				.superPassword(apply(dsl, deviceSpecific, "superPassword", definition.superPassword(), b.superPassword(), false))
 				.build();
 			case DeviceHttpAccount b -> b.toBuilder()
-				.username(apply(dsl, "username", definition.username(), b.username(), true))
-				.password(apply(dsl, "password", definition.password(), b.password(), true))
+				.username(apply(dsl, deviceSpecific, "username", definition.username(), b.username(), true))
+				.password(apply(dsl, deviceSpecific, "password", definition.password(), b.password(), true))
 				.build();
 			case DeviceSnmpv1Community b -> b.toBuilder()
-				.community(apply(dsl, "community", definition.community(), b.community(), true))
+				.community(apply(dsl, deviceSpecific, "community", definition.community(), b.community(), true))
 				.build();
 			case DeviceSnmpv2cCommunity b -> b.toBuilder()
-				.community(apply(dsl, "community", definition.community(), b.community(), true))
+				.community(apply(dsl, deviceSpecific, "community", definition.community(), b.community(), true))
 				.build();
 			case DeviceSnmpv3Community b -> {
 				AuthProtocol authType = definition.authType() == null ? AuthProtocol.NONE : definition.authType();
@@ -145,11 +159,11 @@ public final class CredentialSetAssembler {
 				}
 				// The keys of a protocol which is not used are dropped
 				yield b.toBuilder()
-					.username(apply(dsl, "username", definition.username(), b.username(), true))
+					.username(apply(dsl, deviceSpecific, "username", definition.username(), b.username(), true))
 					.authType(authType)
-					.authKey(authType == AuthProtocol.NONE ? null : apply(dsl, "authKey", definition.authKey(), b.authKey(), true))
+					.authKey(authType == AuthProtocol.NONE ? null : apply(dsl, deviceSpecific, "authKey", definition.authKey(), b.authKey(), true))
 					.privType(privType)
-					.privKey(privType == PrivProtocol.NONE ? null : apply(dsl, "privKey", definition.privKey(), b.privKey(), true))
+					.privKey(privType == PrivProtocol.NONE ? null : apply(dsl, deviceSpecific, "privKey", definition.privKey(), b.privKey(), true))
 					.build();
 			}
 		};

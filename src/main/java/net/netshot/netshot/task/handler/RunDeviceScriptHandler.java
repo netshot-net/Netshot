@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.task.handler;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.access.Connectors;
 import net.netshot.netshot.devicescript.UserDeviceScript;
@@ -27,6 +30,7 @@ import net.netshot.netshot.inventory.device.DeviceDraft;
 import net.netshot.netshot.inventory.device.DeviceRepository;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.database.Transactions;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.Task.Status;
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.TaskHandler;
@@ -35,7 +39,9 @@ import net.netshot.netshot.task.TaskSubmitter;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.RunDeviceScriptTask;
 import net.netshot.netshot.task.type.RunDiagnosticsTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
+import net.netshot.netshot.vault.VaultException;
 
 /**
  * Runs a script on a device.
@@ -113,8 +119,13 @@ public class RunDeviceScriptHandler implements TaskHandler<RunDeviceScriptTask> 
 				return;
 			}
 
+			Map<String, String> userInputValues = this.userInputValues(spec.userInputValues(), spec.secretInputs(), run);
+			if (userInputValues == null) {
+				run.setStatus(Status.FAILURE);
+				return;
+			}
 			deviceScript = new UserDeviceScript(this.driverRegistry, this.connectors, spec.deviceDriver(), spec.script(), run.logger);
-			deviceScript.setUserInputValues(spec.userInputValues());
+			deviceScript.setUserInputValues(userInputValues);
 			DeviceDraft draft = new DeviceDraft(device);
 			deviceScript.connectRun(draft);
 			this.transactions.write(dsl -> this.deviceRepository.saveDraft(dsl, draft));
@@ -179,4 +190,36 @@ public class RunDeviceScriptHandler implements TaskHandler<RunDeviceScriptTask> 
 		}
 	}
 
+
+	/**
+	 * Gets the values of all the user inputs of the script: the given values, those of the secret inputs given at
+	 * creation, and those read from Vault.
+	 *
+	 * @param values the values of the inputs which are not secret (or null)
+	 * @param secretInputs the secret inputs
+	 * @param run the run (to log the errors)
+	 * @return the values, by input name, or null if the values of the secret inputs are not available
+	 */
+	private Map<String, String> userInputValues(Map<String, String> values, ScriptSecretInputs secretInputs, TaskRun run) {
+		Map<String, String> all = new HashMap<>();
+		if (values != null) {
+			all.putAll(values);
+		}
+		if (secretInputs.localValuesErased()) {
+			run.logger.error(secretInputs.erasedValuesMessage());
+			return null;
+		}
+		all.putAll(secretInputs.revealLocalValues());
+		for (Map.Entry<String, VaultSecret> reference : secretInputs.references().entrySet()) {
+			try {
+				all.put(reference.getKey(), this.connectors.secrets().resolve(reference.getValue()));
+			}
+			catch (VaultException e) {
+				log.warn("Unable to read the value of the secret input {} from Vault.", reference.getKey(), e);
+				run.logger.error("Unable to read the value of the secret input {} from Vault: {}", reference.getKey(), e.getMessage());
+				return null;
+			}
+		}
+		return all;
+	}
 }

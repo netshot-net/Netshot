@@ -300,6 +300,20 @@ public class VaultInstanceRecord extends UpdatableRecordImpl<VaultInstanceRecord
 		return (String) get(19);
 	}
 
+	/**
+	 * Setter for <code>vault_instance.non_admin_use</code>.
+	 */
+	public void setNonAdminUse(Boolean value) {
+		set(20, value);
+	}
+
+	/**
+	 * Getter for <code>vault_instance.non_admin_use</code>.
+	 */
+	public Boolean getNonAdminUse() {
+		return (Boolean) get(20);
+	}
+
 	// -------------------------------------------------------------------------
 	// Primary key information
 	// -------------------------------------------------------------------------
@@ -323,7 +337,7 @@ public class VaultInstanceRecord extends UpdatableRecordImpl<VaultInstanceRecord
 	/**
 	 * Create a detached, initialised VaultInstanceRecord
 	 */
-	public VaultInstanceRecord(String dtype, Long id, Instant changeDate, String name, Integer version, String baseUrl, String namespace, String httpsCaTrustMode, String httpsCustomCaCertificate, String kvMountPath, String authMethod, String appRoleMountPath, String appRoleId, String appRoleSecretId, String jwtMountPath, String jwtIdpTokenEndpoint, String jwtClientId, String jwtClientSecret, String jwtVaultRole, String jwtScope) {
+	public VaultInstanceRecord(String dtype, Long id, Instant changeDate, String name, Integer version, String baseUrl, String namespace, String httpsCaTrustMode, String httpsCustomCaCertificate, String kvMountPath, String authMethod, String appRoleMountPath, String appRoleId, String appRoleSecretId, String jwtMountPath, String jwtIdpTokenEndpoint, String jwtClientId, String jwtClientSecret, String jwtVaultRole, String jwtScope, Boolean nonAdminUse) {
 		super(VaultInstance.VAULT_INSTANCE);
 
 		setDtype(dtype);
@@ -346,6 +360,7 @@ public class VaultInstanceRecord extends UpdatableRecordImpl<VaultInstanceRecord
 		setJwtClientSecret(jwtClientSecret);
 		setJwtVaultRole(jwtVaultRole);
 		setJwtScope(jwtScope);
+		setNonAdminUse(nonAdminUse);
 		resetTouchedOnNotNull();
 	}
 }

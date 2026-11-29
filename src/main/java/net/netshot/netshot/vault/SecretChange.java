@@ -64,11 +64,22 @@ public sealed interface SecretChange {
 	 * @return the new state (null if the field is not set) (the Vault instance is not checked)
 	 */
 	default Secret applyTo(Secret current) {
+		return this.applyTo(current, false);
+	}
+
+	/**
+	 * Applies the change to the current state of a field, defined globally or at device level.
+	 *
+	 * @param current the current state (null if the field is not set)
+	 * @param deviceLevel whether the field is defined at device level (a Vault reference is then a device-level one)
+	 * @return the new state (null if the field is not set) (the Vault instance is not checked)
+	 */
+	default Secret applyTo(Secret current, boolean deviceLevel) {
 		return switch (this) {
 			case Unchanged _ -> current;
 			case Cleared _ -> null;
 			case Local l -> Secret.local(l.value());
-			case Referenced r -> Secret.vault(r.vaultInstanceId(), r.vaultPath());
+			case Referenced r -> Secret.vault(r.vaultInstanceId(), r.vaultPath(), deviceLevel);
 		};
 	}
 }

@@ -138,6 +138,8 @@ public class ChildTaskOrchestrator {
 					.build()));
 				order++;
 			}
+			// The children have their own copy of the values of the secret inputs of a script: the parent doesn't need them anymore
+			this.repository.eraseSecretInputValues(dsl, parentTask.id());
 			return added;
 		});
 		parent.logger.info("Pre-created {} child task(s), in DELAYED status.", children.size());

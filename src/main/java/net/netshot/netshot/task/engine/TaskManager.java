@@ -64,6 +64,7 @@ import net.netshot.netshot.task.TaskEngine;
 import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.ChildOrchestratingTask;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
+import net.netshot.netshot.task.type.TaskSpecs;
 
 /**
  * The TaskManager schedules and runs the tasks (Quartz master and runner schedulers), as a service:
@@ -839,7 +840,8 @@ public final class TaskManager implements Service, TaskEngine {
 	}
 
 	/**
-	 * Repeats a task: adds its next occurrence, if it is repeating.
+	 * Repeats a task: adds its next occurrence, if it is repeating (and unless it ran without the values of its
+	 * secret inputs: they are only given to the first occurrence).
 	 *
 	 * @param task the task
 	 * @throws SchedulerException the scheduler exception
@@ -847,6 +849,11 @@ public final class TaskManager implements Service, TaskEngine {
 	 */
 	public void repeatTask(Task task) throws SchedulerException {
 		if (!task.isRepeating()) {
+			return;
+		}
+		if (TaskSpecs.secretInputs(task.spec()).localValuesErased()) {
+			// An occurrence without the values of its secret inputs (they are only kept for one run) fails: stop there
+			log.warn("Task {}: the values of the secret inputs are not available anymore, the task is not repeated.", task.id());
 			return;
 		}
 		this.addTask(task.nextOccurrence());

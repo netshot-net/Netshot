@@ -35,6 +35,7 @@ import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
 import net.netshot.netshot.vault.SecretChange;
 import net.netshot.netshot.vault.VaultConnectionTestResult;
 import net.netshot.netshot.vault.VaultInstance;
+import net.netshot.netshot.vault.VaultInstanceChange;
 import net.netshot.netshot.vault.VaultInstanceDefinition;
 import net.netshot.netshot.vault.VaultInstanceService;
 
@@ -71,7 +72,7 @@ public class VaultInstanceMapper {
 	 */
 	public VaultInstanceDto byId(long id) {
 		return new VaultInstanceDto(id, this.links.of(PATH, id), null, 0, null, null, null, null, null, null, null, null,
-			null, null, null, false, null, null, null, false, null, null);
+			null, null, null, false, null, null, null, false, null, null, false);
 	}
 
 	/**
@@ -108,7 +109,7 @@ public class VaultInstanceMapper {
 				hc.changeDate(), hc.name(), TYPE_HASHICORP_KV2, hc.baseUrl(), hc.namespace(), hc.httpsCaTrustMode(),
 				hc.httpsCustomCaCertificate(), hc.kvMountPath(), hc.authMethod(), hc.appRoleMountPath(), hc.appRoleId(),
 				hc.appRoleSecretId() != null, hc.jwtMountPath(), hc.jwtIdpTokenEndpoint(), hc.jwtClientId(),
-				hc.jwtClientSecret() != null, hc.jwtVaultRole(), hc.jwtScope());
+				hc.jwtClientSecret() != null, hc.jwtVaultRole(), hc.jwtScope(), hc.nonAdminUse());
 		};
 	}
 
@@ -124,7 +125,7 @@ public class VaultInstanceMapper {
 			case HashicorpVaultKv2Instance hc -> new VaultInstanceRequest(hc.name(), TYPE_HASHICORP_KV2, hc.baseUrl(), hc.namespace(),
 				hc.httpsCaTrustMode(), hc.httpsCustomCaCertificate(), hc.kvMountPath(), hc.authMethod(), hc.appRoleMountPath(),
 				hc.appRoleId(), null, hc.jwtMountPath(), hc.jwtIdpTokenEndpoint(), hc.jwtClientId(), null, hc.jwtVaultRole(),
-				hc.jwtScope());
+				hc.jwtScope(), hc.nonAdminUse());
 		};
 	}
 
@@ -151,6 +152,17 @@ public class VaultInstanceMapper {
 			request.httpsCustomCaCertificate(), request.kvMountPath(), request.authMethod(), request.appRoleMountPath(),
 			request.appRoleId(), change(request.appRoleSecretId()), request.jwtMountPath(), request.jwtIdpTokenEndpoint(),
 			request.jwtClientId(), change(request.jwtClientSecret()), request.jwtVaultRole(), request.jwtScope());
+	}
+
+	/**
+	 * Maps a request to the definition and settings the service takes.
+	 *
+	 * @param request the request
+	 * @return the definition, with the settings (the non-admin use is off if absent)
+	 * @throws NetshotException if the type is unknown
+	 */
+	public VaultInstanceChange toChange(VaultInstanceRequest request) {
+		return new VaultInstanceChange(this.toDefinition(request), Boolean.TRUE.equals(request.nonAdminUse()));
 	}
 
 	/**

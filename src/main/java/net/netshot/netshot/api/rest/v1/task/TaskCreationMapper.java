@@ -31,6 +31,8 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.secret.Secret;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.TaskCreation;
 
@@ -44,10 +46,10 @@ public class TaskCreationMapper {
 		Map.entry("TakeSnapshotTask", Set.of("dontRunDiagnostics", "dontCheckCompliance")),
 		Map.entry("RunDiagnosticsTask", Set.of("dontCheckCompliance")),
 		Map.entry("CheckComplianceTask", Set.of()),
-		Map.entry("RunDeviceScriptTask", Set.of("script", "deviceDriver", "userInputValues", "runSnapshot", "runDiagnostics",
-			"checkCompliance")),
-		Map.entry("RunDeviceGroupScriptTask", Set.of("script", "deviceDriver", "userInputValues", "runSnapshot", "runDiagnostics",
-			"checkCompliance")),
+		Map.entry("RunDeviceScriptTask", Set.of("script", "deviceDriver", "userInputValues", "secretInputs", "runSnapshot",
+			"runDiagnostics", "checkCompliance")),
+		Map.entry("RunDeviceGroupScriptTask", Set.of("script", "deviceDriver", "userInputValues", "secretInputs", "runSnapshot",
+			"runDiagnostics", "checkCompliance")),
 		Map.entry("ScanSubnetsTask", Set.of("domainId", "subnets")),
 		Map.entry("PurgeDatabaseTask", Set.of("days", "configDays", "configSize", "configKeepDays", "moduleDays", "removeOrphanFiles")),
 		Map.entry("TakeGroupSnapshotTask", Set.of("limitToOutofdateDeviceHours", "dontRunDiagnostics", "dontCheckCompliance")),
@@ -135,6 +137,7 @@ public class TaskCreationMapper {
 			p.getString("script", ""),
 			p.getString("deviceDriver", null),
 			p.getStringMap("userInputValues"),
+			p.getSecretInputs("secretInputs"),
 			p.getBoolean("dontRunDiagnostics"),
 			p.getBoolean("dontCheckCompliance"),
 			p.getBoolean("runSnapshot"),
@@ -216,6 +219,35 @@ public class TaskCreationMapper {
 				return String.join(",", list.stream().map(String.class::cast).toList());
 			}
 			throw invalid("subnets", "a list of strings");
+		}
+
+		/**
+		 * Reads the Vault references of the secret inputs of a script: an object whose values are objects with a
+		 * {@code vaultInstanceId} and a {@code vaultPath}.
+		 *
+		 * @param name the name of the parameter
+		 * @return the device-level Vault references, by input name (empty if the parameter is not given)
+		 */
+		Map<String, VaultSecret> getSecretInputs(String name) {
+			Object value = this.values.get(name);
+			if (value == null) {
+				return Map.of();
+			}
+			String expected = "an object whose values are objects with a 'vaultInstanceId' (number) and a 'vaultPath' (string)";
+			if (!(value instanceof Map<?, ?> map)) {
+				throw invalid(name, expected);
+			}
+			Map<String, VaultSecret> result = new LinkedHashMap<>();
+			for (Map.Entry<?, ?> entry : map.entrySet()) {
+				if (!(entry.getValue() instanceof Map<?, ?> reference)
+					|| !(reference.get("vaultInstanceId") instanceof Number instanceId)
+					|| !(reference.get("vaultPath") instanceof String path)
+					|| reference.size() != 2) {
+					throw invalid(name, expected);
+				}
+				result.put(String.valueOf(entry.getKey()), Secret.vault(instanceId.longValue(), path, true));
+			}
+			return result;
 		}
 
 		Map<String, String> getStringMap(String name) {

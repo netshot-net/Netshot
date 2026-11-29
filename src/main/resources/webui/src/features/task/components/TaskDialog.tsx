@@ -34,6 +34,7 @@ import { LuDownload, LuFileTerminal, LuScrollText } from "react-icons/lu"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { tKey } from "@/i18n/tKey"
+import { useVaultInstanceChoices } from "@/features/device/api"
 
 const GROUP_SCHEDULING_TYPES = [
   TaskType.TakeGroupSnapshot,
@@ -100,6 +101,16 @@ export default function TaskDialog(props: TaskDialogProps) {
   const script = typeof params.script === "string" ? params.script : null
   const deviceDriver = typeof params.deviceDriver === "string" ? params.deviceDriver : null
   const userInputValues = (params.userInputValues ?? {}) as Record<string, string | null>
+  // The secret inputs: never their values, but whether the value given at creation is still stored (until the end
+  // of the task), or where it is read from in Vault
+  const secretInputs = (params.secretInputs ?? {}) as Record<
+    string,
+    { valueStored?: boolean; vaultInstanceId?: number; vaultPath?: string }
+  >
+  const hasVaultSecretInputs = Object.values(secretInputs).some((input) => input.vaultInstanceId !== undefined)
+  const { data: vaultInstanceList } = useVaultInstanceChoices(hasVaultSecretInputs)
+  const vaultInstanceName = (id: number) =>
+    vaultInstanceList?.find((instance) => instance.id === id)?.name ?? `#${id}`
   const discoveredDeviceType =
     typeof params.discoveredDeviceType === "string" ? params.discoveredDeviceType : null
 
@@ -608,6 +619,27 @@ export default function TaskDialog(props: TaskDialogProps) {
                             <Text>{userInputValues[key] ?? t("common.nA")}</Text>
                           </Flex>
                         ))}
+
+                        {Object.keys(secretInputs).map((key) => {
+                          const input = secretInputs[key]
+                          return (
+                            <Flex alignItems="center" key={key}>
+                              <Box w="140px">
+                                <Text color="grey.400">{key}</Text>
+                              </Box>
+                              <Text color={input.vaultInstanceId === undefined ? "grey.400" : undefined}>
+                                {input.vaultInstanceId !== undefined
+                                  ? t("script.secretFromVault", {
+                                      instance: vaultInstanceName(input.vaultInstanceId),
+                                      path: input.vaultPath ?? "",
+                                    })
+                                  : input.valueStored
+                                    ? t("script.secretHidden")
+                                    : t("script.secretErased")}
+                              </Text>
+                            </Flex>
+                          )
+                        })}
                       </Stack>
                     </Stack>
                   </>

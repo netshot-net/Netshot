@@ -41146,7 +41146,7 @@
       "get" : {
         "tags" : [ "Vault instances" ],
         "summary" : "List the Vault instances",
-        "description" : "Lists the Vault instances, in their brief view by default. The secrets are never returned.",
+        "description" : "Lists the Vault instances, in their brief view by default. The secrets are never returned. A user who is not an administrator only sees the instances allowing the non-admin use (nonAdminUse).",
         "operationId" : "listVaultInstances",
         "parameters" : [ {
           "name" : "offset",
@@ -41971,6 +41971,19 @@
           "schema" : {
             "type" : "boolean"
           }
+        }, {
+          "name" : "nonAdminUse",
+          "in" : "query",
+          "description" : "Filter: nonAdminUse equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "boolean"
+            }
+          }
         } ],
         "responses" : {
           "default" : {
@@ -42081,7 +42094,7 @@
       "get" : {
         "tags" : [ "Vault instances" ],
         "summary" : "Get a Vault instance",
-        "description" : "Gets a Vault instance. The secrets are never returned, only whether they are set.",
+        "description" : "Gets a Vault instance. The secrets are never returned, only whether they are set. A user who is not an administrator only gets the instances allowing the non-admin use.",
         "operationId" : "getVaultInstance",
         "parameters" : [ {
           "name" : "id",
@@ -43722,7 +43735,7 @@
         "x-netshot-brief" : [ "id", "url", "display", "type", "name", "enabled", "policy" ]
       },
       "VaultInstance" : {
-        "required" : [ "appRoleId", "appRoleMountPath", "authMethod", "baseUrl", "changeDate", "display", "hasAppRoleSecretId", "hasJwtClientSecret", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "jwtClientId", "jwtIdpTokenEndpoint", "jwtMountPath", "jwtScope", "jwtVaultRole", "kvMountPath", "name", "namespace", "type", "url", "version" ],
+        "required" : [ "appRoleId", "appRoleMountPath", "authMethod", "baseUrl", "changeDate", "display", "hasAppRoleSecretId", "hasJwtClientSecret", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "jwtClientId", "jwtIdpTokenEndpoint", "jwtMountPath", "jwtScope", "jwtVaultRole", "kvMountPath", "name", "namespace", "nonAdminUse", "type", "url", "version" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43821,10 +43834,13 @@
           "jwtScope" : {
             "type" : "string",
             "nullable" : true
+          },
+          "nonAdminUse" : {
+            "type" : "boolean"
           }
         },
         "description" : "Vault instance, an external secret store (secrets are never returned)",
-        "x-netshot-brief" : [ "id", "url", "display", "name", "type", "baseUrl", "httpsCaTrustMode", "authMethod" ]
+        "x-netshot-brief" : [ "id", "url", "display", "name", "type", "baseUrl", "httpsCaTrustMode", "authMethod", "nonAdminUse" ]
       },
       "VaultSecret" : {
         "required" : [ "path", "vaultInstance" ],
@@ -45784,6 +45800,13 @@
             },
             "nullable" : true
           },
+          "secretInputs" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/SecretInputReference"
+            },
+            "nullable" : true
+          },
           "runSnapshot" : {
             "type" : "boolean",
             "nullable" : true
@@ -45826,6 +45849,20 @@
           }
         },
         "description" : "Script to run on a device"
+      },
+      "SecretInputReference" : {
+        "required" : [ "vaultInstanceId", "vaultPath" ],
+        "type" : "object",
+        "properties" : {
+          "vaultInstanceId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "vaultPath" : {
+            "type" : "string"
+          }
+        },
+        "description" : "Location of the value of a secret script input in a Vault instance"
       },
       "SnapshotRequest" : {
         "type" : "object",
@@ -46902,7 +46939,7 @@
         "x-netshot-brief" : [ "id", "url", "display", "name", "folder", "deviceDriver", "deviceDriverDescription", "author" ]
       },
       "UserInputDefinition" : {
-        "required" : [ "choices", "defaultValue", "description", "label", "name", "type" ],
+        "required" : [ "choices", "defaultValue", "description", "label", "name", "optional", "secret", "type" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -46932,6 +46969,12 @@
           "defaultValue" : {
             "type" : "string",
             "nullable" : true
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "secret" : {
+            "type" : "boolean"
           }
         },
         "description" : "User input of a command script",
@@ -47553,6 +47596,10 @@
           },
           "jwtScope" : {
             "type" : "string",
+            "nullable" : true
+          },
+          "nonAdminUse" : {
+            "type" : "boolean",
             "nullable" : true
           }
         },

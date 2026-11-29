@@ -54,6 +54,23 @@ const validateRunScript = () => {
 			if (!["text", "boolean"].includes(inputDef.type)) {
 				throw `The 'type' field in '${inputName}' input definition should be one of "text" or "boolean".`;
 			}
+			if (typeof inputDef.secret === "undefined") {
+				inputDef.secret = false;
+			}
+			if (typeof inputDef.secret !== "boolean") {
+				throw `The 'secret' field in '${inputName}' input definition should be a boolean.`;
+			}
+			if (inputDef.secret) {
+				if (inputDef.type !== "text") {
+					throw `The 'secret' field is not applicable to boolean input '${inputName}'.`;
+				}
+				if (typeof inputDef.choices !== "undefined") {
+					throw `The secret input '${inputName}' can't have 'choices'.`;
+				}
+				if (typeof inputDef.default !== "undefined") {
+					throw `The secret input '${inputName}' can't have a 'default' value.`;
+				}
+			}
 			if (typeof inputDef.choices !== "undefined") {
 				if (inputDef.type !== "text") {
 					throw `The 'choices' field is not applicable to '${inputName}' input.`;
@@ -92,10 +109,14 @@ const validateRunScript = () => {
 	}
 };
 
-const validateUserInputs = (inputs) => {
+const validateUserInputs = (inputs, deferredInputs) => {
 	const cleanInputs = {};
 	if (typeof Input === "object") {
 		Object.entries(Input).forEach(([inputName, inputDef]) => {
+			if (deferredInputs && deferredInputs[inputName] === true) {
+				// Value read later (from Vault), when the script runs, and checked then
+				return;
+			}
 			let inputVal = inputs && inputs[inputName];
 			if (typeof inputVal === "undefined" || inputVal === null || inputVal === "") {
 				if (typeof inputDef.default !== "undefined") {
@@ -139,7 +160,7 @@ const _validate = (_target, _options) => {
 	}
 	else if (_target === "runInputs") {
 		validateRunScript();
-		validateUserInputs(_options.getUserInputs());
+		validateUserInputs(_options.getUserInputs(), _options.getDeferredUserInputs());
 	}
 }
 

@@ -24,6 +24,7 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.task.SecretInputReference;
 import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
 import net.netshot.netshot.task.Task;
@@ -34,7 +35,9 @@ import net.netshot.netshot.task.Task;
  * @param savedScript the saved script to run (instead of {@code script} and {@code deviceDriver})
  * @param script the text of the script to run
  * @param deviceDriver the name of the driver the script is written for
- * @param userInputValues the values of the inputs the script asks for
+ * @param userInputValues the values of the inputs the script asks for (the secret ones included: they are stored
+ *        encrypted, and erased when the task ends)
+ * @param secretInputs where to read the values of secret inputs from (Vault references), by input name
  * @param runSnapshot whether to take a snapshot after the script succeeds
  * @param runDiagnostics whether to run the diagnostics after the script succeeds
  * @param checkCompliance whether to check the compliance after the script succeeds
@@ -52,6 +55,7 @@ public record ScriptRunRequest(
 	String script,
 	String deviceDriver,
 	Map<String, String> userInputValues,
+	Map<String, SecretInputReference> secretInputs,
 	Boolean runSnapshot,
 	Boolean runDiagnostics,
 	Boolean checkCompliance,

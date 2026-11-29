@@ -47,6 +47,7 @@ export default function AddVaultInstanceTrigger({ children, ...rest }: AddVaultI
       jwtClientSecret: "",
       jwtVaultRole: "",
       jwtScope: "",
+      nonAdminUse: false,
     },
   })
 
@@ -65,7 +66,7 @@ export default function AddVaultInstanceTrigger({ children, ...rest }: AddVaultI
       description: <VaultInstanceFormComponent />,
       footerStart: <VaultInstanceTestConnectionButton />,
       form,
-      size: "lg",
+      size: "xl",
       async onSubmit(values) {
         await mutation.mutateAsync(buildVaultInstancePayload(values))
 

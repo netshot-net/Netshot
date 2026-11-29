@@ -2488,4 +2488,30 @@
 		<sql>CREATE INDEX ix_task_creation_date ON task (creation_date DESC NULLS LAST)</sql>
 		<sql>CREATE INDEX ix_task_execution_date ON task (execution_date DESC NULLS LAST)</sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_17">
+		<!-- Whether the non-admin users can use a Vault instance (in the credentials specific to a device). Off by default, except
+			for the instances which the specific credentials of a device access already use, so that they keep working. -->
+		<addColumn tableName="vault_instance">
+			<column name="non_admin_use" type="${BOOLEAN}" defaultValueBoolean="false">
+				<constraints nullable="false"/>
+			</column>
+		</addColumn>
+		<sql>
+			UPDATE vault_instance SET non_admin_use = TRUE WHERE id IN (
+				SELECT v.vault_instance_id FROM device_access a
+				JOIN device_credential_set c ON c.id = a.specific_credential_set
+				CROSS JOIN LATERAL (VALUES (c.username_vault_instance_id), (c.password_vault_instance_id),
+					(c.super_password_vault_instance_id), (c.private_key_vault_instance_id), (c.community_vault_instance_id),
+					(c.auth_key_vault_instance_id), (c.priv_key_vault_instance_id)) AS v (vault_instance_id)
+				WHERE v.vault_instance_id IS NOT NULL)
+		</sql>
+	</changeSet>
+	<changeSet author="netshot" id="0.26.0_18">
+		<!-- The secret user inputs of the script tasks: their names and Vault references (secret_inputs), and the values
+			given at creation, encrypted (secret_input_values, erased when the task ends). -->
+		<addColumn tableName="task">
+			<column name="secret_inputs" type="${JSON}"/>
+			<column name="secret_input_values" type="TEXT"/>
+		</addColumn>
+	</changeSet>
 </databaseChangeLog>

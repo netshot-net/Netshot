@@ -15,6 +15,8 @@ export type DriverValueFieldProps<T extends FieldValues> = {
   control: Control<T>
   name: FieldPath<T>
   definition: DriverValueFieldDefinition
+  /** A value is needed (not applicable to a boolean: a switch always has a value). */
+  required?: boolean
 }
 
 /**
@@ -25,7 +27,7 @@ export type DriverValueFieldProps<T extends FieldValues> = {
  * renders as a select regardless of type; only the value's type changes.
  */
 export default function DriverValueField<T extends FieldValues>(props: DriverValueFieldProps<T>) {
-  const { control, name, definition } = props
+  const { control, name, definition, required = false } = props
 
   if (definition.type === DriverOptionType.Boolean) {
     return <Switch control={control} name={name} label={definition.label} description={definition.description} />
@@ -39,6 +41,7 @@ export default function DriverValueField<T extends FieldValues>(props: DriverVal
         name={name}
         label={definition.label}
         helperText={definition.description}
+        required={required}
         options={options}
         itemToString={(item) => item.label}
         itemToValue={(item) => item.value}
@@ -52,6 +55,7 @@ export default function DriverValueField<T extends FieldValues>(props: DriverVal
       name={name}
       label={definition.label}
       placeholder={definition.description}
+      required={required}
     />
   )
 }

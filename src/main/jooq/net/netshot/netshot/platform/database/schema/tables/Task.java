@@ -255,6 +255,16 @@ public class Task extends TableImpl<TaskRecord> {
 	 */
 	public final TableField<TaskRecord, String> DEVICE_ADDRESS = createField(DSL.name("device_address"), SQLDataType.VARCHAR(255), this, "");
 
+	/**
+	 * The column <code>task.secret_inputs</code>.
+	 */
+	public final TableField<TaskRecord, JSONB> SECRET_INPUTS = createField(DSL.name("secret_inputs"), SQLDataType.JSONB, this, "");
+
+	/**
+	 * The column <code>task.secret_input_values</code>.
+	 */
+	public final TableField<TaskRecord, String> SECRET_INPUT_VALUES = createField(DSL.name("secret_input_values"), SQLDataType.CLOB, this, "");
+
 	private Task(Name alias, Table<TaskRecord> aliased) {
 		this(alias, aliased, (Field<?>[]) null, null);
 	}

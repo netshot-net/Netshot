@@ -32,6 +32,9 @@ import net.netshot.netshot.driver.DriverValueType;
  * @param description the description
  * @param choices the valid choices restricting a text input, or null
  * @param defaultValue the default value, as a raw string
+ * @param optional whether the input can be left without value
+ * @param secret whether the value is a secret (a text input): stored encrypted, erased when the task ends, and never
+ *        returned; it may be read from a Vault instance instead
  */
 @Schema(name = "UserInputDefinition", description = "User input of a command script")
 public record UserInputDefinitionDto(
@@ -40,5 +43,7 @@ public record UserInputDefinitionDto(
 	String label,
 	String description,
 	List<String> choices,
-	String defaultValue) {
+	String defaultValue,
+	boolean optional,
+	boolean secret) {
 }

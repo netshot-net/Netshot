@@ -327,6 +327,8 @@ public record Task(long id, int version, String author, String comments, Instant
 	 */
 	public Task nextOccurrence() {
 		return this.toBuilder()
+			// Without the values of the secret inputs: they are only kept for one run
+			.spec(this.spec.forNextOccurrence())
 			.id(0)
 			.version(0)
 			.changeDate(null)

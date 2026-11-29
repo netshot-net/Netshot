@@ -118,7 +118,6 @@ import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.CheckGroupComplianceTask;
 import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
@@ -135,6 +134,7 @@ import net.netshot.netshot.userscript.ScriptDefinition;
 import net.netshot.netshot.userscript.ScriptService;
 import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.vault.SecretChange;
+import net.netshot.netshot.vault.VaultInstanceChange;
 import net.netshot.netshot.vault.VaultInstanceDefinition;
 import net.netshot.netshot.vault.VaultInstanceService;
 import net.netshot.netshot.testing.TestConfig;
@@ -241,12 +241,12 @@ public final class ContractSeed {
 
 	private void seedVault() {
 		VaultInstanceService vaults = TestWiring.get().credentials().vaultInstanceService();
-		this.created("vault.main", vaults.create(new VaultInstanceDefinition("Main vault", "https://vault.example.net:8200", "netshot",
-			null, null, "kv", AuthMethod.APPROLE, "approle", "role-1234", local("secret-5678"), null, null, null,
-			SecretChange.UNCHANGED, null, null)).id());
-		this.created("vault.jwt", vaults.create(new VaultInstanceDefinition("JWT vault", "https://vault2.example.net:8200", null,
-			HttpsCaTrustMode.TRUST_ANY, null, null, AuthMethod.JWT, null, null, SecretChange.UNCHANGED, "jwt",
-			"https://idp.example.net/token", "netshot", local("client-secret"), "netshot-role", "vault")).id());
+		this.created("vault.main", vaults.create(new VaultInstanceChange(new VaultInstanceDefinition("Main vault",
+			"https://vault.example.net:8200", "netshot", null, null, "kv", AuthMethod.APPROLE, "approle", "role-1234", local("secret-5678"),
+			null, null, null, SecretChange.UNCHANGED, null, null), true)).id());
+		this.created("vault.jwt", vaults.create(new VaultInstanceChange(new VaultInstanceDefinition("JWT vault",
+			"https://vault2.example.net:8200", null, HttpsCaTrustMode.TRUST_ANY, null, null, AuthMethod.JWT, null, null, SecretChange.UNCHANGED,
+			"jwt", "https://idp.example.net/token", "netshot", local("client-secret"), "netshot-role", "vault"), null)).id());
 	}
 
 	private void seedCredentialSets() {
@@ -635,7 +635,7 @@ public final class ContractSeed {
 		if (log != null) {
 			builder.log(log);
 		}
-		return new TaskRepository().add(dsl, builder.build());
+		return TestWiring.get().core().repositories().task().add(dsl, builder.build());
 	}
 
 	private void seedTasks() {

@@ -998,7 +998,11 @@
       "overwrite": "Écraser",
       "folder": "Dossier",
       "newScript": "Nouveau script",
-      "writeNew": "Écrire un nouveau script"
+      "writeNew": "Écrire un nouveau script",
+      "secretHidden": "Secret (masqué)",
+      "secretErased": "Secret (effacé à la fin de la tâche)",
+      "secretFromVault": "Depuis Vault : {{instance}}, {{path}}",
+      "secretInputsDebugWarning": "Ce script a des paramètres secrets : la trace complète peut enregistrer leurs valeurs (tout ce que le script envoie à l'équipement), et le journal de débogage est conservé avec la tâche."
     },
     "domain": {
       "create": "Créer un domaine",
@@ -1089,7 +1093,9 @@
       "local": "Local",
       "selectSource": "Local ou Vault",
       "pathPlaceholder": "Chemin du secret/clé",
-      "pathHelperText": "Chemin du secret, terminé par la clé contenant la valeur, p. ex. « app/creds/username »."
+      "pathHelperText": "Chemin du secret, terminé par la clé contenant la valeur, p. ex. « app/creds/username ».",
+      "nonAdminUse": "Utilisation par les non-administrateurs",
+      "nonAdminUseDescription": "Si activée, les utilisateurs qui ne sont pas administrateurs peuvent voir cette instance et l'utiliser pour les secrets qu'ils déclarent sur les équipements. Sinon, seuls les jeux d'identifiants globaux peuvent l'utiliser."
     }
   }
 }

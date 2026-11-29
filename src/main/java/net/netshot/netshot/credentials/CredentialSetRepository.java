@@ -96,10 +96,11 @@ public class CredentialSetRepository {
 	 * @param value the column of the local value
 	 * @param vaultInstanceId the column of the Vault instance
 	 * @param vaultPath the column of the Vault path
+	 * @param deviceLevel whether the credential set is specific to a device (its Vault references are device-level ones)
 	 * @return the field, or null if it is not set
 	 */
-	private static Secret clear(Record r, Field<String> value, Field<Long> vaultInstanceId, Field<String> vaultPath) {
-		return Secret.of(Secret.local(r.get(value)), r.get(vaultInstanceId), r.get(vaultPath));
+	private static Secret clear(Record r, Field<String> value, Field<Long> vaultInstanceId, Field<String> vaultPath, boolean deviceLevel) {
+		return Secret.of(Secret.local(r.get(value)), r.get(vaultInstanceId), r.get(vaultPath), deviceLevel);
 	}
 
 	/**
@@ -109,10 +110,11 @@ public class CredentialSetRepository {
 	 * @param value the column of the local value
 	 * @param vaultInstanceId the column of the Vault instance
 	 * @param vaultPath the column of the Vault path
+	 * @param deviceLevel whether the credential set is specific to a device (its Vault references are device-level ones)
 	 * @return the field, or null if it is not set
 	 */
-	private Secret encrypted(Record r, Field<String> value, Field<Long> vaultInstanceId, Field<String> vaultPath) {
-		return Secret.of(this.secrets.from(r.get(value)), r.get(vaultInstanceId), r.get(vaultPath));
+	private Secret encrypted(Record r, Field<String> value, Field<Long> vaultInstanceId, Field<String> vaultPath, boolean deviceLevel) {
+		return Secret.of(this.secrets.from(r.get(value)), r.get(vaultInstanceId), r.get(vaultPath), deviceLevel);
 	}
 
 	/**
@@ -138,32 +140,32 @@ public class CredentialSetRepository {
 		boolean deviceSpecific = Boolean.TRUE.equals(r.get(cs.DEVICE_SPECIFIC));
 		return switch (type) {
 			case "DeviceSshAccount" -> new DeviceSshAccount(id, version, changeDate, name, domain, deviceSpecific,
-				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH),
-				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH),
-				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH));
+				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH, deviceSpecific));
 			case "DeviceSshKeyAccount" -> new DeviceSshKeyAccount(id, version, changeDate, name, domain, deviceSpecific,
-				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH),
-				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH),
-				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH),
-				this.encrypted(r, cs.PRIVATE_KEY, cs.PRIVATE_KEY_VAULT_INSTANCE_ID, cs.PRIVATE_KEY_VAULT_PATH));
+				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.PRIVATE_KEY, cs.PRIVATE_KEY_VAULT_INSTANCE_ID, cs.PRIVATE_KEY_VAULT_PATH, deviceSpecific));
 			case "DeviceTelnetAccount" -> new DeviceTelnetAccount(id, version, changeDate, name, domain, deviceSpecific,
-				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH),
-				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH),
-				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH));
+				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.SUPER_PASSWORD, cs.SUPER_PASSWORD_VAULT_INSTANCE_ID, cs.SUPER_PASSWORD_VAULT_PATH, deviceSpecific));
 			case "DeviceHttpAccount" -> new DeviceHttpAccount(id, version, changeDate, name, domain, deviceSpecific,
-				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH),
-				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH));
+				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH, deviceSpecific),
+				this.encrypted(r, cs.PASSWORD, cs.PASSWORD_VAULT_INSTANCE_ID, cs.PASSWORD_VAULT_PATH, deviceSpecific));
 			case "DeviceSnmpv1Community" -> new DeviceSnmpv1Community(id, version, changeDate, name, domain, deviceSpecific,
-				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH));
+				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH, deviceSpecific));
 			case "DeviceSnmpv2cCommunity" -> new DeviceSnmpv2cCommunity(id, version, changeDate, name, domain, deviceSpecific,
-				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH));
+				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH, deviceSpecific));
 			case "DeviceSnmpv3Community" -> new DeviceSnmpv3Community(id, version, changeDate, name, domain, deviceSpecific,
-				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH),
-				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH),
+				this.encrypted(r, cs.COMMUNITY, cs.COMMUNITY_VAULT_INSTANCE_ID, cs.COMMUNITY_VAULT_PATH, deviceSpecific),
+				clear(r, cs.USERNAME, cs.USERNAME_VAULT_INSTANCE_ID, cs.USERNAME_VAULT_PATH, deviceSpecific),
 				r.get(cs.AUTH_TYPE) == null ? null : AuthProtocol.valueOf(r.get(cs.AUTH_TYPE)),
-				this.encrypted(r, cs.AUTH_KEY, cs.AUTH_KEY_VAULT_INSTANCE_ID, cs.AUTH_KEY_VAULT_PATH),
+				this.encrypted(r, cs.AUTH_KEY, cs.AUTH_KEY_VAULT_INSTANCE_ID, cs.AUTH_KEY_VAULT_PATH, deviceSpecific),
 				r.get(cs.PRIV_TYPE) == null ? null : PrivProtocol.valueOf(r.get(cs.PRIV_TYPE)),
-				this.encrypted(r, cs.PRIV_KEY, cs.PRIV_KEY_VAULT_INSTANCE_ID, cs.PRIV_KEY_VAULT_PATH));
+				this.encrypted(r, cs.PRIV_KEY, cs.PRIV_KEY_VAULT_INSTANCE_ID, cs.PRIV_KEY_VAULT_PATH, deviceSpecific));
 			default -> throw new IllegalStateException("Unknown type of credential set '%s'".formatted(type));
 		};
 	}

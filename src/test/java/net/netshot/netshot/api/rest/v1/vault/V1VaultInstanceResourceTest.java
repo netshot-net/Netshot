@@ -185,7 +185,8 @@ class V1VaultInstanceResourceTest {
 		Assertions.assertEquals(200, all.status(), all.toString());
 		this.assertNoSecret(all);
 		Assertions.assertEquals(List.of("Alpha", "Beta", "Gamma"), values(all.json(), "name"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "baseUrl", "authMethod", "httpsCaTrustMode"), names(all.json().get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "baseUrl", "authMethod", "httpsCaTrustMode", "nonAdminUse"),
+			names(all.json().get("results").get(0)));
 		Assertions.assertEquals(3, all.json().get("results").size());
 		Assertions.assertEquals(List.of("Gamma"), values(this.admin.get("/vault-instances?authMethod=JWT").json(), "name"));
 		Assertions.assertEquals(List.of("Alpha", "Beta", "Gamma"), values(this.admin.get("/vault-instances?type=HASHICORP_KV2").json(), "name"));
@@ -205,10 +206,43 @@ class V1VaultInstanceResourceTest {
 		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "type", "baseUrl", "namespace",
 			"httpsCaTrustMode", "httpsCustomCaCertificate", "kvMountPath", "authMethod", "appRoleMountPath", "appRoleId",
 			"hasAppRoleSecretId", "jwtMountPath", "jwtIdpTokenEndpoint", "jwtClientId", "hasJwtClientSecret", "jwtVaultRole",
-			"jwtScope"), names(get.json()));
+			"jwtScope", "nonAdminUse"), names(get.json()));
 		Answer missing = this.admin.get("/vault-instances/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
 		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", missing.json().get("code").asText());
+	}
+
+	@Test
+	@DisplayName("Non-admin use: off by default, set by an administrator; the other users only see the instances allowing it")
+	void nonAdminUse() throws Exception {
+		long hidden = this.create(appRole("Hidden", null));
+		long visible = this.create(appRole("Visible", "\"nonAdminUse\": true"));
+		Assertions.assertFalse(stored(hidden).nonAdminUse());
+		Assertions.assertTrue(stored(visible).nonAdminUse());
+		Assertions.assertEquals(List.of("Visible"), values(this.admin.get("/vault-instances?nonAdminUse=true").json(), "name"));
+		Assertions.assertEquals(List.of("Hidden", "Visible"), values(this.admin.get("/vault-instances").json(), "name"));
+		Assertions.assertEquals(200, this.admin.get("/vault-instances/" + hidden).status());
+
+		for (int level : List.of(UiUser.LEVEL_READONLY, UiUser.LEVEL_READWRITE, UiUser.LEVEL_EXECUTEREADWRITE)) {
+			V1Client user = new V1Client(this.server, level);
+			Answer list = user.get("/vault-instances?count=true");
+			Assertions.assertEquals(200, list.status(), list.toString());
+			Assertions.assertEquals(List.of("Visible"), values(list.json(), "name"), "level " + level);
+			Assertions.assertEquals(1, list.json().get("count").asInt(), "level " + level);
+			Assertions.assertEquals(List.of(), values(user.get("/vault-instances?nonAdminUse=false").json(), "name"), "level " + level);
+			Assertions.assertEquals(200, user.get("/vault-instances/" + visible).status(), "level " + level);
+			Answer get = user.get("/vault-instances/" + hidden);
+			Assertions.assertEquals(404, get.status(), "level " + level);
+			Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", get.json().get("code").asText());
+		}
+
+		// PATCH keeps the setting, PUT without it turns it off
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + visible, "{\"namespace\": \"ns\"}").status());
+		Assertions.assertTrue(stored(visible).nonAdminUse());
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + hidden, "{\"nonAdminUse\": true}").status());
+		Assertions.assertTrue(stored(hidden).nonAdminUse());
+		Assertions.assertEquals(200, this.admin.put("/vault-instances/" + visible, appRole("Visible", null)).status());
+		Assertions.assertFalse(stored(visible).nonAdminUse());
 	}
 
 	@Test
@@ -319,7 +353,7 @@ class V1VaultInstanceResourceTest {
 	@Test
 	@DisplayName("Authentication and permissions")
 	void permissions() throws Exception {
-		long id = this.create(appRole("Main", null));
+		long id = this.create(appRole("Main", "\"nonAdminUse\": true"));
 		Assertions.assertEquals(401, new V1Client(this.server, null).get("/vault-instances").status());
 		V1Client readOnly = new V1Client(this.server, UiUser.LEVEL_READONLY);
 		Assertions.assertEquals(200, readOnly.get("/vault-instances").status());

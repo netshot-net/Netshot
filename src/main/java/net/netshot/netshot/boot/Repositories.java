@@ -112,7 +112,7 @@ public record Repositories(
 		VaultInstanceRepository vaultInstance = new VaultInstanceRepository(secrets);
 		return new Repositories(configs, diagnosticResult, credentialSet, device, new DeviceInventoryRepository(),
 			new DomainRepository(), new GroupRepository(), new PolicyRepository(), new RuleRepository(), new SoftwareRuleRepository(),
-			new HardwareRuleRepository(), new TaskRepository(), new DiagnosticRepository(), vaultInstance, new UserRepository(),
+			new HardwareRuleRepository(), new TaskRepository(secrets), new DiagnosticRepository(), vaultInstance, new UserRepository(),
 			new ApiTokenRepository(), new ReportRepository(), new ScriptRepository(), new HookRepository(),
 			new CredentialSetAssembler(vaultInstance), new BinaryFileStorage(config),
 			new DeviceReads(transactions, device, configs, diagnosticResult, credentialSet));

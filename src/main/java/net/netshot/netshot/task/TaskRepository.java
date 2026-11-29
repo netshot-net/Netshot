@@ -49,6 +49,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import net.netshot.netshot.platform.database.LocalSecretConverter;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.query.ListQuery;
@@ -58,6 +59,7 @@ import net.netshot.netshot.platform.query.StatsRow;
 import net.netshot.netshot.platform.database.schema.tables.records.TaskRecord;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
+import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.task.type.CheckComplianceTask;
 import net.netshot.netshot.task.type.CheckGroupComplianceTask;
 import net.netshot.netshot.task.type.CheckGroupSoftwareTask;
@@ -71,6 +73,7 @@ import net.netshot.netshot.task.type.RunDeviceScriptTask;
 import net.netshot.netshot.task.type.RunDiagnosticsTask;
 import net.netshot.netshot.task.type.RunGroupDiagnosticsTask;
 import net.netshot.netshot.task.type.ScanSubnetsTask;
+import net.netshot.netshot.task.type.ScriptSecretInputs;
 import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.task.type.TaskSpec;
@@ -82,8 +85,14 @@ import net.netshot.netshot.task.type.TaskSpec;
  * <p>The type of a task is stored as the name of its specification class ({@code dtype}).
  * The parameters which have no column of their own are stored as JSON attributes, with the
  * results of the runs.</p>
+ *
+ * <p>The values of the secret user inputs of a script are stored encrypted, and erased by every change of the
+ * status of a task to a final one (see {@link #FINAL_STATUSES}).</p>
  */
 public class TaskRepository {
+
+	/** The final statuses: a task ending in one of them doesn't keep the values of its secret inputs. */
+	public static final Set<Task.Status> FINAL_STATUSES = Set.of(Task.Status.SUCCESS, Task.Status.FAILURE, Task.Status.CANCELLED);
 
 	/** The names of the types of task. */
 	public static final Set<String> TYPE_NAMES;
@@ -135,6 +144,18 @@ public class TaskRepository {
 		FIELDS = List.copyOf(fields);
 	}
 
+	/** The converter of the encrypted columns (the values of the secret inputs). */
+	private final LocalSecretConverter secrets;
+
+	/**
+	 * Creates the repository.
+	 *
+	 * @param secrets the converter of the encrypted columns
+	 */
+	public TaskRepository(LocalSecretConverter secrets) {
+		this.secrets = secrets;
+	}
+
 	private static Network4Address toSubnet(java.net.InetAddress address, Integer mask, String usage) {
 		try {
 			Network4Address subnet = new Network4Address((Inet4Address) address, mask == null ? 32 : mask);
@@ -182,6 +203,58 @@ public class TaskRepository {
 		}
 	}
 
+	// Reads the secret inputs, from their names and Vault references (JSON) and their encrypted values
+	private ScriptSecretInputs readSecretInputs(JSONB json, String encryptedValues) {
+		if (json == null) {
+			return ScriptSecretInputs.EMPTY;
+		}
+		try {
+			StoredSecretInputs stored = JSON.readValue(json.data(), StoredSecretInputs.class);
+			Map<String, VaultSecret> references = new HashMap<>();
+			if (stored.vault() != null) {
+				stored.vault().forEach((name, ref) -> references.put(name, new VaultSecret(ref.vaultInstanceId(), ref.vaultPath(), true)));
+			}
+			return new ScriptSecretInputs(stored.local() == null ? Set.of() : Set.copyOf(stored.local()), this.secrets.from(encryptedValues), references);
+		}
+		catch (JsonProcessingException e) {
+			throw new IllegalStateException("Invalid stored task secret inputs", e);
+		}
+	}
+
+	// The names and Vault references of the secret inputs, as stored (JSON), null if there is none
+	private static JSONB secretInputsJson(ScriptSecretInputs inputs) {
+		if (inputs.isEmpty()) {
+			return null;
+		}
+		Map<String, StoredVaultReference> vault = new LinkedHashMap<>();
+		inputs.references().entrySet().stream().sorted(Map.Entry.comparingByKey())
+			.forEach(e -> vault.put(e.getKey(), new StoredVaultReference(e.getValue().vaultInstanceId(), e.getValue().vaultPath())));
+		return toJson(new StoredSecretInputs(inputs.localNames().stream().sorted().toList(), vault));
+	}
+
+	/**
+	 * The names and Vault references of the secret inputs of a script, as stored (JSON).
+	 *
+	 * @param local the names of the inputs whose values were given at creation
+	 * @param vault the Vault references, by input name
+	 */
+	private record StoredSecretInputs(List<String> local, Map<String, StoredVaultReference> vault) {
+	}
+
+	/**
+	 * A Vault reference of a secret input, as stored (JSON).
+	 *
+	 * @param vaultInstanceId the ID of the Vault instance
+	 * @param vaultPath the path and key of the secret
+	 */
+	private record StoredVaultReference(long vaultInstanceId, String vaultPath) {
+	}
+
+	// The value of the column of the secret input values after a change of status: erased by a final status
+	private static Field<String> secretValuesAfter(Task.Status status) {
+		return FINAL_STATUSES.contains(status) ? DSL.castNull(TASK.SECRET_INPUT_VALUES) : TASK.SECRET_INPUT_VALUES;
+	}
+
 	private static JSONB toJson(Object value) {
 		if (value == null) {
 			return null;
@@ -222,7 +295,7 @@ public class TaskRepository {
 		return values;
 	}
 
-	private static TaskSpec toSpec(Record r) {
+	private TaskSpec toSpec(Record r) {
 		TaskRecord t = r.into(TASK);
 		Map<String, Object> a = readAttributes(t.getAttributes());
 		Long groupId = t.getDeviceGroup();
@@ -233,7 +306,8 @@ public class TaskRepository {
 			case "RunDiagnosticsTask" -> new RunDiagnosticsTask(t.getDevice(), t.getDontCheckCompliance());
 			case "CheckComplianceTask" -> new CheckComplianceTask(t.getDevice());
 			case "RunDeviceScriptTask" -> new RunDeviceScriptTask(t.getDevice(), t.getScript(), t.getDeviceDriver(),
-				readUserInputs(t.getUserInputValues()), t.getRunSnapshot(), t.getRunDiagnostics(), t.getCheckCompliance());
+				readUserInputs(t.getUserInputValues()), this.readSecretInputs(t.getSecretInputs(), t.getSecretInputValues()),
+				t.getRunSnapshot(), t.getRunDiagnostics(), t.getCheckCompliance());
 			case "DiscoverDeviceTypeTask" -> new DiscoverDeviceTypeTask(t.getDeviceAddress(), t.getDomain(), r.get(CREDENTIAL_SETS),
 				stringAttribute(a, "deviceComments"), stringListAttribute(a, "deviceTags"),
 				stringAttribute(a, DiscoverDeviceTypeTask.DISCOVERED_DEVICE_TYPE), longAttribute(a, DiscoverDeviceTypeTask.SNAPSHOT_TASK_ID, 0),
@@ -248,12 +322,13 @@ public class TaskRepository {
 			case "CheckGroupSoftwareTask" -> new CheckGroupSoftwareTask(groupId, deviceIds);
 			case "RunGroupDiagnosticsTask" -> new RunGroupDiagnosticsTask(groupId, deviceIds, t.getDontCheckCompliance());
 			case "RunDeviceGroupScriptTask" -> new RunDeviceGroupScriptTask(groupId, deviceIds, t.getScript(), t.getDeviceDriver(),
-				readUserInputs(t.getUserInputValues()), t.getRunSnapshot(), t.getRunDiagnostics(), t.getCheckCompliance());
+				readUserInputs(t.getUserInputValues()), this.readSecretInputs(t.getSecretInputs(), t.getSecretInputValues()),
+				t.getRunSnapshot(), t.getRunDiagnostics(), t.getCheckCompliance());
 			default -> throw new IllegalStateException("Unknown task type " + t.getDtype());
 		};
 	}
 
-	private static Task toTask(Record r) {
+	private Task toTask(Record r) {
 		TaskRecord t = r.into(TASK);
 		return new Task(t.getId(), t.getVersion(), t.getAuthor(), t.getComments(), t.getCreationDate(), t.getChangeDate(),
 			t.getExecutionDate(), t.getScheduleReference(),
@@ -261,7 +336,7 @@ public class TaskRepository {
 			t.getScheduleFactor() == null ? 0 : t.getScheduleFactor(), t.getPriority(),
 			t.getStatus() == null ? null : Task.Status.valueOf(t.getStatus()), t.getTarget(), t.getRunnerId(), t.getDebugEnabled(),
 			t.getParentTaskId(), t.getChildOrder(), Task.ScheduleMode.valueOf(t.getScheduleMode()), t.getStopOnFailure(),
-			t.getCancelRequested(), t.getLog() == null ? "" : t.getLog(), toSpec(r));
+			t.getCancelRequested(), t.getLog() == null ? "" : t.getLog(), this.toSpec(r));
 	}
 
 	/**
@@ -272,7 +347,7 @@ public class TaskRepository {
 	 * @return the tasks
 	 */
 	public List<Task> findWhere(DSLContext dsl, Condition condition) {
-		return dsl.select(FIELDS).from(TASK).where(condition).orderBy(TASK.ID).fetch(TaskRepository::toTask);
+		return dsl.select(FIELDS).from(TASK).where(condition).orderBy(TASK.ID).fetch(this::toTask);
 	}
 
 	/**
@@ -321,7 +396,7 @@ public class TaskRepository {
 	 */
 	public List<Task> findChildren(DSLContext dsl, long parentId) {
 		return dsl.select(FIELDS).from(TASK).where(TASK.PARENT_TASK_ID.eq(parentId)).orderBy(TASK.CHILD_ORDER, TASK.ID)
-			.fetch(TaskRepository::toTask);
+			.fetch(this::toTask);
 	}
 
 	/**
@@ -484,6 +559,8 @@ public class TaskRepository {
 				t.setScript(s.script());
 				t.setDeviceDriver(s.deviceDriver());
 				t.setUserInputValues(toJson(s.userInputValues()));
+				t.setSecretInputs(secretInputsJson(s.secretInputs()));
+				t.setSecretInputValues(this.secrets.to(s.secretInputs().localValues()));
 				t.setRunSnapshot(s.runSnapshot());
 				t.setRunDiagnostics(s.runDiagnostics());
 				t.setCheckCompliance(s.checkCompliance());
@@ -492,6 +569,8 @@ public class TaskRepository {
 				t.setScript(s.script());
 				t.setDeviceDriver(s.deviceDriver());
 				t.setUserInputValues(toJson(s.userInputValues()));
+				t.setSecretInputs(secretInputsJson(s.secretInputs()));
+				t.setSecretInputValues(this.secrets.to(s.secretInputs().localValues()));
 				t.setRunSnapshot(s.runSnapshot());
 				t.setRunDiagnostics(s.runDiagnostics());
 				t.setCheckCompliance(s.checkCompliance());
@@ -555,7 +634,7 @@ public class TaskRepository {
 	 * @return true if the status was changed
 	 */
 	public boolean setStatus(DSLContext dsl, long id, Task.Status status, Task.Status... expected) {
-		return dsl.update(TASK).set(TASK.STATUS, status.name())
+		return dsl.update(TASK).set(TASK.STATUS, status.name()).set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(status))
 			.where(TASK.ID.eq(id).and(expected.length == 0 ? DSL.noCondition() : statusIn(expected)))
 			.execute() == 1;
 	}
@@ -570,7 +649,8 @@ public class TaskRepository {
 	 * @return the number of changed tasks
 	 */
 	public int setStatus(DSLContext dsl, Condition condition, Task.Status status, Task.Status... expected) {
-		return dsl.update(TASK).set(TASK.STATUS, status.name()).where(condition.and(statusIn(expected))).execute();
+		return dsl.update(TASK).set(TASK.STATUS, status.name()).set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(status))
+			.where(condition.and(statusIn(expected))).execute();
 	}
 
 	/**
@@ -581,7 +661,7 @@ public class TaskRepository {
 	 * @param status the new status
 	 */
 	public void changeStatus(DSLContext dsl, long id, Task.Status status) {
-		this.touch(dsl).set(TASK.STATUS, status.name()).where(TASK.ID.eq(id)).execute();
+		this.touch(dsl).set(TASK.STATUS, status.name()).set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(status)).where(TASK.ID.eq(id)).execute();
 	}
 
 	/**
@@ -643,6 +723,7 @@ public class TaskRepository {
 		attributes.putAll(run.getResults());
 		var update = this.touch(dsl)
 			.set(TASK.STATUS, run.getStatus().name())
+			.set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(run.getStatus()))
 			.set(TASK.LOG, run.getLog())
 			.set(TASK.EXECUTION_DATE, run.getExecutionDate())
 			.set(TASK.ATTRIBUTES, toJson(attributes));
@@ -663,7 +744,7 @@ public class TaskRepository {
 	 * @param log the log (replacing the former one), or null to keep the log
 	 */
 	public void fail(DSLContext dsl, long id, String log) {
-		var update = this.touch(dsl).set(TASK.STATUS, Task.Status.FAILURE.name());
+		var update = this.touch(dsl).set(TASK.STATUS, Task.Status.FAILURE.name()).set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(Task.Status.FAILURE));
 		if (log != null) {
 			update = update.set(TASK.LOG, log).set(TASK.EXECUTION_DATE, Instant.now());
 		}
@@ -693,6 +774,7 @@ public class TaskRepository {
 	public boolean failRunning(DSLContext dsl, long id, String reason) {
 		return this.touch(dsl)
 			.set(TASK.STATUS, Task.Status.FAILURE.name())
+			.set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(Task.Status.FAILURE))
 			.set(TASK.LOG, DSL.coalesce(TASK.LOG, "").concat(DSL.val(TaskRun.formatLine(org.slf4j.event.Level.ERROR, reason))))
 			.where(TASK.ID.eq(id), TaskRepository.statusIn(Task.Status.RUNNING, Task.Status.WAITING))
 			.execute() > 0;
@@ -708,8 +790,21 @@ public class TaskRepository {
 	public void cancel(DSLContext dsl, long id, String reason) {
 		this.touch(dsl)
 			.set(TASK.STATUS, Task.Status.CANCELLED.name())
+			.set(TASK.SECRET_INPUT_VALUES, secretValuesAfter(Task.Status.CANCELLED))
 			.set(TASK.LOG, DSL.coalesce(TASK.LOG, "").concat(DSL.val(TaskRun.formatLine(org.slf4j.event.Level.WARN, reason))))
 			.where(TASK.ID.eq(id))
+			.execute();
+	}
+
+	/**
+	 * Erases the values of the secret inputs of a task (as its final status does), keeping their names.
+	 *
+	 * @param dsl the jOOQ context
+	 * @param id the ID
+	 */
+	public void eraseSecretInputValues(DSLContext dsl, long id) {
+		dsl.update(TASK).set(TASK.SECRET_INPUT_VALUES, DSL.castNull(TASK.SECRET_INPUT_VALUES))
+			.where(TASK.ID.eq(id).and(TASK.SECRET_INPUT_VALUES.isNotNull()))
 			.execute();
 	}
 
@@ -821,7 +916,7 @@ public class TaskRepository {
 	 */
 	public List<Task> findAll(DSLContext dsl, ListQuery query) {
 		return query.page().apply(dsl.select(FIELDS).from(TASK).where(LIST.condition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(TaskRepository::toTask);
+			.fetch(this::toTask);
 	}
 
 	/**

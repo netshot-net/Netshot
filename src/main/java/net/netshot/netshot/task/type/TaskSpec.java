@@ -46,6 +46,16 @@ public sealed interface TaskSpec permits TakeSnapshotTask, RunDiagnosticsTask, C
 	String description();
 
 	/**
+	 * Gets the specification of the next occurrence of a repeating task: the same one, except what is not to be
+	 * kept beyond a run (the values of the secret inputs of a script).
+	 *
+	 * @return the specification of the next occurrence
+	 */
+	default TaskSpec forNextOccurrence() {
+		return this;
+	}
+
+	/**
 	 * Gets the group of the identity of the task in the schedulers.
 	 *
 	 * @return the group

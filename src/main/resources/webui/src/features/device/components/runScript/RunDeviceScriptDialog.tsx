@@ -14,7 +14,11 @@ import { useDeviceTypeOptions } from "@/features/device/hooks"
 import { useToast } from "@/hooks"
 import { Device, DeviceTypeProtocol, DriverOptionType, Script, ScriptUserInputDefinition } from "@/types"
 import DriverValueField from "@/features/device/components/DriverValueField"
+import { useVaultInstanceChoices } from "@/features/device/api"
+import VaultableInput from "@/components/VaultableInput"
+import { FormControlType } from "@/components/FormControl"
 import {
+  Alert,
   Badge,
   Box,
   Button,
@@ -49,10 +53,18 @@ type ScriptMeta = {
   folder: string
 }
 
+/** A secret input: its value, or where to read it from in Vault (fields of VaultableInput). */
+type SecretInputFormValue = {
+  value: string | null
+  valueVaultInstanceId: number | null
+  valueVaultPath: string
+}
+
 type RunDeviceScriptForm = {
   driver: string | null
   script: string
   userInputs: Record<string, string | boolean>
+  secretInputs: Record<string, SecretInputFormValue>
   debugEnabled: boolean
   runSnapshot: boolean
   runDiagnostics: boolean
@@ -190,6 +202,17 @@ function RunStep(props: RunStepProps) {
   const { devices, onReorderDevices, inputs } = props
   const { t } = useTranslation()
   const form = useFormContext<RunDeviceScriptForm>()
+  const debugEnabled = useWatch({ control: form.control, name: "debugEnabled" })
+  const hasSecretInputs = inputs.some((input) => input.secret)
+  const { data: vaultInstanceList } = useVaultInstanceChoices()
+  const vaultInstances = useMemo(
+    () =>
+      (vaultInstanceList ?? []).map((instance) => ({
+        label: instance.name ?? String(instance.id),
+        value: instance.id as number,
+      })),
+    [vaultInstanceList]
+  )
 
   return (
     <Stack gap="6" flex="1">
@@ -225,19 +248,34 @@ function RunStep(props: RunStepProps) {
             <Heading as="h5" size="md">
               {t("script.parameters")}
             </Heading>
-            {inputs.map((input) => (
-              <DriverValueField
-                key={input.name}
-                control={form.control}
-                name={`userInputs.${input.name}`}
-                definition={{
-                  type: input.type,
-                  label: input.label,
-                  description: input.description ?? undefined,
-                  choices: input.choices ?? undefined,
-                }}
-              />
-            ))}
+            {inputs.map((input) =>
+              input.secret ? (
+                <VaultableInput
+                  key={input.name}
+                  control={form.control}
+                  setValue={form.setValue}
+                  name={`secretInputs.${input.name}.value`}
+                  label={input.label}
+                  helperText={input.description ?? undefined}
+                  required={!input.optional}
+                  fieldType={FormControlType.Password}
+                  vaultInstances={vaultInstances}
+                />
+              ) : (
+                <DriverValueField
+                  key={input.name}
+                  control={form.control}
+                  name={`userInputs.${input.name}`}
+                  required={!input.optional}
+                  definition={{
+                    type: input.type,
+                    label: input.label,
+                    description: input.description ?? undefined,
+                    choices: input.choices ?? undefined,
+                  }}
+                />
+              )
+            )}
           </Stack>
           <Separator />
         </>
@@ -255,6 +293,12 @@ function RunStep(props: RunStepProps) {
         <Checkbox control={form.control} name="debugEnabled">
           {t("device.enableFullTrace")}
         </Checkbox>
+        {debugEnabled && hasSecretInputs && (
+          <Alert.Root variant="warning">
+            <Alert.Indicator />
+            <Alert.Title>{t("script.secretInputsDebugWarning")}</Alert.Title>
+          </Alert.Root>
+        )}
       </Stack>
       <ScheduleForm showScheduleMode={devices.length > 1} />
     </Stack>
@@ -285,6 +329,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
       driver: devices?.[0]?.driver ?? null,
       script: "",
       userInputs: {},
+      secretInputs: {},
       debugEnabled: false,
       runSnapshot: true,
       runDiagnostics: true,
@@ -396,14 +441,20 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     if (!script) return
 
     const userInputs: Record<string, string | boolean> = {}
+    const secretInputs: Record<string, SecretInputFormValue> = {}
     for (const key in script.userInputDefinitions) {
       const definition = script.userInputDefinitions[key]
+      if (definition.secret) {
+        secretInputs[definition.name] = { value: "", valueVaultInstanceId: null, valueVaultPath: "" }
+        continue
+      }
       userInputs[definition.name] =
         definition.type === DriverOptionType.Boolean
           ? definition.defaultValue === "true"
           : (definition.defaultValue ?? "")
     }
     form.setValue("userInputs", userInputs)
+    form.setValue("secretInputs", secretInputs)
     setValidatedScript(script)
     setFormStep(FormStep.Run)
     dialogConfig.update({ variant: undefined, size: "lg" })
@@ -429,6 +480,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     const {
       schedule,
       userInputs: rawUserInputs,
+      secretInputs: rawSecretInputs,
       debugEnabled,
       runSnapshot,
       runDiagnostics,
@@ -445,6 +497,17 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
       const value = rawUserInputs[key]
       userInputs[key] = typeof value === "boolean" ? String(value) : value
     }
+    // The values of the secret inputs go with the other ones (the server stores them apart, encrypted),
+    // their Vault references apart
+    const secretInputs: Record<string, { vaultInstanceId: number; vaultPath: string }> = {}
+    for (const key in rawSecretInputs) {
+      const input = rawSecretInputs[key]
+      if (input.valueVaultInstanceId !== null && input.valueVaultInstanceId !== undefined) {
+        secretInputs[key] = { vaultInstanceId: input.valueVaultInstanceId, vaultPath: input.valueVaultPath }
+      } else if (input.value) {
+        userInputs[key] = input.value
+      }
+    }
 
     const task = await runMutation.mutateAsync({
       ids: orderedDevices.map((device) => device.id),
@@ -452,6 +515,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
         deviceDriver: driver!,
         script,
         userInputValues: userInputs,
+        secretInputs,
         runSnapshot,
         runDiagnostics,
         checkCompliance,

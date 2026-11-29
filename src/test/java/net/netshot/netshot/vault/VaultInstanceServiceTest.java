@@ -96,12 +96,21 @@ class VaultInstanceServiceTest {
 		return definition(name, "https://vault.example.net:8200", AuthMethod.APPROLE, "secret", "jwt-secret");
 	}
 
+	private static VaultInstanceChange change(String name, String baseUrl, AuthMethod authMethod, String appRoleSecretId,
+		String jwtClientSecret) {
+		return new VaultInstanceChange(definition(name, baseUrl, authMethod, appRoleSecretId, jwtClientSecret), null);
+	}
+
+	private static VaultInstanceChange change(String name) {
+		return new VaultInstanceChange(definition(name), null);
+	}
+
 	private HashicorpVaultKv2Instance stored(long id) {
 		return (HashicorpVaultKv2Instance) this.transactions.read(dsl -> TestWiring.get().core().repositories().vaultInstance().find(dsl, id));
 	}
 
 	private HashicorpVaultKv2Instance createInstance() {
-		return (HashicorpVaultKv2Instance) this.service.create(definition(this.nextName()));
+		return (HashicorpVaultKv2Instance) this.service.create(change(this.nextName()));
 	}
 
 	private static void assertParameter(String target, Executable executable) {
@@ -112,7 +121,7 @@ class VaultInstanceServiceTest {
 	@DisplayName("create() stores the Vault instance with its secrets and the defaults, trims the name, and does not notify anyone")
 	void create() {
 		int notifications = this.notified.size();
-		HashicorpVaultKv2Instance created = (HashicorpVaultKv2Instance) this.service.create(definition("  Padded name "));
+		HashicorpVaultKv2Instance created = (HashicorpVaultKv2Instance) this.service.create(change("  Padded name "));
 		Assertions.assertTrue(created.id() > 0);
 		HashicorpVaultKv2Instance reloaded = this.stored(created.id());
 		Assertions.assertEquals("Padded name", reloaded.name());
@@ -127,18 +136,18 @@ class VaultInstanceServiceTest {
 	@Test
 	@DisplayName("create() refuses a blank name, a duplicate name, an invalid base URL, a missing authentication method or property")
 	void createErrors() {
-		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.create(definition(" ")));
-		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.create(definition(null)));
+		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.create(change(" ")));
+		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.create(change(null)));
 		HashicorpVaultKv2Instance first = this.createInstance();
 		int before = this.service.list(ListQuery.ALL).items().size();
-		assertError(ErrorCode.NETSHOT_DUPLICATE_VAULT_INSTANCE, () -> this.service.create(definition(first.name())));
-		assertParameter("baseUrl", () -> this.service.create(definition(this.nextName(), null, AuthMethod.APPROLE, "s", null)));
-		assertParameter("baseUrl", () -> this.service.create(definition(this.nextName(), "vault:8200", AuthMethod.APPROLE, "s", null)));
-		assertParameter("authMethod", () -> this.service.create(definition(this.nextName(), "https://v.example.net", null, "s", null)));
+		assertError(ErrorCode.NETSHOT_DUPLICATE_VAULT_INSTANCE, () -> this.service.create(change(first.name())));
+		assertParameter("baseUrl", () -> this.service.create(change(this.nextName(), null, AuthMethod.APPROLE, "s", null)));
+		assertParameter("baseUrl", () -> this.service.create(change(this.nextName(), "vault:8200", AuthMethod.APPROLE, "s", null)));
+		assertParameter("authMethod", () -> this.service.create(change(this.nextName(), "https://v.example.net", null, "s", null)));
 		assertParameter("appRoleSecretId",
-			() -> this.service.create(definition(this.nextName(), "https://v.example.net", AuthMethod.APPROLE, null, null)));
+			() -> this.service.create(change(this.nextName(), "https://v.example.net", AuthMethod.APPROLE, null, null)));
 		assertParameter("jwtIdpTokenEndpoint",
-			() -> this.service.create(definition(this.nextName(), "https://v.example.net", AuthMethod.JWT, null, "j")));
+			() -> this.service.create(change(this.nextName(), "https://v.example.net", AuthMethod.JWT, null, "j")));
 		Assertions.assertEquals(before, this.service.list(ListQuery.ALL).items().size());
 	}
 
@@ -161,7 +170,7 @@ class VaultInstanceServiceTest {
 			HttpsCaTrustMode.TRUST_ANY, null, "kv", AuthMethod.JWT, "changed-approle", "role2", SecretChange.UNCHANGED, "changed-jwt",
 			"https://idp.example.net", "client", SecretChange.UNCHANGED, "vrole", "scope");
 		int notifications = this.notified.size();
-		HashicorpVaultKv2Instance updated = (HashicorpVaultKv2Instance) this.service.update(created.id(), _ -> incoming, null);
+		HashicorpVaultKv2Instance updated = (HashicorpVaultKv2Instance) this.service.update(created.id(), _ -> new VaultInstanceChange(incoming, true), null);
 		Assertions.assertEquals(created.id(), updated.id());
 		HashicorpVaultKv2Instance reloaded = this.stored(created.id());
 		Assertions.assertEquals(incoming.name(), reloaded.name());
@@ -176,13 +185,16 @@ class VaultInstanceServiceTest {
 		Assertions.assertEquals("client", reloaded.jwtClientId());
 		Assertions.assertEquals("changed-approle", reloaded.appRoleMountPath());
 		Assertions.assertEquals("changed-jwt", reloaded.jwtMountPath());
+		Assertions.assertTrue(reloaded.nonAdminUse());
+		Assertions.assertFalse(created.nonAdminUse(), "a new instance doesn't allow the non-admin use by default");
 		Assertions.assertEquals(List.of(created.id()), this.notified.subList(notifications, this.notified.size()));
 
-		this.service.update(created.id(), _ -> definition(incoming.name(), "https://vault.example.net:8200", AuthMethod.APPROLE,
+		this.service.update(created.id(), _ -> change(incoming.name(), "https://vault.example.net:8200", AuthMethod.APPROLE,
 			"new-secret", "new-jwt-secret"), null);
 		reloaded = this.stored(created.id());
 		Assertions.assertEquals(Secret.local("new-secret"), reloaded.appRoleSecretId());
 		Assertions.assertEquals(Secret.local("new-jwt-secret"), reloaded.jwtClientSecret());
+		Assertions.assertTrue(reloaded.nonAdminUse(), "a definition without the setting keeps it (legacy API)");
 	}
 
 	@Test
@@ -191,10 +203,10 @@ class VaultInstanceServiceTest {
 		HashicorpVaultKv2Instance first = this.createInstance();
 		HashicorpVaultKv2Instance second = this.createInstance();
 		int notifications = this.notified.size();
-		assertError(ErrorCode.NETSHOT_VAULT_INSTANCE_NOT_FOUND, () -> this.service.update(99999999L, _ -> definition("x"), null));
-		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.update(second.id(), _ -> definition(" "), null));
-		assertError(ErrorCode.NETSHOT_DUPLICATE_VAULT_INSTANCE, () -> this.service.update(second.id(), _ -> definition(first.name()), null));
-		assertParameter("baseUrl", () -> this.service.update(second.id(), _ -> definition(second.name(), null, AuthMethod.APPROLE, null, null), null));
+		assertError(ErrorCode.NETSHOT_VAULT_INSTANCE_NOT_FOUND, () -> this.service.update(99999999L, _ -> change("x"), null));
+		assertError(ErrorCode.NETSHOT_INVALID_VAULT_INSTANCE_NAME, () -> this.service.update(second.id(), _ -> change(" "), null));
+		assertError(ErrorCode.NETSHOT_DUPLICATE_VAULT_INSTANCE, () -> this.service.update(second.id(), _ -> change(first.name()), null));
+		assertParameter("baseUrl", () -> this.service.update(second.id(), _ -> change(second.name(), null, AuthMethod.APPROLE, null, null), null));
 		Assertions.assertEquals(second.name(), this.stored(second.id()).name());
 		Assertions.assertEquals("https://vault.example.net:8200", this.stored(second.id()).baseUrl());
 		Assertions.assertEquals(notifications, this.notified.size());

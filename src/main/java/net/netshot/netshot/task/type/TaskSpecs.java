@@ -118,6 +118,20 @@ public final class TaskSpecs {
 	}
 
 	/**
+	 * Gets the secret user inputs of the script.
+	 *
+	 * @param spec the specification
+	 * @return the secret inputs (none if the task doesn't run a script)
+	 */
+	public static ScriptSecretInputs secretInputs(TaskSpec spec) {
+		return switch (spec) {
+			case RunDeviceScriptTask t -> t.secretInputs();
+			case RunDeviceGroupScriptTask t -> t.secretInputs();
+			default -> ScriptSecretInputs.EMPTY;
+		};
+	}
+
+	/**
 	 * Tells whether a snapshot is taken after the script.
 	 *
 	 * @param spec the specification

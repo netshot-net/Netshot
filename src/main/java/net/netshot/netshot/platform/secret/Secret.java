@@ -42,7 +42,19 @@ public sealed interface Secret permits LocalSecret, VaultSecret {
 	 * @return the reference
 	 */
 	static VaultSecret vault(long vaultInstanceId, String vaultPath) {
-		return new VaultSecret(vaultInstanceId, vaultPath);
+		return new VaultSecret(vaultInstanceId, vaultPath, false);
+	}
+
+	/**
+	 * Gets a reference to a secret of a Vault instance, defined globally or at device level.
+	 *
+	 * @param vaultInstanceId the ID of the Vault instance
+	 * @param vaultPath the KV v2 secret path and key holding the value, combined as {@code <path>/<key>}
+	 * @param deviceLevel whether the reference is defined at device level (see {@link VaultSecret#deviceLevel()})
+	 * @return the reference
+	 */
+	static VaultSecret vault(long vaultInstanceId, String vaultPath, boolean deviceLevel) {
+		return new VaultSecret(vaultInstanceId, vaultPath, deviceLevel);
 	}
 
 	/**
@@ -54,7 +66,20 @@ public sealed interface Secret permits LocalSecret, VaultSecret {
 	 * @return the secret (the Vault reference wins over the local value), or null if it is not set
 	 */
 	static Secret of(LocalSecret localValue, Long vaultInstanceId, String vaultPath) {
-		return vaultInstanceId != null ? new VaultSecret(vaultInstanceId, vaultPath) : localValue;
+		return of(localValue, vaultInstanceId, vaultPath, false);
+	}
+
+	/**
+	 * Gets a field from the columns it is stored in, defined globally or at device level.
+	 *
+	 * @param localValue the local value
+	 * @param vaultInstanceId the ID of the Vault instance, or null if the field is local
+	 * @param vaultPath the Vault path (and key)
+	 * @param deviceLevel whether the field is defined at device level (see {@link VaultSecret#deviceLevel()})
+	 * @return the secret (the Vault reference wins over the local value), or null if it is not set
+	 */
+	static Secret of(LocalSecret localValue, Long vaultInstanceId, String vaultPath, boolean deviceLevel) {
+		return vaultInstanceId != null ? new VaultSecret(vaultInstanceId, vaultPath, deviceLevel) : localValue;
 	}
 
 	/**

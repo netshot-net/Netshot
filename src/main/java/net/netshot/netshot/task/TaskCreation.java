@@ -22,6 +22,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import net.netshot.netshot.platform.secret.VaultSecret;
+
 /**
  * The command to create a task of any type. A single record serves every type: {@code type}
  * (the simple class name of the task) tells which components are used, the others are ignored.
@@ -55,7 +57,9 @@ import java.util.Map;
  * @param removeOrphanFiles remove the orphan binary attribute files (database purge)
  * @param script the script to execute (script tasks)
  * @param driver the name of the device driver (script tasks)
- * @param userInputs the user inputs of the script (script tasks)
+ * @param userInputs the values of the user inputs of the script (script tasks), the secret ones included (they are
+ *        stored apart, encrypted)
+ * @param secretInputReferences the Vault references of the secret user inputs of the script, by input name (script tasks)
  * @param dontRunDiagnostics disable the automatic diagnostics (snapshot tasks)
  * @param dontCheckCompliance disable the automatic compliance check (snapshot and diagnostic tasks)
  * @param runSnapshot run a snapshot after a successful script execution (script tasks)
@@ -88,9 +92,25 @@ public record TaskCreation(
 	String script,
 	String driver,
 	Map<String, String> userInputs,
+	Map<String, VaultSecret> secretInputReferences,
 	boolean dontRunDiagnostics,
 	boolean dontCheckCompliance,
 	boolean runSnapshot,
 	boolean runDiagnostics,
 	boolean checkCompliance) {
+
+	/**
+	 * Builds the command, without Vault reference for the secret user inputs (see the canonical constructor).
+	 */
+	public TaskCreation(String author, String type, Long device, Long group, List<Long> deviceList, Task.ScheduleMode scheduleMode,
+		boolean stopOnFailure, Long domain, String subnets, Date scheduleReference, Task.ScheduleType scheduleType, int scheduleFactor,
+		int schedulePriority, String comments, boolean debugEnabled, int limitToOutofdateDeviceHours, int daysToPurge, int configDaysToPurge,
+		int configSizeToPurge, int configKeepDays, int moduleDaysToPurge, boolean removeOrphanFiles, String script, String driver,
+		Map<String, String> userInputs, boolean dontRunDiagnostics, boolean dontCheckCompliance, boolean runSnapshot, boolean runDiagnostics,
+		boolean checkCompliance) {
+		this(author, type, device, group, deviceList, scheduleMode, stopOnFailure, domain, subnets, scheduleReference, scheduleType,
+			scheduleFactor, schedulePriority, comments, debugEnabled, limitToOutofdateDeviceHours, daysToPurge, configDaysToPurge,
+			configSizeToPurge, configKeepDays, moduleDaysToPurge, removeOrphanFiles, script, driver, userInputs, Map.of(),
+			dontRunDiagnostics, dontCheckCompliance, runSnapshot, runDiagnostics, checkCompliance);
+	}
 }
