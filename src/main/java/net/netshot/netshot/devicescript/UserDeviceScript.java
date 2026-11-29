@@ -87,6 +87,11 @@ public class UserDeviceScript extends DeviceScript {
 		@Setter
 		private String defaultValue;
 
+		/** Whether the input can be left without value. */
+		@Getter
+		@Setter
+		private boolean optional;
+
 		/** Whether the value is a secret (a TEXT input): stored encrypted, and erased when the task ends. */
 		@Getter
 		@Setter
@@ -270,6 +275,10 @@ public class UserDeviceScript extends DeviceScript {
 						choices.add(choicesValue.getArrayElement(i).asString());
 					}
 					definition.setChoices(choices);
+				}
+				final Value optionalValue = member.getMember("optional");
+				if (optionalValue != null && optionalValue.isBoolean()) {
+					definition.setOptional(optionalValue.asBoolean());
 				}
 				final Value secretValue = member.getMember("secret");
 				if (secretValue != null && secretValue.isBoolean()) {

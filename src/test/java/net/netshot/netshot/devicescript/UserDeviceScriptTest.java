@@ -104,6 +104,9 @@ class UserDeviceScriptTest {
 		Assertions.assertNotNull(fullBackup, "The 'fullBackup' input should exist");
 		Assertions.assertEquals(DriverValueType.BOOLEAN, fullBackup.getType());
 		Assertions.assertEquals("false", fullBackup.getDefaultValue());
+
+		Assertions.assertFalse(hostname.isOptional());
+		Assertions.assertTrue(definitions.get("comment").isOptional());
 	}
 
 	@Test

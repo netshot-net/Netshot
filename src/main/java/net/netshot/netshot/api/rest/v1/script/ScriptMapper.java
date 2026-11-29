@@ -70,7 +70,7 @@ public class ScriptMapper {
 			for (Map.Entry<String, UserInputDefinition> entry : script.userInputDefinitions().entrySet()) {
 				UserInputDefinition d = entry.getValue();
 				definitions.put(entry.getKey(), new UserInputDefinitionDto(d.getName(), d.getType(), d.getLabel(), d.getDescription(),
-					d.getChoices(), d.getDefaultValue(), d.isSecret()));
+					d.getChoices(), d.getDefaultValue(), d.isOptional(), d.isSecret()));
 			}
 		}
 		return new ScriptDto(script.id(), script.id() == 0 ? null : this.links.of(PATH, script.id()), script.name(),
