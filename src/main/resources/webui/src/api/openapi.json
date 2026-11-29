@@ -46939,7 +46939,7 @@
         "x-netshot-brief" : [ "id", "url", "display", "name", "folder", "deviceDriver", "deviceDriverDescription", "author" ]
       },
       "UserInputDefinition" : {
-        "required" : [ "choices", "defaultValue", "description", "label", "name", "secret", "type" ],
+        "required" : [ "choices", "defaultValue", "description", "label", "name", "optional", "secret", "type" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -46969,6 +46969,9 @@
           "defaultValue" : {
             "type" : "string",
             "nullable" : true
+          },
+          "optional" : {
+            "type" : "boolean"
           },
           "secret" : {
             "type" : "boolean"

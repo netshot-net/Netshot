@@ -3332,6 +3332,7 @@ export interface components {
             description: string | null;
             choices: string[] | null;
             defaultValue: string | null;
+            optional: boolean;
             secret: boolean;
         };
         /** @description Definition of a command script */

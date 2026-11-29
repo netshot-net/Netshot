@@ -257,6 +257,7 @@ function RunStep(props: RunStepProps) {
                   name={`secretInputs.${input.name}.value`}
                   label={input.label}
                   helperText={input.description ?? undefined}
+                  required={!input.optional}
                   fieldType={FormControlType.Password}
                   vaultInstances={vaultInstances}
                 />
@@ -265,6 +266,7 @@ function RunStep(props: RunStepProps) {
                   key={input.name}
                   control={form.control}
                   name={`userInputs.${input.name}`}
+                  required={!input.optional}
                   definition={{
                     type: input.type,
                     label: input.label,
