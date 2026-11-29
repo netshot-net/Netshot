@@ -193,6 +193,16 @@ class UserDeviceScriptTest {
 	}
 
 	@Test
+	@DisplayName("The inputs are given in the order the script declares them")
+	void definitionOrder() throws Exception {
+		Map<String, UserInputDefinition> definitions = this.buildScript("""
+			var Input = { zone: {}, password: {}, address: {}, mode: {}, comment: {}, banner: {} };
+			function run(cli, device, config) {}
+			""", new HashMap<>()).extractInputDefinitions();
+		Assertions.assertEquals(List.of("zone", "password", "address", "mode", "comment", "banner"), List.copyOf(definitions.keySet()));
+	}
+
+	@Test
 	@DisplayName("An Input declared with const is found as well")
 	void constInput() throws Exception {
 		Map<String, UserInputDefinition> definitions = this.buildScript("""

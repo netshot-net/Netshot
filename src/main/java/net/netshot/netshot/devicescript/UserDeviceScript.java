@@ -20,7 +20,7 @@ package net.netshot.netshot.devicescript;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -206,7 +206,7 @@ public class UserDeviceScript extends DeviceScript {
 	}
 
 	public Map<String, UserInputDefinition> extractInputDefinitions() throws IllegalArgumentException {
-		final Map<String, UserInputDefinition> definitions = new HashMap<>();
+		final Map<String, UserInputDefinition> definitions = new LinkedHashMap<>();
 		final DeviceDriver driver = this.driverRegistry.getDriverByName(this.driverName);
 		if (driver == null) {
 			return definitions;
