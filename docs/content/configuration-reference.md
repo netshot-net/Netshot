@@ -18,6 +18,27 @@ A renamed parameter is still read under its former name (when the new one isn't 
 
 Every parameter can also be passed as an environment variable: replace `.` with `_` and upper-case it. For example, `netshot.log.file` becomes `NETSHOT_LOG_FILE`.
 
+## Command line
+
+```
+java -jar netshot.jar [command] [-c <file>]
+```
+
+The first argument is the command, `start` if none is given:
+
+| Command | Description |
+|---|---|
+| `start` | Starts the Netshot server (the default: `java -jar netshot.jar -c /etc/netshot.conf` starts the server). |
+| `demo-data` | Fills an empty database with demo data (domains, about 5000 devices with configurations, groups, a diagnostic), then exits. It updates the database schema first, and refuses to run if the database already has data. For tests and demos only. |
+
+Options:
+
+* `-c <file>` (or `--config <file>`): the configuration file, by default `netshot.conf` in the current directory, then `/etc/netshot.conf`.
+* `-h` (or `--help`): prints the help of the command (e.g. `java -jar netshot.jar demo-data -h`), with the list of the commands, and exits.
+* `-v` (or `--version`, `start` only): prints the version and exits.
+
+In a container, run the commands in the Netshot container, e.g. `docker compose exec netshot java -jar /usr/local/netshot/netshot.jar demo-data` (the `NETSHOT_*` environment variables of the container apply). The commands must be run with `java -jar` (not with `java -cp netshot.jar <class>`): Netshot needs the Java agent the jar declares.
+
 ## Secrets in files
 
 Secret parameters can be read from a file instead of being set inline: set the parameter name followed by `.file` (or `_FILE` for the environment variable) to the path of the file containing the secret. For example, `NETSHOT_DB_PASSWORD_FILE=/run/secrets/db_password` makes Netshot read the database password from `/run/secrets/db_password`. This is the recommended way to pass secrets to a container (Docker/Compose secrets, Kubernetes secrets mounted as files).

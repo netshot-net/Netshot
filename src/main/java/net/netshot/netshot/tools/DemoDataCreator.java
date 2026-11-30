@@ -30,9 +30,6 @@ import org.jooq.DSLContext;
 
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.boot.Application;
-import net.netshot.netshot.boot.Bootstrap;
-import net.netshot.netshot.boot.ConfigOption;
-import net.netshot.netshot.boot.FatalErrorReporter;
 import net.netshot.netshot.boot.Repositories;
 import net.netshot.netshot.boot.Wiring;
 import net.netshot.netshot.credentials.CredentialSetRepository;
@@ -832,25 +829,18 @@ public class DemoDataCreator {
 	}
 
 	/**
-	 * Creates the demo data in the database of the configuration (schema updated first).
+	 * Fills an empty database with the demo data (the {@code demo-data} command of {@code Netshot.main}).
 	 *
-	 * @param args the arguments ({@code -c} the configuration file, as for the server)
+	 * @param config the configuration store, the process being initialized
+	 * @throws Exception if the data can't be created (e.g. the database isn't empty)
 	 */
-	public static void main(String[] args) {
-		try {
-			ConfigStore config = ConfigStore.ofFiles(ConfigOption.files(args));
-			Bootstrap.initialize(config);
-			try (Application application = Application.create(config)) {
-				application.migrate();
-				log.info("Initializing access to the database.");
-				application.start("database");
-				Wiring wiring = application.wiring();
-				new DemoDataCreator(wiring.core().transactions(), wiring.core().dynamicGroups(), wiring.core().repositories()).createData();
-			}
-		}
-		catch (Exception e) {
-			FatalErrorReporter.report(e);
-			System.exit(1);
+	public static void run(ConfigStore config) throws Exception {
+		try (Application application = Application.create(config)) {
+			application.migrate();
+			log.info("Initializing access to the database.");
+			application.start("database");
+			Wiring wiring = application.wiring();
+			new DemoDataCreator(wiring.core().transactions(), wiring.core().dynamicGroups(), wiring.core().repositories()).createData();
 		}
 	}
 }
