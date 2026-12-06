@@ -25,6 +25,7 @@ import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
@@ -51,6 +52,7 @@ import net.netshot.netshot.task.type.TaskSpecs;
 /**
  * Maps the tasks to their v1 representation.
  */
+@V1Component
 public class TaskMapper {
 
 	/** The path of the tasks. */

@@ -25,6 +25,7 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.driver.AttributeDefinition;
 import net.netshot.netshot.driver.DeviceDriver;
 import net.netshot.netshot.driver.OptionDefinition;
@@ -40,6 +41,7 @@ import net.netshot.netshot.platform.net.NetworkAddress;
  * Maps the sub-resources of the devices (interfaces, modules) and the reference lists built from the devices
  * (families, tags, part numbers, software versions, device types) to their v1 representation.
  */
+@V1Component
 public class DeviceInventoryMapper {
 
 	/** The path of the device families. */

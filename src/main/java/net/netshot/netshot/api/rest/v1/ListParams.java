@@ -45,6 +45,7 @@ import net.netshot.netshot.platform.query.SortOrder;
  * is refused.
  */
 @Slf4j
+@V1Component
 public final class ListParams {
 
 	/** Offset parameter. */

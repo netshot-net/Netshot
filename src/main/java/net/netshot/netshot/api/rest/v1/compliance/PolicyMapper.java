@@ -29,6 +29,7 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
@@ -40,6 +41,7 @@ import net.netshot.netshot.platform.query.ListQuery;
 /**
  * Maps the compliance policies to their v1 representation, and the requests to the definitions the service takes.
  */
+@V1Component
 public class PolicyMapper {
 
 	/** The path of the policies. */

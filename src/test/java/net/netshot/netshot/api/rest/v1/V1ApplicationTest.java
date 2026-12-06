@@ -50,7 +50,7 @@ class V1ApplicationTest {
 	}
 
 	@Test
-	@DisplayName("Injects the links, the mappers and the response helpers, one of each")
+	@DisplayName("Injects the links and the helpers marked V1Component, one of each")
 	void mappers() {
 		ApiEndpoint api = new ApiEndpoint("/api", "NetshotSessionID");
 		InjectionManager injection = new ApplicationHandler(new V1Application(TestWiring.get().api().restDependencies().binder(), api))
@@ -58,7 +58,10 @@ class V1ApplicationTest {
 		Assertions.assertSame(api, injection.getInstance(ApiEndpoint.class));
 		Assertions.assertEquals("/api/v1", injection.getInstance(V1Links.class).base());
 		Assertions.assertSame(injection.getInstance(V1Links.class), injection.getInstance(V1Links.class));
-		for (Class<?> type : List.of(DeviceMapper.class, TaskMapper.class, ComplianceRefs.class, TaskResponses.class)) {
+		List<Class<?>> components = V1Application.components();
+		Assertions.assertTrue(components.containsAll(List.of(ListParams.class, DeviceMapper.class, TaskMapper.class, ComplianceRefs.class,
+			TaskResponses.class)), components.toString());
+		for (Class<?> type : components) {
 			Object instance = injection.getInstance(type);
 			Assertions.assertNotNull(instance, type.getSimpleName());
 			Assertions.assertSame(instance, injection.getInstance(type), type.getSimpleName());

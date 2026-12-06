@@ -25,11 +25,13 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.aaa.user.ApiToken;
 import net.netshot.netshot.aaa.user.UiUser;
 import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 
 /**
  * Maps the principals and the sessions to their v1 representation.
  */
+@V1Component
 public class AuthMapper {
 
 	/** The path of the users. */

@@ -23,6 +23,7 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.devicescript.UserDeviceScript.UserInputDefinition;
 import net.netshot.netshot.driver.DeviceDriver;
@@ -33,6 +34,7 @@ import net.netshot.netshot.userscript.ScriptDefinition;
 /**
  * Maps the command scripts to their v1 representation, and the requests to the commands the service takes.
  */
+@V1Component
 public class ScriptMapper {
 
 	/** The path of the scripts. */

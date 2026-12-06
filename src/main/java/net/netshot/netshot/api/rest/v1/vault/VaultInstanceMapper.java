@@ -28,6 +28,7 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.ListQuery;
@@ -43,6 +44,7 @@ import net.netshot.netshot.vault.VaultInstanceService;
  * Maps the Vault instances between the domain records and their v1 representation. The representation never
  * holds a secret, only whether it is set.
  */
+@V1Component
 public class VaultInstanceMapper {
 
 	/** The path of the Vault instances. */

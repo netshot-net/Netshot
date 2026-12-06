@@ -24,6 +24,7 @@ import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.inventory.group.DeviceGroup;
 import net.netshot.netshot.inventory.group.DynamicDeviceGroup;
@@ -36,6 +37,7 @@ import net.netshot.netshot.platform.query.ListQuery;
 /**
  * Maps the device groups to their v1 representation.
  */
+@V1Component
 public class GroupMapper {
 
 	/** The path of the groups. */

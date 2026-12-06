@@ -29,33 +29,11 @@ import jakarta.inject.Singleton;
 import net.netshot.netshot.api.rest.ApiEndpoint;
 import net.netshot.netshot.api.rest.AuthenticationFilter;
 import net.netshot.netshot.api.rest.LoggerFilter;
-import net.netshot.netshot.api.rest.v1.apitoken.ApiTokenMapper;
-import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
-import net.netshot.netshot.api.rest.v1.compliance.ComplianceRefs;
-import net.netshot.netshot.api.rest.v1.compliance.HardwareRuleMapper;
-import net.netshot.netshot.api.rest.v1.compliance.PolicyMapper;
-import net.netshot.netshot.api.rest.v1.compliance.RuleMapper;
-import net.netshot.netshot.api.rest.v1.compliance.SoftwareRuleMapper;
-import net.netshot.netshot.api.rest.v1.config.ConfigMapper;
-import net.netshot.netshot.api.rest.v1.credentials.CredentialSetMapper;
-import net.netshot.netshot.api.rest.v1.device.DeviceInventoryMapper;
-import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
-import net.netshot.netshot.api.rest.v1.device.DeviceRefs;
-import net.netshot.netshot.api.rest.v1.diagnostic.DiagnosticMapper;
-import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.export.CsvListWriter;
 import net.netshot.netshot.api.rest.v1.export.ExportFilter;
 import net.netshot.netshot.api.rest.v1.export.ExportNegotiation;
 import net.netshot.netshot.api.rest.v1.export.XlsxListWriter;
-import net.netshot.netshot.api.rest.v1.group.GroupMapper;
-import net.netshot.netshot.api.rest.v1.hook.HookMapper;
-import net.netshot.netshot.api.rest.v1.script.ScriptMapper;
-import net.netshot.netshot.api.rest.v1.system.SystemMapper;
-import net.netshot.netshot.api.rest.v1.task.TaskCreationMapper;
-import net.netshot.netshot.api.rest.v1.task.TaskMapper;
-import net.netshot.netshot.api.rest.v1.task.TaskResponses;
-import net.netshot.netshot.api.rest.v1.user.UserMapper;
-import net.netshot.netshot.api.rest.v1.vault.VaultInstanceMapper;
+import net.netshot.netshot.platform.runtime.ClassScanner;
 
 /**
  * The Jersey application of the v1 REST API, served on {@code <api path>/v1} beside the legacy (v0) one. It
@@ -99,17 +77,27 @@ public class V1Application extends ResourceConfig {
 			protected void configure() {
 				bind(api).to(ApiEndpoint.class);
 				bind(new V1Links(api.path())).to(V1Links.class);
-				bindAsContract(ListParams.class).in(Singleton.class);
-				// The mappers and the response helpers of the resources
-				for (Class<?> helper : List.of(
-					ApiTokenMapper.class, AuthMapper.class, ComplianceRefs.class, ConfigMapper.class, CredentialSetMapper.class,
-					DeviceInventoryMapper.class, DeviceMapper.class, DiagnosticMapper.class, DomainMapper.class,
-					GroupMapper.class, HardwareRuleMapper.class, HookMapper.class, PolicyMapper.class, RuleMapper.class,
-					ScriptMapper.class, SoftwareRuleMapper.class, SystemMapper.class, TaskCreationMapper.class, TaskMapper.class,
-					TaskResponses.class, UserMapper.class, VaultInstanceMapper.class, DeviceRefs.class)) {
-					bindAsContract(helper).in(Singleton.class);
+				// The helpers of the resources: list parameters, mappers, loaders of the referenced objects, responses
+				for (Class<?> component : components()) {
+					bindAsContract(component).in(Singleton.class);
 				}
 			}
 		});
+	}
+
+	/**
+	 * Gets the helpers of the resources: the classes of the v1 API marked {@link V1Component}, found once by scanning
+	 * them.
+	 *
+	 * @return the classes, in the order of their names
+	 */
+	static List<Class<?>> components() {
+		return Components.ALL;
+	}
+
+	/** Holder of the classes marked {@link V1Component}, scanned on first use. */
+	private static final class Components {
+		static final List<Class<?>> ALL = List.copyOf(ClassScanner.scan(V1Application.class, V1Application.class.getPackageName(),
+			ClassScanner.annotatedWith(V1Component.class), false));
 	}
 }

@@ -18,33 +18,19 @@
  */
 package net.netshot.netshot.platform.config;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.classfile.ClassFile;
-import java.lang.classfile.ClassModel;
-import java.lang.classfile.FieldModel;
-import java.lang.reflect.AccessFlag;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.CodeSource;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Enumeration;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
-import java.util.stream.Stream;
 
 import lombok.extern.slf4j.Slf4j;
+import net.netshot.netshot.platform.runtime.ClassScanner;
 
 /**
  * The known configuration settings, collected from the {@code static final} {@link Setting} fields
@@ -61,12 +47,6 @@ public final class SettingCatalog {
 
 	/** Prefix of the configuration items. */
 	private static final String KEY_PREFIX = "netshot.";
-
-	/** Type descriptor of a setting field. */
-	private static final String SETTING_DESCRIPTOR = Setting.class.descriptorString();
-
-	/** Suffix of the class files. */
-	private static final String CLASS_SUFFIX = ".class";
 
 	/** Suffix of the item giving the file of a secret. */
 	private static final String FILE_SUFFIX = ".file";
@@ -105,9 +85,8 @@ public final class SettingCatalog {
 
 	/**
 	 * Creates a catalog from the {@code static final} {@link Setting} fields found in a package (and its subpackages),
-	 * in the classpath entry of a class only (its JAR file or class directory: not the test classes, nor the
-	 * libraries). The classes are found from their bytecode (JDK class-file API): only the ones declaring settings are
-	 * loaded (and initialized), in the order of their names.
+	 * in the classpath entry of a class only (see {@link ClassScanner}): only the classes declaring settings are loaded
+	 * (and initialized), in the order of their names.
 	 *
 	 * @param anchor a class of the classpath entry to scan
 	 * @param packageName the package to scan
@@ -115,90 +94,14 @@ public final class SettingCatalog {
 	 * @throws IllegalStateException if the classes can't be scanned, or no setting is found
 	 */
 	public static SettingCatalog scan(Class<?> anchor, String packageName) {
-		Path root = classpathEntry(anchor);
-		String prefix = packageName.replace('.', '/') + "/";
-		Set<String> classNames = new TreeSet<>();
-		try {
-			if (Files.isDirectory(root)) {
-				Path directory = root.resolve(prefix);
-				if (Files.isDirectory(directory)) {
-					try (Stream<Path> files = Files.walk(directory)) {
-						Iterator<Path> it = files.iterator();
-						while (it.hasNext()) {
-							Path file = it.next();
-							if (file.toString().endsWith(CLASS_SUFFIX)) {
-								addIfDeclaringSettings(Files.readAllBytes(file), classNames);
-							}
-						}
-					}
-				}
-			}
-			else {
-				try (JarFile jar = new JarFile(root.toFile())) {
-					Enumeration<JarEntry> entries = jar.entries();
-					while (entries.hasMoreElements()) {
-						JarEntry entry = entries.nextElement();
-						if (entry.getName().startsWith(prefix) && entry.getName().endsWith(CLASS_SUFFIX)) {
-							try (InputStream input = jar.getInputStream(entry)) {
-								addIfDeclaringSettings(input.readAllBytes(), classNames);
-							}
-						}
-					}
-				}
-			}
-		}
-		catch (IOException | IllegalArgumentException e) {
-			throw new IllegalStateException("Unable to scan the classes of %s".formatted(root), e);
-		}
 		List<Setting<?>> settings = new ArrayList<>();
-		for (String className : classNames) {
-			try {
-				settings.addAll(ownSettings(Class.forName(className, true, anchor.getClassLoader())));
-			}
-			catch (ClassNotFoundException e) {
-				throw new IllegalStateException("Unable to load the class %s declaring settings".formatted(className), e);
-			}
+		for (Class<?> declaring : ClassScanner.scan(anchor, packageName, ClassScanner.withStaticFinalField(Setting.class), true)) {
+			settings.addAll(ownSettings(declaring));
 		}
 		if (settings.isEmpty()) {
-			throw new IllegalStateException("No setting found in package %s of %s".formatted(packageName, root));
+			throw new IllegalStateException("No setting found in package %s of the classpath entry of %s".formatted(packageName, anchor.getName()));
 		}
 		return new SettingCatalog(settings);
-	}
-
-	/**
-	 * Gets the classpath entry of a class: its JAR file or its class directory.
-	 *
-	 * @param anchor the class
-	 * @return the path of the entry
-	 */
-	private static Path classpathEntry(Class<?> anchor) {
-		CodeSource source = anchor.getProtectionDomain().getCodeSource();
-		if (source == null) {
-			throw new IllegalStateException("Unable to find the classpath entry of %s".formatted(anchor.getName()));
-		}
-		try {
-			return Path.of(source.getLocation().toURI());
-		}
-		catch (URISyntaxException | IllegalArgumentException e) {
-			throw new IllegalStateException("Invalid classpath entry of %s: %s".formatted(anchor.getName(), source.getLocation()), e);
-		}
-	}
-
-	/**
-	 * Adds the name of a class to a set if the class has a {@code static final} field of type {@link Setting}.
-	 *
-	 * @param bytecode the content of the class file
-	 * @param classNames the names of the classes declaring settings
-	 */
-	private static void addIfDeclaringSettings(byte[] bytecode, Set<String> classNames) {
-		ClassModel model = ClassFile.of().parse(bytecode);
-		for (FieldModel field : model.fields()) {
-			if (field.fieldType().equalsString(SETTING_DESCRIPTOR)
-					&& field.flags().has(AccessFlag.STATIC) && field.flags().has(AccessFlag.FINAL)) {
-				classNames.add(model.thisClass().asInternalName().replace('/', '.'));
-				return;
-			}
-		}
 	}
 
 	/**

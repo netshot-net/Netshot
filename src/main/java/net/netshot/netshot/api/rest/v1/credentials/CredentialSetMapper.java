@@ -28,6 +28,7 @@ import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
@@ -49,6 +50,7 @@ import net.netshot.netshot.vault.SecretChange;
  * Maps the credential sets between the domain records and their v1 representation. The representation never
  * holds a secret, only whether it is set and where a Vault-backed one is read from.
  */
+@V1Component
 public class CredentialSetMapper {
 
 	/** The path of the credential sets. */

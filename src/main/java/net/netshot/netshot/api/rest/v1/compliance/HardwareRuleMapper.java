@@ -23,6 +23,7 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.compliance.HardwareRule;
@@ -30,6 +31,7 @@ import net.netshot.netshot.compliance.HardwareRule;
 /**
  * Maps the hardware rules to their v1 representation, and the requests to the rules the service takes.
  */
+@V1Component
 public class HardwareRuleMapper {
 
 	/** The path of the hardware rules. */

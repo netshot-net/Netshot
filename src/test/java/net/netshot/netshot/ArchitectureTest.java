@@ -314,6 +314,31 @@ final class ArchitectureTest {
 			.allowEmptyShould(true);
 
 	/**
+	 * The v1 classes injected by their constructor are the resources (found by Jersey), the JAX-RS providers
+	 * (registered by V1Application) and the helpers of the resources, marked V1Component to be found and bound by
+	 * V1Application: an unmarked helper would only fail when a request needs it.
+	 */
+	@ArchTest
+	static final ArchRule V1_INJECTED_HELPERS_ARE_COMPONENTS =
+		classes().that().resideInAPackage(ROOT + "api.rest.v1..")
+			.and(new DescribedPredicate<JavaClass>("have an @Inject constructor, and are neither a resource nor a JAX-RS provider") {
+				@Override
+				public boolean test(JavaClass javaClass) {
+					return javaClass.getConstructors().stream().anyMatch(constructor -> constructor.isAnnotatedWith(jakarta.inject.Inject.class))
+						&& !javaClass.isAnnotatedWith(jakarta.ws.rs.Path.class)
+						&& javaClass.getAllRawInterfaces().stream().noneMatch(type -> type.getPackageName().startsWith("jakarta.ws.rs"));
+				}
+			})
+			.should().beAnnotatedWith(ROOT + "api.rest.v1.V1Component");
+
+	/** The V1Component classes are in the v1 API (the scan of V1Application finds them there only), and are no resources. */
+	@ArchTest
+	static final ArchRule V1_COMPONENTS_IN_V1_API =
+		classes().that().areAnnotatedWith(ROOT + "api.rest.v1.V1Component")
+			.should().resideInAPackage(ROOT + "api.rest.v1..")
+			.andShould().notBeAnnotatedWith(jakarta.ws.rs.Path.class);
+
+	/**
 	 * The configuration is read through the declared settings ({@code Config.get(Setting)}), never by key, so that each
 	 * setting is declared once (type, default, range, reload mode), checked and documented (see SettingCatalogScanTest).
 	 * The database migrations, run before the features are loaded, may read a setting declared by a feature.

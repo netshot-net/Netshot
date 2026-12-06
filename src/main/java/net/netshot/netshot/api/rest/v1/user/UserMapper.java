@@ -23,6 +23,7 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.aaa.user.UiUser;
 import net.netshot.netshot.aaa.user.UserDefinition;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
 import net.netshot.netshot.platform.error.NetshotException;
@@ -30,6 +31,7 @@ import net.netshot.netshot.platform.error.NetshotException;
 /**
  * Maps the users to their v1 representation and back.
  */
+@V1Component
 public class UserMapper {
 
 	/** The paths of the v1 objects. */

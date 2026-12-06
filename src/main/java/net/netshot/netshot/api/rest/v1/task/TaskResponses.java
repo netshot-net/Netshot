@@ -35,6 +35,7 @@ import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.Selection;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
@@ -52,6 +53,7 @@ import net.netshot.netshot.task.type.GroupBasedTask;
  * Builds the responses carrying a task: the task itself, or the task created by an asynchronous request (answered
  * {@code 202 Accepted} with the location of the task). The objects the task refers to are loaded in batch.
  */
+@V1Component
 public final class TaskResponses {
 
 	private final TaskService taskService;

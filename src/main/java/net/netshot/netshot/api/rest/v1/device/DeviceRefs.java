@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 import net.netshot.netshot.api.rest.v1.Selection;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceMapper;
 import net.netshot.netshot.driver.DriverRegistry;
@@ -45,6 +46,7 @@ import net.netshot.netshot.vault.VaultInstanceService;
  * the credentials of their accesses read from (loaded in one query per response). Also loads the devices other
  * objects refer to.
  */
+@V1Component
 public class DeviceRefs {
 
 	private final SearchService searchService;

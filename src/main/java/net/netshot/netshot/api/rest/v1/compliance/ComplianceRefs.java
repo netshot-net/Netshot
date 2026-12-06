@@ -30,6 +30,7 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.Selection;
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.device.DeviceRefs;
@@ -47,6 +48,7 @@ import net.netshot.netshot.platform.query.ListQuery;
  * references the response writes, in their full representation only when expanded). A reference to an object which
  * isn't loaded is given by ID only.
  */
+@V1Component
 public class ComplianceRefs {
 
 	private final GroupService groupService;

@@ -31,6 +31,7 @@ import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.inventory.config.Config;
@@ -46,6 +47,7 @@ import net.netshot.netshot.inventory.config.attribute.ConfigTextAttribute;
 /**
  * Maps the configurations to their v1 representation.
  */
+@V1Component
 public class ConfigMapper {
 
 	/** The path of the configurations. */
