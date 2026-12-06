@@ -43,7 +43,8 @@ public final class Signals {
 	 * action of the JVM on HUP is to shut down):
 	 * <ul>
 	 * <li>the services are stopped (in the reverse order) when the JVM shuts down: on SIGTERM or SIGINT, or when the
-	 * startup fails;</li>
+	 * startup fails; received while the database schema is updated, the stop waits for the update to end (see
+	 * {@link Application#close()});</li>
 	 * <li>the configuration is reloaded on HUP, from the source of the configuration store (a HUP received while the
 	 * services start reloads it too: the started services apply it, the next ones read it when they start).</li>
 	 * </ul>

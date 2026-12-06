@@ -19,6 +19,7 @@
 package net.netshot.netshot.boot;
 
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.driver.DriverLoader;
@@ -30,13 +31,16 @@ import net.netshot.netshot.platform.lifecycle.ServiceStartException;
 /**
  * The running application: the object graph ({@link Wiring}) built from a configuration, and the lifecycle of its
  * services. The server, the tools and the tests all go through it: create (without side effect), migrate the
- * database schema, start the services (all, or the ones needed), close.
+ * database schema, start the services (all, or the ones needed), close. A close requested while the schema is updated
+ * (SIGTERM) waits for the update to end: killed in the middle, Liquibase would leave its lock row set in the database.
  */
 @Slf4j
 public final class Application implements AutoCloseable {
 
 	private final Wiring wiring;
 	private final ServiceManager services;
+	/** Held while the database schema is updated, so that a close waits for the update to end. */
+	private final ReentrantLock migration = new ReentrantLock();
 
 	private Application(Wiring wiring) {
 		this.wiring = wiring;
@@ -74,13 +78,24 @@ public final class Application implements AutoCloseable {
 	}
 
 	/**
-	 * Updates the database schema, if necessary (before the services are started).
+	 * Updates the database schema, if necessary (before the services are started). A close requested meanwhile waits
+	 * for the update to end; once the application is closed, the schema isn't updated.
 	 *
 	 * @throws Exception if the update fails
 	 */
 	public void migrate() throws Exception {
-		log.info("Updating the database schema, if necessary.");
-		this.wiring.core().database().migrate();
+		this.migration.lock();
+		try {
+			if (this.isClosed()) {
+				log.info("A stop was requested: the database schema isn't updated.");
+				return;
+			}
+			log.info("Updating the database schema, if necessary.");
+			this.wiring.core().database().migrate();
+		}
+		finally {
+			this.migration.unlock();
+		}
 	}
 
 	/**
@@ -113,16 +128,24 @@ public final class Application implements AutoCloseable {
 	}
 
 	/**
-	 * Stops the started services, in the reverse order. Can be called several times.
+	 * Stops the started services, in the reverse order. Can be called several times. Called while the database schema
+	 * is updated (from another thread, e.g. on SIGTERM), it waits for the update to end, and no service is started
+	 * afterwards.
 	 */
 	@Override
 	public void close() {
+		// Marks the stop first: no service starts and no schema update begins from now on
 		this.services.stop();
+		if (!this.migration.tryLock()) {
+			log.warn("The database schema is being updated: the stop waits for the update to end.");
+			this.migration.lock();
+		}
+		this.migration.unlock();
 	}
 
 	/**
-	 * Whether the application is being closed or was closed: a stop requested while the services start (SIGTERM)
-	 * waits for the start to end.
+	 * Whether the application is being closed or was closed: a stop requested while the database schema is updated
+	 * or while the services start (SIGTERM) waits for the update or the start to end.
 	 *
 	 * @return true if closing or closed
 	 */

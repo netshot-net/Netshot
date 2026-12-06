@@ -243,7 +243,7 @@ public final class Netshot {
 		log.info("Configuration file {} read.", config.current().fileName());
 
 		Application application = Application.create(config);
-		// Stops the services on SIGTERM/SIGINT (or if the startup fails), reloads the configuration on HUP
+		// Stops the services on SIGTERM/SIGINT (or if the startup fails, after the schema update if it runs), reloads the configuration on HUP
 		Signals.register(application);
 		application.migrate();
 		application.start();
