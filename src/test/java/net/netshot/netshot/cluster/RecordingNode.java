@@ -35,6 +35,9 @@ final class RecordingNode implements LocalNode {
 	/** The mode of the task engine. */
 	volatile Mode mode;
 
+	/** Whether the task engine runs (as when the task manager is started). */
+	volatile boolean taskEngineRunning = true;
+
 	/** The IDs of the last runners. */
 	volatile List<String> runners = List.of();
 
@@ -62,6 +65,11 @@ final class RecordingNode implements LocalNode {
 	@Override
 	public Mode getTaskMode() {
 		return this.mode;
+	}
+
+	@Override
+	public boolean isTaskEngineRunning() {
+		return this.taskEngineRunning;
 	}
 
 	@Override

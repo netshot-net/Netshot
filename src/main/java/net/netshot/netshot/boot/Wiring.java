@@ -103,8 +103,11 @@ public final class Wiring {
 		this.access.sshServer().ifPresentOrElse(list::add, () -> ServiceManager.logDisabled(SshServer.NAME, SshServer.ENABLED));
 		list.add(this.core.driverRegistry());
 		list.add(this.aaa.oidcDiscovery());
-		// Before the clustering manager, which can start running tasks
+		// Before the clustering manager, which uses the task locks (periodic check, reassignment of the orphan tasks)
 		list.add(this.task.lockManager());
+		// Before the task manager, which reschedules the tasks according to the mode set by the cluster manager (member,
+		// then master once elected); the cluster manager doesn't negotiate the master role nor load the local tasks
+		// until the task manager runs
 		this.task.clusterManager().ifPresentOrElse(list::add, () -> ServiceManager.logDisabled(ClusterManager.NAME, ClusterManager.ENABLED));
 		list.add(this.credentials.vaultTokenRefresher());
 		// Before the task manager, which runs the tasks connecting to the devices

@@ -46,6 +46,13 @@ interface LocalNode {
 	Mode getTaskMode();
 
 	/**
+	 * Whether the local task engine runs (its schedulers are started): before, the local node can neither take
+	 * the master role nor load its tasks.
+	 * @return true if the task engine runs
+	 */
+	boolean isTaskEngineRunning();
+
+	/**
 	 * Sets the cluster members which run the tasks.
 	 * @param runners the runners
 	 */
@@ -116,6 +123,11 @@ interface LocalNode {
 			@Override
 			public Mode getTaskMode() {
 				return taskManager.getMode();
+			}
+
+			@Override
+			public boolean isTaskEngineRunning() {
+				return taskManager.isHealthy();
 			}
 
 			@Override

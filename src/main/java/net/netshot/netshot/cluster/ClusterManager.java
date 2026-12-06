@@ -786,7 +786,14 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 								});
 							}
 							else if (message instanceof LoadTasksMessage) {
-								this.submitCoalesced(WorkerAction.LOAD_TASKS, this.node::scheduleLocalTasks);
+								// Before its start, the task manager has no scheduler: it loads the tasks of the local
+								// node (assigned before the start) itself when it starts
+								if (this.node.isTaskEngineRunning()) {
+									this.submitCoalesced(WorkerAction.LOAD_TASKS, this.node::scheduleLocalTasks);
+								}
+								else {
+									log.debug("The task engine isn't running yet: request to load the local tasks ignored");
+								}
 							}
 							else if (message instanceof AssignTasksMessage) {
 								if (MastershipStatus.MASTER.equals(this.localMember.getStatus())) {
@@ -868,7 +875,10 @@ public class ClusterManager implements Service, ClusterCoordinator, ClusterLink 
 							runnerChanged = false;
 						}
 						if (this.master == null) {
-							boolean eligible = true;
+							// The cluster manager starts before the task manager (which needs the mode set by the
+							// cluster): the local node doesn't negotiate (or take) the master role until the task engine
+							// runs, as the master actions (BECOME_MASTER, assignments...) need its schedulers
+							boolean eligible = this.node.isTaskEngineRunning();
 							for (ClusterMember member : this.members.values()) {
 								if (member.equals(this.localMember) || member.getStatus().equals(MastershipStatus.EXPIRED)) {
 									continue;

@@ -200,6 +200,30 @@ class ClusterManagerTest {
 		}
 
 		@Test
+		@DisplayName("A node waits for its task engine to run before negotiating the master role")
+		void waitsForTaskEngine() throws Exception {
+			ClusterPeer observer = peer(ID_3, 100);
+			RecordingNode node = new RecordingNode();
+			node.taskEngineRunning = false;
+			ClusterManager manager = start(ID_2, 100, node);
+			observer.await("Hello", h -> ID_2.equals(h.path("instanceId").asText()));
+			// Several negotiation durations: the node would be master by then
+			assertNeverMaster(manager, observer, 3 * TIMERS.negotiationDuration());
+			Assertions.assertEquals(MastershipStatus.MEMBER, status(manager));
+			Assertions.assertTrue(observer.received("Hello").stream()
+				.allMatch(h -> "MEMBER".equals(h.path("memberInfo").path("status").asText())),
+				"The node doesn't negotiate");
+			Assertions.assertEquals(Mode.CLUSTER_MEMBER, node.mode);
+			Assertions.assertEquals(0, node.rescheduleAll.get(), "Nothing is rescheduled");
+			// The task manager starts
+			node.taskEngineRunning = true;
+			await(() -> status(manager) == MastershipStatus.MASTER, "the node becomes master");
+			Assertions.assertEquals(Mode.CLUSTER_MASTER, node.mode);
+			await(() -> node.rescheduleAll.get() == 1, "all the tasks are rescheduled");
+			Assertions.assertTrue(node.reassignOrphanTasks.get() >= 1, "The orphan tasks are reassigned");
+		}
+
+		@Test
 		@DisplayName("No preemption: a node with a higher priority stays member of an existing master")
 		void noPreemption() throws Exception {
 			ClusterPeer master = peer(ID_1, 10);
@@ -345,6 +369,18 @@ class ClusterManagerTest {
 		@DisplayName("The local tasks are loaded")
 		void loadTasks() throws Exception {
 			this.join(false);
+			this.peer.send(this.peer.message("LoadTasks"));
+			await(() -> this.node.scheduleLocalTasks.get() == 1, "the node loads its tasks");
+		}
+
+		@Test
+		@DisplayName("The local tasks aren't loaded before the task engine runs (it loads them when it starts)")
+		void loadTasksBeforeTaskEngine() throws Exception {
+			this.join(false);
+			this.node.taskEngineRunning = false;
+			this.sendThenSync(this.peer.message("LoadTasks"));
+			Assertions.assertEquals(0, this.node.scheduleLocalTasks.get());
+			this.node.taskEngineRunning = true;
 			this.peer.send(this.peer.message("LoadTasks"));
 			await(() -> this.node.scheduleLocalTasks.get() == 1, "the node loads its tasks");
 		}
