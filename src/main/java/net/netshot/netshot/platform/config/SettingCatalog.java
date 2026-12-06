@@ -20,6 +20,8 @@ package net.netshot.netshot.platform.config;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.net.URISyntaxException;
+import java.security.CodeSource;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -29,6 +31,11 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ClassInfo;
+import io.github.classgraph.ClassRefTypeSignature;
+import io.github.classgraph.FieldInfo;
+import io.github.classgraph.ScanResult;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -83,6 +90,57 @@ public final class SettingCatalog {
 	}
 
 	/**
+	 * Creates a catalog from the {@code static final} {@link Setting} fields found in a package (and its subpackages),
+	 * in the classpath entry of a class only (its JAR file or class directory: not the test classes, nor the
+	 * libraries). The classes are found from their bytecode: only the ones declaring settings are loaded (and
+	 * initialized), in the order of their names.
+	 *
+	 * @param anchor a class of the classpath entry to scan
+	 * @param packageName the package to scan
+	 * @return the catalog
+	 * @throws IllegalStateException if the classes can't be scanned, or no setting is found
+	 */
+	public static SettingCatalog scan(Class<?> anchor, String packageName) {
+		CodeSource source = anchor.getProtectionDomain().getCodeSource();
+		if (source == null) {
+			throw new IllegalStateException("Unable to find the classpath entry of %s".formatted(anchor.getName()));
+		}
+		Set<String> classNames = new TreeSet<>();
+		try (ScanResult result = new ClassGraph()
+				.overrideClasspath(source.getLocation().toURI())
+				.acceptPackages(packageName)
+				.enableFieldInfo()
+				.ignoreFieldVisibility()
+				.ignoreClassVisibility()
+				.scan()) {
+			for (ClassInfo classInfo : result.getAllClasses()) {
+				for (FieldInfo field : classInfo.getDeclaredFieldInfo()) {
+					if (field.isStatic() && field.isFinal() && field.getTypeDescriptor() instanceof ClassRefTypeSignature type
+							&& Setting.class.getName().equals(type.getBaseClassName())) {
+						classNames.add(classInfo.getName());
+					}
+				}
+			}
+		}
+		catch (URISyntaxException e) {
+			throw new IllegalStateException("Invalid classpath entry of %s".formatted(anchor.getName()), e);
+		}
+		List<Setting<?>> settings = new ArrayList<>();
+		for (String className : classNames) {
+			try {
+				settings.addAll(ownSettings(Class.forName(className, true, anchor.getClassLoader())));
+			}
+			catch (ClassNotFoundException e) {
+				throw new IllegalStateException("Unable to load the class %s declaring settings".formatted(className), e);
+			}
+		}
+		if (settings.isEmpty()) {
+			throw new IllegalStateException("No setting found in package %s of %s".formatted(packageName, source.getLocation()));
+		}
+		return new SettingCatalog(settings);
+	}
+
+	/**
 	 * Gets the settings declared by the {@code static final} {@link Setting} fields of a class
 	 * and of its nested classes.
 	 *
@@ -94,6 +152,19 @@ public final class SettingCatalog {
 		for (Class<?> nested : declaring.getDeclaredClasses()) {
 			settings.addAll(declaredSettings(nested));
 		}
+		settings.addAll(ownSettings(declaring));
+		return settings;
+	}
+
+	/**
+	 * Gets the settings declared by the {@code static final} {@link Setting} fields of a class (not of its nested
+	 * classes).
+	 *
+	 * @param declaring the class
+	 * @return the settings
+	 */
+	private static List<Setting<?>> ownSettings(Class<?> declaring) {
+		List<Setting<?>> settings = new ArrayList<>();
 		for (Field field : declaring.getDeclaredFields()) {
 			int modifiers = field.getModifiers();
 			if (Setting.class.equals(field.getType()) && Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers)) {

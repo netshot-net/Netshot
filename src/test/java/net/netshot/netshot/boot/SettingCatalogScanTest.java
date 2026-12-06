@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.boot;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -39,49 +40,57 @@ import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.testing.UnitTest;
 
 @UnitTest
-@DisplayName("Catalog of the configuration settings")
-class NetshotSettingsTest {
+@DisplayName("Catalog of the configuration settings, scanned from the classes")
+class SettingCatalogScanTest {
 
 	private static final JavaClasses MAIN_CLASSES = new ClassFileImporter()
 		.withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
 		.importPackages("net.netshot.netshot");
 
 	/**
-	 * Gets the top-level class of a class.
-	 * @param javaClass the class
-	 * @return the name of the top-level class
+	 * Gets the fields of type Setting of the main classes.
+	 * @return the fields
 	 */
-	private static String topLevelName(JavaClass javaClass) {
-		JavaClass current = javaClass;
-		while (current.getEnclosingClass().isPresent()) {
-			current = current.getEnclosingClass().get();
+	private static List<JavaField> settingFields() {
+		List<JavaField> fields = new ArrayList<>();
+		for (JavaClass javaClass : MAIN_CLASSES) {
+			for (JavaField field : javaClass.getFields()) {
+				if (field.getRawType().isEquivalentTo(Setting.class)) {
+					fields.add(field);
+				}
+			}
 		}
-		return current.getName();
+		return fields;
 	}
 
 	@Test
-	@DisplayName("Settings are static final fields, of classes listed in the catalog")
-	void allDeclaringClassesAreListed() {
-		Set<String> listed = new TreeSet<>();
-		for (Class<?> declaring : NetshotSettings.declaringClasses()) {
-			listed.add(declaring.getName());
-		}
-		Set<String> declaring = new TreeSet<>();
+	@DisplayName("Settings are static final fields")
+	void staticFinalFields() {
 		List<String> notStaticFinal = new ArrayList<>();
-		for (JavaClass javaClass : MAIN_CLASSES) {
-			for (JavaField field : javaClass.getFields()) {
-				if (!field.getRawType().isEquivalentTo(Setting.class)) {
-					continue;
-				}
-				if (!field.getModifiers().contains(JavaModifier.STATIC) || !field.getModifiers().contains(JavaModifier.FINAL)) {
-					notStaticFinal.add(field.getFullName());
-					continue;
-				}
-				declaring.add(topLevelName(javaClass));
+		for (JavaField field : settingFields()) {
+			if (!field.getModifiers().contains(JavaModifier.STATIC) || !field.getModifiers().contains(JavaModifier.FINAL)) {
+				notStaticFinal.add(field.getFullName());
 			}
 		}
 		Assertions.assertEquals(List.of(), notStaticFinal, "Settings must be declared as static final fields");
-		Assertions.assertEquals(declaring, listed, "The classes declaring settings must be listed in NetshotSettings");
+	}
+
+	@Test
+	@DisplayName("The scan finds every setting of the main classes")
+	void scanFindsAllSettings() throws Exception {
+		List<String> declared = new ArrayList<>();
+		for (JavaField field : settingFields()) {
+			Field reflected = field.reflect();
+			reflected.setAccessible(true);
+			declared.add(((Setting<?>) reflected.get(null)).key());
+		}
+		List<String> scanned = new ArrayList<>();
+		for (Setting<?> setting : Bootstrap.settingCatalog().settings()) {
+			scanned.add(setting.key());
+		}
+		declared.sort(null);
+		scanned.sort(null);
+		Assertions.assertEquals(declared, scanned);
 	}
 
 	@Test
@@ -89,7 +98,7 @@ class NetshotSettingsTest {
 	void uniqueKeys() {
 		Set<String> keys = new HashSet<>();
 		Set<String> duplicates = new TreeSet<>();
-		for (Setting<?> setting : NetshotSettings.catalog().settings()) {
+		for (Setting<?> setting : Bootstrap.settingCatalog().settings()) {
 			if (!keys.add(setting.key())) {
 				duplicates.add(setting.key());
 			}

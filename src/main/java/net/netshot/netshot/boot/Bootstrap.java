@@ -24,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigException;
 import net.netshot.netshot.platform.config.ConfigStore;
+import net.netshot.netshot.platform.config.SettingCatalog;
 import net.netshot.netshot.platform.database.Database;
 import net.netshot.netshot.platform.tls.BouncyCastleLoader;
 import net.netshot.netshot.platform.tls.Truststore;
@@ -39,6 +40,9 @@ public final class Bootstrap {
 
 	/** Whether the process was initialized (its logging set up from a loaded configuration). */
 	private static final AtomicBoolean INITIALIZED = new AtomicBoolean();
+
+	/** The root package of Netshot, where the settings are searched. */
+	private static final String ROOT_PACKAGE = "net.netshot.netshot";
 
 	private Bootstrap() {
 	}
@@ -124,6 +128,16 @@ public final class Bootstrap {
 	}
 
 	/**
+	 * Builds the catalog of the settings: the {@code static final} {@code Setting} fields of the Netshot classes,
+	 * found by scanning them. It initializes the classes which declare them.
+	 *
+	 * @return the catalog
+	 */
+	public static SettingCatalog settingCatalog() {
+		return SettingCatalog.scan(Bootstrap.class, ROOT_PACKAGE);
+	}
+
+	/**
 	 * Sets the catalog of the settings, and checks the loaded configuration against it, and that the DB encryption
 	 * password is configured if it's required.
 	 *
@@ -132,7 +146,7 @@ public final class Bootstrap {
 	 */
 	static void checkSettings(ConfigStore config) throws BootstrapException {
 		try {
-			config.setCatalog(NetshotSettings.catalog());
+			config.setCatalog(settingCatalog());
 		}
 		catch (ConfigException e) {
 			throw new BootstrapException("Invalid configuration: " + e.getMessage());

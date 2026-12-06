@@ -315,7 +315,7 @@ final class ArchitectureTest {
 
 	/**
 	 * The configuration is read through the declared settings ({@code Config.get(Setting)}), never by key, so that each
-	 * setting is declared once (type, default, range, reload mode), checked and documented (see NetshotSettingsTest).
+	 * setting is declared once (type, default, range, reload mode), checked and documented (see SettingCatalogScanTest).
 	 * The database migrations, run before the features are loaded, may read a setting declared by a feature.
 	 */
 	@ArchTest

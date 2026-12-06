@@ -82,7 +82,7 @@ class ConfigurationReferenceTest {
 	@DisplayName("The documented parameters are the declared settings, with the right Reload value")
 	void documentedSettingsMatchCatalog() throws Exception {
 		Map<String, String> expected = new TreeMap<>();
-		for (Setting<?> setting : NetshotSettings.catalog().settings()) {
+		for (Setting<?> setting : Bootstrap.settingCatalog().settings()) {
 			expected.put(setting.key(), setting.reload() == Setting.Reload.LIVE ? "Yes" : "Restart");
 		}
 		Map<String, String> documented = documentedSettings();

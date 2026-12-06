@@ -14,6 +14,7 @@
 		<jackson.version>2.22.4</jackson.version>
 		<jersey.version>4.0.2</jersey.version>
 		<swagger.version>2.2.53</swagger.version>
+		<classgraph.version>4.8.184</classgraph.version>
 		<slf4j.version>2.0.18</slf4j.version>
 		<lombok.version>1.18.46</lombok.version>
 		<sshd.version>2.18.0</sshd.version>
@@ -469,6 +470,12 @@
 					<artifactId>jakarta.validation-api</artifactId>
 				</exclusion>
 			</exclusions>
+		</dependency>
+		<dependency>
+			<!-- Scans the classes declaring the configuration settings (SettingCatalog.scan) -->
+			<groupId>io.github.classgraph</groupId>
+			<artifactId>classgraph</artifactId>
+			<version>${classgraph.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>

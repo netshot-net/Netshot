@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
-import net.netshot.netshot.boot.NetshotSettings;
+import net.netshot.netshot.boot.Bootstrap;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.SettingCatalog;
@@ -42,7 +42,7 @@ public final class TestConfig {
 	private static final ConfigStore STORE = new ConfigStore(Config.empty());
 
 	/** The settings of Netshot, to check the configuration items. */
-	private static final SettingCatalog CATALOG = NetshotSettings.catalog();
+	private static final SettingCatalog CATALOG = Bootstrap.settingCatalog();
 
 	private TestConfig() {
 	}
