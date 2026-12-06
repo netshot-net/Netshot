@@ -18,197 +18,211 @@
  */
 package net.netshot.netshot;
 
-import java.io.IOException;
 import java.lang.instrument.Instrumentation;
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
-import org.apache.commons.cli.CommandLine;
-import org.apache.commons.cli.DefaultParser;
-import org.apache.commons.cli.Options;
-import org.apache.commons.cli.ParseException;
-import org.apache.commons.cli.help.HelpFormatter;
+import java.util.List;
+import java.util.concurrent.Callable;
 
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.boot.Application;
 import net.netshot.netshot.boot.Bootstrap;
 import net.netshot.netshot.boot.BootstrapException;
-import net.netshot.netshot.boot.ConfigOption;
 import net.netshot.netshot.boot.FatalErrorReporter;
 import net.netshot.netshot.boot.Signals;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.runtime.AgentInstrumentation;
 import net.netshot.netshot.platform.runtime.BuildInfo;
 import net.netshot.netshot.tools.DemoDataCreator;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
+import picocli.CommandLine.ParentCommand;
+import picocli.CommandLine.Spec;
 
 /**
- * The entry points of Netshot: {@link #main} runs a command of the command line, {@code netshot [command] [options]}
- * ({@link Command}, by default {@code start}, which starts the server); the configuration store, with the
- * configuration files as source, is loaded and the process is initialized by {@code Bootstrap}, the application runs
- * through {@code Application}. {@link #agentmain} receives the instrumentation of the JVM.
+ * The entry points of Netshot: {@link #main} runs a command of the command line,
+ * {@code netshot [-c <file>] [command] [options]}, parsed by picocli: {@link Start} (the default command, which starts
+ * the server), {@link Version}, {@link DemoGenerate}. The global options, given before the command, are the ones of
+ * {@link Root}: the configuration store, with the configuration files as source, is loaded and the process is
+ * initialized by {@code Bootstrap}, the application runs through {@code Application}. {@link #agentmain} receives
+ * the instrumentation of the JVM.
  */
 @Slf4j
 public final class Netshot {
 
-	/**
-	 * A command of the command line.
-	 */
-	enum Command {
-		/** Starts the server. */
-		START("start", "Start the Netshot server (default command).", Netshot::start),
-		/** Fills an empty database with demo data. */
-		DEMO_DATA("demo-data", "Fill an empty database with demo data, then exit.",
-			commandLine -> DemoDataCreator.run(loadConfig(commandLine)));
+	/** The exit code of a command which failed (picocli uses 2 for an invalid command line). */
+	static final int FAILURE = 1;
 
-		/** The name, on the command line. */
-		private final String name;
-
-		/** The description, for the help. */
-		private final String description;
-
-		/** What the command does. */
-		private final Action action;
-
-		Command(String name, String description, Action action) {
-			this.name = name;
-			this.description = description;
-			this.action = action;
-		}
-
-		/**
-		 * Gets the options of the command.
-		 *
-		 * @return the options
-		 */
-		Options options() {
-			Options options = new Options();
-			options.addOption("h", "help", false, "print this help and exit");
-			options.addOption(ConfigOption.option());
-			if (this == START) {
-				options.addOption("v", "version", false, "print the current version and exit");
-			}
-			return options;
-		}
-	}
-
-	/**
-	 * What a command does.
-	 */
-	@FunctionalInterface
-	private interface Action {
-
-		/**
-		 * Runs the command.
-		 *
-		 * @param commandLine the options of the command
-		 * @throws Exception if the command fails
-		 */
-		void run(CommandLine commandLine) throws Exception;
-	}
-
-	/**
-	 * A parsed command line.
-	 *
-	 * @param command the command
-	 * @param commandLine the options of the command
-	 */
-	record Invocation(Command command, CommandLine commandLine) {
-	}
+	/** The configuration files to look at, in sequence, when none is given. */
+	static final List<String> DEFAULT_CONFIG_FILES = List.of("netshot.conf", "/etc/netshot.conf");
 
 	private Netshot() {
 	}
 
 	/**
-	 * Parses the command line: the first argument is the command, unless it's an option (the command is then
-	 * {@code start}, so the server starts as before the commands existed).
-	 *
-	 * @param args the arguments
-	 * @return the command and its options
-	 * @throws BootstrapException if the command is unknown or the options are invalid
+	 * The command line without command, with the global options: starts the server, as {@code start} (so the
+	 * command lines from before the commands, {@code netshot -c <file>}, are unchanged).
 	 */
-	static Invocation parse(String[] args) throws BootstrapException {
-		Command command = Command.START;
-		String[] options = args;
-		if (args.length > 0 && !args[0].startsWith("-")) {
-			command = Arrays.stream(Command.values())
-				.filter(c -> c.name.equals(args[0]))
-				.findFirst()
-				.orElseThrow(() -> new BootstrapException(String.format("Unknown command '%s' (the commands are: %s)", args[0],
-					Arrays.stream(Command.values()).map(c -> c.name).collect(Collectors.joining(", ")))));
-			options = Arrays.copyOfRange(args, 1, args.length);
+	@Command(name = "netshot", sortOptions = false,
+		description = "Network configuration and compliance management. Without command, starts the server (same as 'start').",
+		subcommands = { Start.class, Version.class, Demo.class })
+	static final class Root implements Callable<Integer> {
+
+		/** The configuration file given on the command line (null if none). */
+		@Option(names = { "-c", "--config" }, paramLabel = "<file>",
+			description = "path to the configuration file (default: netshot.conf, then /etc/netshot.conf)")
+		String configFile;
+
+		/** The help option. */
+		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
+		boolean help;
+
+		/**
+		 * Gets the configuration files to look at, in sequence: the given one, or the default ones.
+		 *
+		 * @return the files
+		 */
+		List<String> configFiles() {
+			return this.configFile == null ? DEFAULT_CONFIG_FILES : List.of(this.configFile);
 		}
-		try {
-			return new Invocation(command, new DefaultParser().parse(command.options(), options));
-		}
-		catch (ParseException e) {
-			throw ConfigOption.invalidArguments(e);
+
+		@Override
+		public Integer call() throws Exception {
+			start(this.configFiles());
+			return 0;
 		}
 	}
 
 	/**
-	 * Prints the help of a command, with the list of the commands.
-	 *
-	 * @param command the command
+	 * Starts the server.
 	 */
-	private static void printHelp(Command command) {
-		StringBuilder footer = new StringBuilder("Commands:");
-		for (Command c : Command.values()) {
-			footer.append(String.format("%n  %-16s %s", c.name, c.description));
+	@Command(name = "start", description = "Start the Netshot server (default command).")
+	static final class Start implements Callable<Integer> {
+
+		/** The help option. */
+		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
+		boolean help;
+
+		/** The command line, with the global options. */
+		@ParentCommand
+		Root root;
+
+		@Override
+		public Integer call() throws Exception {
+			start(this.root.configFiles());
+			return 0;
 		}
-		HelpFormatter formatter = HelpFormatter.builder()
-			.setShowSince(false)
-			.get();
-		try {
-			formatter.printHelp("netshot " + command.name, command.description, command.options(), footer.toString(), true);
+	}
+
+	/**
+	 * Prints the version.
+	 */
+	@Command(name = "version", description = "Print the version of Netshot, then exit.")
+	static final class Version implements Callable<Integer> {
+
+		/** The specification of the command (for its output). */
+		@Spec
+		CommandSpec spec;
+
+		/** The help option. */
+		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
+		boolean help;
+
+		@Override
+		public Integer call() {
+			this.spec.commandLine().getOut().println("Netshot version %s".formatted(BuildInfo.VERSION));
+			return 0;
 		}
-		catch (IOException e) {
-			// Ignore
+	}
+
+	/**
+	 * The commands of the demo data (a group: a command is required).
+	 */
+	@Command(name = "demo", synopsisSubcommandLabel = "COMMAND",
+		description = "Manage the demo data (for tests and demos only).",
+		subcommands = { DemoGenerate.class })
+	static final class Demo implements Runnable {
+
+		/** The specification of the command (for the usage error). */
+		@Spec
+		CommandSpec spec;
+
+		/** The help option. */
+		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
+		boolean help;
+
+		/** The command line, with the global options. */
+		@ParentCommand
+		Root root;
+
+		@Override
+		public void run() {
+			throw new ParameterException(this.spec.commandLine(), "Missing required command");
 		}
+	}
+
+	/**
+	 * Fills the database with the demo data.
+	 */
+	@Command(name = "generate", sortOptions = false,
+		description = "Fill the database with demo data, then exit. Refused if the database already has a domain, unless --force.")
+	static final class DemoGenerate implements Callable<Integer> {
+
+		/** Whether the data are created even if the database isn't empty. */
+		@Option(names = "--force", description = "create the demo data even if the database already has domains")
+		boolean force;
+
+		/** The help option. */
+		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
+		boolean help;
+
+		/** The demo command. */
+		@ParentCommand
+		Demo demo;
+
+		@Override
+		public Integer call() throws Exception {
+			DemoDataCreator.run(loadConfig(this.demo.root.configFiles()), this.force);
+			return 0;
+		}
+	}
+
+	/**
+	 * Builds the command line of Netshot: the commands, and the report of the error of a failed command.
+	 *
+	 * @return the command line
+	 */
+	static CommandLine commandLine() {
+		return new CommandLine(new Root())
+			.setExecutionExceptionHandler((e, _, _) -> {
+				FatalErrorReporter.report(e);
+				return FAILURE;
+			});
 	}
 
 	/**
 	 * The main method.
 	 *
-	 * @param args the arguments: the command (by default {@code start}) then its options
+	 * @param args the arguments: the global options, then the command (by default {@code start}) and its options
 	 */
 	public static void main(String[] args) {
-		Invocation invocation;
-		try {
-			invocation = parse(args);
-		}
-		catch (BootstrapException e) {
-			FatalErrorReporter.report(e);
-			System.exit(1);
-			return;
-		}
-		CommandLine commandLine = invocation.commandLine();
-		if (commandLine.hasOption("h")) {
-			printHelp(invocation.command());
-			return;
-		}
-		if (commandLine.hasOption("v")) {
-			System.out.println(String.format("Netshot version %s", BuildInfo.VERSION));
-			return;
-		}
-
-		try {
-			invocation.command().action.run(commandLine);
-		}
-		catch (Exception e) {
-			FatalErrorReporter.report(e);
-			System.exit(1);
+		int exitCode = commandLine().execute(args);
+		// The server goes on running in its threads: the JVM exits on its own once a command is done
+		if (exitCode != 0) {
+			System.exit(exitCode);
 		}
 	}
 
 	/**
 	 * Loads the configuration and initializes the process (the logging is set up from there).
 	 *
-	 * @param commandLine the options of the command
+	 * @param configFiles the configuration files to look at, in sequence
 	 * @return the configuration store
 	 * @throws BootstrapException if the configuration can't be loaded or the process initialized
 	 */
-	private static ConfigStore loadConfig(CommandLine commandLine) throws BootstrapException {
-		ConfigStore config = ConfigStore.ofFiles(ConfigOption.files(commandLine));
+	private static ConfigStore loadConfig(List<String> configFiles) throws BootstrapException {
+		ConfigStore config = ConfigStore.ofFiles(configFiles);
 		Bootstrap.initialize(config);
 		return config;
 	}
@@ -216,13 +230,13 @@ public final class Netshot {
 	/**
 	 * Starts the server.
 	 *
-	 * @param commandLine the options of the command
+	 * @param configFiles the configuration files to look at, in sequence
 	 * @throws Exception if the server can't start
 	 */
-	private static void start(CommandLine commandLine) throws Exception {
+	private static void start(List<String> configFiles) throws Exception {
 		System.out.println(String.format("Starting Netshot version %s.", BuildInfo.VERSION));
 		// Sets the logging up: nothing is logged before
-		ConfigStore config = loadConfig(commandLine);
+		ConfigStore config = loadConfig(configFiles);
 		// The lifecycle milestones are warnings, logged at the default level
 		log.warn("Starting Netshot version {}.", BuildInfo.VERSION);
 		System.out.println(String.format("Configuration file %s read.", config.current().fileName()));

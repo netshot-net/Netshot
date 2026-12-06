@@ -21,23 +21,29 @@ Every parameter can also be passed as an environment variable: replace `.` with 
 ## Command line
 
 ```
-java -jar netshot.jar [command] [-c <file>]
+java -jar netshot.jar [-c <file>] [command] [options]
 ```
 
-The first argument is the command, `start` if none is given:
+The global options come first, then the command, `start` if none is given (`demo` is a group of commands: its command follows it, e.g. `demo generate`), then the options of the command:
 
 | Command | Description |
 |---|---|
 | `start` | Starts the Netshot server (the default: `java -jar netshot.jar -c /etc/netshot.conf` starts the server). |
-| `demo-data` | Fills an empty database with demo data (domains, about 5000 devices with configurations, groups, a diagnostic), then exits. It updates the database schema first, and refuses to run if the database already has data. For tests and demos only. |
+| `version` | Prints the version of Netshot, then exits. |
+| `demo generate` | Fills the database with demo data (domains, about 5000 devices with configurations, groups, a diagnostic), then exits. It updates the database schema first, and refuses to run if the database already has a domain, unless `--force` is given. For tests and demos only. |
 
-Options:
+Global options (before the command):
 
-* `-c <file>` (or `--config <file>`): the configuration file, by default `netshot.conf` in the current directory, then `/etc/netshot.conf`.
-* `-h` (or `--help`): prints the help of the command (e.g. `java -jar netshot.jar demo-data -h`), with the list of the commands, and exits.
-* `-v` (or `--version`, `start` only): prints the version and exits.
+* `-c <file>` (or `--config <file>`): the configuration file, by default `netshot.conf` in the current directory, then `/etc/netshot.conf`, e.g. `java -jar netshot.jar -c /etc/netshot.conf demo generate`.
 
-In a container, run the commands in the Netshot container, e.g. `docker compose exec netshot java -jar /usr/local/netshot/netshot.jar demo-data` (the `NETSHOT_*` environment variables of the container apply). The commands must be run with `java -jar` (not with `java -cp netshot.jar <class>`): Netshot needs the Java agent the jar declares.
+Options of the commands:
+
+* `-h` (or `--help`, any command, and without command): prints the help of the command (e.g. `java -jar netshot.jar demo generate -h`), and exits. The help without command lists the commands.
+* `--force` (`demo generate` only): creates the demo data even if the database already has domains. The demo data are created in a single transaction: if one of their names is already taken (the domains `Domain 1` to `Domain 3`, the group `All`, the diagnostic `Reload reason`, e.g. when the demo data are already loaded), nothing is created.
+
+The exit code is `0` on success, `1` if the command fails (e.g. the server can't start), `2` if the command line is invalid (unknown command or option, the usage is printed).
+
+In a container, run the commands in the Netshot container, e.g. `docker compose exec netshot java -jar /usr/local/netshot/netshot.jar demo generate` (the `NETSHOT_*` environment variables of the container apply). The commands must be run with `java -jar` (not with `java -cp netshot.jar <class>`): Netshot needs the Java agent the jar declares.
 
 ## Secrets in files
 

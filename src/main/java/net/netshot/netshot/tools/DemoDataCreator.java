@@ -666,20 +666,25 @@ public class DemoDataCreator {
 
 
 	/**
-	 * Creates the demo data, in one transaction.
+	 * Creates the demo data, in one transaction (nothing is created if it fails, e.g. on a name the demo data use
+	 * which is already taken: "Domain 1", the group "All"...).
 	 *
-	 * @throws IllegalStateException if the database already has data
+	 * @param force true to create the data even if the database already has domains
+	 * @throws IllegalStateException if the database already has data, and force isn't set
 	 */
-	public void createData() {
+	public void createData(boolean force) {
 		log.info("Creating data...");
-		this.transactions.run(this::createData);
+		this.transactions.run(dsl -> this.createData(dsl, force));
 		log.info("Success");
 	}
 
-	private void createData(DSLContext dsl) {
+	private void createData(DSLContext dsl, boolean force) {
 		{
 			if (!this.repositories.domain().findAll(dsl, ListQuery.ALL).isEmpty()) {
-				throw new IllegalStateException("Data already exist in the DB (domain found)");
+				if (!force) {
+					throw new IllegalStateException("Data already exist in the DB (domain found): use --force to add the demo data anyway");
+				}
+				log.warn("Data already exist in the DB (domain found): adding the demo data anyway (forced).");
 			}
 
 			// Create domains
@@ -829,18 +834,19 @@ public class DemoDataCreator {
 	}
 
 	/**
-	 * Fills an empty database with the demo data (the {@code demo-data} command of {@code Netshot.main}).
+	 * Fills the database with the demo data (the {@code demo generate} command of {@code Netshot.main}).
 	 *
 	 * @param config the configuration store, the process being initialized
-	 * @throws Exception if the data can't be created (e.g. the database isn't empty)
+	 * @param force true to create the data even if the database already has domains
+	 * @throws Exception if the data can't be created (e.g. the database isn't empty, and force isn't set)
 	 */
-	public static void run(ConfigStore config) throws Exception {
+	public static void run(ConfigStore config, boolean force) throws Exception {
 		try (Application application = Application.create(config)) {
 			application.migrate();
 			log.info("Initializing access to the database.");
 			application.start("database");
 			Wiring wiring = application.wiring();
-			new DemoDataCreator(wiring.core().transactions(), wiring.core().dynamicGroups(), wiring.core().repositories()).createData();
+			new DemoDataCreator(wiring.core().transactions(), wiring.core().dynamicGroups(), wiring.core().repositories()).createData(force);
 		}
 	}
 }

@@ -525,9 +525,9 @@
 			<version>31ad30d66bf84522fd03affd96f39af8b98be172</version>
 		</dependency>
 		<dependency>
-			<groupId>commons-cli</groupId>
-			<artifactId>commons-cli</artifactId>
-			<version>1.11.0</version>
+			<groupId>info.picocli</groupId>
+			<artifactId>picocli</artifactId>
+			<version>4.7.7</version>
 		</dependency>
 		<dependency>
 			<groupId>org.projectlombok</groupId>
