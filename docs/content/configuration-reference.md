@@ -16,12 +16,12 @@ A warning is logged for each `netshot.*` parameter (or `NETSHOT_*` environment v
 
 A renamed parameter is still read under its former name (when the new one isn't set), with a warning at startup and on each reload telling the new name: `netshot.db.driver_class` (now `netshot.db.driverclass`), `netshot.db.encryptionPassword` (now `netshot.db.encryptionpassword`), `netshot.syslog.disabled` (now `netshot.syslog.enabled`, inverted) and `netshot.snmptrap.disabled` (now `netshot.snmptrap.enabled`, inverted).
 
-Every parameter can also be passed as an environment variable: replace `.` with `_` and upper-case it. For example, `netshot.log.file` becomes `NETSHOT_LOG_FILE`.
+Every parameter can also be passed as an environment variable: replace `.` with `_` and upper-case it. For example, `netshot.log.file` becomes `NETSHOT_LOG_FILE`. The environment variables take precedence over the configuration file. To ignore them (e.g. when the environment of the process can't be controlled), start Netshot with the `-E` (`--ignore-env`) [global option](#command-line).
 
 ## Command line
 
 ```
-java -jar netshot.jar [-c <file>] [command] [options]
+java -jar netshot.jar [-c <file>] [-E] [command] [options]
 ```
 
 The global options come first, then the command, `start` if none is given (`demo` is a group of commands: its command follows it, e.g. `demo generate`), then the options of the command:
@@ -35,6 +35,7 @@ The global options come first, then the command, `start` if none is given (`demo
 Global options (before the command):
 
 * `-c <file>` (or `--config <file>`): the configuration file, by default `netshot.conf` in the current directory, then `/etc/netshot.conf`, e.g. `java -jar netshot.jar -c /etc/netshot.conf demo generate`.
+* `-E` (or `--ignore-env`): ignores the `NETSHOT_*` environment variables (including the `NETSHOT_*_FILE` secret file variables): the configuration comes from the configuration file only, at startup and on each reload. The variables stay in the environment of the process (visible e.g. to user-written Python scripts if `netshot.python.allowallaccess` is enabled).
 
 Options of the commands:
 

@@ -91,6 +91,19 @@ class NetshotCommandLineTest {
 	}
 
 	@Test
+	@DisplayName("The environment variables are read, unless ignored with the global -E (--ignore-env) option")
+	void ignoreEnvironment() {
+		Assertions.assertFalse(((Root) parse()).ignoreEnv);
+		Assertions.assertTrue(((Root) parse("--ignore-env")).ignoreEnv);
+		Assertions.assertTrue(((Root) parse("-E")).ignoreEnv);
+		Assertions.assertTrue(((Root) parse("-E", "-c", "/opt/netshot.conf")).ignoreEnv);
+		Assertions.assertTrue(((Start) parse("--ignore-env", "-c", "/opt/netshot.conf", "start")).root.ignoreEnv);
+		Assertions.assertTrue(((DemoGenerate) parse("--ignore-env", "demo", "generate")).demo.root.ignoreEnv);
+		Assertions.assertEquals(2, execute("start", "--ignore-env").exitCode(), "Global: before the command");
+		Assertions.assertTrue(execute("--help").out().contains("--ignore-env"));
+	}
+
+	@Test
 	@DisplayName("The configuration option is global: given before the command")
 	void commands() {
 		Start start = (Start) parse("-c", "/opt/netshot.conf", "start");

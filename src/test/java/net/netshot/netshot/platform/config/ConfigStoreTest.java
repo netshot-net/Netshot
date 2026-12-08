@@ -118,6 +118,22 @@ class ConfigStoreTest {
 	}
 
 	@Test
+	@DisplayName("The environment of the process is ignored on request, at the load and the reloads")
+	void ignoreEnvironment() throws Exception {
+		Path file = this.tempDir.resolve("netshot.conf");
+		Files.writeString(file, "netshot.test.timeout = 7\n", StandardCharsets.UTF_8);
+		ConfigStore store = ConfigStore.ofFiles(List.of(file.toString()), true);
+		store.load();
+		Assertions.assertEquals(Set.of(), store.current().environmentNames(""));
+		Assertions.assertEquals(7, store.current().get(Declared.TIMEOUT));
+		Assertions.assertTrue(store.reload());
+		Assertions.assertEquals(Set.of(), store.current().environmentNames(""));
+		ConfigStore withEnvironment = ConfigStore.ofFiles(List.of(file.toString()), false);
+		withEnvironment.load();
+		Assertions.assertEquals(System.getenv().keySet(), withEnvironment.current().environmentNames(""));
+	}
+
+	@Test
 	@DisplayName("A secret file named by an environment variable is read again on reload")
 	void environmentSecretFileOnReload() throws Exception {
 		Path file = this.tempDir.resolve("netshot.conf");

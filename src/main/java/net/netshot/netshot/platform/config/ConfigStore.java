@@ -138,6 +138,17 @@ public final class ConfigStore {
 	}
 
 	/**
+	 * Creates a store whose source is a configuration file, overridden by the environment variables unless they're ignored.
+	 *
+	 * @param files the configuration files to look at, in sequence (the first readable one is used), at each load
+	 * @param ignoreEnvironment true to ignore the environment variables (the configuration comes from the file only)
+	 * @return the store, empty until the configuration is {@link #load() loaded}
+	 */
+	public static ConfigStore ofFiles(List<String> files, boolean ignoreEnvironment) {
+		return ignoreEnvironment ? ofFiles(files, Map.of()) : ofFiles(files);
+	}
+
+	/**
 	 * Creates a store whose source is a configuration file, overridden by the given environment (the tests).
 	 *
 	 * @param files the configuration files to look at, in sequence (the first readable one is used), at each load

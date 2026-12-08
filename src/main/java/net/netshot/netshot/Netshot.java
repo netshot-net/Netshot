@@ -74,6 +74,11 @@ public final class Netshot {
 			description = "path to the configuration file (default: netshot.conf, then /etc/netshot.conf)")
 		String configFile;
 
+		/** Whether to ignore the environment variables as configuration items. */
+		@Option(names = { "-E", "--ignore-env" },
+			description = "ignore the NETSHOT_* environment variables: the configuration comes from the file only")
+		boolean ignoreEnv;
+
 		/** The help option. */
 		@Option(names = { "-h", "--help" }, usageHelp = true, description = "print this help and exit")
 		boolean help;
@@ -87,9 +92,18 @@ public final class Netshot {
 			return this.configFile == null ? DEFAULT_CONFIG_FILES : List.of(this.configFile);
 		}
 
+		/**
+		 * Creates the configuration store, from the configuration files and (unless ignored) the environment variables.
+		 *
+		 * @return the store, empty until the configuration is loaded
+		 */
+		ConfigStore configStore() {
+			return ConfigStore.ofFiles(this.configFiles(), this.ignoreEnv);
+		}
+
 		@Override
 		public Integer call() throws Exception {
-			start(this.configFiles());
+			start(this);
 			return 0;
 		}
 	}
@@ -110,7 +124,7 @@ public final class Netshot {
 
 		@Override
 		public Integer call() throws Exception {
-			start(this.root.configFiles());
+			start(this.root);
 			return 0;
 		}
 	}
@@ -183,7 +197,7 @@ public final class Netshot {
 
 		@Override
 		public Integer call() throws Exception {
-			DemoDataCreator.run(loadConfig(this.demo.root.configFiles()), this.force);
+			DemoDataCreator.run(loadConfig(this.demo.root), this.force);
 			return 0;
 		}
 	}
@@ -217,12 +231,12 @@ public final class Netshot {
 	/**
 	 * Loads the configuration and initializes the process (the logging is set up from there).
 	 *
-	 * @param configFiles the configuration files to look at, in sequence
+	 * @param root the global options (configuration file, environment variables)
 	 * @return the configuration store
 	 * @throws BootstrapException if the configuration can't be loaded or the process initialized
 	 */
-	private static ConfigStore loadConfig(List<String> configFiles) throws BootstrapException {
-		ConfigStore config = ConfigStore.ofFiles(configFiles);
+	private static ConfigStore loadConfig(Root root) throws BootstrapException {
+		ConfigStore config = root.configStore();
 		Bootstrap.initialize(config);
 		return config;
 	}
@@ -230,17 +244,21 @@ public final class Netshot {
 	/**
 	 * Starts the server.
 	 *
-	 * @param configFiles the configuration files to look at, in sequence
+	 * @param root the global options (configuration file, environment variables)
 	 * @throws Exception if the server can't start
 	 */
-	private static void start(List<String> configFiles) throws Exception {
+	private static void start(Root root) throws Exception {
 		System.out.println(String.format("Starting Netshot version %s.", BuildInfo.VERSION));
 		// Sets the logging up: nothing is logged before
-		ConfigStore config = loadConfig(configFiles);
+		ConfigStore config = loadConfig(root);
 		// The lifecycle milestones are warnings, logged at the default level
 		log.warn("Starting Netshot version {}.", BuildInfo.VERSION);
 		System.out.println(String.format("Configuration file %s read.", config.current().fileName()));
 		log.info("Configuration file {} read.", config.current().fileName());
+		if (root.ignoreEnv) {
+			System.out.println("The NETSHOT_* environment variables are ignored (--ignore-env).");
+			log.info("The NETSHOT_* environment variables are ignored (--ignore-env).");
+		}
 
 		Application application = Application.create(config);
 		// Stops the services on SIGTERM/SIGINT (or if the startup fails, after the schema update if it runs), reloads the configuration on HUP
