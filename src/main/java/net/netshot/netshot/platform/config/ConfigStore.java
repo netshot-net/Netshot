@@ -172,9 +172,9 @@ public final class ConfigStore {
 
 	/**
 	 * Sets the known settings (at startup, after the load), and checks the current configuration against them: the
-	 * secret files of the secret settings must be readable, the unknown and the deprecated (legacy) items are logged. The next configurations
-	 * (reloads) are checked against them too (secret files, changes of the settings which need a restart, unknown
-	 * and deprecated items).
+	 * secret files of the secret settings must be readable, the unknown, the incomplete (numbered lists) and the deprecated (legacy)
+	 * items are logged. The next configurations (reloads) are checked against them too (secret files, changes of the settings which
+	 * need a restart, unknown, incomplete and deprecated items).
 	 *
 	 * @param newCatalog the known settings
 	 * @throws ConfigException if a secret file of the current configuration can't be read
@@ -183,12 +183,13 @@ public final class ConfigStore {
 		this.catalog = Objects.requireNonNull(newCatalog);
 		this.check(this.current);
 		this.catalog.warnUnknownItems(this.current);
+		this.catalog.warnIncompleteItems(this.current);
 		this.catalog.warnLegacyItems(this.current);
 	}
 
 	/**
 	 * Loads the initial configuration from the source (at startup): it replaces the current one if it can be loaded.
-	 * The unknown items aren't reported yet (see {@link SettingCatalog#warnUnknownItems(Config)}),
+	 * The unknown, incomplete and deprecated items aren't reported yet (see {@link #setCatalog(SettingCatalog)}),
 	 * as the logging is set up from this configuration.
 	 *
 	 * @throws ConfigException if the configuration can't be loaded (the current one is kept)
@@ -213,6 +214,7 @@ public final class ConfigStore {
 			return false;
 		}
 		this.catalog.warnUnknownItems(config);
+		this.catalog.warnIncompleteItems(config);
 		this.catalog.warnLegacyItems(config);
 		this.catalog.warnRestartChanges(this.current, config);
 		this.replace(config);

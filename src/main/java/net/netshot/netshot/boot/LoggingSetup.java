@@ -37,6 +37,7 @@ import ch.qos.logback.core.util.FileSize;
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.Setting;
+import net.netshot.netshot.platform.config.SettingGroup;
 
 /**
  * Sets up the logging (main log, audit log, remote Syslog) from the configuration, at startup
@@ -73,14 +74,17 @@ public final class LoggingSetup {
 	static final Setting<Integer> AUDIT_MAX_SIZE = Setting.integer("netshot.log.audit.maxsize")
 		.defaultValue(2).range(1, Integer.MAX_VALUE).live();
 
+	/** The remote Syslog destinations ({@code netshot.log.syslogN.*}), defined by their host. */
+	static final SettingGroup SYSLOG = SettingGroup.of("netshot.log.syslog", "host");
+
 	/** Host of a remote Syslog destination. */
-	static final Setting<String> SYSLOG_HOST = Setting.text("netshot.log.syslogN.host").live();
+	static final Setting<String> SYSLOG_HOST = SYSLOG.text("host").live();
 
 	/** Port of a remote Syslog destination. */
-	static final Setting<Integer> SYSLOG_PORT = Setting.integer("netshot.log.syslogN.port").defaultValue(514).range(1, 65535).live();
+	static final Setting<Integer> SYSLOG_PORT = SYSLOG.integer("port").defaultValue(514).range(1, 65535).live();
 
 	/** Facility of a remote Syslog destination. */
-	static final Setting<String> SYSLOG_FACILITY = Setting.text("netshot.log.syslogN.facility").defaultValue("LOCAL7").live();
+	static final Setting<String> SYSLOG_FACILITY = SYSLOG.text("facility").defaultValue("LOCAL7").live();
 
 	/** Authentication, Authorization, Accounting logger. */
 	private static final Logger AAA_LOG = LoggerFactory.getLogger("AAA");
@@ -191,23 +195,19 @@ public final class LoggingSetup {
 			.setLevel(Level.ERROR);
 
 		// Only from the configuration file (the environment variable names can't carry the class names)
-		final String classPrefix = CLASS_LEVEL.key().substring(0, CLASS_LEVEL.key().indexOf('<'));
-		for (String propertyName : config.fileKeys()) {
-			if (CLASS_LEVEL.matches(propertyName)) {
-				String className = propertyName.substring(classPrefix.length());
-				String propertyValue = config.get(CLASS_LEVEL.at(className));
-				className = className.trim();
-				ch.qos.logback.classic.Logger classLogger = (ch.qos.logback.classic.Logger)
-					LoggerFactory.getLogger(className);
-				// Level.valueOf would turn an invalid level into DEBUG
-				Level classLevel = Level.toLevel(propertyValue, null);
-				if (classLevel == null) {
-					log.error("Invalid log level '{}' for class {}, its level is not changed.", propertyValue, className);
-				}
-				else {
-					classLogger.setLevel(classLevel);
-					log.info("Assigning level {} to class {}.", classLevel, className);
-				}
+		for (String classKey : CLASS_LEVEL.placeholderValues(config)) {
+			String propertyValue = config.get(CLASS_LEVEL.at(classKey));
+			String className = classKey.trim();
+			ch.qos.logback.classic.Logger classLogger = (ch.qos.logback.classic.Logger)
+				LoggerFactory.getLogger(className);
+			// Level.valueOf would turn an invalid level into DEBUG
+			Level classLevel = Level.toLevel(propertyValue, null);
+			if (classLevel == null) {
+				log.error("Invalid log level '{}' for class {}, its level is not changed.", propertyValue, className);
+			}
+			else {
+				classLogger.setLevel(classLevel);
+				log.info("Assigning level {} to class {}.", classLevel, className);
 			}
 		}
 	}
@@ -318,16 +318,8 @@ public final class LoggingSetup {
 			LoggerFactory.getLogger(ch.qos.logback.classic.Logger.ROOT_LOGGER_NAME);
 		LoggerContext loggerContext = rootLogger.getLoggerContext();
 
-		int syslogIndex = 1;
-		while (true) {
-			String host = config.get(SYSLOG_HOST.at(syslogIndex));
-			if (host == null) {
-				break;
-			}
-			host = host.trim();
-			if ("".equals(host)) {
-				break;
-			}
+		for (int syslogIndex : SYSLOG.indices(config)) {
+			String host = config.get(SYSLOG_HOST.at(syslogIndex)).trim();
 			SyslogAppender appender = new SyslogAppender();
 			appender.setSyslogHost(host);
 			appender.setContext(loggerContext);
@@ -335,7 +327,6 @@ public final class LoggingSetup {
 			int port = config.get(SYSLOG_PORT.at(syslogIndex));
 			appender.setPort(port);
 			appender.setFacility(config.get(SYSLOG_FACILITY.at(syslogIndex)));
-			syslogIndex++;
 			try {
 				// Logback reports most failures as a status, without exception: checked with isStarted
 				appender.start();

@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -150,15 +151,41 @@ class SettingTest {
 		Assertions.assertTrue(timeout.matches("netshot.aaa.radius12.timeout"));
 		Assertions.assertFalse(timeout.matches("netshot.aaa.radiusx.timeout"));
 		Assertions.assertFalse(timeout.matches("netshot.aaa.radius.timeout"));
+		Assertions.assertFalse(timeout.matches("netshot.aaa.radius01.timeout"), "No leading zero");
+		Assertions.assertFalse(timeout.matches("netshot.aaa.radius1234567890.timeout"), "At most 9 digits");
 
 		Setting<String> logClass = Setting.text("netshot.log.class.<ClassName>").live();
 		Assertions.assertTrue(logClass.isTemplate());
 		Assertions.assertTrue(logClass.matches("netshot.log.class.org.apache.sshd"));
 		Assertions.assertEquals("netshot.log.class.org.jooq", logClass.at("org.jooq").key());
+		Setting<String> nodeClass = logClass.at("com.example.MyNode");
+		Assertions.assertFalse(nodeClass.isTemplate(), "An actual setting isn't a template, even if its key looks like one");
+		Assertions.assertFalse(nodeClass.matches("netshot.log.class.com.example.My1ode"));
+		Assertions.assertFalse(timeout.at(3).isTemplate());
 
 		Setting<String> plain = Setting.text("netshot.snmptrap.engineid").live();
 		Assertions.assertFalse(plain.isTemplate());
 		Assertions.assertFalse(plain.matches("netshot.snmptrap.engineidx"));
 		Assertions.assertThrows(IllegalStateException.class, () -> plain.at(1));
+	}
+
+	@Test
+	@DisplayName("Templates: the values of the placeholder set in a configuration")
+	void placeholderValues() {
+		Setting<String> secret = Setting.text("netshot.aaa.radiusN.secret").secret().live();
+		Config config = config(Map.of(
+			"netshot.aaa.radius1.secret", "s1",
+			"netshot.aaa.radius4.secret.file", "/nowhere",
+			"netshot.aaa.radius2.ip", "10.0.0.2"),
+			Map.of("NETSHOT_AAA_RADIUS3_SECRET", "s3", "NETSHOT_AAA_RADIUS5_SECRET_FILE", "/nowhere"));
+		Assertions.assertEquals(Set.of("1", "3", "4", "5"), secret.placeholderValues(config), "File, environment, secret files");
+		Setting<String> ip = Setting.text("netshot.aaa.radiusN.ip").live();
+		Assertions.assertEquals(Set.of(), ip.placeholderValues(config(Map.of("netshot.aaa.radius6.ip.file", "/nowhere"))),
+			"Not a secret: no secret file");
+
+		Setting<String> logClass = Setting.text("netshot.log.class.<ClassName>").live();
+		Assertions.assertEquals(Set.of("org.apache.sshd"), logClass.placeholderValues(config(Map.of("netshot.log.class.org.apache.sshd", "DEBUG"),
+			Map.of("NETSHOT_LOG_CLASS_ORG_JOOQ", "DEBUG"))), "A text placeholder from the file only");
+		Assertions.assertThrows(IllegalStateException.class, () -> Setting.text("netshot.test.plain").live().placeholderValues(config(Map.of())));
 	}
 }

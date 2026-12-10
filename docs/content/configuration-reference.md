@@ -14,6 +14,8 @@ Netshot reloads its configuration when it receives a `HUP` signal (e.g. `systemc
 
 A warning is logged for each `netshot.*` parameter (or `NETSHOT_*` environment variable) which doesn't match any known parameter, typically a typo.
 
+Some parameters define the items of a numbered list, with `N` in their name: the RADIUS servers (`netshot.aaa.radiusN.*`), the TACACS+ servers (`netshot.aaa.tacacsN.*`) and the remote Syslog destinations (`netshot.log.syslogN.*`). `N` is a number starting at `1`, without leading zero (`radius1`, `radius2`, ...). The number of items isn't limited, and the numbers don't need to follow each other: they only give the order of the items. An item is defined by its main parameter (the IP address of a server, the host of a Syslog destination): when it isn't set, or is empty, the other parameters of the item are ignored, with a warning at startup and on each reload. Setting the main parameter alone to an empty value (e.g. with an environment variable) disables an item, without warning.
+
 A renamed parameter is still read under its former name (when the new one isn't set), with a warning at startup and on each reload telling the new name: `netshot.db.driver_class` (now `netshot.db.driverclass`), `netshot.db.encryptionPassword` (now `netshot.db.encryptionpassword`), `netshot.syslog.disabled` (now `netshot.syslog.enabled`, inverted) and `netshot.snmptrap.disabled` (now `netshot.snmptrap.enabled`, inverted).
 
 Every parameter can also be passed as an environment variable: replace `.` with `_` and upper-case it. For example, `netshot.log.file` becomes `NETSHOT_LOG_FILE`. The environment variables take precedence over the configuration file. To ignore them (e.g. when the environment of the process can't be controlled), start Netshot with the `-E` (`--ignore-env`) [global option](#command-line).
@@ -80,7 +82,7 @@ Rules:
 | `netshot.log.audit.level` | Log level for audit messages. | Yes |
 | `netshot.log.audit.count` | Number of rotated audit log files to keep. Default: `5`. | Yes |
 | `netshot.log.audit.maxsize` | Maximum size (MB) of the audit log file before rotation. Default: `2`. | Yes |
-| `netshot.log.syslogN.host` | Enables remote Syslog logging to the given host. Increment `N` (`syslog1`, `syslog2`, ...) for multiple destinations. | Yes |
+| `netshot.log.syslogN.host` | Enables remote Syslog logging to the given host. Use other numbers (`syslog1`, `syslog2`, ...) for more destinations, see the numbered parameters at the top of this page. | Yes |
 | `netshot.log.syslogN.port` | Remote Syslog port. | Yes |
 | `netshot.log.syslogN.facility` | Remote Syslog facility. | Yes |
 
@@ -221,7 +223,7 @@ RADIUS authentication:
 
 | Parameter | Description | Reload |
 |---|---|---|
-| `netshot.aaa.radiusN.ip`, `.authport`, `.acctport`, `.secret` | Defines RADIUS server `N` (up to 3: `radius1`, `radius2`, `radius3`). Ports default to `1812` (authentication) and `1813` (accounting). | Yes |
+| `netshot.aaa.radiusN.ip`, `.authport`, `.acctport`, `.secret` | Defines RADIUS server `N` (`radius1`, `radius2`, ..., without limit). The servers are first tried in the order of their numbers; after a failover, the server which answered is tried first. Ports default to `1812` (authentication) and `1813` (accounting). | Yes |
 | `netshot.aaa.radiusN.timeout` | Timeout (seconds) for that server. Default: `5`. | Yes |
 | `netshot.aaa.radius.method` | Auth method: `mschapv2` (default), `pap`, `chap`, `eap-md5`, or `eap-mschapv2`. | Yes |
 | `netshot.aaa.radius.nasidentifier` | NAS-Identifier attribute added to requests. Unset by default. | Yes |
@@ -230,7 +232,7 @@ TACACS+ authentication:
 
 | Parameter | Description | Reload |
 |---|---|---|
-| `netshot.aaa.tacacsN.ip`, `.port`, `.secret` | Defines TACACS+ server `N` (up to 3). Port defaults to `49`. Authentication always uses the ASCII method. | Yes |
+| `netshot.aaa.tacacsN.ip`, `.port`, `.secret` | Defines TACACS+ server `N` (`tacacs1`, `tacacs2`, ..., without limit), listed in the order of their numbers. Port defaults to `49`. Authentication always uses the ASCII method. | Yes |
 | `netshot.aaa.tacacs.timeout` | Timeout (seconds) for TACACS+ requests. Default: `5`. | Yes |
 | `netshot.aaa.tacacs.accounting` | Logs all write requests as TACACS+ accounting messages. | Yes |
 | `netshot.aaa.tacacs.role.attributename` | Name of the server-returned attribute holding the user's role. | Yes |

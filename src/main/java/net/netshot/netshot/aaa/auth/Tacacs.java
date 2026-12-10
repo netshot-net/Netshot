@@ -46,6 +46,7 @@ import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
+import net.netshot.netshot.platform.config.SettingGroup;
 
 /**
  * The Tacacs class authenticates the users against a TACACS+ server.
@@ -69,17 +70,17 @@ public final class Tacacs {
 	record Settings(List<String> servers, List<String> keys, int timeout, boolean accounting,
 		String roleAttribute, Map<String, Integer> roles) {
 
-		/** Max number of servers. */
-		private static final int MAX_SERVERS = 3;
+		/** The servers ({@code netshot.aaa.tacacsN.*}), defined by their IP address. */
+		static final SettingGroup SERVER = SettingGroup.of("netshot.aaa.tacacs", "ip");
 
 		/** IP address of a server. */
-		static final Setting<String> IP = Setting.text("netshot.aaa.tacacsN.ip").live();
+		static final Setting<String> IP = SERVER.text("ip").live();
 
 		/** Port of a server. */
-		static final Setting<Integer> PORT = Setting.integer("netshot.aaa.tacacsN.port").defaultValue(49).range(1, 65535).live();
+		static final Setting<Integer> PORT = SERVER.integer("port").defaultValue(49).range(1, 65535).live();
 
 		/** Key of a server. */
-		static final Setting<String> SECRET = Setting.text("netshot.aaa.tacacsN.secret").secret().live();
+		static final Setting<String> SECRET = SERVER.text("secret").secret().live();
 
 		/** Timeout (seconds). */
 		static final Setting<Integer> TIMEOUT = Setting.integer("netshot.aaa.tacacs.timeout").defaultValue(5).range(1, 300).live();
@@ -118,11 +119,8 @@ public final class Tacacs {
 		static Settings from(Config config) {
 			List<String> hosts = new ArrayList<>();
 			List<String> keys = new ArrayList<>();
-			for (int id = 1; id <= MAX_SERVERS; id++) {
+			for (int id : SERVER.indices(config)) {
 				String ip = config.get(IP.at(id));
-				if (ip == null) {
-					continue;
-				}
 				InetAddress address;
 				try {
 					address = InetAddress.getByName(ip);

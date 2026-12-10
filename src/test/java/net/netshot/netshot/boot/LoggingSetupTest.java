@@ -77,6 +77,37 @@ class LoggingSetupTest {
 		}
 	}
 
+	@Test
+	@DisplayName("The remote Syslog destinations are read with gaps in their numbers, from the file and the environment; a blank host disables one")
+	void syslogNumbers() {
+		Properties properties = new Properties();
+		properties.setProperty("netshot.log.syslog1.host", " ");
+		properties.setProperty("netshot.log.syslog3.host", "127.0.0.1");
+		properties.setProperty("netshot.log.syslog3.port", "10514");
+		Logger root = (Logger) LoggerFactory.getLogger(Logger.ROOT_LOGGER_NAME);
+		try {
+			LoggingSetup.initSyslogLogging(Config.of(properties, Map.of("NETSHOT_LOG_SYSLOG8_HOST", "127.0.0.1", "NETSHOT_LOG_SYSLOG8_PORT", "10518")));
+			List<SyslogAppender> syslogs = new ArrayList<>();
+			root.iteratorForAppenders().forEachRemaining(appender -> {
+				if (appender instanceof SyslogAppender syslog) {
+					syslogs.add(syslog);
+				}
+			});
+			Assertions.assertEquals(List.of(10514, 10518), syslogs.stream().map(SyslogAppender::getPort).toList(),
+				"syslog3 from the file, syslog8 from the environment");
+		}
+		finally {
+			Logger aaa = (Logger) LoggerFactory.getLogger("AAA");
+			root.iteratorForAppenders().forEachRemaining(appender -> {
+				if (appender instanceof SyslogAppender) {
+					root.detachAppender(appender);
+					aaa.detachAppender(appender);
+					appender.stop();
+				}
+			});
+		}
+	}
+
 	private static boolean hasSyslog(Logger logger) {
 		Iterator<Appender<ILoggingEvent>> appenders = logger.iteratorForAppenders();
 		while (appenders.hasNext()) {

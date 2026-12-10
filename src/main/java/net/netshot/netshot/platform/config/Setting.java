@@ -20,6 +20,8 @@ package net.netshot.netshot.platform.config;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
@@ -37,7 +39,8 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>A template setting has a placeholder in its key: {@code N} for a number ({@code netshot.aaa.radiusN.ip})
  * or {@code <Name>} for any text ({@code netshot.log.class.<ClassName>}); {@link #at(Object)} gives the
- * actual setting.</p>
+ * actual setting, {@link #placeholderValues(Config)} the values of the placeholder set in a configuration.
+ * The settings of the items of a numbered list ({@code netshot.aaa.radiusN.*}) are declared from a {@link SettingGroup}.</p>
  *
  * @param <T> the type of the value
  */
@@ -55,8 +58,20 @@ public final class Setting<T> {
 	/** Placeholder in the key of a template setting. */
 	private static final Pattern PLACEHOLDER = Pattern.compile("(?<=[a-z0-9])N(?=[.a-z]|$)|<[A-Za-z]+>");
 
+	/** A number in an actual key: no leading zero, at most 9 digits (an int). */
+	private static final String NUMBER = "[1-9][0-9]{0,8}";
+
 	/** The key. */
 	private final String key;
+
+	/** The pattern of the actual keys of a template, with a group by placeholder (null if not a template). */
+	private final Pattern keyPattern;
+
+	/** Whether the key of the template has a single placeholder. */
+	private final boolean singlePlaceholder;
+
+	/** Whether the key of the template has a single placeholder, a number one ({@code N}). */
+	private final boolean numbered;
 
 	/** The name of the type, for the error messages. */
 	private final String typeName;
@@ -85,7 +100,23 @@ public final class Setting<T> {
 	/** When a change of the setting is applied. */
 	private final Reload reload;
 
+	/** The group of the template, for an attribute of the items of a numbered list (null for none). */
+	private final SettingGroup group;
+
 	private Setting(Builder<T> builder, String key, Reload reload) {
+		this(builder, key, reload, true);
+	}
+
+	/**
+	 * Creates a setting.
+	 *
+	 * @param builder the builder
+	 * @param key the key
+	 * @param reload when a change is applied
+	 * @param template false for an actual setting of a template with a single placeholder (see {@link #at(Object)}),
+	 *     whose key isn't checked for placeholders (a value may look like one, e.g. {@code MyNode})
+	 */
+	private Setting(Builder<T> builder, String key, Reload reload, boolean template) {
 		this.key = key;
 		this.typeName = builder.typeName;
 		this.parser = builder.parser;
@@ -96,6 +127,32 @@ public final class Setting<T> {
 		this.alias = builder.alias;
 		this.aliasConversion = builder.aliasConversion;
 		this.reload = reload;
+		this.keyPattern = template ? keyPattern(key) : null;
+		this.singlePlaceholder = this.keyPattern != null && this.keyPattern.matcher("").groupCount() == 1;
+		this.numbered = this.singlePlaceholder && key.indexOf('<') < 0;
+		this.group = builder.group;
+	}
+
+	/**
+	 * Builds the pattern of the actual keys of a template.
+	 *
+	 * @param key the key of the setting
+	 * @return the pattern, with a group by placeholder, null if the key has no placeholder
+	 */
+	private static Pattern keyPattern(String key) {
+		Matcher matcher = PLACEHOLDER.matcher(key);
+		StringBuilder regex = new StringBuilder();
+		int last = 0;
+		while (matcher.find()) {
+			regex.append(Pattern.quote(key.substring(last, matcher.start())));
+			regex.append(matcher.group().equals("N") ? "(" + NUMBER + ")" : "(.+)");
+			last = matcher.end();
+		}
+		if (last == 0) {
+			return null;
+		}
+		regex.append(Pattern.quote(key.substring(last)));
+		return Pattern.compile(regex.toString());
 	}
 
 	/**
@@ -226,12 +283,31 @@ public final class Setting<T> {
 	}
 
 	/**
+	 * Gets the group of this template: the numbered list whose items it's an attribute of (see {@link SettingGroup}).
+	 * An actual setting ({@link #at(Object)}) has no group.
+	 *
+	 * @return the group, null if none
+	 */
+	public SettingGroup group() {
+		return this.group;
+	}
+
+	/**
 	 * Whether this setting is a template (its key has a placeholder, see {@link #at(Object)}).
 	 *
 	 * @return true for a template
 	 */
 	public boolean isTemplate() {
-		return PLACEHOLDER.matcher(this.key).find();
+		return this.keyPattern != null;
+	}
+
+	/**
+	 * Whether this setting is a template with a single number placeholder ({@code N}).
+	 *
+	 * @return true for a numbered template
+	 */
+	boolean isNumbered() {
+		return this.numbered;
 	}
 
 	/**
@@ -246,7 +322,7 @@ public final class Setting<T> {
 			throw new IllegalStateException("Setting %s is not a template".formatted(this.key));
 		}
 		String actualKey = this.key.substring(0, matcher.start()) + value + this.key.substring(matcher.end());
-		return new Setting<>(this.toBuilder(), actualKey, this.reload);
+		return new Setting<>(this.toBuilder(), actualKey, this.reload, !this.singlePlaceholder);
 	}
 
 	/**
@@ -259,19 +335,35 @@ public final class Setting<T> {
 		if (this.key.equals(candidate) || candidate.equals(this.alias)) {
 			return true;
 		}
-		if (!this.isTemplate()) {
-			return false;
+		return this.isTemplate() && this.keyPattern.matcher(candidate).matches();
+	}
+
+	/**
+	 * Gets the values of the placeholder of this template set in a configuration: the values for which an actual setting
+	 * (or, for a secret, its file) is set. A number placeholder ({@code N}) is looked for in the configuration file and the
+	 * environment variables, a text placeholder ({@code <Name>}) in the configuration file only (the names of the environment
+	 * variables can't carry the case and the dots of a text).
+	 *
+	 * @param config the configuration
+	 * @return the values, sorted as text (e.g. {@code 1}, {@code 3})
+	 * @throws IllegalStateException if this setting isn't a template with a single placeholder
+	 */
+	public Set<String> placeholderValues(Config config) {
+		if (!this.singlePlaceholder) {
+			throw new IllegalStateException("Setting %s is not a template with a single placeholder".formatted(this.key));
 		}
-		StringBuilder regex = new StringBuilder();
-		Matcher matcher = PLACEHOLDER.matcher(this.key);
-		int last = 0;
-		while (matcher.find()) {
-			regex.append(Pattern.quote(this.key.substring(last, matcher.start())));
-			regex.append(matcher.group().equals("N") ? "[0-9]+" : ".+");
-			last = matcher.end();
+		Set<String> values = new TreeSet<>();
+		for (String configured : this.isNumbered() ? config.keys() : config.fileKeys()) {
+			String candidate = configured;
+			if (this.secret && candidate.endsWith(Config.FILE_SUFFIX)) {
+				candidate = candidate.substring(0, candidate.length() - Config.FILE_SUFFIX.length());
+			}
+			Matcher matcher = this.keyPattern.matcher(candidate);
+			if (matcher.matches()) {
+				values.add(matcher.group(1));
+			}
 		}
-		regex.append(Pattern.quote(this.key.substring(last)));
-		return candidate.matches(regex.toString());
+		return values;
 	}
 
 	/**
@@ -346,6 +438,7 @@ public final class Setting<T> {
 		private boolean secret;
 		private String alias;
 		private UnaryOperator<T> aliasConversion = UnaryOperator.identity();
+		private SettingGroup group;
 
 		private Builder(String key, String typeName, Function<String, T> parser) {
 			this.key = key;
@@ -413,12 +506,23 @@ public final class Setting<T> {
 		}
 
 		/**
+		 * Sets the group the setting belongs to (see {@link SettingGroup}), which registers it when it's built.
+		 *
+		 * @param settingGroup the group
+		 * @return this builder
+		 */
+		Builder<T> group(SettingGroup settingGroup) {
+			this.group = settingGroup;
+			return this;
+		}
+
+		/**
 		 * Ends the declaration of a setting applied on a configuration reload.
 		 *
 		 * @return the setting
 		 */
 		public Setting<T> live() {
-			return new Setting<>(this, this.key, Reload.LIVE);
+			return this.build(Reload.LIVE);
 		}
 
 		/**
@@ -427,7 +531,15 @@ public final class Setting<T> {
 		 * @return the setting
 		 */
 		public Setting<T> restart() {
-			return new Setting<>(this, this.key, Reload.RESTART);
+			return this.build(Reload.RESTART);
+		}
+
+		private Setting<T> build(Reload reload) {
+			Setting<T> setting = new Setting<>(this, this.key, reload);
+			if (this.group != null) {
+				this.group.register(setting);
+			}
+			return setting;
 		}
 	}
 }

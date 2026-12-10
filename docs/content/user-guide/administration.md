@@ -15,7 +15,7 @@ See [Single Sign-On (OIDC)](#single-sign-on-oidc) below for the third option.
 
 To enable local authentication, just create local accounts in the Admin page.
 
-To enable RADIUS, declare up to 3 servers in `netshot.conf`:
+To enable RADIUS, declare one or more servers in `netshot.conf` (they're first tried in the order of their numbers):
 
 ```ini
 netshot.aaa.radius1.ip = 1.2.3.4

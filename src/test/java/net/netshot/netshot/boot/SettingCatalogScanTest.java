@@ -37,6 +37,8 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 
 import net.netshot.netshot.platform.config.Setting;
+import net.netshot.netshot.platform.config.SettingCatalog;
+import net.netshot.netshot.platform.config.SettingGroup;
 import net.netshot.netshot.testing.UnitTest;
 
 @UnitTest
@@ -91,6 +93,18 @@ class SettingCatalogScanTest {
 		declared.sort(null);
 		scanned.sort(null);
 		Assertions.assertEquals(declared, scanned);
+	}
+
+	@Test
+	@DisplayName("The setting groups come with their settings, and their anchor is declared")
+	void groups() {
+		SettingCatalog catalog = Bootstrap.settingCatalog();
+		Assertions.assertFalse(catalog.groups().isEmpty());
+		for (SettingGroup group : catalog.groups()) {
+			Assertions.assertTrue(catalog.settings().containsAll(group.settings()),
+				"The settings of group %s are in the catalog".formatted(group));
+			Assertions.assertDoesNotThrow(group::anchor, "The anchor of group %s is declared".formatted(group));
+		}
 	}
 
 	@Test

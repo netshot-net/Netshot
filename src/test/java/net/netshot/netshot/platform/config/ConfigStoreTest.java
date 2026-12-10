@@ -33,6 +33,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.slf4j.LoggerFactory;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 
 import net.netshot.netshot.testing.UnitTest;
 
@@ -187,6 +193,32 @@ class ConfigStoreTest {
 		Assertions.assertTrue(e.getMessage().contains(missing.toString()), "The message tells the secret file: " + e.getMessage());
 		Files.writeString(missing, "s3cret", StandardCharsets.UTF_8);
 		store.setCatalog(CATALOG);
+	}
+
+	@Test
+	@DisplayName("The incomplete items of the numbered lists are reported when the catalog is set and on each reload")
+	void incompleteItemsReported() throws Exception {
+		Logger catalogLogger = (Logger) LoggerFactory.getLogger(SettingCatalog.class);
+		ListAppender<ILoggingEvent> logs = new ListAppender<>();
+		logs.start();
+		catalogLogger.addAppender(logs);
+		try {
+			ConfigStore store = new ConfigStore(config(Map.of("netshot.test.server2.port", "1514", "netshot.test.server3.host", "")));
+			store.setCatalog(SettingCatalog.fromClasses(List.of(SettingGroupTest.Declared.class)));
+			Assertions.assertTrue(store.reload());
+			List<String> warnings = logs.list.stream()
+				.filter(event -> event.getLevel() == Level.WARN)
+				.map(ILoggingEvent::getFormattedMessage)
+				.toList();
+			Assertions.assertEquals(2, warnings.size(), "Once at the catalog setting, once at the reload: " + warnings);
+			for (String warning : warnings) {
+				Assertions.assertTrue(warning.contains("'netshot.test.server2.*' are ignored")
+					&& warning.contains("NETSHOT_TEST_SERVER2_HOST"), warning);
+			}
+		}
+		finally {
+			catalogLogger.detachAppender(logs);
+		}
 	}
 
 	@Test

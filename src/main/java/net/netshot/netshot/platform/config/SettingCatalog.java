@@ -22,6 +22,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -34,10 +35,10 @@ import net.netshot.netshot.platform.runtime.ClassScanner;
 
 /**
  * The known configuration settings, collected from the {@code static final} {@link Setting} fields
- * of the classes declaring them.
+ * of the classes declaring them, with their groups (see {@link Setting#group()}).
  *
  * <p>Used to check a configuration: the secret files to read, the items which don't match any setting
- * (likely typos), the changed settings which need a restart.</p>
+ * (likely typos), the incomplete items of the numbered lists, the changed settings which need a restart.</p>
  */
 @Slf4j
 public final class SettingCatalog {
@@ -48,14 +49,21 @@ public final class SettingCatalog {
 	/** Prefix of the configuration items. */
 	private static final String KEY_PREFIX = "netshot.";
 
-	/** Suffix of the item giving the file of a secret. */
-	private static final String FILE_SUFFIX = ".file";
-
 	/** The settings. */
 	private final List<Setting<?>> settings;
 
+	/** The groups of the settings (numbered lists). */
+	private final List<SettingGroup> groups;
+
 	private SettingCatalog(Collection<Setting<?>> settings) {
 		this.settings = List.copyOf(settings);
+		Set<SettingGroup> settingGroups = new LinkedHashSet<>();
+		for (Setting<?> setting : this.settings) {
+			if (setting.group() != null) {
+				settingGroups.add(setting.group());
+			}
+		}
+		this.groups = List.copyOf(settingGroups);
 	}
 
 	/**
@@ -154,6 +162,15 @@ public final class SettingCatalog {
 	}
 
 	/**
+	 * Gets the groups of the settings (numbered lists).
+	 *
+	 * @return the groups, in the order of their first setting
+	 */
+	public List<SettingGroup> groups() {
+		return this.groups;
+	}
+
+	/**
 	 * Finds the setting matching a key.
 	 *
 	 * @param key the key
@@ -169,31 +186,6 @@ public final class SettingCatalog {
 	}
 
 	/**
-	 * Converts the name of an environment variable to the key of a configuration item.
-	 *
-	 * @param name the name of the variable, e.g. {@code NETSHOT_LOG_FILE}
-	 * @return the key, e.g. {@code netshot.log.file}
-	 */
-	private static String keyOfEnvironmentName(String name) {
-		return name.toLowerCase().replace('_', '.');
-	}
-
-	/**
-	 * Gets the keys of the configuration items set in a configuration (file and environment), with the
-	 * keys of the secret files ({@code <key>.file}) as is.
-	 *
-	 * @param config the configuration
-	 * @return the keys
-	 */
-	private static Set<String> configuredKeys(Config config) {
-		Set<String> keys = new TreeSet<>(config.fileKeys());
-		for (String name : config.environmentNames(Config.environmentName(KEY_PREFIX))) {
-			keys.add(keyOfEnvironmentName(name));
-		}
-		return keys;
-	}
-
-	/**
 	 * Gets the keys of the secret items of a configuration whose value comes from a secret file.
 	 *
 	 * @param config the configuration
@@ -201,9 +193,9 @@ public final class SettingCatalog {
 	 */
 	Set<String> secretKeys(Config config) {
 		Set<String> keys = new TreeSet<>();
-		for (String key : configuredKeys(config)) {
-			if (key.endsWith(FILE_SUFFIX)) {
-				String secretKey = key.substring(0, key.length() - FILE_SUFFIX.length());
+		for (String key : config.keys()) {
+			if (key.endsWith(Config.FILE_SUFFIX)) {
+				String secretKey = key.substring(0, key.length() - Config.FILE_SUFFIX.length());
 				Setting<?> setting = this.find(secretKey);
 				if (setting != null && setting.isSecret()) {
 					keys.add(secretKey);
@@ -224,12 +216,12 @@ public final class SettingCatalog {
 		if (this.settings.isEmpty()) {
 			return unknown;
 		}
-		for (String key : configuredKeys(config)) {
+		for (String key : config.keys()) {
 			if (!key.startsWith(KEY_PREFIX) || this.find(key) != null || this.isLegacyEnvironmentKey(key)) {
 				continue;
 			}
-			if (key.endsWith(FILE_SUFFIX)) {
-				Setting<?> setting = this.find(key.substring(0, key.length() - FILE_SUFFIX.length()));
+			if (key.endsWith(Config.FILE_SUFFIX)) {
+				Setting<?> setting = this.find(key.substring(0, key.length() - Config.FILE_SUFFIX.length()));
 				if (setting != null && setting.isSecret()) {
 					continue;
 				}
@@ -250,8 +242,8 @@ public final class SettingCatalog {
 	private boolean isLegacyEnvironmentKey(String key) {
 		for (Setting<?> setting : this.settings) {
 			if (setting.alias() != null) {
-				String legacyKey = keyOfEnvironmentName(Config.environmentName(setting.alias()));
-				if (key.equals(legacyKey) || (setting.isSecret() && key.equals(legacyKey + FILE_SUFFIX))) {
+				String legacyKey = Config.keyOfEnvironmentName(Config.environmentName(setting.alias()));
+				if (key.equals(legacyKey) || (setting.isSecret() && key.equals(legacyKey + Config.FILE_SUFFIX))) {
 					return true;
 				}
 			}
@@ -270,7 +262,7 @@ public final class SettingCatalog {
 		for (Setting<?> setting : this.settings) {
 			String alias = setting.alias();
 			if (alias != null && (isLegacySet(config, alias, setting.key())
-				|| (setting.isSecret() && isLegacySet(config, alias + FILE_SUFFIX, setting.key() + FILE_SUFFIX)))) {
+				|| (setting.isSecret() && isLegacySet(config, alias + Config.FILE_SUFFIX, setting.key() + Config.FILE_SUFFIX)))) {
 				keys.put(alias, setting.key());
 			}
 		}
@@ -318,6 +310,34 @@ public final class SettingCatalog {
 	}
 
 	/**
+	 * Gets the incomplete items of the numbered lists of a configuration: the items with a setting set, but not the anchor
+	 * setting which defines them (e.g. {@code netshot.aaa.radius2.secret} without {@code netshot.aaa.radius2.ip}).
+	 *
+	 * @param config the configuration
+	 * @return the key of the missing anchor setting, by root path of the item (e.g. {@code netshot.aaa.radius2})
+	 */
+	public Map<String, String> incompleteItems(Config config) {
+		Map<String, String> incomplete = new TreeMap<>();
+		for (SettingGroup group : this.groups) {
+			for (int index : group.incompleteIndices(config)) {
+				incomplete.put(group.root(index), group.anchor().at(index).key());
+			}
+		}
+		return incomplete;
+	}
+
+	/**
+	 * Logs a warning for each incomplete item of the numbered lists of the configuration (see {@link #incompleteItems(Config)}).
+	 *
+	 * @param config the configuration
+	 */
+	public void warnIncompleteItems(Config config) {
+		this.incompleteItems(config).forEach((itemRoot, anchorKey) ->
+			log.warn("Configuration items '{}.*' are ignored: '{}' (or environment variable {}) isn't set or is empty.",
+				itemRoot, anchorKey, Config.environmentName(anchorKey)));
+	}
+
+	/**
 	 * Gets the keys of the settings which need a restart and are changed between two configurations.
 	 *
 	 * @param previous the previous configuration
@@ -325,14 +345,14 @@ public final class SettingCatalog {
 	 * @return the keys of the changed settings
 	 */
 	public Set<String> changedRestartKeys(Config previous, Config next) {
-		Set<String> keys = new TreeSet<>(configuredKeys(previous));
-		keys.addAll(configuredKeys(next));
+		Set<String> keys = new TreeSet<>(previous.keys());
+		keys.addAll(next.keys());
 		Set<String> changed = new TreeSet<>();
 		for (String key : keys) {
 			String settingKey = key;
 			Setting<?> setting = this.find(key);
-			if (setting == null && key.endsWith(FILE_SUFFIX)) {
-				settingKey = key.substring(0, key.length() - FILE_SUFFIX.length());
+			if (setting == null && key.endsWith(Config.FILE_SUFFIX)) {
+				settingKey = key.substring(0, key.length() - Config.FILE_SUFFIX.length());
 				setting = this.find(settingKey);
 			}
 			if (setting != null && setting.reload() == Setting.Reload.RESTART

@@ -52,6 +52,7 @@ import net.netshot.netshot.aaa.user.UiUser;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
+import net.netshot.netshot.platform.config.SettingGroup;
 
 /**
  * The Radius class authenticates the users against a RADIUS server.
@@ -84,26 +85,23 @@ public final class Radius {
 		record Server(int id, InetAddress address, int authPort, int acctPort, int timeout, String secret) {
 		}
 
-		/** Max number of servers. */
-		private static final int MAX_SERVERS = 3;
+		/** The servers ({@code netshot.aaa.radiusN.*}), defined by their IP address. */
+		static final SettingGroup SERVER = SettingGroup.of("netshot.aaa.radius", "ip");
 
 		/** IP address of a server. */
-		static final Setting<String> IP = Setting.text("netshot.aaa.radiusN.ip").live();
+		static final Setting<String> IP = SERVER.text("ip").live();
 
 		/** Authentication port of a server. */
-		static final Setting<Integer> AUTH_PORT = Setting.integer("netshot.aaa.radiusN.authport")
-			.defaultValue(1812).range(1, 65535).live();
+		static final Setting<Integer> AUTH_PORT = SERVER.integer("authport").defaultValue(1812).range(1, 65535).live();
 
 		/** Accounting port of a server. */
-		static final Setting<Integer> ACCT_PORT = Setting.integer("netshot.aaa.radiusN.acctport")
-			.defaultValue(1813).range(1, 65535).live();
+		static final Setting<Integer> ACCT_PORT = SERVER.integer("acctport").defaultValue(1813).range(1, 65535).live();
 
 		/** Timeout (seconds) for a server. */
-		static final Setting<Integer> TIMEOUT = Setting.integer("netshot.aaa.radiusN.timeout")
-			.defaultValue(5).range(1, 300).live();
+		static final Setting<Integer> TIMEOUT = SERVER.integer("timeout").defaultValue(5).range(1, 300).live();
 
 		/** Shared secret of a server. */
-		static final Setting<String> SECRET = Setting.text("netshot.aaa.radiusN.secret").secret().live();
+		static final Setting<String> SECRET = SERVER.text("secret").secret().live();
 
 		/** Authentication method. */
 		static final Setting<String> METHOD = Setting.text("netshot.aaa.radius.method").defaultValue("mschapv2").live();
@@ -118,11 +116,8 @@ public final class Radius {
 		 */
 		static Settings from(Config config) {
 			List<Server> servers = new ArrayList<>();
-			for (int id = 1; id <= MAX_SERVERS; id++) {
+			for (int id : SERVER.indices(config)) {
 				String ip = config.get(IP.at(id));
-				if (ip == null) {
-					continue;
-				}
 				InetAddress address;
 				try {
 					address = InetAddress.getByName(ip);

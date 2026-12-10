@@ -50,6 +50,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public final class Config {
 
+	/** Suffix of the item giving the file of a secret (see {@link #getSecret(String)}). */
+	static final String FILE_SUFFIX = ".file";
+
+	/** Prefix of the names of the environment variables which are configuration items. */
+	private static final String ENVIRONMENT_PREFIX = "NETSHOT_";
+
 	/** Max size of a secret file (see {@link #getSecret(String)}). */
 	private static final long MAX_SECRET_FILE_SIZE = 64 * 1024;
 
@@ -177,6 +183,31 @@ public final class Config {
 	 */
 	public static String environmentName(String key) {
 		return key.replace(".", "_").toUpperCase();
+	}
+
+	/**
+	 * Converts the name of an environment variable to the key of a configuration item.
+	 *
+	 * @param name the name of the variable, e.g. {@code NETSHOT_LOG_FILE}
+	 * @return the key, e.g. {@code netshot.log.file}
+	 */
+	static String keyOfEnvironmentName(String name) {
+		return name.toLowerCase().replace('_', '.');
+	}
+
+	/**
+	 * Gets the keys of the items set in the configuration: the items of the configuration file, and the
+	 * {@code NETSHOT_*} environment variables converted to keys (lower case, {@code _} replaced with {@code .}),
+	 * with the keys of the secret files ({@code <key>.file}) as is.
+	 *
+	 * @return the keys, sorted
+	 */
+	public Set<String> keys() {
+		Set<String> keys = new TreeSet<>(this.file.keySet());
+		for (String name : this.environmentNames(ENVIRONMENT_PREFIX)) {
+			keys.add(keyOfEnvironmentName(name));
+		}
+		return keys;
 	}
 
 	/**
@@ -406,7 +437,7 @@ public final class Config {
 	}
 
 	private String readSecret(String key) {
-		String fileKey = key + ".file";
+		String fileKey = key + FILE_SUFFIX;
 		String secretFile = this.get(fileKey);
 		if (secretFile == null) {
 			return this.get(key);
