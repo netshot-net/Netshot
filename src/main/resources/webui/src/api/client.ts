@@ -1,4 +1,4 @@
-import { createHttpClient, HttpMethod } from "@/api/httpClient"
+import { createHttpClient } from "@/api/httpClient"
 import type { briefs, components } from "./schema"
 
 /**
@@ -87,19 +87,6 @@ export async function replace<R, B>(path: string, body: B, etag?: string | null)
   return (await client.put<R, B>(path, body, { headers: etag ? { "If-Match": etag } : {} })) as R
 }
 
-/**
- * Downloads a list as a file (CSV or Excel), with the filters, sort and selection of the list.
- */
-export async function exportList(path: string, format: keyof typeof EXPORT_TYPES, params: ListParams = {}) {
-  const response = await client.request(HttpMethod.GET, path, {
-    queryParams: cleanParams(params),
-    queryParamsOptions: QUERY_OPTIONS,
-    headers: { Accept: EXPORT_TYPES[format] },
-  })
-  const disposition = response.headers.get("Content-Disposition") ?? ""
-  const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `export.${format}`
-  return { blob: await response.blob(), fileName }
-}
 
 function cleanParams(params: ListParams) {
   const clean: Record<string, unknown> = {}

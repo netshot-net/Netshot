@@ -66,7 +66,9 @@ import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.export.ExportFormat;
+import net.netshot.netshot.api.rest.v1.export.ExportTable;
 import net.netshot.netshot.api.rest.v1.export.ListExport;
+import net.netshot.netshot.api.rest.v1.export.XlsxListWriter;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
 import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskRequest;
@@ -76,7 +78,6 @@ import net.netshot.netshot.domain.DomainService;
 import net.netshot.netshot.inventory.device.Device;
 import net.netshot.netshot.inventory.device.DeviceChange;
 import net.netshot.netshot.inventory.device.DeviceService;
-import net.netshot.netshot.inventory.device.DeviceSummary;
 import net.netshot.netshot.inventory.group.GroupService;
 import net.netshot.netshot.inventory.search.SearchService;
 import net.netshot.netshot.platform.error.ErrorCode;
@@ -104,8 +105,11 @@ public class DeviceResource {
 	/** The parameter listing the sheets of the Excel workbook export. */
 	static final String INCLUDE = "include";
 
+	/** The name of the sheet of the devices in the Excel workbook export. */
+	private static final String DEVICES_SHEET = "Devices";
+
 	/** The sheets of the Excel workbook export which can be included. */
-	private static final List<String> WORKBOOK_SHEETS = List.of("interfaces", "inventory", "inventoryHistory", "locations",
+	private static final List<String> WORKBOOK_SHEETS = List.of("interfaces", "inventory", "inventoryHistory",
 		"compliance", "groups", "driverAttributes");
 
 	/** The property of each device collection a list loads only if it is selected. */
@@ -195,12 +199,13 @@ public class DeviceResource {
 		+ "(such as [Family] is \"Cisco IOS\" and [Location] contains \"Paris\"), and group, tag and compliant filter "
 		+ "on the group membership, the tags and the configuration compliance. Like any list, it can be exported "
 		+ "as CSV (Accept: text/csv) or Excel (Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet). "
-		+ "With the Excel format, the include parameter writes a workbook with more sheets for the matching devices.")
+		+ "With the Excel format, the include parameter writes a workbook with more sheets for the matching devices "
+		+ "(the Devices sheet having the columns of the list, as selected by view, fields and omit).")
 	@ListFilters(ListSchema.DEVICES)
 	public ListResponse<DeviceDto> listDevices(
 		@QueryParam(QUERY) @Parameter(description = "Device search query, in the Netshot query language") String query,
 		@QueryParam(INCLUDE) @Parameter(description = "Excel export only: the extra sheets of the workbook, among interfaces, inventory, "
-			+ "inventoryHistory (with the removed modules), locations, compliance, groups and driverAttributes") String include) {
+			+ "inventoryHistory (with the removed modules), compliance, groups and driverAttributes") String include) {
 		if (this.uriInfo.getQueryParameters().containsKey(INCLUDE)) {
 			return this.exportWorkbook(query);
 		}
@@ -208,12 +213,13 @@ public class DeviceResource {
 	}
 
 	/**
-	 * Prepares the export of the matching devices as a workbook with a sheet for the devices and a sheet for each
-	 * kind of data asked for with the include parameter (the workbook of the v0 export, restricted to the devices of
-	 * the list). The workbook is written with the response, and the returned list is empty.
+	 * Prepares the export of the matching devices as a workbook: a Summary sheet, a Devices sheet (the list, with
+	 * the columns of the selection: view, fields, omit), and a sheet for each kind of data asked for with the include
+	 * parameter (the sheets of the v0 export, restricted to the devices of the list). The workbook is written with
+	 * the response, in place of the generic list sheet.
 	 *
 	 * @param query the device search query
-	 * @return an empty list (the workbook replaces it)
+	 * @return the list of the exported devices (the workbook replaces its generic table)
 	 * @throws NetshotException if the export isn't an Excel one, or a parameter is invalid
 	 */
 	private ListResponse<DeviceDto> exportWorkbook(String query) {
@@ -234,30 +240,33 @@ public class DeviceResource {
 				include.add(name);
 			}
 		}
-		ListQuery listQuery = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.DEVICES.schema(), QUERY, INCLUDE);
-		ListResult<DeviceSummary> devices = this.searchService.listDeviceSummaries(listQuery, query);
-		if (devices.items().size() > this.lists.exportMaxRows()) {
+		ListResponse<DeviceDto> devices = list(this.lists, this.searchService, this.deviceRefs, this.request, this.uriInfo, query, null,
+			INCLUDE);
+		if (devices.results().size() > this.lists.exportMaxRows()) {
 			throw NetshotException.invalidParameter(ListParams.LIMIT,
 				"The export can't have more than %d devices: filter the list or use limit and offset".formatted(this.lists.exportMaxRows()));
 		}
+		ExportTable table = ListExport.table(this.request, devices);
 		Set<Long> ids = new HashSet<>();
-		devices.items().forEach(device -> ids.add(device.id()));
+		devices.results().forEach(device -> ids.add(device.id()));
 		ReportExportSelection selection = new ReportExportSelection(Set.of(), Set.of(), include.contains("interfaces"),
 			include.contains("inventory") || include.contains("inventoryHistory"), include.contains("inventoryHistory"),
-			include.contains("locations"), include.contains("compliance"), include.contains("groups"),
-			include.contains("driverAttributes"), ids);
+			false, include.contains("compliance"), include.contains("groups"), include.contains("driverAttributes"), ids);
 		String userName = ((User) this.securityContext.getUserPrincipal()).username();
 		ListExport.write(this.request, output -> {
 			SXSSFWorkbook workBook = new SXSSFWorkbook(100);
 			try {
-				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, userName));
+				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, userName), false);
+				XlsxListWriter.writeSheet(workBook, table, DEVICES_SHEET);
+				// After the summary
+				workBook.setSheetOrder(DEVICES_SHEET, 1);
 				workBook.write(output);
 			}
 			finally {
 				workBook.close();
 			}
 		});
-		return new ListResponse<>(devices.count(), 0, devices.items().size(), null, null, List.of());
+		return devices;
 	}
 
 	/**
@@ -295,13 +304,17 @@ public class DeviceResource {
 	 * @param uriInfo the URI of the request (its query parameters are the list parameters)
 	 * @param query the device search query, or null
 	 * @param scope a criterion the devices must also match (the devices of a group...), or null
+	 * @param handled the other query parameters the caller handles (besides the list ones and query)
 	 * @return the page of devices
 	 * @throws NetshotException if a parameter is invalid
 	 */
 	public static ListResponse<DeviceDto> list(ListParams lists, SearchService searchService, DeviceRefs deviceRefs,
-		HttpServletRequest request, UriInfo uriInfo, String query, Criterion scope) {
+		HttpServletRequest request, UriInfo uriInfo, String query, Criterion scope, String... handled) {
 		MultivaluedMap<String, String> params = uriInfo.getQueryParameters();
-		ListQuery listQuery = lists.parse(params, ListSchema.DEVICES.schema(), QUERY);
+		String[] known = new String[handled.length + 1];
+		known[0] = QUERY;
+		System.arraycopy(handled, 0, known, 1, handled.length);
+		ListQuery listQuery = lists.parse(params, ListSchema.DEVICES.schema(), known);
 		Selection selection = Selection.of(params, DeviceDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, DeviceDto.class);
 		ListQuery scoped = scope == null ? listQuery : listQuery.and(scope);

@@ -293,7 +293,7 @@ class ReportServiceTest {
 	@DisplayName("The export without option only holds the summary and the devices, by name")
 	void exportDefault() {
 		RecordingSink sink = new RecordingSink();
-		this.service.export(selection(none(), none(), false), sink);
+		this.service.export(selection(none(), none(), false), sink, true);
 		Assertions.assertEquals(List.of("summary", "devices:false:false"), sink.events);
 		Assertions.assertNull(sink.domains, "not filtered on domains");
 		Assertions.assertNull(sink.groups, "not filtered on groups");
@@ -311,7 +311,7 @@ class ReportServiceTest {
 	@DisplayName("The export holds the selected sections in the order of the sheets, and names the selected domains and groups")
 	void exportEverything() {
 		RecordingSink sink = new RecordingSink();
-		this.service.export(selection(ids(this.domainA, 99999999L), ids(this.group1), true), sink);
+		this.service.export(selection(ids(this.domainA, 99999999L), ids(this.group1), true), sink, true);
 		Assertions.assertEquals(List.of("Report A (" + this.domainA + ")"), sink.domains, "unknown IDs are ignored");
 		Assertions.assertEquals(List.of("Report group (" + this.group1 + ")"), sink.groups);
 		Assertions.assertEquals(List.of("summary", "devices:true:true", "interfaces", "inventory:true", "compliance",
@@ -326,6 +326,16 @@ class ReportServiceTest {
 		Assertions.assertEquals("Main memory size (MB)", titles.get("2048.0"));
 		Assertions.assertTrue(titles.containsKey("no definition for this one"));
 		Assertions.assertNull(titles.get("no definition for this one"));
+	}
+
+	@Test
+	@DisplayName("Without the devices section, the export holds the summary and the selected sections only")
+	void exportWithoutDevices() {
+		RecordingSink sink = new RecordingSink();
+		this.service.export(selection(ids(this.domainA), none(), true), sink, false);
+		Assertions.assertEquals(List.of("summary", "interfaces", "inventory:true", "compliance", "complianceResult", "groups:true", "group",
+			"memberships", "attributes"), this.sections(sink.events));
+		Assertions.assertTrue(sink.devices.isEmpty());
 	}
 
 	/**
@@ -349,7 +359,7 @@ class ReportServiceTest {
 		RecordingSink sink = new RecordingSink();
 		sink.failure = new IllegalStateException("no space left");
 		IllegalStateException error = Assertions.assertThrows(IllegalStateException.class,
-			() -> this.service.export(selection(none(), none(), false), sink));
+			() -> this.service.export(selection(none(), none(), false), sink, true));
 		Assertions.assertEquals("no space left", error.getMessage());
 	}
 
@@ -357,7 +367,7 @@ class ReportServiceTest {
 	@DisplayName("The inventory export only holds the removed modules when asked for")
 	void exportInventory() {
 		RecordingSink sink = new RecordingSink();
-		this.service.export(new ReportExportSelection(none(), none(), false, true, false, false, false, false, false), sink);
+		this.service.export(new ReportExportSelection(none(), none(), false, true, false, false, false, false, false), sink, true);
 		Assertions.assertEquals(List.of("summary", "devices:false:false", "inventory:false"), sink.events);
 		Assertions.assertTrue(sink.modules.isEmpty());
 	}

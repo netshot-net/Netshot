@@ -62,7 +62,6 @@ export type ExportInclude =
   | "interfaces"
   | "inventory"
   | "inventoryHistory"
-  | "locations"
   | "compliance"
   | "groups"
   | "driverAttributes"
@@ -228,20 +227,35 @@ async function getNonCompliantResults(groupId: number) {
 }
 
 /**
- * Downloads the Excel workbook of the devices matching the filters, with the sheets asked for (the workbook of the devices,
- * even without any optional sheet: the include parameter is always given).
+ * The columns of the device list of an export (the same for every format and every entry point: device list or
+ * reports).
  */
-async function exportDevices(filters: ReportFilters, include: ExportInclude[]) {
-  const queryParams: Record<string, unknown> = { include: include.join(",") }
-  if (filters.domain?.length) queryParams.mgmtDomain = filters.domain
-  if (filters.group?.length) queryParams.group = filters.group
+export const EXPORT_DEVICE_FIELDS =
+  "name,mgmtAddress,mgmtDomain,status,family,driverDescription,networkClass,softwareVersion,softwareLevel,serialNumber," +
+  "compliant,endOfSale,eosDate,endOfLife,eolDate,location,contact,tags,comments,createdDate,changeDate"
+
+/**
+ * Downloads the export of the devices matching the list parameters (filters, query, sort...): a CSV file of the
+ * device list, or an Excel workbook with a summary, the device list and the sheets asked for (the include parameter
+ * is always given with Excel, even without any optional sheet, so that the workbook is the same in every case).
+ */
+async function exportDevices(params: ListParams, format: keyof typeof EXPORT_TYPES, include: ExportInclude[] = []) {
+  const queryParams: Record<string, unknown> = { fields: EXPORT_DEVICE_FIELDS }
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== null && value !== undefined && value !== "" && !(Array.isArray(value) && value.length === 0)) {
+      queryParams[key] = value
+    }
+  }
+  if (format === "xlsx") {
+    queryParams.include = include.join(",")
+  }
   const response = await client.request(HttpMethod.GET, "/devices", {
     queryParams,
     queryParamsOptions: { stringifyOpt: { arrayFormat: "repeat" } },
-    headers: { Accept: EXPORT_TYPES.xlsx },
+    headers: { Accept: EXPORT_TYPES[format] },
   })
   const disposition = response.headers.get("Content-Disposition") ?? ""
-  const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "devices.xlsx"
+  const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `devices.${format}`
   return { blob: await response.blob(), fileName }
 }
 

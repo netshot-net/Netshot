@@ -218,10 +218,10 @@ class V1ListExportTest {
 	}
 
 	@Test
-	@DisplayName("Device workbook: the sheets of include, for the matching devices only")
+	@DisplayName("Device workbook: the list columns, the sheets of include, for the matching devices only")
 	void deviceWorkbook() throws Exception {
-		HttpResponse<byte[]> response = this.export("/devices?status=INPRODUCTION&tag=edge"
-			+ "&include=interfaces,inventory,locations,compliance,groups,driverAttributes", XLSX);
+		HttpResponse<byte[]> response = this.export("/devices?status=INPRODUCTION&tag=edge&fields=name,mgmtAddress,location,tags"
+			+ "&include=interfaces,inventory,compliance,groups,driverAttributes", XLSX);
 		Assertions.assertEquals(200, response.statusCode(), text(response));
 		Assertions.assertTrue(response.headers().firstValue("Content-Disposition").orElse("").contains("devices-"));
 		try (XSSFWorkbook workbook = workbook(response)) {
@@ -232,8 +232,14 @@ class V1ListExportTest {
 			Assertions.assertTrue(names.containsAll(List.of("Interfaces", "Inventory", "Configuration Compliance", "Device Groups",
 				"Group Memberships")), names.toString());
 			Sheet devices = workbook.getSheet("Devices");
+			List<String> columns = new ArrayList<>();
+			devices.getRow(0).forEach(cell -> columns.add(cell.getStringCellValue()));
+			// The columns of the list selection, typed as in the list export
+			Assertions.assertEquals(List.of("id", "name", "mgmtAddress", "location", "tags"), columns);
 			Assertions.assertEquals(1, devices.getLastRowNum());
-			Assertions.assertEquals("router00001", devices.getRow(1).getCell(1).getStringCellValue());
+			Assertions.assertEquals("router00001", devices.getRow(1).getCell(columns.indexOf("name")).getStringCellValue());
+			Assertions.assertEquals(this.router1.id(), (long) devices.getRow(1).getCell(columns.indexOf("id")).getNumericCellValue());
+			Assertions.assertEquals("core;edge", devices.getRow(1).getCell(columns.indexOf("tags")).getStringCellValue());
 			Sheet interfaces = workbook.getSheet("Interfaces");
 			Assertions.assertTrue(interfaces.getLastRowNum() >= 1);
 			for (int y = 1; y <= interfaces.getLastRowNum(); y++) {
@@ -246,6 +252,7 @@ class V1ListExportTest {
 			Assertions.assertEquals(1, workbook.getSheet("Devices").getLastRowNum());
 		}
 		try (XSSFWorkbook workbook = workbook(this.export("/devices?name=nothing&include=", XLSX))) {
+			Assertions.assertEquals(List.of("Summary", "Devices"), List.of(workbook.getSheetAt(0).getSheetName(), workbook.getSheetAt(1).getSheetName()));
 			Assertions.assertEquals(0, workbook.getSheet("Devices").getLastRowNum());
 		}
 	}
@@ -259,6 +266,8 @@ class V1ListExportTest {
 		HttpResponse<byte[]> csv = this.export("/devices?include=interfaces", CSV);
 		Assertions.assertEquals(400, csv.statusCode());
 		Assertions.assertEquals(400, this.export("/devices?include=nothing", XLSX).statusCode());
+		// The location columns are selected with fields, not with a sheet
+		Assertions.assertEquals(400, this.export("/devices?include=locations", XLSX).statusCode());
 		Assertions.assertEquals(400, this.export("/devices?status=BROKEN", CSV).statusCode());
 
 		Assertions.assertEquals(406, this.admin.get("/devices", "Accept", "text/plain").status());

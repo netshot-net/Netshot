@@ -43,6 +43,10 @@ To find devices by IP address, use the `[IP]` attribute, which compares the mana
 
 In the text comparisons (`is`, `contains`, `startswith`...), the `%` and `_` characters match literally.
 
+## Exporting the device list
+
+The download button above the device list opens the **Export data** dialog of the [reports](reports.md#data-export), for the devices of the list: all the devices matching the current search or group, or only the selected devices (up to 500; select all to export the whole list). The format and the additional sheets are the same as in the reports.
+
 ## Device groups
 
 Groups let you organize devices for filtering, for running tasks over many devices at once, as the target of [compliance policies](compliance.md), and to break down [reports](reports.md). Managing groups requires a read-write role.

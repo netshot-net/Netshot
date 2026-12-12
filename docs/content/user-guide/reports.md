@@ -36,6 +36,10 @@ This report gives the trend of hardware support over time. This is based on end-
 
 ## Data export
 
-You can export data collected by Netshot into an Excel file.
+You can export the data collected by Netshot about the devices into an Excel or CSV file, with **Export data**. The same dialog opens from the device list (see [Devices](devices.md#exporting-the-device-list)): only the choice of the devices differs.
 
-The options are self-explanatory. Click on _Download the result_ to generate and get the file. The generation of the file could take a few minutes if there are many devices in the database.
+- **Devices**: here, all the devices, or those of a domain and/or of some groups.
+- **Output format**: _Microsoft Excel_ or _CSV_. The devices are listed with the same columns in both formats (name, management address, domain, status, family, software, compliance, end of sale and end of life, location, contact, tags, comments...).
+- **Additional sheets** (Excel only): the device groups and memberships, the driver-specific attributes, the interfaces (with their MAC and IP addresses), the inventory (modules, with their part and serial numbers) and its history (the removed modules too), and the configuration compliance results. A CSV file only holds the device list.
+
+Click _Download_ to generate and get the file. The generation of the file could take a few minutes if there are many devices in the database.

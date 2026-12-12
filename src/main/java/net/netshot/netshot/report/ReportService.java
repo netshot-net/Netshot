@@ -77,54 +77,68 @@ public class ReportService {
 	 *
 	 * @param selection what to export
 	 * @param sink the receiver of the data
+	 * @param devicesSection whether to export the devices section; without it (for a caller which writes the devices its
+	 *     own way), devicesStart and device are never called, and the locations flag of the selection is ignored
 	 */
-	public void export(ReportExportSelection selection, ReportExportSink sink) {
+	public void export(ReportExportSelection selection, ReportExportSink sink, boolean devicesSection) {
+		this.transactions.read(dsl -> {
+			this.exportSummary(dsl, selection, sink);
+			if (devicesSection) {
+				this.exportDevices(dsl, selection, sink);
+			}
+			this.exportOptionalSections(dsl, selection, sink);
+			return null;
+		});
+	}
+
+	private void exportSummary(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
+		Set<Long> domains = selection.domains();
+		Set<Long> groups = selection.groups();
+		sink.summary(domains.isEmpty() ? null : this.repository.findDomainNames(dsl, domains),
+			groups.isEmpty() ? null : this.repository.findGroupNames(dsl, groups));
+	}
+
+	private void exportOptionalSections(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
 		Set<Long> domains = selection.domains();
 		Set<Long> groups = selection.groups();
 		Set<Long> devices = selection.devices();
-		this.transactions.read(dsl -> {
-			sink.summary(domains.isEmpty() ? null : this.repository.findDomainNames(dsl, domains),
-				groups.isEmpty() ? null : this.repository.findGroupNames(dsl, groups));
-			this.exportDevices(dsl, selection, sink);
-			if (selection.interfaces()) {
-				log.debug("Exporting interface data");
-				sink.interfacesStart();
-				for (ExportedInterface networkInterface : this.repository.findInterfacesToExport(dsl, domains, groups, devices)) {
-					sink.networkInterface(networkInterface);
-				}
+		if (selection.interfaces()) {
+			log.debug("Exporting interface data");
+			sink.interfacesStart();
+			for (ExportedInterface networkInterface : this.repository.findInterfacesToExport(dsl, domains, groups, devices)) {
+				sink.networkInterface(networkInterface);
 			}
-			if (selection.inventory()) {
-				this.exportInventory(dsl, selection, sink);
+		}
+		if (selection.inventory()) {
+			this.exportInventory(dsl, selection, sink);
+		}
+		if (selection.compliance()) {
+			log.debug("Exporting compliance data");
+			List<PolicyRuleDevice> checkResults = this.repository.findPolicyRuleDevices(dsl, domains, groups, devices,
+				new HashSet<Long>(), new HashSet<>(List.of(CheckResult.ResultOption.CONFORMING,
+					CheckResult.ResultOption.NONCONFORMING, CheckResult.ResultOption.EXEMPTED)));
+			sink.complianceStart();
+			for (PolicyRuleDevice checkResult : checkResults) {
+				sink.complianceResult(checkResult);
 			}
-			if (selection.compliance()) {
-				log.debug("Exporting compliance data");
-				List<PolicyRuleDevice> checkResults = this.repository.findPolicyRuleDevices(dsl, domains, groups, devices,
-					new HashSet<Long>(), new HashSet<>(List.of(CheckResult.ResultOption.CONFORMING,
-						CheckResult.ResultOption.NONCONFORMING, CheckResult.ResultOption.EXEMPTED)));
-				sink.complianceStart();
-				for (PolicyRuleDevice checkResult : checkResults) {
-					sink.complianceResult(checkResult);
-				}
+		}
+		if (selection.deviceGroups()) {
+			log.debug("Exporting group data");
+			List<GroupConfigComplianceStat> groupConfigComplianceStats = this.repository
+				.findGroupConfigComplianceStats(dsl, domains, groups, devices, new HashSet<>());
+			sink.groupsStart(selection.compliance());
+			for (GroupConfigComplianceStat stat : groupConfigComplianceStats) {
+				sink.group(stat);
 			}
-			if (selection.deviceGroups()) {
-				log.debug("Exporting group data");
-				List<GroupConfigComplianceStat> groupConfigComplianceStats = this.repository
-					.findGroupConfigComplianceStats(dsl, domains, groups, devices, new HashSet<>());
-				sink.groupsStart(selection.compliance());
-				for (GroupConfigComplianceStat stat : groupConfigComplianceStats) {
-					sink.group(stat);
-				}
-				log.debug("Exporting group memberships");
-				sink.membershipsStart();
-				for (ExportedMembership membership : this.repository.findMembershipsToExport(dsl, domains, groups, devices)) {
-					sink.membership(membership);
-				}
+			log.debug("Exporting group memberships");
+			sink.membershipsStart();
+			for (ExportedMembership membership : this.repository.findMembershipsToExport(dsl, domains, groups, devices)) {
+				sink.membership(membership);
 			}
-			if (selection.deviceDriverAttributes()) {
-				this.exportAttributes(dsl, selection, sink);
-			}
-			return null;
-		});
+		}
+		if (selection.deviceDriverAttributes()) {
+			this.exportAttributes(dsl, selection, sink);
+		}
 	}
 
 	private void exportDevices(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {

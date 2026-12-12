@@ -679,7 +679,7 @@ export interface paths {
         };
         /**
          * List the devices
-         * @description Lists the devices, in their brief view by default. Besides the filters on the fields, the query parameter takes a device search query (such as [Family] is "Cisco IOS" and [Location] contains "Paris"), and group, tag and compliant filter on the group membership, the tags and the configuration compliance. Like any list, it can be exported as CSV (Accept: text/csv) or Excel (Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet). With the Excel format, the include parameter writes a workbook with more sheets for the matching devices.
+         * @description Lists the devices, in their brief view by default. Besides the filters on the fields, the query parameter takes a device search query (such as [Family] is "Cisco IOS" and [Location] contains "Paris"), and group, tag and compliant filter on the group membership, the tags and the configuration compliance. Like any list, it can be exported as CSV (Accept: text/csv) or Excel (Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet). With the Excel format, the include parameter writes a workbook with more sheets for the matching devices (the Devices sheet having the columns of the list, as selected by view, fields and omit).
          */
         get: operations["listDevices"];
         put?: never;
@@ -7512,7 +7512,7 @@ export interface operations {
             query?: {
                 /** @description Device search query, in the Netshot query language */
                 query?: string;
-                /** @description Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), locations, compliance, groups and driverAttributes */
+                /** @description Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), compliance, groups and driverAttributes */
                 include?: string;
                 /** @description Number of items to skip (paging) */
                 offset?: number;

@@ -92,41 +92,55 @@ public class XlsxListWriter implements MessageBodyWriter<ListResponse<?>> {
 	static void write(ExportTable table, String sheetName, OutputStream output) throws IOException {
 		SXSSFWorkbook workBook = new SXSSFWorkbook(WINDOW_SIZE);
 		try {
-			SXSSFSheet sheet = workBook.createSheet(WorkbookUtil.createSafeSheetName(sheetName));
-			Font bold = workBook.createFont();
-			bold.setBold(true);
-			CellStyle titleStyle = workBook.createCellStyle();
-			titleStyle.setFont(bold);
-			CellStyle dateStyle = workBook.createCellStyle();
-			dateStyle.setDataFormat(workBook.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd hh:mm:ss"));
-			int[] widths = new int[table.columns().size()];
-			Row header = sheet.createRow(0);
-			for (int i = 0; i < widths.length; i++) {
-				Cell cell = header.createCell(i);
-				cell.setCellValue(table.columns().get(i));
-				cell.setCellStyle(titleStyle);
-				widths[i] = table.columns().get(i).length();
-			}
-			int y = 1;
-			for (List<JsonNode> values : table.rows()) {
-				Row row = sheet.createRow(y++);
-				for (int i = 0; i < widths.length; i++) {
-					int length = writeCell(row.createCell(i), values.get(i), dateStyle);
-					widths[i] = Math.max(widths[i], length);
-				}
-			}
-			for (int i = 0; i < widths.length; i++) {
-				sheet.setColumnWidth(i, Math.min(MAX_WIDTH, Math.max(8, widths[i] + 2)) * 256);
-			}
-			if (widths.length > 0) {
-				sheet.createFreezePane(0, 1);
-				sheet.setAutoFilter(new CellRangeAddress(0, 0, 0, widths.length - 1));
-			}
+			writeSheet(workBook, table, sheetName);
 			workBook.write(output);
 		}
 		finally {
 			workBook.close();
 		}
+	}
+
+	/**
+	 * Adds a table to a workbook, as a new sheet (the last one): a frozen, bold header row with an auto filter,
+	 * then a row per item.
+	 *
+	 * @param workBook the workbook
+	 * @param table the table
+	 * @param sheetName the name of the sheet (made safe for Excel)
+	 * @return the sheet
+	 */
+	public static SXSSFSheet writeSheet(SXSSFWorkbook workBook, ExportTable table, String sheetName) {
+		SXSSFSheet sheet = workBook.createSheet(WorkbookUtil.createSafeSheetName(sheetName));
+		Font bold = workBook.createFont();
+		bold.setBold(true);
+		CellStyle titleStyle = workBook.createCellStyle();
+		titleStyle.setFont(bold);
+		CellStyle dateStyle = workBook.createCellStyle();
+		dateStyle.setDataFormat(workBook.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd hh:mm:ss"));
+		int[] widths = new int[table.columns().size()];
+		Row header = sheet.createRow(0);
+		for (int i = 0; i < widths.length; i++) {
+			Cell cell = header.createCell(i);
+			cell.setCellValue(table.columns().get(i));
+			cell.setCellStyle(titleStyle);
+			widths[i] = table.columns().get(i).length();
+		}
+		int y = 1;
+		for (List<JsonNode> values : table.rows()) {
+			Row row = sheet.createRow(y++);
+			for (int i = 0; i < widths.length; i++) {
+				int length = writeCell(row.createCell(i), values.get(i), dateStyle);
+				widths[i] = Math.max(widths[i], length);
+			}
+		}
+		for (int i = 0; i < widths.length; i++) {
+			sheet.setColumnWidth(i, Math.min(MAX_WIDTH, Math.max(8, widths[i] + 2)) * 256);
+		}
+		if (widths.length > 0) {
+			sheet.createFreezePane(0, 1);
+			sheet.setAutoFilter(new CellRangeAddress(0, 0, 0, widths.length - 1));
+		}
+		return sheet;
 	}
 
 	/**

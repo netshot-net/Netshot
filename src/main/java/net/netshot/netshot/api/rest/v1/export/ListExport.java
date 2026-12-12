@@ -79,7 +79,7 @@ public final class ListExport {
 
 	/**
 	 * Replaces the generic table of the list with an export written by the resource (only the Excel format
-	 * has such a replacement for now). The body is called when the response is written, and the entity returned
+	 * has such a replacement for now: the workbook of the devices). The body is called when the response is written, and the entity returned
 	 * by the resource is then only used for its headers (the table is not written).
 	 *
 	 * @param request the current request
@@ -97,7 +97,7 @@ public final class ListExport {
 	 * @param list the list
 	 * @return the table
 	 */
-	static ExportTable table(HttpServletRequest request, ListResponse<?> list) {
+	public static ExportTable table(HttpServletRequest request, ListResponse<?> list) {
 		Selection selection = V1Response.selectionOf(request, list);
 		if (selection == null) {
 			return ExportTable.of(V1Mappers.json().valueToTree(list.results()));

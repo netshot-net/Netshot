@@ -391,7 +391,7 @@ public class ReportResource {
 				exportInventoryHistory, exportLocations, exportCompliance, exportGroups, exportDeviceDriverAttributes);
 			SXSSFWorkbook workBook = new SXSSFWorkbook(100);
 			try {
-				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, user.getName()));
+				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, user.getName()), true);
 				ByteArrayOutputStream output = new ByteArrayOutputStream();
 				workBook.write(output);
 				byte[] content = output.toByteArray();
