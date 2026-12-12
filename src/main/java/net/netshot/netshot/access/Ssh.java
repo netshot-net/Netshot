@@ -121,6 +121,11 @@ public class Ssh extends Cli {
 		List<String> compressionAlgorithms) implements SshConfig.Defaults {
 
 		private static final List<String> DEFAULT_SSH_KEX_ALGORITHMS = List.of(
+			BuiltinDHFactories.Constants.CURVE25519_SHA256,
+			BuiltinDHFactories.Constants.CURVE25519_SHA256_LIBSSH,
+			BuiltinDHFactories.Constants.ECDH_SHA2_NISTP256,
+			BuiltinDHFactories.Constants.ECDH_SHA2_NISTP384,
+			BuiltinDHFactories.Constants.ECDH_SHA2_NISTP521,
 			BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP18_SHA512,
 			BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP16_SHA512,
 			BuiltinDHFactories.Constants.DIFFIE_HELLMAN_GROUP14_SHA256,

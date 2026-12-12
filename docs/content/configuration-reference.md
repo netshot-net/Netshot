@@ -314,7 +314,7 @@ Optional integration with a HashiCorp Vault-compatible backend for externally-st
 | `netshot.cli.ssh.connectiontimeout` | Max time (ms) to establish an SSH session, and for the device to complete the authentication. A device which doesn't answer in time is reported as unreachable ("Unable to connect"), not as rejecting the credentials, and the other credential sets of the access aren't tried. | Yes |
 | `netshot.cli.ssh.receivetimeout` | Max time (ms) to wait for data on an SSH session, also between two reads of an SCP download (a device which doesn't answer the `scp` command). | Yes |
 | `netshot.cli.ssh.commandtimeout` | Max time (ms) to wait for a command's output over SSH. | Yes |
-| `netshot.cli.ssh.kexalgorithms` | Comma-separated key exchange algorithms for device SSH connections. | Yes |
+| `netshot.cli.ssh.kexalgorithms` | Comma-separated key exchange algorithms for device SSH connections. Default: `curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group18-sha512, diffie-hellman-group16-sha512, diffie-hellman-group14-sha256, diffie-hellman-group14-sha1, diffie-hellman-group-exchange-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group1-sha1`. | Yes |
 | `netshot.cli.ssh.hostkeyalgorithms` | Comma-separated host key algorithms for device SSH connections. | Yes |
 | `netshot.cli.ssh.ciphers` | Comma-separated ciphers for device SSH connections. | Yes |
 | `netshot.cli.ssh.macs` | Comma-separated MAC algorithms for device SSH connections. | Yes |
