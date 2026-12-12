@@ -28,6 +28,7 @@ import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -62,6 +63,22 @@ class ApplicationTest {
 		Application application = Application.create(new ConfigStore(Config.of(properties)), TestDrivers.registry());
 		Assertions.assertTrue(states(application).values().stream().allMatch(ServiceState.NEW::equals));
 		application.close();
+	}
+
+	@Test
+	@DisplayName("Doesn't reload the configuration once closed (HUP during the shutdown)")
+	void reloadAfterClose() {
+		AtomicInteger loads = new AtomicInteger();
+		ConfigStore config = new ConfigStore(() -> {
+			loads.incrementAndGet();
+			return Config.of(new Properties());
+		});
+		Application application = Application.create(config, TestDrivers.registry());
+		Assertions.assertTrue(application.reload());
+		Assertions.assertEquals(1, loads.get());
+		application.close();
+		Assertions.assertFalse(application.reload());
+		Assertions.assertEquals(1, loads.get(), "The source isn't read once closed");
 	}
 
 	@Test

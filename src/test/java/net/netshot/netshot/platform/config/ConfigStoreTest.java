@@ -26,6 +26,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -40,6 +45,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
+import net.netshot.netshot.platform.concurrent.NamedThreadFactory;
 import net.netshot.netshot.testing.UnitTest;
 
 @UnitTest
@@ -273,6 +279,43 @@ class ConfigStoreTest {
 		Assertions.assertEquals(2, mappings.get(), "Mapped again, eagerly, on reload");
 		Assertions.assertEquals(9, timeout.get());
 		Assertions.assertEquals(List.of(next), notified);
+	}
+
+	@Test
+	@DisplayName("A binding read by several threads at once maps the snapshot once")
+	void bindingMappedOnceConcurrently() throws Exception {
+		ConfigStore store = store(new AtomicReference<>(() -> config(Map.of("netshot.test.timeout", "7"))));
+		AtomicInteger mappings = new AtomicInteger();
+		ConfigStore.Binding<Integer> timeout = store.bind(c -> {
+			mappings.incrementAndGet();
+			try {
+				// Long enough for the other threads to find the binding stale
+				Thread.sleep(100);
+			}
+			catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+			return c.get(Declared.TIMEOUT);
+		});
+		int threads = 8;
+		CyclicBarrier barrier = new CyclicBarrier(threads);
+		ExecutorService executor = Executors.newFixedThreadPool(threads, new NamedThreadFactory("BindingTest", true));
+		try {
+			List<Future<Integer>> results = new ArrayList<>();
+			for (int i = 0; i < threads; i++) {
+				results.add(executor.submit(() -> {
+					barrier.await();
+					return timeout.get();
+				}));
+			}
+			for (Future<Integer> result : results) {
+				Assertions.assertEquals(7, result.get(10, TimeUnit.SECONDS));
+			}
+		}
+		finally {
+			executor.shutdownNow();
+		}
+		Assertions.assertEquals(1, mappings.get(), "Mapped once for the snapshot");
 	}
 
 	@Test

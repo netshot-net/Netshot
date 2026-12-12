@@ -38,9 +38,14 @@ import lombok.extern.slf4j.Slf4j;
  * <p>The store owns the source of the configuration (e.g. the configuration files given at startup): it loads the
  * configuration from it at startup ({@link #load()}), then again on each reload ({@link #reload()}).</p>
  *
- * <p>A reload is all or nothing: the new configuration is loaded and checked (configuration file,
- * secret files of the known secret settings) first; if anything fails, the current configuration is kept.
- * Then the snapshot is swapped, the {@link #bind bindings} are refreshed and the listeners are called.</p>
+ * <p>The load of a configuration is all or nothing: the new configuration is loaded and checked (configuration
+ * file, secret files of the known secret settings) first; if anything fails, the current configuration is kept.
+ * Then the snapshot is swapped, the {@link #bind bindings} are refreshed and the listeners are called. Applying it
+ * is done component by component: a binding or a listener which fails logs the error, and the others still apply
+ * the new configuration (a listener has acted already: there is nothing to roll back).</p>
+ *
+ * <p>The reloads are run one at a time: the store is locked while it loads a configuration and while its
+ * listeners are called.</p>
  *
  * <p>Components read their settings through a binding ({@link #bind(Function)}), which maps the current
  * snapshot to an immutable settings object, recomputed when the snapshot changes.</p>
@@ -79,13 +84,26 @@ public final class ConfigStore {
 			this.mapper = mapper;
 		}
 
+		/**
+		 * Gets the settings object of the current snapshot, mapped once per snapshot (the threads which find it stale
+		 * at once wait for one of them to map it).
+		 *
+		 * @return the settings object
+		 */
 		@Override
 		public T get() {
-			Config current = this.store.current();
 			Value<T> cached = this.value;
-			if (cached == null || cached.source() != current) {
-				cached = new Value<>(current, this.mapper.apply(current));
-				this.value = cached;
+			if (cached != null && cached.source() == this.store.current()) {
+				return cached.value();
+			}
+			synchronized (this) {
+				// Read again under the lock: the latest snapshot, possibly mapped by another thread meanwhile
+				Config current = this.store.current();
+				cached = this.value;
+				if (cached == null || cached.source() != current) {
+					cached = new Value<>(current, this.mapper.apply(current));
+					this.value = cached;
+				}
 			}
 			return cached.value();
 		}
@@ -281,6 +299,10 @@ public final class ConfigStore {
 	/**
 	 * Adds a listener, called with the new configuration after each change (after the bindings are refreshed).
 	 * For the components which must act on a change (restart a listener, rebuild a client...).
+	 *
+	 * <p>The listeners are called in registration order, by the thread of the reload, while the store is locked: a
+	 * listener must return in a bounded time (the next reload waits for it), must not reload the store, and should
+	 * handle its own errors (an exception is logged, and the next listeners are still called).</p>
 	 *
 	 * @param listener the listener
 	 */
