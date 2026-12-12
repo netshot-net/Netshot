@@ -1,13 +1,11 @@
 import { LuChevronDown } from "react-icons/lu"
-import { IconButton, Separator, Stack, StackProps } from "@chakra-ui/react"
-import { LegacyAnimationControls, Variants, motion, useAnimationControls } from "framer-motion"
+import { Collapsible, IconButton, Separator, Stack, StackProps } from "@chakra-ui/react"
 import { PropsWithChildren, createContext, use, useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 const ExpandablePanelContext = createContext<{
   toggle(): void
   isCollapsed: boolean
-  controls: LegacyAnimationControls
 }>(null!)
 
 const useExpandablePanel = () => use(ExpandablePanelContext)
@@ -37,53 +35,33 @@ function Header(props: PropsWithChildren) {
 function Content(props: PropsWithChildren) {
   const { children } = props
   const ctx = useExpandablePanel()
-  const variants = useMemo(
-    () =>
-      ({
-        hidden: { opacity: 0, height: 0, pointerEvents: "none" },
-        show: {
-          opacity: 1,
-          height: "auto",
-          pointerEvents: "all",
-        },
-      }) as Variants,
-    []
-  )
-
-  const transition = useMemo(
-    () => ({
-      duration: 0.2,
-    }),
-    []
-  )
 
   return (
-    <motion.div initial="hidden" animate={ctx.controls} variants={variants} transition={transition}>
-      <Separator />
-      <Stack direction="row" gap="3" p="6">
-        {children}
-      </Stack>
-    </motion.div>
+    <Collapsible.Root open={!ctx.isCollapsed}>
+      <Collapsible.Content>
+        <Separator />
+        <Stack direction="row" gap="3" p="6">
+          {children}
+        </Stack>
+      </Collapsible.Content>
+    </Collapsible.Root>
   )
 }
 
 function ExpandablePanel(props: PropsWithChildren<StackProps>) {
   const { children, ...other } = props
-  const controls = useAnimationControls()
   const [isCollapsed, setIsCollapsed] = useState<boolean>(true)
 
-  const toggle = useCallback(async () => {
+  const toggle = useCallback(() => {
     setIsCollapsed((prev) => !prev)
-    await controls.start(isCollapsed ? "show" : "hidden")
-  }, [controls, isCollapsed])
+  }, [])
 
   const ctx = useMemo(
     () => ({
       toggle,
       isCollapsed,
-      controls,
     }),
-    [toggle, isCollapsed, controls]
+    [toggle, isCollapsed]
   )
 
   return (

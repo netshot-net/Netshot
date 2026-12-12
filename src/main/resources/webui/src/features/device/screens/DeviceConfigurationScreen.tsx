@@ -1,19 +1,16 @@
 import { EmptyResult } from "@/components"
 import { Skeleton, Stack } from "@chakra-ui/react"
 import { useVirtualizer } from "@tanstack/react-virtual"
-import { AnimatePresence } from "framer-motion"
 import { useCallback, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useParams } from "react-router"
 import { useDeviceConfigs } from "../api"
 import { DeviceConfigurationCompareWidget } from "../components/DeviceConfigurationCompareWidget"
 import DeviceConfigurationPanel from "../components/DeviceConfigurationPanel"
-import { useDeviceConfigurationCompareStore } from "../stores"
 
 export default function DeviceConfigurationScreen() {
   const params = useParams<{ id: string }>()
   const { t } = useTranslation()
-  const current = useDeviceConfigurationCompareStore((state) => state.current)
   const containerRef = useRef<HTMLDivElement>(null)
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
 
@@ -61,7 +58,7 @@ export default function DeviceConfigurationScreen() {
 
   return (
     <Stack gap="3" flex="1" minH="0">
-      <AnimatePresence>{current && <DeviceConfigurationCompareWidget />}</AnimatePresence>
+      <DeviceConfigurationCompareWidget />
       <Stack ref={containerRef} flex="1" minH="0" overflow="auto" gap="0">
         <div
           style={{

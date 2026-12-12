@@ -1,8 +1,7 @@
 import { useSidebarWidthStore } from "@/components/useSidebarWidthStore"
 import { useAlertDialog } from "@/dialog"
 import { useLocalization } from "@/i18n"
-import { Button, CloseButton, HStack, Input } from "@chakra-ui/react"
-import { motion } from "framer-motion"
+import { Button, CloseButton, HStack, Input, Presence } from "@chakra-ui/react"
 import { useCallback, useEffect } from "react"
 import { Trans, useTranslation } from "react-i18next"
 import { useShallow } from "zustand/react/shallow"
@@ -69,10 +68,14 @@ export function DeviceConfigurationCompareWidget() {
       zIndex="1"
       asChild
     >
-      <motion.div
-        initial={{ opacity: 0, translateY: 25 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        exit={{ opacity: 0, translateY: 25 }}
+      <Presence
+        present={!!current}
+        lazyMount
+        unmountOnExit
+        css={{ "--slide-from-bottom-distance": "25px", "--slide-to-bottom-distance": "25px" }}
+        animationDuration="slow"
+        _open={{ animationName: "slide-from-bottom, fade-in" }}
+        _closed={{ animationName: "slide-to-bottom, fade-out" }}
       >
         <HStack color="white" fontWeight="medium" flex="1" gap="3">
           <Trans
@@ -111,7 +114,7 @@ export function DeviceConfigurationCompareWidget() {
             aria-label={t("common.cancel")}
           />
         </HStack>
-      </motion.div>
+      </Presence>
     </HStack>
   )
 }

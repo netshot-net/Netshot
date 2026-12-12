@@ -1,9 +1,8 @@
 import { Icon } from "@chakra-ui/react"
 import { LuFolder, LuFolderOpen } from "react-icons/lu"
 import { Folder, isGroup } from "@/utils"
-import { Box, BoxProps, Flex, Stack, Text } from "@chakra-ui/react"
-import { motion, useAnimationControls } from "framer-motion"
-import { MouseEvent, useCallback, useEffect } from "react"
+import { Box, BoxProps, Collapsible, Flex, Stack, Text } from "@chakra-ui/react"
+import { MouseEvent } from "react"
 import GroupOrFolderItem from "./GroupOrFolderItem"
 import { useTreeGroup } from "./TreeGroupProvider"
 
@@ -15,21 +14,12 @@ export default function FolderItem(props: FolderItemProps) {
   const { folder, ...other } = props
 
   const ctx = useTreeGroup()
-  const controls = useAnimationControls()
   const isOpen = ctx.isFolderOpen(folder.path)
 
   function toggleCollapse(evt?: MouseEvent) {
     evt?.stopPropagation()
     ctx.toggleFolderOpen(folder.path)
   }
-
-  const runAnimation = useCallback(async () => {
-    await controls.start(isOpen ? "show" : "hidden")
-  }, [controls, isOpen])
-
-  useEffect(() => {
-    runAnimation()
-  }, [isOpen, runAnimation])
 
   return (
     <Box {...other}>
@@ -52,31 +42,19 @@ export default function FolderItem(props: FolderItemProps) {
             <Text>{folder?.name}</Text>
           </Stack>
         </Flex>
-        <motion.div
-          initial="hidden"
-          animate={controls}
-          variants={{
-            hidden: { opacity: 0, height: 0, pointerEvents: "none" },
-            show: {
-              opacity: 1,
-              height: "auto",
-              pointerEvents: "all",
-            },
-          }}
-          transition={{
-            duration: 0.2,
-          }}
-        >
-          <Stack direction="column" gap="0">
-            {folder?.children?.map((child) => (
-              <GroupOrFolderItem
-                pl="4"
-                item={child}
-                key={isGroup(child) ? child?.id : child?.name}
-              />
-            ))}
-          </Stack>
-        </motion.div>
+        <Collapsible.Root open={isOpen}>
+          <Collapsible.Content>
+            <Stack direction="column" gap="0">
+              {folder?.children?.map((child) => (
+                <GroupOrFolderItem
+                  pl="4"
+                  item={child}
+                  key={isGroup(child) ? child?.id : child?.name}
+                />
+              ))}
+            </Stack>
+          </Collapsible.Content>
+        </Collapsible.Root>
       </Stack>
     </Box>
   )

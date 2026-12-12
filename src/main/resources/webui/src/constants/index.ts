@@ -97,7 +97,6 @@ export const NETSHOT_APP_LIBRARIES = [
   "SLF4j",
   "React",
   "ChakraUI",
-  "framer-motion",
   "@tanstack/react-query",
   "Chart.js",
   "JRadius",

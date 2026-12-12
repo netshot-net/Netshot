@@ -29,7 +29,6 @@
     "@tanstack/react-virtual": "^3.14.34",
     "chart.js": "^4.6.3",
     "date-fns": "^4.4.0",
-    "framer-motion": "^15.0.2",
     "i18next": "^27.2.12",
     "i18next-browser-languagedetector": "^8.3.1",
     "lodash.debounce": "^4.0.8",
