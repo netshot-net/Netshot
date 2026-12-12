@@ -21,11 +21,12 @@ spec:
         - name: <registry_secret>
       containers:
       - name: postgres
-        image: postgres:10
+        image: postgres:18
         ports:
         - containerPort: 5432
         volumeMounts:
-          - mountPath: /var/lib/postgresql/data
+          # The data go to a subfolder per major version (/var/lib/postgresql/18/docker)
+          - mountPath: /var/lib/postgresql
             name: postgres-data
           - mountPath: /etc/postgres/secrets
             name: postgres-secrets
@@ -36,8 +37,6 @@ spec:
             value: /etc/postgres/secrets/password
           - name: POSTGRES_USER_FILE
             value: /etc/postgres/secrets/user
-          - name: PGDATA
-            value: /var/lib/postgresql/data/pgdata
       volumes:
         - name: postgres-secrets
           projected:

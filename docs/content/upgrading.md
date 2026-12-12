@@ -86,7 +86,26 @@
 * Search: the `%` and `_` characters of a value compared with `is`, `contains`, `containsnocase`, `startswith` or `endswith` now match literally; they were used as SQL wildcards, so `[Name] contains "a_b"` also found `axb`. Check the dynamic groups (and other saved searches) which relied on them as wildcards, and use `matches` with a regular expression instead.
 * Purge: the configuration size filter of the database purge now also takes the size of the binary files of the configurations into account; only the long texts (such as the running configuration) were compared to it, so a configuration with only big binary files was never purged by size.
 * Diagnostics: deleting a diagnostic, or changing its target group, deleted its results but left their long texts in the database (`long_text_configuration` table). They are now deleted with the results, and the upgrade deletes those left by earlier versions, which may take a while on a large database.
-* PostgreSQL 15 or later is required, and PostgreSQL 18, the only version Netshot is now tested with, is recommended (the provided `compose.yaml` uses PostgreSQL 17). Upgrade older database servers before upgrading Netshot.
+* PostgreSQL 15 or later is required, and PostgreSQL 18, the only version Netshot is now tested with, is recommended. Upgrade older database servers before upgrading Netshot.
+* **Docker Compose and Kubernetes**: the provided `compose.yaml` and `kubernetes/postgres.yaml` now use PostgreSQL 18 (`postgres:18`; the Kubernetes example used PostgreSQL 10). Since PostgreSQL 18, the `postgres` image keeps its data in a subfolder per major version (`/var/lib/postgresql/18/docker`), so the database volume is now mounted on `/var/lib/postgresql` (it was `/var/lib/postgresql/data`). The new image refuses to start on the data of an earlier version: to keep a PostgreSQL 15 to 17 database, move it with a dump. With Compose, using the former `compose.yaml` (`docker compose` commands run in its folder):
+
+    ```bash
+    docker compose stop netshot
+    docker compose exec -T database pg_dump -U netshot -Fc netshot01 > netshot01.dump
+    docker compose down
+    # Keep netshot01.dump until the upgrade is checked: the next command deletes the former database
+    docker volume rm <project>_dbdata   # see docker volume ls
+    ```
+
+    Then replace `compose.yaml` with the new one (keeping your passwords and other changes), and restore the dump before starting Netshot:
+
+    ```bash
+    docker compose up -d database
+    docker compose exec -T database pg_restore -U netshot -d netshot01 --no-owner < netshot01.dump
+    docker compose up -d
+    ```
+
+    To keep PostgreSQL 17 instead, leave the `image` and the volume mount of the `database` service as they were.
 * Database: the foreign keys, unique constraints and indexes of foreign keys are renamed after their table and columns (`fk_device_mgmt_domain`, `uk_domain_name`, `ix_module_device`...) instead of generated names (`FK_6w0sgusprwk0sum7kho1yl9n7`); update any external script or tool referring to them by name. Deleting the last configuration of a device now clears the reference to it, instead of deleting the device.
 * Database: the rules, diagnostics and device groups are each stored in one table, with a `type` column (`TEXT`, `JAVASCRIPT`, `PYTHON`; `SIMPLE`, `JAVASCRIPT`, `PYTHON`; `STATIC`, `DYNAMIC`): the `text_rule`, `java_script_rule`, `python_rule`, `simple_diagnostic`, `java_script_diagnostic`, `python_diagnostic`, `static_device_group` and `dynamic_device_group` tables are merged into `rule`, `diagnostic` and `device_group`, and dropped. A row of these tables without a matching subtable row (which Netshot couldn't load) is deleted. The enumerations stored as numbers are stored as names (for example `device.status` holds `INPRODUCTION` instead of `1`; also the network class and software level of the devices, the task status, schedule type and schedule mode, the compliance results, the software rule levels, the diagnostic result types and the IP address usages). Update any external SQL query or report on these tables.
 * Database: the `version` column of `software_rule` (the software version the rule matches) is renamed `software_version`; the diagnostics, policies, rules, software and hardware rules, hooks, users and scripts get a `version` and a `change_date` column, the API tokens a `change_date` column. Update any external SQL query or report on the software rules.

@@ -54,7 +54,7 @@ services:
       - database
 
   database:
-    image: postgres:17
+    image: postgres:18
     restart: unless-stopped
     shm_size: 1gb
     environment:
@@ -67,7 +67,8 @@ services:
     # secrets:
     #   - db_password
     volumes:
-      - "dbdata:/var/lib/postgresql/data"
+      # Since PostgreSQL 18, the image keeps its data in a subfolder per major version (18/docker)
+      - "dbdata:/var/lib/postgresql"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
