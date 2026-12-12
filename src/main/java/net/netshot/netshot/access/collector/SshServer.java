@@ -128,7 +128,7 @@ import org.apache.sshd.common.kex.KexProposalOption;
  * SSH server to receive files via SFTP/SCP.
  */
 @Slf4j
-public final class SshServer implements Service {
+public final class SshServer implements Service, FileUploadReceiver {
 
 	/** The name of the service (also while disabled, when it isn't built). */
 	public static final String NAME = "SSH/SCP/SFTP server";
@@ -401,6 +401,11 @@ public final class SshServer implements Service {
 	}
 
 	@Override
+	public int externalTcpPort() {
+		return this.settings().externalTcpPort();
+	}
+
+	@Override
 	public String id() {
 		return "ssh-server";
 	}
@@ -444,6 +449,7 @@ public final class SshServer implements Service {
 	 * Whether the server is running (listening).
 	 * @return true if running
 	 */
+	@Override
 	public boolean isRunning() {
 		return this.sshd != null;
 	}
@@ -453,6 +459,7 @@ public final class SshServer implements Service {
 	 * @param protocol the transfer protocol
 	 * @return true if running with the protocol enabled
 	 */
+	@Override
 	public boolean isRunning(TransferProtocol protocol) {
 		return this.isRunning() && this.settings.isProtocolEnabled(protocol);
 	}
@@ -1374,6 +1381,7 @@ public final class SshServer implements Service {
 	 * @param ticket the ticket to register
 	 * @throws IOException
 	 */
+	@Override
 	public void registerUploadTicket(UploadTicket ticket) throws IOException {
 		this.registeredTickets.incrementAndGet();
 		synchronized (ticket) {
@@ -1389,6 +1397,7 @@ public final class SshServer implements Service {
 	 * Clear upload ticket(s) of given owner.
 	 * @param owner the owner
 	 */
+	@Override
 	public void clearUploadTickets(UploadTicket.Owner owner) {
 		Iterator<Entry<String, UploadTicket>> ticketIt = this.tickets.entrySet().iterator();
 		while (ticketIt.hasNext()) {
@@ -1407,6 +1416,7 @@ public final class SshServer implements Service {
 	 * @throws IOException
 	 * @throws GeneralSecurityException
 	 */
+	@Override
 	public Set<PublicKey> getPublicHostKeys() throws IOException, GeneralSecurityException {
 		Set<PublicKey> keys = new HashSet<>();
 		for (KeyPair kp : this.sshd.getKeyPairProvider().loadKeys(null)) {

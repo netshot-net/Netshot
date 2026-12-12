@@ -102,10 +102,10 @@ class DeviceServiceTest {
 		DynamicGroups dynamicGroups = new DynamicGroups(TestWiring.get().core().transactions(), TestDrivers.registry(), TestWiring.get().core().repositories().group());
 		this.service = new DeviceService(this.transactions, TestWiring.get().core().repositories().device(), TestDrivers.registry(),
 			dynamicGroups, TestWiring.get().core().repositories().domain(),
-			TestWiring.get().core().repositories().credentialSet(), TestWiring.get().core().repositories().credentialSetAssembler(), TestWiring.get().core().repositories().binaryFiles());
+			TestWiring.get().core().repositories().credentialSet(), TestWiring.get().core().credentialSetAssembler(), TestWiring.get().core().binaryFiles());
 		this.creationService = new DeviceCreationService(this.transactions, TestWiring.get().core().repositories().device(), submitter, TestDrivers.registry(), dynamicGroups,
 			TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSet(), TestWiring.get().core().repositories().task(),
-				TestWiring.get().core().repositories().credentialSetAssembler());
+				TestWiring.get().core().credentialSetAssembler());
 		this.domainId = TestDevices.addDomain("Lab", "Test domain").id();
 		this.otherDomainId = TestDevices.addDomain("Other lab", "Other test domain").id();
 		TestDevices.addCredentialSet(DeviceSshAccount.builder().username(Secret.local("admin")).password(Secret.local("secret")).superPassword(Secret.local("enable"))
@@ -425,7 +425,7 @@ class DeviceServiceTest {
 		Device created = this.createDevice(this.nextAddress());
 		ConfigBinaryFileAttribute attribute = ConfigBinaryFileAttribute.create("binary", "original.bin");
 		long configId = TestDevices.addOldConfig(created.id(), Config.builder().author("").attributes(List.of(attribute)).build());
-		Path file = TestWiring.get().core().repositories().binaryFiles().filePath(attribute, created.id(), configId);
+		Path file = TestWiring.get().core().binaryFiles().filePath(attribute, created.id(), configId);
 		Files.createDirectories(file.getParent());
 		Files.writeString(file, "binary content");
 		this.service.delete(created.id(), null);

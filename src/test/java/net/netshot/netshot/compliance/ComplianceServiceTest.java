@@ -84,7 +84,7 @@ class ComplianceServiceTest {
 		this.policyService = new PolicyService(this.transactions, policyRepository, TestWiring.get().core().repositories().group());
 		this.ruleService = new RuleService(this.transactions, new RuleRepository(), policyRepository,
 			RuleEvaluators.standard(new JsRuleRuntime(TestConfig.store()), new PyRuleRuntime(TestConfig.store()), TestDrivers.registry(),
-				TestWiring.get().core().repositories().deviceReads()), TestWiring.get().core().repositories().device());
+				TestWiring.get().core().deviceReads()), TestWiring.get().core().repositories().device());
 		this.softwareRuleService = new SoftwareRuleService(this.transactions, new SoftwareRuleRepository(), TestDrivers.registry(), TestWiring.get().core().repositories().group());
 		this.hardwareRuleService = new HardwareRuleService(this.transactions, new HardwareRuleRepository(), TestDrivers.registry(), TestWiring.get().core().repositories().group());
 		this.groupId = TestDevices.addStaticGroup("Group").id();

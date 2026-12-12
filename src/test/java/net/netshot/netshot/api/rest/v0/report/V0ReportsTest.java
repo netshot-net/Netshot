@@ -155,7 +155,7 @@ class V0ReportsTest {
 		PolicyService policyService = new PolicyService(this.transactions, new PolicyRepository(), TestWiring.get().core().repositories().group());
 		RuleService ruleService = new RuleService(this.transactions, new RuleRepository(), new PolicyRepository(),
 			RuleEvaluators.standard(new JsRuleRuntime(TestConfig.store()), new PyRuleRuntime(TestConfig.store()), TestDrivers.registry(),
-				TestWiring.get().core().repositories().deviceReads()), TestWiring.get().core().repositories().device());
+				TestWiring.get().core().deviceReads()), TestWiring.get().core().repositories().device());
 		this.policy = policyService.create(new PolicyDefinition("Report policy", Set.of(this.group1))).id();
 		this.rule1 = ruleService.create(textRule("Report rule 1", this.policy)).id();
 		this.rule2 = ruleService.create(textRule("Report rule 2", this.policy)).id();

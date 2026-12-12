@@ -48,8 +48,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.access.Cli;
 import net.netshot.netshot.access.Ssh;
 import net.netshot.netshot.access.collector.Collector;
+import net.netshot.netshot.access.collector.FileUploadReceiver;
 import net.netshot.netshot.access.collector.SshServer.SessionLogBuffer;
-import net.netshot.netshot.access.collector.SshServer;
 import net.netshot.netshot.access.collector.TransferProtocol;
 import net.netshot.netshot.access.collector.UploadTicket;
 import net.netshot.netshot.driver.AttributeDefinition.AttributeLevel;
@@ -289,17 +289,15 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 					log.warn("Error while removing upload directory {}", this.getRootPath(), e);
 				}
 			}
-			if (JsConfigHelper.this.sshServer != null) {
-				JsConfigHelper.this.sshServer.clearUploadTickets(JsConfigHelper.this);
-			}
+			JsConfigHelper.this.uploadReceiver.clearUploadTickets(JsConfigHelper.this);
 		}
 		
 	}
 
 	private final DriverRegistry driverRegistry;
 
-	/** The embedded SSH server, where the devices upload files (null if not running). */
-	private final SshServer sshServer;
+	/** The receiver of the files the devices upload (the embedded SSH server, or none). */
+	private final FileUploadReceiver uploadReceiver;
 	/** The collector settings (the address the devices upload to). */
 	private final Collector.Settings collectorSettings;
 	/** The storage of the binary file attributes. */
@@ -314,11 +312,11 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 	private Map<Long, ConfigUploadTicket> uploadTickets = new HashMap<>();
 
 	public JsConfigHelper(DriverRegistry driverRegistry, DeviceDraft device, ConfigDraft config, Config lastConfig,
-		JsCliHelper defaultCliHelper, SshServer sshServer, Collector.Settings collectorSettings,
+		JsCliHelper defaultCliHelper, FileUploadReceiver uploadReceiver, Collector.Settings collectorSettings,
 		BinaryFileStorage binaryFiles, TaskContext taskContext) {
 		this.driverRegistry = driverRegistry;
 		this.binaryFiles = binaryFiles;
-		this.sshServer = sshServer;
+		this.uploadReceiver = uploadReceiver;
 		this.collectorSettings = collectorSettings;
 		this.device = device;
 		this.config = config;
@@ -709,7 +707,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 	public ConfigUploadTicket requestUpload(Set<TransferProtocol> protocols,
 		NetworkAddress sourceIp) throws IOException {
 
-		if (this.sshServer == null || !this.sshServer.isRunning()) {
+		if (!this.uploadReceiver.isRunning()) {
 			log.warn("Error during snapshot while requesting upload ticket: "
 				+ "the embedded SSH server is not running.");
 			taskContext.error("Error while requesting upload ticket for key: "
@@ -719,7 +717,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		// The ticket allows the requested protocols which the server runs
 		Set<TransferProtocol> enabledProtocols = EnumSet.noneOf(TransferProtocol.class);
 		for (TransferProtocol protocol : protocols) {
-			if (this.sshServer.isRunning(protocol)) {
+			if (this.uploadReceiver.isRunning(protocol)) {
 				enabledProtocols.add(protocol);
 			}
 			else {
@@ -750,7 +748,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 			Collections.unmodifiableSet(enabledProtocols), username, password, sourceIp, rootPath);
 		this.uploadTickets.put(ticketId, ticket);
 
-		this.sshServer.registerUploadTicket(ticket);
+		this.uploadReceiver.registerUploadTicket(ticket);
 		return ticket;
 	}
 
@@ -790,7 +788,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		ConfigUploadTicket ticket = this.requestUpload(protocols, sourceAddress);
 
 		Map<String, Object> hostKeys = new HashMap<>();
-		for (PublicKey pk : this.sshServer.getPublicHostKeys()) {
+		for (PublicKey pk : this.uploadReceiver.getPublicHostKeys()) {
 			try {
 				// Convert to OpenSSH format: "ssh-rsa AAAAB3NzaC1yc2E..."
 				String opensshFormat = PublicKeyEntry.toString(pk);
@@ -818,7 +816,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 			throw e;
 		}
 
-		int port = this.sshServer.settings().externalTcpPort();
+		int port = this.uploadReceiver.externalTcpPort();
 
 		log.debug("Upload ticket details: username '{}', password '{}...', host '{}:{}', hostkeys '{}'",
 			ticket.username, ticket.password.substring(0, 1), host.getIp(), port, hostKeys);

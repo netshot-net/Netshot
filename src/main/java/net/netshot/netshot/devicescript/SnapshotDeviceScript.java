@@ -37,7 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.access.AccessManager;
 import net.netshot.netshot.access.Connectors;
 import net.netshot.netshot.access.InvalidCredentialsException;
-import net.netshot.netshot.access.collector.SshServer;
+import net.netshot.netshot.access.collector.FileUploadReceiver;
 import net.netshot.netshot.devicescript.helper.JsCliHelper;
 import net.netshot.netshot.devicescript.helper.JsClientFactory;
 import net.netshot.netshot.devicescript.helper.JsConfigHelper;
@@ -61,8 +61,8 @@ import net.netshot.netshot.inventory.config.attribute.BinaryFileStorage;
 @Slf4j
 public final class SnapshotDeviceScript extends DeviceScript {
 
-	/** The embedded SSH server, where the devices upload files (null if not running). */
-	private final SshServer sshServer;
+	/** The receiver of the files the devices upload (the embedded SSH server, or none). */
+	private final FileUploadReceiver uploadReceiver;
 
 	/** The folder to write the configurations to (null for none). */
 	private final String dumpFolder;
@@ -75,17 +75,17 @@ public final class SnapshotDeviceScript extends DeviceScript {
 	 *
 	 * @param driverRegistry the loaded device drivers
 	 * @param connectors the secret resolver and the SSH client of the device accesses
-	 * @param sshServer the embedded SSH server, where the devices upload files (null if not running)
+	 * @param uploadReceiver the receiver of the files the devices upload (the embedded SSH server, {@link FileUploadReceiver#NONE} if disabled)
 	 * @param logger the task logger
 	 * @param dumpFolder the folder to write the configurations to, null to write them nowhere
 	 *        ({@code netshot.snapshots.dump})
 	 * @param binaryFiles the storage of the binary file attributes
 	 */
-	public SnapshotDeviceScript(DriverRegistry driverRegistry, Connectors connectors, SshServer sshServer, TaskContext logger,
+	public SnapshotDeviceScript(DriverRegistry driverRegistry, Connectors connectors, FileUploadReceiver uploadReceiver, TaskContext logger,
 		String dumpFolder, BinaryFileStorage binaryFiles) {
 		this.binaryFiles = binaryFiles;
 		super(driverRegistry, connectors, logger);
-		this.sshServer = sshServer;
+		this.uploadReceiver = uploadReceiver;
 		this.dumpFolder = dumpFolder;
 	}
 
@@ -198,7 +198,7 @@ public final class SnapshotDeviceScript extends DeviceScript {
 			ConfigDraft config = new ConfigDraft(device.getId());
 			Config lastConfig = device.getLastConfig() != null ? device.getLastConfig() : loadLastConfig(device);
 			device.setLastConfig(lastConfig);
-			JsConfigHelper configHelper = new JsConfigHelper(this.driverRegistry, device, config, lastConfig, jsCliHelper, this.sshServer,
+			JsConfigHelper configHelper = new JsConfigHelper(this.driverRegistry, device, config, lastConfig, jsCliHelper, this.uploadReceiver,
 				this.connectors.settings().collector(), this.binaryFiles, this.taskContext);
 			options.setConfigHelper(configHelper);
 			context.getBindings("js").getMember("_connect")

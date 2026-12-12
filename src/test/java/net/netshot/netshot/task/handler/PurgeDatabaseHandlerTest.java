@@ -355,7 +355,7 @@ class PurgeDatabaseHandlerTest {
 		PurgeDatabaseTask spec = new PurgeDatabaseTask(groupId, deviceIds, days, configDays, configSize, configKeepDays, moduleDays, false);
 		Task task = Task.of(spec, "Test", "Global", "tester");
 		new PurgeDatabaseHandler(TestWiring.get().core().transactions(), TestWiring.get().core().repositories().task(),
-			TestWiring.get().core().repositories().binaryFiles()).run(task, spec, new TaskRun(task));
+			TestWiring.get().core().binaryFiles()).run(task, spec, new TaskRun(task));
 	}
 
 	@Test
