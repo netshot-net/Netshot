@@ -3,6 +3,7 @@ import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
 import { useSearchQuery } from "@/hooks"
+import { CredentialSetType } from "@/types"
 import { Badge, Button, Heading, IconButton, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
@@ -12,6 +13,7 @@ import AddDeviceCredentialSetTrigger from "../components/AddDeviceCredentialSetT
 import EditDeviceCredentialSetTrigger from "../components/EditDeviceCredentialSetTrigger"
 import RemoveDeviceCredentialSetTrigger from "../components/RemoveDeviceCredentialSetTrigger"
 import { QUERIES } from "../constants"
+import { useDeviceCredentialSetTypeOptions } from "../hooks"
 import TableButtonStack from "../components/TableButtonStack"
 
 const columnHelper = createColumnHelper<Brief["CredentialSet"]>()
@@ -19,6 +21,7 @@ const columnHelper = createColumnHelper<Brief["CredentialSet"]>()
 export default function AdministrationDeviceCredentialSetScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
+  const credentialSetTypeOptions = useDeviceCredentialSetTypeOptions()
 
   const { rows: data, isPending } = useListAll<Brief["CredentialSet"]>(
     [QUERIES.ADMIN_DEVICE_CREDENTIALS],
@@ -37,7 +40,12 @@ export default function AdministrationDeviceCredentialSetScreen() {
         size: 20000,
       }),
       columnHelper.accessor("type", {
-        cell: (info) => <Text>{info.getValue()}</Text>,
+        cell: (info) => (
+          <Text>
+            {credentialSetTypeOptions.getLabelByValue(info.getValue() as CredentialSetType) ??
+              info.getValue()}
+          </Text>
+        ),
         header: t("common.type"),
         enableSorting: true,
         size: 10000,
@@ -92,7 +100,7 @@ export default function AdministrationDeviceCredentialSetScreen() {
         size: 200,
       }),
     ],
-    [t]
+    [t, credentialSetTypeOptions]
   )
 
   return (
