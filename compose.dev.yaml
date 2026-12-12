@@ -14,7 +14,7 @@ services:
     build:
       context: .
       dockerfile_inline: |
-        FROM node:24
+        FROM node:26
         VOLUME [ "/app" ]
         WORKDIR /app
         ENV PATH /app/node_modules/.bin:$PATH

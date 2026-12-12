@@ -1,5 +1,5 @@
 # TACACS+ server (tac_plus-ng, from Marc Huber's event-driven-servers) for the Netshot TACACS+ tests
-FROM alpine:3.22
+FROM alpine:3.25
 
 # Pinned commit of https://github.com/MarcJHuber/event-driven-servers (no release tags)
 ARG EDS_COMMIT=9bf4afe8b6bcb747f3353b26805ba0716e1364f3

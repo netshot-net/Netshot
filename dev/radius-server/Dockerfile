@@ -1,5 +1,5 @@
 # RADIUS server (FreeRADIUS) for the Netshot RADIUS tests
-FROM freeradius/freeradius-server:3.2.10-alpine
+FROM freeradius/freeradius-server:3.2.11-alpine
 
 COPY clients.conf /etc/raddb/clients.conf
 COPY authorize /etc/raddb/mods-config/files/authorize

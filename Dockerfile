@@ -3,7 +3,7 @@ ARG GRAALVM_VERSION=25.0.5.1
 # GraalPy standalone (used to create virtualenvs), matching the polyglot version of pom.xml
 # as closely as possible: GraalPy 25.0.x standalones are not published for every polyglot version
 ARG GRAALPY_VERSION=25.0.3
-ARG NODE_VERSION=22
+ARG NODE_VERSION=26
 ARG DEBIAN_VERSION=13
 
 FROM node:${NODE_VERSION}-alpine AS webui-builder
