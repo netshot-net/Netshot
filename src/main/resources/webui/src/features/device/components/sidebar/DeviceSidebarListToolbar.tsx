@@ -1,7 +1,7 @@
 import { Tooltip } from "@/components/ui/tooltip"
 import { ExportDataTrigger } from "@/features/report/components"
 import { ButtonGroup, IconButton, Spacer, Stack, Text } from "@chakra-ui/react"
-import { useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { LuDownload, LuListChecks, LuRefreshCcw } from "react-icons/lu"
 import { useMatch } from "react-router"
@@ -31,6 +31,16 @@ export default function DeviceSidebarListToolbar() {
           : [],
     [selected, currentDeviceId]
   )
+  // The list keeps showing its rows while it is fetched again: the button tells the refresh is in progress
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const onRefresh = useCallback(async () => {
+    setIsRefreshing(true)
+    try {
+      await refresh()
+    } finally {
+      setIsRefreshing(false)
+    }
+  }, [refresh])
 
   return (
     <Stack direction="row" alignItems="center" px="6" py="3">
@@ -54,7 +64,11 @@ export default function DeviceSidebarListToolbar() {
           </ExportDataTrigger>
         </Tooltip>
         <Tooltip content={t("device.refreshList")}>
-          <IconButton aria-label={t("device.refreshList")} onClick={refresh}>
+          <IconButton
+            aria-label={t("device.refreshList")}
+            loading={isRefreshing}
+            onClick={onRefresh}
+          >
             <LuRefreshCcw />
           </IconButton>
         </Tooltip>
