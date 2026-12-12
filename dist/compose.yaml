@@ -80,7 +80,7 @@ services:
       - database
 
   rproxy:
-    image: traefik:v3.7
+    image: traefik:v3.8.2
     restart: unless-stopped
     command:
       - --api.insecure=true
