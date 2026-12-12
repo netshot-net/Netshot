@@ -38,6 +38,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -98,7 +99,7 @@ public class Config extends TableImpl<ConfigRecord> {
 	}
 
 	private Config(Name alias, Table<ConfigRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -151,7 +152,7 @@ public class Config extends TableImpl<ConfigRecord> {
 
 		@Override
 		public ConfigPath as(Table<?> alias) {
-			return new ConfigPath(alias.getQualifiedName(), this);
+			return new ConfigPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -217,7 +218,7 @@ public class Config extends TableImpl<ConfigRecord> {
 
 	@Override
 	public Config as(Table<?> alias) {
-		return new Config(alias.getQualifiedName(), this);
+		return new Config(alias.getUnqualifiedName(), this);
 	}
 
 	/**

@@ -37,6 +37,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -132,7 +133,7 @@ public class SoftwareRule extends TableImpl<SoftwareRuleRecord> {
 	}
 
 	private SoftwareRule(Name alias, Table<SoftwareRuleRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -185,7 +186,7 @@ public class SoftwareRule extends TableImpl<SoftwareRuleRecord> {
 
 		@Override
 		public SoftwareRulePath as(Table<?> alias) {
-			return new SoftwareRulePath(alias.getQualifiedName(), this);
+			return new SoftwareRulePath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -238,7 +239,7 @@ public class SoftwareRule extends TableImpl<SoftwareRuleRecord> {
 
 	@Override
 	public SoftwareRule as(Table<?> alias) {
-		return new SoftwareRule(alias.getQualifiedName(), this);
+		return new SoftwareRule(alias.getUnqualifiedName(), this);
 	}
 
 	/**

@@ -33,6 +33,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -78,7 +79,7 @@ public class TaskDeviceListMembers extends TableImpl<TaskDeviceListMembersRecord
 	}
 
 	private TaskDeviceListMembers(Name alias, Table<TaskDeviceListMembersRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -131,7 +132,7 @@ public class TaskDeviceListMembers extends TableImpl<TaskDeviceListMembersRecord
 
 		@Override
 		public TaskDeviceListMembersPath as(Table<?> alias) {
-			return new TaskDeviceListMembersPath(alias.getQualifiedName(), this);
+			return new TaskDeviceListMembersPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -186,7 +187,7 @@ public class TaskDeviceListMembers extends TableImpl<TaskDeviceListMembersRecord
 
 	@Override
 	public TaskDeviceListMembers as(Table<?> alias) {
-		return new TaskDeviceListMembers(alias.getQualifiedName(), this);
+		return new TaskDeviceListMembers(alias.getUnqualifiedName(), this);
 	}
 
 	/**

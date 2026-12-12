@@ -33,6 +33,7 @@ import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -73,7 +74,7 @@ public class DeviceVirtualDevices extends TableImpl<DeviceVirtualDevicesRecord> 
 	}
 
 	private DeviceVirtualDevices(Name alias, Table<DeviceVirtualDevicesRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -126,7 +127,7 @@ public class DeviceVirtualDevices extends TableImpl<DeviceVirtualDevicesRecord> 
 
 		@Override
 		public DeviceVirtualDevicesPath as(Table<?> alias) {
-			return new DeviceVirtualDevicesPath(alias.getQualifiedName(), this);
+			return new DeviceVirtualDevicesPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -169,7 +170,7 @@ public class DeviceVirtualDevices extends TableImpl<DeviceVirtualDevicesRecord> 
 
 	@Override
 	public DeviceVirtualDevices as(Table<?> alias) {
-		return new DeviceVirtualDevices(alias.getQualifiedName(), this);
+		return new DeviceVirtualDevices(alias.getUnqualifiedName(), this);
 	}
 
 	/**

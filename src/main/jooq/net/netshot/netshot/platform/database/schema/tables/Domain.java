@@ -40,6 +40,7 @@ import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultDataType;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -105,7 +106,7 @@ public class Domain extends TableImpl<DomainRecord> {
 	}
 
 	private Domain(Name alias, Table<DomainRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -158,7 +159,7 @@ public class Domain extends TableImpl<DomainRecord> {
 
 		@Override
 		public DomainPath as(Table<?> alias) {
-			return new DomainPath(alias.getQualifiedName(), this);
+			return new DomainPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -231,7 +232,7 @@ public class Domain extends TableImpl<DomainRecord> {
 
 	@Override
 	public Domain as(Table<?> alias) {
-		return new Domain(alias.getQualifiedName(), this);
+		return new Domain(alias.getUnqualifiedName(), this);
 	}
 
 	/**

@@ -37,6 +37,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -122,7 +123,7 @@ public class HardwareRule extends TableImpl<HardwareRuleRecord> {
 	}
 
 	private HardwareRule(Name alias, Table<HardwareRuleRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -175,7 +176,7 @@ public class HardwareRule extends TableImpl<HardwareRuleRecord> {
 
 		@Override
 		public HardwareRulePath as(Table<?> alias) {
-			return new HardwareRulePath(alias.getQualifiedName(), this);
+			return new HardwareRulePath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -228,7 +229,7 @@ public class HardwareRule extends TableImpl<HardwareRuleRecord> {
 
 	@Override
 	public HardwareRule as(Table<?> alias) {
-		return new HardwareRule(alias.getQualifiedName(), this);
+		return new HardwareRule(alias.getUnqualifiedName(), this);
 	}
 
 	/**

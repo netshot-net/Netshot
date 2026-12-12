@@ -37,6 +37,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -82,7 +83,7 @@ public class Exemption extends TableImpl<ExemptionRecord> {
 	}
 
 	private Exemption(Name alias, Table<ExemptionRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -135,7 +136,7 @@ public class Exemption extends TableImpl<ExemptionRecord> {
 
 		@Override
 		public ExemptionPath as(Table<?> alias) {
-			return new ExemptionPath(alias.getQualifiedName(), this);
+			return new ExemptionPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -195,7 +196,7 @@ public class Exemption extends TableImpl<ExemptionRecord> {
 
 	@Override
 	public Exemption as(Table<?> alias) {
-		return new Exemption(alias.getQualifiedName(), this);
+		return new Exemption(alias.getUnqualifiedName(), this);
 	}
 
 	/**

@@ -35,6 +35,7 @@ import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultDataType;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -85,7 +86,7 @@ public class NetworkInterfaceIp6addresses extends TableImpl<NetworkInterfaceIp6a
 	}
 
 	private NetworkInterfaceIp6addresses(Name alias, Table<NetworkInterfaceIp6addressesRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -140,7 +141,7 @@ public class NetworkInterfaceIp6addresses extends TableImpl<NetworkInterfaceIp6a
 
 		@Override
 		public NetworkInterfaceIp6addressesPath as(Table<?> alias) {
-			return new NetworkInterfaceIp6addressesPath(alias.getQualifiedName(), this);
+			return new NetworkInterfaceIp6addressesPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -183,7 +184,7 @@ public class NetworkInterfaceIp6addresses extends TableImpl<NetworkInterfaceIp6a
 
 	@Override
 	public NetworkInterfaceIp6addresses as(Table<?> alias) {
-		return new NetworkInterfaceIp6addresses(alias.getQualifiedName(), this);
+		return new NetworkInterfaceIp6addresses(alias.getUnqualifiedName(), this);
 	}
 
 	/**

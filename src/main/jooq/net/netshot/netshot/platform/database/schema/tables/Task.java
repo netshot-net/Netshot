@@ -45,6 +45,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -270,7 +271,7 @@ public class Task extends TableImpl<TaskRecord> {
 	}
 
 	private Task(Name alias, Table<TaskRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -323,7 +324,7 @@ public class Task extends TableImpl<TaskRecord> {
 
 		@Override
 		public TaskPath as(Table<?> alias) {
-			return new TaskPath(alias.getQualifiedName(), this);
+			return new TaskPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -492,7 +493,7 @@ public class Task extends TableImpl<TaskRecord> {
 
 	@Override
 	public Task as(Table<?> alias) {
-		return new Task(alias.getQualifiedName(), this);
+		return new Task(alias.getUnqualifiedName(), this);
 	}
 
 	/**

@@ -36,6 +36,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -106,7 +107,7 @@ public class DeviceAttribute extends TableImpl<DeviceAttributeRecord> {
 	}
 
 	private DeviceAttribute(Name alias, Table<DeviceAttributeRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -159,7 +160,7 @@ public class DeviceAttribute extends TableImpl<DeviceAttributeRecord> {
 
 		@Override
 		public DeviceAttributePath as(Table<?> alias) {
-			return new DeviceAttributePath(alias.getQualifiedName(), this);
+			return new DeviceAttributePath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -225,7 +226,7 @@ public class DeviceAttribute extends TableImpl<DeviceAttributeRecord> {
 
 	@Override
 	public DeviceAttribute as(Table<?> alias) {
-		return new DeviceAttribute(alias.getQualifiedName(), this);
+		return new DeviceAttribute(alias.getUnqualifiedName(), this);
 	}
 
 	/**

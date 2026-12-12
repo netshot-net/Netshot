@@ -41,6 +41,7 @@ import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.LazySchema;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -222,7 +223,7 @@ public class DeviceCredentialSet extends TableImpl<DeviceCredentialSetRecord> {
 	}
 
 	private DeviceCredentialSet(Name alias, Table<DeviceCredentialSetRecord> aliased, Field<?>[] parameters, Condition where) {
-		super(alias, null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
+		super(alias, aliased == null ? new LazySchema(DSL.name(""), DSL.comment(""), () -> DefaultSchema.DEFAULT_SCHEMA) : null, aliased, parameters, DSL.comment(""), TableOptions.table(), where);
 	}
 
 	/**
@@ -275,7 +276,7 @@ public class DeviceCredentialSet extends TableImpl<DeviceCredentialSetRecord> {
 
 		@Override
 		public DeviceCredentialSetPath as(Table<?> alias) {
-			return new DeviceCredentialSetPath(alias.getQualifiedName(), this);
+			return new DeviceCredentialSetPath(alias.getUnqualifiedName(), this);
 		}
 	}
 
@@ -470,7 +471,7 @@ public class DeviceCredentialSet extends TableImpl<DeviceCredentialSetRecord> {
 
 	@Override
 	public DeviceCredentialSet as(Table<?> alias) {
-		return new DeviceCredentialSet(alias.getQualifiedName(), this);
+		return new DeviceCredentialSet(alias.getUnqualifiedName(), this);
 	}
 
 	/**

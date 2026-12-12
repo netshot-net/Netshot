@@ -55,7 +55,8 @@
 		<module name="JavadocVariable">
 			<property name="severity" value="ignore"/>
 		</module>
-		<module name="JavadocStyle" />
+		<!-- JavadocStyle was removed in Checkstyle 13.9; its replacement (SummaryJavadoc) rejects the summaries
+		     used here (@return-only, ending with a colon before a list) and parses the license header as Javadoc -->
 
 		<module name="RegexpSinglelineJava">
 			<property name="format" value="^\t*(?! \*) "/>
