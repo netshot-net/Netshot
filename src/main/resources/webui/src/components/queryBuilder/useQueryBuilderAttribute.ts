@@ -1,8 +1,8 @@
 import { useDomains } from "@/features/administration/api/queries"
 import { useDeviceTags } from "@/features/device/api"
 import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceNetworkClassOptions } from "@/hooks"
 import {
-  DeviceNetworkClass,
   DeviceSoftwareLevel,
   DeviceStatus,
   DeviceType,
@@ -15,6 +15,7 @@ import { AttributeOption, AttributeType } from "./types"
 export function useQueryBuilderAttribute() {
   const { t } = useTranslation()
   const deviceTypeOptions = useDeviceTypeOptions()
+  const networkClassOptions = useDeviceNetworkClassOptions()
   const domainQuery = useDomains()
   const tagQuery = useDeviceTags()
 
@@ -124,22 +125,7 @@ export function useQueryBuilderAttribute() {
         value: {
           name: Attribute.NetworkClass,
           type: AttributeType.Enum,
-          choices: [
-            { label: t("device.class.firewall"), value: DeviceNetworkClass.Firewall },
-            { label: t("device.class.loadBalancer"), value: DeviceNetworkClass.LoadBalancer },
-            { label: t("device.class.router"), value: DeviceNetworkClass.Router },
-            { label: t("common.server"), value: DeviceNetworkClass.Server },
-            { label: t("device.class.switch"), value: DeviceNetworkClass.Switch },
-            { label: t("device.class.switchRouter"), value: DeviceNetworkClass.SwitchRouter },
-            { label: t("device.class.accessPoint"), value: DeviceNetworkClass.AccessPoint },
-            {
-              label: t("device.class.wirelessController"),
-              value: DeviceNetworkClass.WirelessController,
-            },
-            { label: t("device.class.consoleServer"), value: DeviceNetworkClass.ConsoleServer },
-            { label: t("device.class.voiceGateway"), value: DeviceNetworkClass.VoiceGateway },
-            { label: t("common.unknownLabel"), value: DeviceNetworkClass.Unknown },
-          ],
+          choices: networkClassOptions.options,
         },
       },
       {

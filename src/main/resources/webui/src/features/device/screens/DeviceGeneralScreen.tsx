@@ -1,7 +1,8 @@
 import { Box, Flex, Heading, Skeleton, Stack, Text } from "@chakra-ui/react"
 import { useTranslation } from "react-i18next"
 
-import { DeviceAttributeDefinition, DeviceAttributeLevel } from "@/types"
+import { DeviceAttributeDefinition, DeviceAttributeLevel, DeviceNetworkClass } from "@/types"
+import { useDeviceNetworkClassOptions } from "@/hooks"
 import { useLocalization } from "@/i18n"
 import { useMemo } from "react"
 import { DeviceAccessLinks, DeviceAttributeValue } from "../components"
@@ -11,6 +12,7 @@ import { useDevice } from "../contexts/device"
 export default function DeviceGeneralScreen() {
   const { t } = useTranslation()
   const { formatDateTime } = useLocalization()
+  const networkClassOptions = useDeviceNetworkClassOptions()
   const { device, type, isLoading } = useDevice()
   const attributeDefinitions = useMemo<DeviceAttributeDefinition[]>(() => {
     return type?.attributes.filter((a) => a.level === DeviceAttributeLevel.Device)
@@ -88,7 +90,13 @@ export default function DeviceGeneralScreen() {
               <Text color="grey.400">{t("device.networkClass")}</Text>
             </Box>
             <Skeleton loading={!!isLoading}>
-              <Text>{device?.networkClass ?? t("common.nA")}</Text>
+              <Text>
+                {device?.networkClass
+                  ? (networkClassOptions.getLabelByValue(
+                      device.networkClass as DeviceNetworkClass
+                    ) ?? device.networkClass)
+                  : t("common.nA")}
+              </Text>
             </Skeleton>
           </Flex>
           <Flex alignItems="center">

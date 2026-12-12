@@ -4,7 +4,8 @@ import { DataTable, EmptyResult, EntityLink, ExpandableTextCell, Protected } fro
 import { LuActivity } from "react-icons/lu"
 import Search from "@/components/Search"
 import { useSearchQuery } from "@/hooks"
-import { DeviceAttributeType, Level } from "@/types"
+import { DeviceAttributeType, DiagnosticResultType, Level } from "@/types"
+import { useResultTypeOptions } from "@/features/diagnostic/hooks"
 import { useLocalization } from "@/i18n"
 import { search } from "@/utils"
 import { Button, Spacer, Stack, Switch, Text } from "@chakra-ui/react"
@@ -55,6 +56,7 @@ export default function DeviceDiagnosticScreen() {
   const searchBox = useSearchQuery()
   const { device } = useDevice()
   const [showDates, setShowDates] = useState(false)
+  const resultTypeOptions = useResultTypeOptions()
 
   const { data = [], isPending } = useQuery({
     queryKey: [
@@ -66,7 +68,9 @@ export default function DeviceDiagnosticScreen() {
       (await listAll<Schemas["DiagnosticResult"]>(`/devices/${params.id}/diagnostic-results`, { view: "full", sort: "diagnosticName" })).map((result) => ({
         diagnosticId: result.diagnostic?.id ?? 0,
         diagnosticName: result.diagnostic?.display ?? "",
-        type: result.type ?? "",
+        type: result.type
+          ? (resultTypeOptions.getLabelByValue(result.type as DiagnosticResultType) ?? result.type)
+          : "",
         value: getDiagnosticResultValue(result, t),
         creationDate: result.creationDate,
         lastCheckDate: result.lastCheckDate,

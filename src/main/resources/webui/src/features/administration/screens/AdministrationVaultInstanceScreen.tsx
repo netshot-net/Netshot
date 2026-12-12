@@ -3,7 +3,7 @@ import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
 import { useSearchQuery } from "@/hooks"
-import { HttpsCaTrustMode, VaultAuthMethod } from "@/types"
+import { HttpsCaTrustMode, VaultAuthMethod, VaultInstanceType } from "@/types"
 import {
   Button,
   Heading,
@@ -22,7 +22,7 @@ import AddVaultInstanceTrigger from "../components/AddVaultInstanceTrigger"
 import EditVaultInstanceTrigger from "../components/EditVaultInstanceTrigger"
 import RemoveVaultInstanceTrigger from "../components/RemoveVaultInstanceTrigger"
 import { QUERIES } from "../constants"
-import { useVaultAuthMethodOptions } from "../hooks"
+import { useVaultAuthMethodOptions, useVaultInstanceTypeOptions } from "../hooks"
 import TableButtonStack from "../components/TableButtonStack"
 
 const columnHelper = createColumnHelper<Brief["VaultInstance"]>()
@@ -39,6 +39,7 @@ export default function AdministrationVaultInstanceScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
   const vaultAuthMethodOptions = useVaultAuthMethodOptions()
+  const vaultInstanceTypeOptions = useVaultInstanceTypeOptions()
 
   const { rows: data, isPending } = useListAll<Brief["VaultInstance"]>(
     [QUERIES.ADMIN_VAULT_INSTANCES],
@@ -57,7 +58,12 @@ export default function AdministrationVaultInstanceScreen() {
         size: 20000,
       }),
       columnHelper.accessor("type", {
-        cell: (info) => <Text>{info.getValue()}</Text>,
+        cell: (info) => (
+          <Text>
+            {vaultInstanceTypeOptions.getLabelByValue(info.getValue() as VaultInstanceType) ??
+              info.getValue()}
+          </Text>
+        ),
         header: t("common.type"),
         enableSorting: true,
         size: 10000,
@@ -134,7 +140,7 @@ export default function AdministrationVaultInstanceScreen() {
         size: 200,
       }),
     ],
-    [t, vaultAuthMethodOptions]
+    [t, vaultAuthMethodOptions, vaultInstanceTypeOptions]
   )
 
   return (
