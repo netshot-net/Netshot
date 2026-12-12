@@ -36,6 +36,8 @@ export const radioCardSlotRecipe = defineSlotRecipe({
           _checked: {
             bg: "transparent",
             borderColor: "colorPalette.solid",
+            // The text keeps its color: only the border and the indicator show the selection
+            color: "inherit",
             _hover: {
               bg: "transparent",
               borderColor: "colorPalette.solid",
