@@ -1,8 +1,8 @@
-import { DeviceType, Option } from "@/types"
+import { DeviceDriver, Option } from "@/types"
 
 export enum AttributeGroupType {
   Generic = "generic",
-  TypeSpecific = "type-specific",
+  DriverSpecific = "driver-specific",
   ComplianceRuleResult = "compliance-rule-result",
   DiagnosticResult = "diagnostic-result",
 }
@@ -53,7 +53,7 @@ export enum ConditionType {
 
 export type QueryBuilderValue = {
   query: string
-  driver: DeviceType["name"]
+  driver: DeviceDriver["name"]
 }
 
 export type OperatorOption = {

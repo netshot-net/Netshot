@@ -165,7 +165,7 @@ With a `query`, the list (`/devices`, `/groups/{id}/devices`) also gives the que
 
 **Excel workbook of the devices**: with the Excel format, `include` gives a multi-sheet workbook instead of the single list sheet, for the devices matching the filters, `q` and `query` of the request: `GET /api/v1/devices?fields=name,mgmtAddress,location&include=interfaces,inventory,compliance` with `Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. It has a `Summary` sheet, a `Devices` sheet which is the list (its columns are selected with `view`, `fields` and `omit`, as for the list export), and one sheet per `include` item: `interfaces`, `inventory` (the current modules), `inventoryHistory` (the removed modules too), `compliance` (configuration compliance), `groups` (groups and memberships), `driverAttributes`. An empty `include=` gives the `Summary` and `Devices` sheets only. `include` with another format is refused (400): a CSV export is always the list alone.
 
-**Adding a device** is asynchronous: `POST /api/v1/devices` answers `202 Accepted` with the task and its `Location: /api/v1/tasks/{id}`. Without `driver`, a discovery task finds the type of the device (an SNMP community must exist for the domain), and the device is only created if the discovery succeeds (`accesses` and `options` are then refused). With `driver`, the device is created at once, with a snapshot task. Properties: `mgmtAddress` and `mgmtDomain` (required), `driver`, `comments`, `tags`, `options`, `accesses`. A device with the same address in the domain is a 409.
+**Adding a device** is asynchronous: `POST /api/v1/devices` answers `202 Accepted` with the task and its `Location: /api/v1/tasks/{id}`. Without `driver`, a discovery task finds the driver of the device (an SNMP community must exist for the domain), and the device is only created if the discovery succeeds (`accesses` and `options` are then refused). With `driver`, the device is created at once, with a snapshot task. Properties: `mgmtAddress` and `mgmtDomain` (required), `driver`, `comments`, `tags`, `options`, `accesses`. A device with the same address in the domain is a 409.
 
 **Replacing a device** (`PUT`) takes its editable properties: `mgmtAddress`, `mgmtDomain`, `status`, `comments`, `tags`, `options`, `accesses`. The rest (family, serial number, software...) is read-only and ignored when sent back, so a device read can be modified and sent back. As any `PUT`, it is a full replacement: absent `accesses`, `tags` or `options` are emptied. `PATCH` changes the given properties only (`accesses` is replaced as a whole).
 
@@ -209,7 +209,7 @@ Read-only lists of the values found in the inventory (read-only level), with fil
 - `GET /api/v1/device-tags`: `name`, `deviceCount`.
 - `GET /api/v1/part-numbers`: `partNumber`, `moduleCount`.
 - `GET /api/v1/software-versions`: `version`, `deviceCount`.
-- `GET /api/v1/device-types`: the loaded drivers (`name`, `description`, `version`, `author`, `priority`, `protocols`, `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-types/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
+- `GET /api/v1/device-drivers`: the loaded drivers (`name`, `description`, `version`, `author`, `priority`, `protocols`, `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-drivers/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
 
 ### Groups
 

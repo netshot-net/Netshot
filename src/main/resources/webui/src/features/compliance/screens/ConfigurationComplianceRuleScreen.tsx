@@ -21,7 +21,7 @@ import {
   Tag,
   Text,
 } from "@chakra-ui/react"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
@@ -63,7 +63,7 @@ export default function ConfigurationComplianceRuleScreen() {
   const { policyId, ruleId } = useParams()
   const { t } = useTranslation()
   const { formatDate } = useLocalization()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
 
   const { data: rule, isPending, isError, error } = useQuery({
     queryKey: [QUERIES.RULE_DETAIL, +(policyId ?? 0), +(ruleId ?? 0)],
@@ -223,7 +223,7 @@ export default function ConfigurationComplianceRuleScreen() {
           <Stack gap="3">
             <Flex>
               <Box flex="0 0 auto" w="240px">
-                <Text color="grey.400">{t("device.type")}</Text>
+                <Text color="grey.400">{t("device.driver")}</Text>
               </Box>
               <Skeleton loading={isPending}>
                 {rule?.deviceDriver

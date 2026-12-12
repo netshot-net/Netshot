@@ -1,9 +1,9 @@
 import { FormControl } from "@/components"
-import { DeviceTypeSelect } from "@/features/device/components"
+import { DeviceDriverSelect } from "@/features/device/components"
 import { TreeGroupSelector } from "@/features/group"
 import { LuCircleArrowDown, LuRegex, LuType } from "react-icons/lu"
 import { FormControlType } from "@/components/FormControl"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useDeviceFamilies, useDevicePartNumbers } from "@/features/device/api"
 import type { Brief } from "@/api/client"
 import { HStack, Icon, IconButton, Stack } from "@chakra-ui/react"
@@ -21,7 +21,7 @@ export default function HardwareRuleForm(props: HardwareRuleFormProps) {
   const form = useFormContext<HardwareRuleFormValues>()
   const { t } = useTranslation()
 
-  const { isPending } = useDeviceTypeOptions()
+  const { isPending } = useDeviceDriverOptions()
   const { data: familySuggestions } = useDeviceFamilies()
   const { data: partNumberSuggestions } = useDevicePartNumbers()
 
@@ -58,10 +58,10 @@ export default function HardwareRuleForm(props: HardwareRuleFormProps) {
   return (
     <Stack gap="5">
       <TreeGroupSelector control={form.control} name="group" withAny />
-      <DeviceTypeSelect
+      <DeviceDriverSelect
         control={form.control}
         name="driver"
-        label={t("device.type")}
+        label={t("device.driver")}
         withAny
         isClearable
       />

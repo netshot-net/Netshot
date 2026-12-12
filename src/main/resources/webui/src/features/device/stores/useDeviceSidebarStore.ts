@@ -1,12 +1,12 @@
 import { queryClient } from "@/App"
 import { QUERIES } from "@/constants"
 import { ListParams } from "@/api/client"
-import { Device, DeviceType, GroupBrief } from "@/types"
+import { Device, DeviceDriver, GroupBrief } from "@/types"
 import { create } from "zustand"
 
 export type DeviceSidebarStoreState = {
   query: string
-  driver: DeviceType["name"] | null
+  driver: DeviceDriver["name"] | null
   total: number
   selected: Device[]
   devices: Device[]
@@ -20,7 +20,7 @@ export type DeviceSidebarStoreState = {
   deselectAll(): void
   isSelected(deviceId: number): boolean
   isSelectedAll(): boolean
-  updateQueryAndDriver(query: string, driver: DeviceType["name"] | null): void
+  updateQueryAndDriver(query: string, driver: DeviceDriver["name"] | null): void
   setTotal(total: number): void
   setDevices(devices: Device[]): void
   setGroup(group: GroupBrief | null): void
@@ -65,7 +65,7 @@ export const useDeviceSidebarStore = create<DeviceSidebarStoreState>((set, get) 
     return devices.length > 0 && get().total === selected.length
   },
 
-  updateQueryAndDriver(query: string, driver: DeviceType["name"] | null) {
+  updateQueryAndDriver(query: string, driver: DeviceDriver["name"] | null) {
     set({ query, driver })
   },
 

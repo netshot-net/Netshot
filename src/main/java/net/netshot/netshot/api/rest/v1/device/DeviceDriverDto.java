@@ -29,7 +29,7 @@ import net.netshot.netshot.driver.DeviceDriver.LocationType;
 import net.netshot.netshot.driver.DriverValueType;
 
 /**
- * A device type: a device driver loaded by the server. It has no {@code id} nor {@code url}: the name of the
+ * A device driver loaded by the server. It has no {@code id} nor {@code url}: the name of the
  * driver is what devices refer to ({@code driver} property of a device).
  *
  * @param name the name of the driver
@@ -45,8 +45,8 @@ import net.netshot.netshot.driver.DriverValueType;
  * @param options the options the driver declares
  * @param accesses the accesses the driver declares
  */
-@Schema(name = "DeviceType", description = "Device type (device driver loaded by the server)")
-public record DeviceTypeDto(
+@Schema(name = "DeviceDriver", description = "Device driver loaded by the server")
+public record DeviceDriverDto(
 	@Brief String name,
 	@Brief String description,
 	@Brief String version,

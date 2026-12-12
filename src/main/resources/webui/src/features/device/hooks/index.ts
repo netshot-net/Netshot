@@ -1,1 +1,1 @@
-export * from "./useDeviceTypeOptions"
+export * from "./useDeviceDriverOptions"

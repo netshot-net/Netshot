@@ -10,7 +10,7 @@ export const QUERIES = {
   SCRIPT_DETAIL: "script-detail",
   DEVICE_LIST: "device-list",
   DEVICE_SEARCH_LIST: "device-search-list",
-  DEVICE_TYPE_LIST: "device-type-list",
+  DEVICE_DRIVER_LIST: "device-driver-list",
   DEVICE_FAMILY_LIST: "device-family-list",
   DEVICE_PART_NUMBER_LIST: "device-part-number-list",
   DEVICE_SOFTWARE_VERSION_LIST: "device-software-version-list",

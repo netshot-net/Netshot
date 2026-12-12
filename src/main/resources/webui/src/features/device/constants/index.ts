@@ -1,6 +1,6 @@
 export const QUERIES = {
   DEVICE_SEARCH_LIST: "device-search-list",
-  DEVICE_TYPE_LIST: "device-type-list",
+  DEVICE_DRIVER_LIST: "device-driver-list",
   DEVICE_DETAIL: "device-detail",
   DEVICE_CONFIGS: "device-configs",
   DEVICE_CONFIG: "device-config",

@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next"
 import React from "react"
 import Slot from "@/components/Slot"
 import { useCredentialSets } from "../api"
-import { useDeviceTypeOptions } from "../hooks"
+import { useDeviceDriverOptions } from "../hooks"
 
 export type BulkEditDeviceTriggerProps = { devices: Device[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
@@ -35,10 +35,10 @@ type Form = {
 
 function DeviceBulkEditForm({
   accessDefinitions,
-  isMixedDeviceTypes,
+  isMixedDrivers,
 }: {
   accessDefinitions: DeviceAccessDefinition[] | undefined
-  isMixedDeviceTypes: boolean
+  isMixedDrivers: boolean
 }) {
   const form = useFormContext()
   const { t } = useTranslation()
@@ -112,10 +112,10 @@ function DeviceBulkEditForm({
           name="comments"
         />
       </Stack>
-      {isMixedDeviceTypes ? (
+      {isMixedDrivers ? (
         <Alert.Root variant="warning">
           <Alert.Indicator />
-          <Alert.Title>{t("device.selectSameDeviceTypeToEditConnectionSettings")}</Alert.Title>
+          <Alert.Title>{t("device.selectSameDriverToEditConnectionSettings")}</Alert.Title>
         </Alert.Root>
       ) : accessDefinitions && accessDefinitions.length > 0 && (
         <>
@@ -132,14 +132,14 @@ export default function BulkEditDeviceTrigger({ devices, children, ...rest }: Bu
   const { t } = useTranslation()
   const toast = useToast()
   const { data: credentialSets } = useCredentialSets()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
   const dialog = useFormDialogWithMutation()
 
   const commonDriver = useMemo(() => {
     const drivers = new Set(devices.map((device) => device.driver))
     return drivers.size === 1 ? devices[0]?.driver : undefined
   }, [devices])
-  const isMixedDeviceTypes = !commonDriver
+  const isMixedDrivers = !commonDriver
   const accessDefinitions = commonDriver ? getOptionByDriver(commonDriver)?.value?.accesses : undefined
 
   const form = useForm<Form>({
@@ -174,7 +174,7 @@ export default function BulkEditDeviceTrigger({ devices, children, ...rest }: Bu
               />
             </Flex>
           </Stack>
-          <DeviceBulkEditForm accessDefinitions={accessDefinitions} isMixedDeviceTypes={isMixedDeviceTypes} />
+          <DeviceBulkEditForm accessDefinitions={accessDefinitions} isMixedDrivers={isMixedDrivers} />
         </>
       ),
       form,

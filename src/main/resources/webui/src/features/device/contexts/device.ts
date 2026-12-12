@@ -1,10 +1,10 @@
 import { createContext, use } from "react"
 
-import { Device, DeviceType } from "@/types"
+import { Device, DeviceDriver } from "@/types"
 
 export type DeviceContextType = {
   device: Device
-  type: DeviceType
+  driver: DeviceDriver
   isLoading: boolean
   isDisabled?: boolean
 }

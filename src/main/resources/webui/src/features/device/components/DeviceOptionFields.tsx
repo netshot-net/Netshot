@@ -39,7 +39,7 @@ export default function DeviceOptionFields({ control, setValue, optionDefinition
       next[def.name] = existing === undefined ? defaultFormValue(def) : existing
     })
     setValue("options", next, { shouldDirty: false })
-    // Only re-sync when the set of options actually changes (e.g. device type
+    // Only re-sync when the set of options actually changes (e.g. device driver
     // switched), not on every render - otherwise in-progress input gets wiped.
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [optionNamesKey])

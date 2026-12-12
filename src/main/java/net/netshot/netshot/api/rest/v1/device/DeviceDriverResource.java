@@ -44,11 +44,11 @@ import net.netshot.netshot.driver.DeviceDriverService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**
- * The device types (v1).
+ * The device drivers (v1).
  */
-@Path("/" + DeviceInventoryMapper.TYPES_PATH)
-@Tag(name = "Device drivers", description = "Device types (the device drivers loaded by the server)")
-public class DeviceTypeResource {
+@Path("/" + DeviceInventoryMapper.DRIVERS_PATH)
+@Tag(name = "Device drivers", description = "The device drivers loaded by the server")
+public class DeviceDriverResource {
 
 	private final DeviceDriverService driverService;
 	private final ListParams lists;
@@ -68,29 +68,29 @@ public class DeviceTypeResource {
 	 * @param deviceInventoryMapper maps the device inventory objects
 	 */
 	@Inject
-	public DeviceTypeResource(DeviceDriverService driverService, ListParams lists, DeviceInventoryMapper deviceInventoryMapper) {
+	public DeviceDriverResource(DeviceDriverService driverService, ListParams lists, DeviceInventoryMapper deviceInventoryMapper) {
 		this.driverService = driverService;
 		this.lists = lists;
 		this.deviceInventoryMapper = deviceInventoryMapper;
 	}
 
 	/**
-	 * Lists the device types.
+	 * Lists the device drivers.
 	 *
-	 * @return the page of device types
+	 * @return the page of device drivers
 	 */
 	@GET
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "List the device types", description = "Lists the device types: the device drivers loaded by the server, in their brief view by default "
+	@Operation(summary = "List the device drivers", description = "Lists the device drivers loaded by the server, in their brief view by default "
 		+ "(name, description, version). View full adds the attributes, options, accesses... Items have no id "
 		+ "nor url: the name is what the devices refer to.")
-	@ListFilters(ListSchema.DEVICE_TYPES)
-	public ListResponse<DeviceTypeDto> listDeviceTypes() {
+	@ListFilters(ListSchema.DEVICE_DRIVERS)
+	public ListResponse<DeviceDriverDto> listDeviceDrivers() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.DEVICE_TYPES.schema());
-		Selection selection = Selection.of(params, DeviceTypeDto.class, Selection.View.BRIEF);
-		V1Response.select(this.request, selection, DeviceTypeDto.class);
+		ListQuery query = this.lists.parse(params, ListSchema.DEVICE_DRIVERS.schema());
+		Selection selection = Selection.of(params, DeviceDriverDto.class, Selection.View.BRIEF);
+		V1Response.select(this.request, selection, DeviceDriverDto.class);
 		return ListResponse.of(this.uriInfo, query, this.driverService.list(query), this.deviceInventoryMapper::toDto);
 	}
 
@@ -102,7 +102,7 @@ public class DeviceTypeResource {
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Operation(summary = "Reload the device drivers", description = "Reloads the device drivers from their sources (the driver "
 		+ "files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).")
-	public void reloadDeviceTypes() {
+	public void reloadDeviceDrivers() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.driverService.reload();
 		V1Response.status(this.request, Response.Status.NO_CONTENT);

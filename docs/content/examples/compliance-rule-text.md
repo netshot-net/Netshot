@@ -9,7 +9,7 @@ Let's assume you want your IOS-XR devices to be named `xr0` to `xr9`. You can en
 3. Click on _+_ (to the right of the policy) to add the rule.
 4. Give the rule a name, e.g. "XR device naming", select _Simple text rule_ and click _Add_.
 5. Click _Edit content_ and fill in the rule definition, for example:
-    * Device type: _Cisco IOS-XR_
+    * Device driver: _Cisco IOS-XR_
     * Field: _Device name_
     * Text (regular expression): `^xr[0-9]$`
     * _The text must exist_

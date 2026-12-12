@@ -31,7 +31,7 @@ export default function AdministrationSidebar() {
         <SidebarLink
           to="./driver"
           label={t("admin.drivers")}
-          description={t("device.manageType")}
+          description={t("device.manageDrivers")}
         />
         <SidebarLink
           to="./api-token"

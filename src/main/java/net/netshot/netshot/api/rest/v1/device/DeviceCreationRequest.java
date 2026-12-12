@@ -45,7 +45,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 public record DeviceCreationRequest(
 	@JsonProperty(required = true) String mgmtAddress,
 	@JsonProperty(required = true) RefId mgmtDomain,
-	@Schema(description = "Name of the device driver; if absent, the device type is auto discovered") String driver,
+	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered") String driver,
 	String comments,
 	Set<String> tags,
 	Map<String, Object> options,

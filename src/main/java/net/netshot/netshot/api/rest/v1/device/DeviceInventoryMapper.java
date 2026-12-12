@@ -39,7 +39,7 @@ import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * Maps the sub-resources of the devices (interfaces, modules) and the reference lists built from the devices
- * (families, tags, part numbers, software versions, device types) to their v1 representation.
+ * (families, tags, part numbers, software versions, device drivers) to their v1 representation.
  */
 @V1Component
 public class DeviceInventoryMapper {
@@ -50,8 +50,8 @@ public class DeviceInventoryMapper {
 	/** The path of the device tags. */
 	public static final String TAGS_PATH = "device-tags";
 
-	/** The path of the device types. */
-	public static final String TYPES_PATH = "device-types";
+	/** The path of the device drivers. */
+	public static final String DRIVERS_PATH = "device-drivers";
 
 	/** The path of the part numbers. */
 	public static final String PART_NUMBERS_PATH = "part-numbers";
@@ -143,32 +143,32 @@ public class DeviceInventoryMapper {
 	 * @param driver the driver
 	 * @return the representation
 	 */
-	public DeviceTypeDto toDto(DeviceDriver driver) {
-		List<DeviceTypeDto.Attribute> attributes = driver.getAttributes().stream()
+	public DeviceDriverDto toDto(DeviceDriver driver) {
+		List<DeviceDriverDto.Attribute> attributes = driver.getAttributes().stream()
 			.sorted(Comparator.comparing(AttributeDefinition::getLevel).thenComparing(AttributeDefinition::getName))
-			.map(a -> new DeviceTypeDto.Attribute(a.getName(), a.getTitle(), a.getType(), a.getLevel(), a.isComparable(),
+			.map(a -> new DeviceDriverDto.Attribute(a.getName(), a.getTitle(), a.getType(), a.getLevel(), a.isComparable(),
 				a.isSearchable(), a.isCheckable()))
 			.toList();
-		List<DeviceTypeDto.Option> options = driver.getOptions().entrySet().stream()
+		List<DeviceDriverDto.Option> options = driver.getOptions().entrySet().stream()
 			.sorted(Map.Entry.comparingByKey())
 			.map(Map.Entry::getValue)
 			.map(this::toDto)
 			.toList();
-		List<DeviceTypeDto.Access> accesses = driver.getAccessDefinitions().entrySet().stream()
+		List<DeviceDriverDto.Access> accesses = driver.getAccessDefinitions().entrySet().stream()
 			.sorted(Map.Entry.comparingByKey())
 			.map(Map.Entry::getValue)
-			.map(a -> new DeviceTypeDto.Access(a.getName(), a.getProtocol(), a.getDescription(), a.getDefaultPort(), a.getGroup(),
+			.map(a -> new DeviceDriverDto.Access(a.getName(), a.getProtocol(), a.getDescription(), a.getDefaultPort(), a.getGroup(),
 				a.getPriority()))
 			.toList();
 		DeviceDriver.Location location = driver.getLocation();
-		return new DeviceTypeDto(driver.getName(), driver.getDescription(), driver.getVersion(), driver.getAuthor(),
+		return new DeviceDriverDto(driver.getName(), driver.getDescription(), driver.getVersion(), driver.getAuthor(),
 			driver.getPriority(), driver.getProtocols().stream().sorted().toList(), driver.getCliMainModes().stream().sorted().toList(),
-			driver.getSourceHash(), location == null ? null : new DeviceTypeDto.Location(location.getType(), location.getFileName()),
+			driver.getSourceHash(), location == null ? null : new DeviceDriverDto.Location(location.getType(), location.getFileName()),
 			attributes, options, accesses);
 	}
 
-	private DeviceTypeDto.Option toDto(OptionDefinition option) {
-		return new DeviceTypeDto.Option(option.getName(), option.getTitle(), option.getType(), option.getChoices(),
+	private DeviceDriverDto.Option toDto(OptionDefinition option) {
+		return new DeviceDriverDto.Option(option.getName(), option.getTitle(), option.getType(), option.getChoices(),
 			option.getDefaultValue());
 	}
 }

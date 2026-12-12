@@ -5,7 +5,7 @@ import Switch from "@/components/Switch"
 import VaultableInput from "@/components/VaultableInput"
 import BulkEditLockToggle from "./BulkEditLockToggle"
 import { Brief, Schemas } from "@/api/client"
-import { DeviceAccessDefinition, DeviceTypeProtocol, HashingAlgorithm, HttpsCaTrustMode, Option, SshHostKeyVerification, VaultableFieldRefs } from "@/types"
+import { DeviceAccessDefinition, DriverProtocol, HashingAlgorithm, HttpsCaTrustMode, Option, SshHostKeyVerification, VaultableFieldRefs } from "@/types"
 import { Collapsible, Separator, Stack, Text } from "@chakra-ui/react"
 import { useEffect, useMemo, useState } from "react"
 import { Control, useController, useFieldArray, UseFormSetValue, useWatch } from "react-hook-form"
@@ -98,18 +98,18 @@ function humanizeAccessName(name: string): string {
 /** The credential type for a "define specific credentials" row, keyed by the access's protocol (SSH may instead resolve to SSH Key, see `sshAuthMethod`). */
 export function getSpecificCredentialType(protocol: string): CredentialSetType | undefined {
   switch (protocol) {
-    case DeviceTypeProtocol.Ssh:
+    case DriverProtocol.Ssh:
       return "SSH"
-    case DeviceTypeProtocol.Telnet:
+    case DriverProtocol.Telnet:
       return "TELNET"
-    case DeviceTypeProtocol.Http:
-    case DeviceTypeProtocol.Https:
+    case DriverProtocol.Http:
+    case DriverProtocol.Https:
       return "HTTP"
-    case DeviceTypeProtocol.SnmpV1:
+    case DriverProtocol.SnmpV1:
       return "SNMP_V1"
-    case DeviceTypeProtocol.SnmpV2c:
+    case DriverProtocol.SnmpV2c:
       return "SNMP_V2C"
-    case DeviceTypeProtocol.SnmpV3:
+    case DriverProtocol.SnmpV3:
       return "SNMP_V3"
     default:
       return undefined
@@ -118,7 +118,7 @@ export function getSpecificCredentialType(protocol: string): CredentialSetType |
 
 /** Same as {@link getSpecificCredentialType}, but for an SSH access, honors the row's password-vs-key choice. */
 function getEffectiveSpecificCredentialType(protocol: string, sshAuthMethod: SshAuthMethod): CredentialSetType | undefined {
-  if (protocol === DeviceTypeProtocol.Ssh && sshAuthMethod === "key") {
+  if (protocol === DriverProtocol.Ssh && sshAuthMethod === "key") {
     return "SSH_KEY"
   }
   return getSpecificCredentialType(protocol)
@@ -126,7 +126,7 @@ function getEffectiveSpecificCredentialType(protocol: string, sshAuthMethod: Ssh
 
 /** Global credential sets compatible with an access's protocol (SSH accesses also accept SSH-key sets). */
 function getCompatibleCredentialTypes(protocol: string): CredentialSetType[] {
-  if (protocol === DeviceTypeProtocol.Ssh) {
+  if (protocol === DriverProtocol.Ssh) {
     return ["SSH", "SSH_KEY"]
   }
   const type = getSpecificCredentialType(protocol)
@@ -493,8 +493,8 @@ function AccessRow({
 
   const compatibleTypes = useMemo(() => getCompatibleCredentialTypes(value.protocol), [value.protocol])
   const effectiveSpecificType = getEffectiveSpecificCredentialType(value.protocol, sshAuthMethod)
-  const isSsh = value.protocol === DeviceTypeProtocol.Ssh
-  const isHttps = value.protocol === DeviceTypeProtocol.Https
+  const isSsh = value.protocol === DriverProtocol.Ssh
+  const isHttps = value.protocol === DriverProtocol.Https
 
   const globalCredentialSetOptions = useMemo(
     () => [
@@ -801,7 +801,7 @@ export default function DeviceAccessFields({ control, setValue, accessDefinition
         }
       })
     )
-    // Only re-sync when the set of accesses actually changes (e.g. device type
+    // Only re-sync when the set of accesses actually changes (e.g. device driver
     // switched), not on every render - otherwise in-progress input gets wiped.
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [accessNamesKey])
@@ -962,11 +962,11 @@ export function buildAccessesPayload(
     if (access.overrideConnection && access.port) {
       entry.port = Number(access.port)
     }
-    if (access.protocol === DeviceTypeProtocol.Ssh) {
+    if (access.protocol === DriverProtocol.Ssh) {
       entry.sshHostKeyVerification = access.sshHostKeyVerification
       entry.sshTrustedHostKeys = access.sshTrustedHostKeys || undefined
     }
-    if (access.protocol === DeviceTypeProtocol.Https) {
+    if (access.protocol === DriverProtocol.Https) {
       entry.httpsCaTrustMode = access.httpsCaTrustMode
       entry.httpsCustomCaCertificate = access.httpsCustomCaCertificate || undefined
     }

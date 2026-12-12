@@ -10,7 +10,7 @@ export function ApplicationProvider(props: PropsWithChildren) {
   useQueries({
     queries: [
       {
-        queryKey: [QUERIES.DEVICE_TYPE_LIST],
+        queryKey: [QUERIES.DEVICE_DRIVER_LIST],
         queryFn: api.device.getAllTypes,
         initialData: [],
         enabled: !!auth.user,

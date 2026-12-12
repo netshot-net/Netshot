@@ -7,14 +7,14 @@ import { DeviceContext, DeviceContextType } from "./device";
 export default function DeviceProvider(
   props: PropsWithChildren<DeviceContextType>
 ) {
-  const { children, device, type, isLoading } = props;
+  const { children, device, driver, isLoading } = props;
 
   const isDisabled = useMemo(
     () => device?.status === DeviceStatus.Disabled,
     [device]
   );
 
-  const ctx = { device, type, isLoading, isDisabled };
+  const ctx = { device, driver, isLoading, isDisabled };
 
   return (
     <DeviceContext value={ctx}>{children}</DeviceContext>

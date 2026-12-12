@@ -2,7 +2,7 @@ import api from "@/api"
 import { Schemas } from "@/api/client"
 import { HttpStatus, NetshotError } from "@/api/httpClient"
 import { DomainSelect } from "@/features/administration/components"
-import DeviceTypeSelect from "./DeviceTypeSelect"
+import DeviceDriverSelect from "./DeviceDriverSelect"
 import DeviceAccessFields, { buildAccessesPayload, DeviceAccessFormValue, TRY_ALL_CREDENTIALS_VALUE } from "./DeviceAccessFields"
 import DeviceOptionFields, { buildOptionsPayload, DeviceOptionFormValue } from "./DeviceOptionFields"
 import DeviceTagsInput from "./DeviceTagsInput"
@@ -20,13 +20,13 @@ import { useTranslation } from "react-i18next"
 import React from "react"
 import Slot from "@/components/Slot"
 import { useCredentialSets } from "../api"
-import { useDeviceTypeOptions } from "../hooks"
+import { useDeviceDriverOptions } from "../hooks"
 
 export type EditDeviceTriggerProps = { device: Device; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 type Form = {
   name: string
-  deviceType: string
+  driver: string
   ipAddress: string
   mgmtDomain: string
   accesses: DeviceAccessFormValue[]
@@ -38,14 +38,14 @@ type Form = {
 function DeviceEditForm() {
   const form = useFormContext()
   const { t } = useTranslation()
-  const { isPending, getOptionByDriver } = useDeviceTypeOptions()
+  const { isPending, getOptionByDriver } = useDeviceDriverOptions()
 
-  const deviceType = useWatch({ control: form.control, name: "deviceType" })
+  const driver = useWatch({ control: form.control, name: "driver" })
 
-  const selectedDeviceType = getOptionByDriver(deviceType)?.value
-  const isDriverMissing = !isPending && Boolean(deviceType) && !selectedDeviceType
-  const hasAccesses = Boolean(selectedDeviceType && (selectedDeviceType.accesses?.length ?? 0) > 0)
-  const hasOptions = Boolean(selectedDeviceType && (selectedDeviceType.options?.length ?? 0) > 0)
+  const selectedDriver = getOptionByDriver(driver)?.value
+  const isDriverMissing = !isPending && Boolean(driver) && !selectedDriver
+  const hasAccesses = Boolean(selectedDriver && (selectedDriver.accesses?.length ?? 0) > 0)
+  const hasOptions = Boolean(selectedDriver && (selectedDriver.options?.length ?? 0) > 0)
 
   return (
     <Stack direction="row" overflow="auto" flex="1" gap="7">
@@ -57,11 +57,11 @@ function DeviceEditForm() {
           <Alert.Root variant="warning">
             <Alert.Indicator />
             <Alert.Title>
-              {t("device.driverNotLoaded", { driver: deviceType })}
+              {t("device.driverNotLoaded", { driver })}
             </Alert.Title>
           </Alert.Root>
         ) : (
-          <DeviceTypeSelect disabled label={t("device.type")} control={form.control} name="deviceType" />
+          <DeviceDriverSelect disabled label={t("device.driver")} control={form.control} name="driver" />
         )}
         <FormControl type={FormControlType.LongText} autosize rows={2} label={t("common.comments")} placeholder={t("device.addDescription")} control={form.control} name="comments" />
         <DeviceTagsInput label={t("device.tags.label")} control={form.control} name="tags" />
@@ -69,11 +69,11 @@ function DeviceEditForm() {
       <Separator orientation="vertical" />
       <Stack flex="1" overflow="auto" gap="6" p="1">
         {hasAccesses && (
-          <DeviceAccessFields control={form.control} setValue={form.setValue} accessDefinitions={selectedDeviceType!.accesses} />
+          <DeviceAccessFields control={form.control} setValue={form.setValue} accessDefinitions={selectedDriver!.accesses} />
         )}
         {hasAccesses && hasOptions && <Separator />}
         {hasOptions && (
-          <DeviceOptionFields control={form.control} setValue={form.setValue} optionDefinitions={selectedDeviceType!.options} />
+          <DeviceOptionFields control={form.control} setValue={form.setValue} optionDefinitions={selectedDriver!.options} />
         )}
       </Stack>
     </Stack>
@@ -85,7 +85,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
   const toast = useToast()
   const queryClient = useQueryClient()
   const { data: credentialSets } = useCredentialSets()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
   const dialog = useFormDialogWithMutation()
 
   const defaultValues = useMemo(() => {
@@ -158,7 +158,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
 
     return {
       name: device?.name,
-      deviceType: device?.driver,
+      driver: device?.driver,
       ipAddress: device?.mgmtAddress,
       mgmtDomain: device?.mgmtDomain?.id?.toString(),
       accesses,
@@ -202,7 +202,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
 
         updatedDevice.accesses = buildAccessesPayload(values.accesses, credentialSets)
 
-        const optionDefinitions = getOptionByDriver(values?.deviceType ?? null)?.value?.options
+        const optionDefinitions = getOptionByDriver(values?.driver ?? null)?.value?.options
         updatedDevice.options = buildOptionsPayload(values.options, optionDefinitions) as unknown as Schemas["DeviceRequest"]["options"]
 
         await mutation.mutateAsync(updatedDevice)

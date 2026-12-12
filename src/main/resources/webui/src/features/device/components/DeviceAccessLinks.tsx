@@ -2,7 +2,7 @@ import { Button, Stack } from "@chakra-ui/react"
 import { useTranslation } from "react-i18next"
 
 import { Tooltip } from "@/components/ui/tooltip"
-import { DeviceAccess, DeviceAccessDefinition, DeviceTypeProtocol } from "@/types"
+import { DeviceAccess, DeviceAccessDefinition, DriverProtocol } from "@/types"
 
 /**
  * URL scheme and standard (implicit) port for each protocol that has a natural link to
@@ -10,11 +10,11 @@ import { DeviceAccess, DeviceAccessDefinition, DeviceTypeProtocol } from "@/type
  * for the scheme itself (e.g. 22 for ssh://), not the driver's configured default port,
  * and is left off the URL when the effective port matches it.
  */
-const PROTOCOL_LINK: Partial<Record<DeviceTypeProtocol, { scheme: string; standardPort: number }>> = {
-  [DeviceTypeProtocol.Ssh]: { scheme: "ssh", standardPort: 22 },
-  [DeviceTypeProtocol.Telnet]: { scheme: "telnet", standardPort: 23 },
-  [DeviceTypeProtocol.Http]: { scheme: "http", standardPort: 80 },
-  [DeviceTypeProtocol.Https]: { scheme: "https", standardPort: 443 },
+const PROTOCOL_LINK: Partial<Record<DriverProtocol, { scheme: string; standardPort: number }>> = {
+  [DriverProtocol.Ssh]: { scheme: "ssh", standardPort: 22 },
+  [DriverProtocol.Telnet]: { scheme: "telnet", standardPort: 23 },
+  [DriverProtocol.Http]: { scheme: "http", standardPort: 80 },
+  [DriverProtocol.Https]: { scheme: "https", standardPort: 443 },
 }
 
 export type DeviceAccessLinksProps = {

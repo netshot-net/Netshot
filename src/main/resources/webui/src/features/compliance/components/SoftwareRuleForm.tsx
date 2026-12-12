@@ -1,9 +1,9 @@
 import { FormControl } from "@/components"
-import { DeviceTypeSelect } from "@/features/device/components"
+import { DeviceDriverSelect } from "@/features/device/components"
 import { TreeGroupSelector } from "@/features/group"
 import { LuCircleArrowDown, LuRegex, LuTrophy, LuType } from "react-icons/lu"
 import { useSoftwareLevels } from "@/hooks"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useDeviceFamilies, useDevicePartNumbers, useDeviceSoftwareVersions } from "@/features/device/api"
 import type { Brief } from "@/api/client"
 import { DeviceSoftwareLevel } from "@/types"
@@ -27,7 +27,7 @@ export default function SoftwareRuleForm(props: SoftwareRuleFormProps) {
   const { data: partNumberSuggestions } = useDevicePartNumbers()
   const { data: versionSuggestions } = useDeviceSoftwareVersions()
 
-  const { isPending } = useDeviceTypeOptions()
+  const { isPending } = useDeviceDriverOptions()
 
   useEffect(() => {
     if (!rule) {
@@ -74,10 +74,10 @@ export default function SoftwareRuleForm(props: SoftwareRuleFormProps) {
   return (
     <Stack gap="5">
       <TreeGroupSelector control={form.control} name="group" withAny />
-      <DeviceTypeSelect
+      <DeviceDriverSelect
         control={form.control}
         name="driver"
-        label={t("device.type")}
+        label={t("device.driver")}
         withAny
         isClearable
       />

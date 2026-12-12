@@ -1,6 +1,6 @@
 import type {
   Device,
-  DeviceType,
+  DeviceDriver,
 } from "@/types"
 import { TaskType } from "@/types"
 import { Brief, client, list, listAll, ListParams, patch, Schemas } from "./client"
@@ -146,7 +146,7 @@ async function getAllTags() {
 }
 
 async function getAllTypes() {
-  return listAll<DeviceType>("/device-types", { view: "full" })
+  return listAll<DeviceDriver>("/device-drivers", { view: "full" })
 }
 
 

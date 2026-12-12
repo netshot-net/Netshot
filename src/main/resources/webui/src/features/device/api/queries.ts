@@ -2,7 +2,7 @@ import api from "@/api"
 import { Brief, list, listAll, ListParams, ListResponse, Schemas } from "@/api/client"
 import { NetshotError } from "@/api/httpClient"
 import { QUERIES } from "@/constants"
-import { Config, Device, DeviceFamily, DeviceTag, DeviceType } from "@/types"
+import { Config, Device, DeviceFamily, DeviceTag, DeviceDriver } from "@/types"
 import { sortAlphabetical } from "@/utils"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback } from "react"
@@ -14,19 +14,19 @@ export function useDevice(id: number) {
   })
 }
 
-export function useDeviceTypes() {
+export function useDeviceDrivers() {
   return useQuery({
-    queryKey: [QUERIES.DEVICE_TYPE_LIST],
+    queryKey: [QUERIES.DEVICE_DRIVER_LIST],
     queryFn: async () => (await api.device.getAllTypes()) ?? [],
     initialData: [],
   })
 }
 
-export function useDeviceTypesWithOptions() {
+export function useDeviceDriversWithOptions() {
   return useQuery({
-    queryKey: [QUERIES.DEVICE_TYPE_LIST],
+    queryKey: [QUERIES.DEVICE_DRIVER_LIST],
     queryFn: async () => (await api.device.getAllTypes()) ?? [],
-    select: useCallback((types: DeviceType[]) => {
+    select: useCallback((types: DeviceDriver[]) => {
       return sortAlphabetical(
         types.map((type) => ({
           label: type?.description,

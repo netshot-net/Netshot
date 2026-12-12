@@ -1,4 +1,4 @@
-import { DeviceSoftwareLevel, DeviceType } from "@/types"
+import { DeviceSoftwareLevel, DeviceDriver } from "@/types"
 
 export type RuleForm = {
   name: string
@@ -7,7 +7,7 @@ export type RuleForm = {
   text: string
   regExp: boolean
   context: string
-  driver: DeviceType["name"] | null
+  driver: DeviceDriver["name"] | null
   field: string | null
   anyBlock: string
   matchAll: boolean
@@ -16,7 +16,7 @@ export type RuleForm = {
 }
 
 export type SoftwareRuleFormValues = {
-  driver: DeviceType["name"] | null
+  driver: DeviceDriver["name"] | null
   family: string
   familyRegExp: boolean
   group: number | null
@@ -28,7 +28,7 @@ export type SoftwareRuleFormValues = {
 }
 
 export type HardwareRuleFormValues = {
-  driver: DeviceType["name"] | null
+  driver: DeviceDriver["name"] | null
   endOfLife: number | undefined
   endOfSale: number | undefined
   family: string

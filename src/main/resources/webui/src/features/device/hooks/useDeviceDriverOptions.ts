@@ -1,14 +1,14 @@
-import { useDeviceTypesWithOptions } from "@/features/device/api"
+import { useDeviceDriversWithOptions } from "@/features/device/api"
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 
-export function useDeviceTypeOptions() {
+export function useDeviceDriverOptions() {
   const { t } = useTranslation()
 
   /**
    * Get driver option list and set it to the cache
    */
-  const { isSuccess, isPending, data } = useDeviceTypesWithOptions()
+  const { isSuccess, isPending, data } = useDeviceDriversWithOptions()
 
   // Memoized so consumers can safely depend on these in effect/memo dependency
   // arrays without them changing identity on every render.
@@ -20,7 +20,7 @@ export function useDeviceTypeOptions() {
   }, [data])
 
   /**
-   * Get the option item from device type list by driver name
+   * Get the option item from the device driver list by driver name
    */
   const getOptionByDriver = useCallback(
     (driver: string | null) => {
@@ -30,7 +30,7 @@ export function useDeviceTypeOptions() {
   )
 
   /**
-   * Get the label of device type by driver name
+   * Get the label of a device driver by its name
    */
   const getLabelByDriver = useCallback(
     (driver: string) => {

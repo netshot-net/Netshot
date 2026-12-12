@@ -2,7 +2,7 @@ import { Checkbox, Switch } from "@/components"
 import FormControl, { FormControlType } from "@/components/FormControl"
 import { Select } from "@/components/Select"
 import { useDiagnostics } from "@/features/diagnostic/api"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { Icon, Separator, Spacer, Stack, Tabs, Text } from "@chakra-ui/react"
 import { LuAsterisk } from "react-icons/lu"
 import { useEffect, useMemo, useState } from "react"
@@ -27,7 +27,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
   const { t } = useTranslation()
   const ruleBlockOptions = useRuleBlockOptions()
   const ruleTextOptions = useRuleTextOptions()
-  const { getOptionByDriver, getOptionsWithName, isPending: isDeviceTypesPending } = useDeviceTypeOptions()
+  const { getOptionByDriver, getOptionsWithName, isPending: isDriversPending } = useDeviceDriverOptions()
   const diagnosticQuery = useDiagnostics()
   const diagnostics = useMemo(() => diagnosticQuery.data ?? [], [diagnosticQuery.data])
 
@@ -41,8 +41,8 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
   )
 
   // "" = Any (no driver restriction); driver name string = specific driver
-  const attrForm = useForm<{ deviceType: string; attribute: string | null }>({
-    defaultValues: { deviceType: "", attribute: null },
+  const attrForm = useForm<{ driver: string; attribute: string | null }>({
+    defaultValues: { driver: "", attribute: null },
   })
 
   const diagnosticForm = useForm<{ diagnostic: string | null }>({
@@ -52,7 +52,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
   const [activeTab, setActiveTab] = useState<FieldSource>(FieldSource.Attribute)
   const [isInitialized, setIsInitialized] = useState(false)
 
-  const [attrDriver, attrField] = attrForm.watch(["deviceType", "attribute"])
+  const [attrDriver, attrField] = attrForm.watch(["driver", "attribute"])
   const [diagId] = diagnosticForm.watch(["diagnostic"])
 
   // Wait for both queries before reading parent form values and setting local state.
@@ -65,7 +65,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
   // every parent render and could cascade into an infinite render loop.
   /* eslint-disable @eslint-react/set-state-in-effect */
   useEffect(() => {
-    if (diagnosticQuery.isPending || isDeviceTypesPending || isInitialized) return
+    if (diagnosticQuery.isPending || isDriversPending || isInitialized) return
 
     const currentDriver = form.getValues("driver")
     const currentField = form.getValues("field")
@@ -73,14 +73,14 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
     if (currentField) {
       const isGeneric = genericFieldOptions.some((o) => o.value === currentField)
       if (isGeneric) {
-        attrForm.setValue("deviceType", "")
+        attrForm.setValue("driver", "")
         attrForm.setValue("attribute", currentField)
       } else {
         if (currentDriver) {
           const driverOption = getOptionByDriver(currentDriver)
           const attrs = driverOption?.value.attributes ?? []
           if (attrs.some((a) => a.name === currentField)) {
-            attrForm.setValue("deviceType", currentDriver)
+            attrForm.setValue("driver", currentDriver)
             attrForm.setValue("attribute", currentField)
             setIsInitialized(true)
             return
@@ -91,7 +91,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
           setActiveTab(FieldSource.Diagnostic)
           diagnosticForm.setValue("diagnostic", String(matchingDiag.id))
         } else {
-          attrForm.setValue("deviceType", "")
+          attrForm.setValue("driver", "")
           attrForm.setValue("attribute", currentField)
         }
       }
@@ -101,7 +101,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- form.control used instead of form, see comment above
   }, [
     diagnosticQuery.isPending,
-    isDeviceTypesPending,
+    isDriversPending,
     isInitialized,
     attrForm,
     diagnosticForm,
@@ -112,7 +112,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
   ])
   /* eslint-enable @eslint-react/set-state-in-effect */
 
-  // When driver changes, reset the attribute only if it is type-specific and no longer valid
+  // When driver changes, reset the attribute only if it is driver-specific and no longer valid
   useEffect(() => {
     if (!isInitialized) return
     const currentAttr = attrForm.getValues("attribute")
@@ -167,8 +167,8 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
     setActiveTab(newTab)
 
     if (newTab === FieldSource.Attribute) {
-      const { deviceType, attribute } = attrForm.getValues()
-      form.setValue("driver", deviceType || "")
+      const { driver, attribute } = attrForm.getValues()
+      form.setValue("driver", driver || "")
       form.setValue("field", attribute, { shouldValidate: true })
     } else {
       const { diagnostic } = diagnosticForm.getValues()
@@ -178,7 +178,7 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
     }
   }
 
-  const deviceTypeOptions = [
+  const driverOptions = [
     { label: t("common.any"), value: "" },
     ...getOptionsWithName(),
   ]
@@ -234,10 +234,10 @@ export function EditTextRuleForm(props: EditTextRuleFormProps) {
             <Stack gap="3">
               <Select
                 control={attrForm.control}
-                name="deviceType"
-                label={t("device.type")}
-                options={deviceTypeOptions}
-                isLoading={isDeviceTypesPending}
+                name="driver"
+                label={t("device.driver")}
+                options={driverOptions}
+                isLoading={isDriversPending}
                 renderIcon={(item) => item.value === "" ? <Icon as={LuAsterisk} /> : undefined}
               />
               <Select

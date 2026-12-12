@@ -5,7 +5,7 @@ import { LuX } from "react-icons/lu"
 import { ComplianceRuleResultPanel } from "./ComplianceRuleResultPanel"
 import { DiagnosticResultPanel } from "./DiagnosticResultPanel"
 import { GenericAttributePanel } from "./GenericAttributePanel"
-import { TypeSpecificAttributePanel } from "./TypeSpecificAttributePanel"
+import { DriverSpecificAttributePanel } from "./DriverSpecificAttributePanel"
 import { AttributeGroupType, ConditionType } from "./types"
 
 export type QueryBuilderFormProps = {
@@ -88,7 +88,7 @@ export function QueryBuilderForm({ value, onChange }: QueryBuilderFormProps) {
       <Tabs.Root defaultValue={AttributeGroupType.Generic} variant="subtle" size="lg">
         <Tabs.List>
           <Tabs.Trigger value={AttributeGroupType.Generic}>{t("common.genericAttributes")}</Tabs.Trigger>
-          <Tabs.Trigger value={AttributeGroupType.TypeSpecific}>{t("common.typeSpecificAttributes")}</Tabs.Trigger>
+          <Tabs.Trigger value={AttributeGroupType.DriverSpecific}>{t("common.driverSpecificAttributes")}</Tabs.Trigger>
           <Tabs.Trigger value={AttributeGroupType.ComplianceRuleResult}>
             {t("common.complianceRules")}
           </Tabs.Trigger>
@@ -97,8 +97,8 @@ export function QueryBuilderForm({ value, onChange }: QueryBuilderFormProps) {
         <Tabs.Content paddingX="6" value={AttributeGroupType.Generic}>
           <GenericAttributePanel onInsert={insertSnippet} />
         </Tabs.Content>
-        <Tabs.Content paddingX="6" value={AttributeGroupType.TypeSpecific}>
-          <TypeSpecificAttributePanel onInsert={insertSnippet} />
+        <Tabs.Content paddingX="6" value={AttributeGroupType.DriverSpecific}>
+          <DriverSpecificAttributePanel onInsert={insertSnippet} />
         </Tabs.Content>
         <Tabs.Content paddingX="6" value={AttributeGroupType.ComplianceRuleResult}>
           <ComplianceRuleResultPanel onInsert={insertSnippet} />

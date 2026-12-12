@@ -13,9 +13,9 @@ To add a single device:
 - On the Devices page, click **Add device...**.
 - Select the [domain](administration.md#device-domains) for the device.
 - Enter the device's management IP address, or a hostname the Netshot server can resolve.
-- Check **Autodiscover device type** to have Netshot identify the device via SNMP (requires a valid SNMP credential set); otherwise select the device type manually.
+- Check **Autodiscover** to have Netshot identify the device driver via SNMP (requires a valid SNMP credential set); otherwise select the device driver manually.
 - Optionally enter **Comments** and [**Tags**](#device-tags) for the device — they are applied as soon as the device is created (after a successful discovery, in autodiscovery mode).
-- Once the device type is known, the matching driver is assigned and Netshot starts a snapshot task to capture the device's data, including its current configuration.
+- Once the driver is known, it is assigned to the device and Netshot starts a snapshot task to capture the device's data, including its current configuration.
 
 To add many devices at once:
 
@@ -28,7 +28,7 @@ To add many devices at once:
 
 Type a device's name (or virtual name, e.g. a VDC) or IP address in the **Search...** box and press Enter. Click the clear (✕) button to remove the filter.
 
-For more complex queries, open **Advanced search** and build a logical search expression with the provided buttons. Selecting a device type lets you filter on fields specific to that type.
+For more complex queries, open **Advanced search** and build a logical search expression with the provided buttons. Selecting a device driver lets you filter on fields specific to that driver.
 
 An expression (typed in the box, starting with `[`, `(` or `not`, or built with the advanced search) is shown, once the search ran, as Netshot applies it: the same expression in its standard form (e.g. `[family]   IS "Cisco ISR"` becomes `[Family] is "Cisco ISR"`), which the page link keeps. If the expression is invalid, the reason (e.g. the position of a syntax error) is shown under the box.
 
@@ -70,7 +70,7 @@ Selecting a device in the list opens its detail view. The **General** tab shows:
 | Management domain | The device's assigned domain |
 | Location / Contact | Captured by the driver, often from SNMP location/contact |
 | Network class | ROUTER, SWITCH, FIREWALL, LOAD-BALANCER, etc., set by the driver |
-| Device type | The driver used to talk to the device — cannot be changed without deleting the device |
+| Device driver | The driver used to talk to the device — cannot be changed without deleting the device |
 | Family / Software version / Serial number | Captured by the driver |
 | Creation date / Last change | Set by Netshot |
 | Comments | Free text, set manually or by a script (run script, diagnostic, compliance rule) |

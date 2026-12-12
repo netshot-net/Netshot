@@ -4,7 +4,7 @@ import { Tooltip } from "@/components/ui/tooltip"
 import DeviceGroupBadge from "@/components/entity/DeviceGroupBadge"
 import { useSearchQuery } from "@/hooks"
 import { useListAll } from "@/hooks/useListAll"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { Level } from "@/types"
 import { useLocalization } from "@/i18n/useLocalization"
 import { Badge, Button, Heading, Icon, IconButton, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
@@ -25,7 +25,7 @@ export default function HardwareComplianceScreen() {
   const { t } = useTranslation()
   const { formatDate } = useLocalization()
   const searchBox = useSearchQuery()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
 
   const {
     rows: rules,
@@ -68,7 +68,7 @@ export default function HardwareComplianceScreen() {
           }
           return <Text>{getOptionByDriver(value)?.value.description ?? value}</Text>
         },
-        header: t("device.type"),
+        header: t("device.driver"),
         size: 20000,
       }),
       columnHelper.accessor("family", {

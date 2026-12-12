@@ -51,8 +51,8 @@ import net.netshot.netshot.testing.fake.FakeDeviceFactory;
 @V1Endpoints({
 	"GET /device-families",
 	"GET /device-tags",
-	"GET /device-types",
-	"POST /device-types/reload",
+	"GET /device-drivers",
+	"POST /device-drivers/reload",
 	"GET /part-numbers",
 	"GET /software-versions"
 })
@@ -151,9 +151,9 @@ class V1DeviceCatalogResourceTest {
 	}
 
 	@Test
-	@DisplayName("Device types: the loaded drivers")
-	void deviceTypes() throws Exception {
-		Answer answer = this.reader.get("/device-types?name=CiscoIOS12");
+	@DisplayName("Device drivers: the loaded drivers")
+	void deviceDrivers() throws Exception {
+		Answer answer = this.reader.get("/device-drivers?name=CiscoIOS12");
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		JsonNode page = answer.json();
 		Assertions.assertEquals(1, page.get("results").size());
@@ -161,38 +161,38 @@ class V1DeviceCatalogResourceTest {
 		Assertions.assertEquals(Set.of("name", "description", "version"), keys(brief));
 		Assertions.assertEquals("CiscoIOS12", brief.get("name").asText());
 
-		JsonNode type = this.reader.get("/device-types?name=CiscoIOS12&view=full").json().get("results").get(0);
+		JsonNode driver = this.reader.get("/device-drivers?name=CiscoIOS12&view=full").json().get("results").get(0);
 		Assertions.assertEquals(Set.of("name", "description", "version", "author", "priority", "protocols", "cliMainModes",
-			"sourceHash", "location", "attributes", "options", "accesses"), keys(type));
-		Assertions.assertTrue(type.get("protocols").toString().contains("SSH"), type.get("protocols").toString());
+			"sourceHash", "location", "attributes", "options", "accesses"), keys(driver));
+		Assertions.assertTrue(driver.get("protocols").toString().contains("SSH"), driver.get("protocols").toString());
 		JsonNode running = null;
-		for (JsonNode attribute : type.get("attributes")) {
+		for (JsonNode attribute : driver.get("attributes")) {
 			if (attribute.get("name").asText().equals("runningConfig")) {
 				running = attribute;
 			}
 		}
-		Assertions.assertNotNull(running, type.get("attributes").toString());
+		Assertions.assertNotNull(running, driver.get("attributes").toString());
 		Assertions.assertEquals("CONFIG", running.get("level").asText());
 		Assertions.assertEquals("LONGTEXT", running.get("type").asText());
 		Assertions.assertTrue(running.get("comparable").asBoolean());
-		Assertions.assertTrue(type.get("accesses").size() > 0);
+		Assertions.assertTrue(driver.get("accesses").size() > 0);
 
-		Assertions.assertTrue(this.list("/device-types", "name", null).contains("CiscoIOS12"));
-		Assertions.assertEquals(List.of("CiscoIOS12"), this.list("/device-types?name__ie=ciscoios12", "name", null));
-		Assertions.assertTrue(this.list("/device-types?q=cisco", "name", null).contains("CiscoIOS12"));
-		Assertions.assertTrue(this.list("/device-types?sort=-name", "name", null).get(0).compareTo("CiscoIOS12") >= 0);
-		Assertions.assertEquals(400, this.reader.get("/device-types?bogus=1").status());
-		Assertions.assertEquals(400, this.reader.get("/device-types?name__regex=a").status());
+		Assertions.assertTrue(this.list("/device-drivers", "name", null).contains("CiscoIOS12"));
+		Assertions.assertEquals(List.of("CiscoIOS12"), this.list("/device-drivers?name__ie=ciscoios12", "name", null));
+		Assertions.assertTrue(this.list("/device-drivers?q=cisco", "name", null).contains("CiscoIOS12"));
+		Assertions.assertTrue(this.list("/device-drivers?sort=-name", "name", null).get(0).compareTo("CiscoIOS12") >= 0);
+		Assertions.assertEquals(400, this.reader.get("/device-drivers?bogus=1").status());
+		Assertions.assertEquals(400, this.reader.get("/device-drivers?name__regex=a").status());
 	}
 
 	@Test
 	@DisplayName("Reload of the device drivers (admin)")
 	void reloadDrivers() throws Exception {
-		int before = this.reader.get("/device-types?limit=1&count=true").json().get("count").asInt();
-		Answer reload = this.admin.post("/device-types/reload", null);
+		int before = this.reader.get("/device-drivers?limit=1&count=true").json().get("count").asInt();
+		Answer reload = this.admin.post("/device-drivers/reload", null);
 		Assertions.assertEquals(204, reload.status(), reload.toString());
-		Assertions.assertEquals(before, this.reader.get("/device-types?limit=1&count=true").json().get("count").asInt(),
+		Assertions.assertEquals(before, this.reader.get("/device-drivers?limit=1&count=true").json().get("count").asInt(),
 			"The same drivers are loaded again");
-		Assertions.assertEquals(403, this.reader.post("/device-types/reload", null).status());
+		Assertions.assertEquals(403, this.reader.post("/device-drivers/reload", null).status());
 	}
 }

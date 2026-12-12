@@ -1,6 +1,6 @@
 # Device drivers
 
-Each supported type of device in Netshot relies on a single JavaScript file, often called a _driver_. This file describes the special attributes of the device type (e.g. running configuration and configuration register for a Cisco IOS device), and contains runnable code that will be executed when interacting with the device (e.g. taking a snapshot of the device, or reading it over a REST API instead of a CLI).
+Each supported type of device in Netshot relies on a single JavaScript file, often called a _driver_. This file describes the special attributes of the devices it supports (e.g. running configuration and configuration register for a Cisco IOS device), and contains runnable code that will be executed when interacting with the device (e.g. taking a snapshot of the device, or reading it over a REST API instead of a CLI).
 
 ## Driver location
 
@@ -10,7 +10,7 @@ Netshot also automatically loads drivers from the file system, which allows you 
 
 If you want to make changes to an existing built-in driver, you can extract it from the `.jar` file, and copy it to the driver directory. A driver loaded from the file system takes priority over the built-in driver of the same name.
 
-Drivers can be dynamically reloaded while Netshot runs, from the Admin page — see [Device types](administration.md#device-types).
+Drivers can be dynamically reloaded while Netshot runs, from the Admin page — see [Device drivers](administration.md#device-drivers).
 
 ## Writing or extending a driver
 

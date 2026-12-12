@@ -1,11 +1,11 @@
 import { useDomains } from "@/features/administration/api/queries"
 import { useDeviceTags } from "@/features/device/api"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useDeviceNetworkClassOptions } from "@/hooks"
 import {
   DeviceSoftwareLevel,
   DeviceStatus,
-  DeviceType,
+  DeviceDriver,
 } from "@/types"
 import { sortAlphabetical } from "@/utils"
 import { useTranslation } from "react-i18next"
@@ -14,7 +14,7 @@ import { AttributeOption, AttributeType } from "./types"
 
 export function useQueryBuilderAttribute() {
   const { t } = useTranslation()
-  const deviceTypeOptions = useDeviceTypeOptions()
+  const driverOptions = useDeviceDriverOptions()
   const networkClassOptions = useDeviceNetworkClassOptions()
   const domainQuery = useDomains()
   const tagQuery = useDeviceTags()
@@ -173,7 +173,7 @@ export function useQueryBuilderAttribute() {
         value: {
           name: Attribute.Type,
           type: AttributeType.Enum,
-          choices: deviceTypeOptions.getOptionsWithName()
+          choices: driverOptions.getOptionsWithName()
             .map(o => ({ label: o.label, value: o.label })),
         },
       },
@@ -217,14 +217,14 @@ export function useQueryBuilderAttribute() {
     return sortAlphabetical(options, "label")
   }
 
-  function getAllTypeSpecificOption(driver: DeviceType["name"] | null) {
-    const deviceType = deviceTypeOptions.getOptionByDriver(driver)
+  function getAllDriverSpecificOption(driver: DeviceDriver["name"] | null) {
+    const driverOption = driverOptions.getOptionByDriver(driver)
 
-    if (!deviceType) {
+    if (!driverOption) {
       return []
     }
 
-    const attributes = deviceType.value.attributes
+    const attributes = driverOption.value.attributes
 
     if (!Array.isArray(attributes)) {
       return []
@@ -241,11 +241,11 @@ export function useQueryBuilderAttribute() {
     return sortAlphabetical(options, "label")
   }
 
-  const isLoading = domainQuery.isPending && deviceTypeOptions.isPending
+  const isLoading = domainQuery.isPending && driverOptions.isPending
 
   return {
     getAllGenericOption,
-    getAllTypeSpecificOption,
+    getAllDriverSpecificOption,
     isLoading,
   }
 }

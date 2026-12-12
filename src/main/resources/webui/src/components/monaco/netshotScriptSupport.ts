@@ -231,7 +231,7 @@ interface TextDownloadOptions {
  * Built-in device attribute names recognized directly by device.get()
  * (JsDeviceHelper#getDeviceItem in Java) - independent of any driver.
  * Beyond these, a driver may also declare its own custom attributes (per
- * device type) and diagnostic results (named per configured Diagnostic) are
+ * driver) and diagnostic results (named per configured Diagnostic) are
  * readable the same way - both only exist at runtime, so \`get\`/\`set\`/\`add\`
  * still accept any string; these unions only power autocomplete for the
  * names that are always available, on every device, regardless of driver.

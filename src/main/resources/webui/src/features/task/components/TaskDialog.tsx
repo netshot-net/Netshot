@@ -111,8 +111,8 @@ export default function TaskDialog(props: TaskDialogProps) {
   const { data: vaultInstanceList } = useVaultInstanceChoices(hasVaultSecretInputs)
   const vaultInstanceName = (id: number) =>
     vaultInstanceList?.find((instance) => instance.id === id)?.name ?? `#${id}`
-  const discoveredDeviceType =
-    typeof params.discoveredDeviceType === "string" ? params.discoveredDeviceType : null
+  const discoveredDriver =
+    typeof params.discoveredDriver === "string" ? params.discoveredDriver : null
 
   const isGroupTask = Boolean(task?.type && GROUP_SCHEDULING_TYPES.includes(task.type as TaskType))
   const isChainTask = Boolean(task?.type && CHAIN_TASK_TYPES.includes(task.type as TaskType))
@@ -475,12 +475,12 @@ export default function TaskDialog(props: TaskDialogProps) {
                   <>
                     <Separator />
                     <Stack gap="3">
-                      {discoveredDeviceType && (
+                      {discoveredDriver && (
                         <Flex alignItems="center">
                           <Box w="140px">
-                            <Text color="grey.400">{t("task.discoveredDeviceType")}</Text>
+                            <Text color="grey.400">{t("task.discoveredDriver")}</Text>
                           </Box>
-                          <Text>{discoveredDeviceType}</Text>
+                          <Text>{discoveredDriver}</Text>
                         </Flex>
                       )}
                     </Stack>

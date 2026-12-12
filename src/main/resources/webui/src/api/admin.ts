@@ -6,7 +6,7 @@ export type ApiTokenRequest = Schemas["ApiTokenRequest"]
 export type ClusterMember = Schemas["ClusterMember"]
 export type CredentialSet = Schemas["CredentialSet"]
 export type CredentialSetRequest = Schemas["CredentialSetRequest"]
-export type DeviceType = Schemas["DeviceType"]
+export type DeviceDriver = Schemas["DeviceDriver"]
 export type Domain = Schemas["Domain"]
 export type User = Schemas["User"]
 export type UserRequest = Schemas["UserRequest"]
@@ -128,7 +128,7 @@ async function removeUser(id: number) {
  * Reloads the device drivers from their sources (on every cluster member).
  */
 async function reloadDrivers() {
-  await client.post<null, null>("/device-types/reload", null)
+  await client.post<null, null>("/device-drivers/reload", null)
 }
 
 /** All the Vault instances (the choices of the Vault-backed fields). */

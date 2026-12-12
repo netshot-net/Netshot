@@ -24,10 +24,10 @@ function DeviceConfigurationPanel(props: DeviceConfigurationPanelProps) {
   const { config, configs, isNewest, isOldest, isExpanded, onToggleExpand } = props
   const { t } = useTranslation()
   const { formatDateTime } = useLocalization()
-  const { type, isLoading } = useDevice()
+  const { driver, isLoading } = useDevice()
   const attributeDefinitions = useMemo(
-    () => (type ? getConfigDeviceAttributeDefinitions(type.attributes) : []),
-    [type]
+    () => (driver ? getConfigDeviceAttributeDefinitions(driver.attributes) : []),
+    [driver]
   )
   const { current, compare, setCurrent, setCompare } = useDeviceConfigurationCompareStore(
     useShallow((state) => ({

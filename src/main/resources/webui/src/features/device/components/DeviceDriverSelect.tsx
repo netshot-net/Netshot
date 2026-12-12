@@ -1,21 +1,21 @@
-import { useDeviceTypeOptions } from "../hooks"
+import { useDeviceDriverOptions } from "../hooks"
 import { Icon, Text } from "@chakra-ui/react"
 import { FieldPath, FieldValues } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { LuAsterisk } from "react-icons/lu"
 import { Select, SelectProps } from "@/components/Select"
 
-export type DeviceTypeSelectProps<
+export type DeviceDriverSelectProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
 > = Omit<SelectProps<TFieldValues, TName, string | number>, "options"> & {
   withAny?: boolean
 }
 
-export default function DeviceTypeSelect<
+export default function DeviceDriverSelect<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
->(props: DeviceTypeSelectProps<TFieldValues, TName>) {
+>(props: DeviceDriverSelectProps<TFieldValues, TName>) {
   const {
     control,
     name,
@@ -33,7 +33,7 @@ export default function DeviceTypeSelect<
 
   const { t } = useTranslation()
 
-  const { isPending, options } = useDeviceTypeOptions()
+  const { isPending, options } = useDeviceDriverOptions()
 
   const allOptions = withAny
     ? [{ label: t("common.any"), value: null }, ...options]
@@ -42,7 +42,7 @@ export default function DeviceTypeSelect<
   return (
     <Select
       label={label}
-      placeholder={placeholder ?? t("device.selectType")}
+      placeholder={placeholder ?? t("device.selectDriver")}
       control={control}
       name={name}
       defaultValue={defaultValue}
@@ -53,7 +53,7 @@ export default function DeviceTypeSelect<
       isLoading={isPending}
       helperText={helperText}
       isClearable={isClearable}
-      noOptionsMessage={<Text>{t("device.noDeviceTypeFound")}</Text>}
+      noOptionsMessage={<Text>{t("device.noDriverFound")}</Text>}
       options={allOptions}
       itemToString={(item) => item?.label}
       itemToValue={(item) => item?.value?.name ?? ""}

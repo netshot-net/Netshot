@@ -209,7 +209,7 @@ public class TaskMapper {
 				p.put("credentialSetIds", s.credentialSetIds());
 				p.put("deviceComments", s.deviceComments());
 				p.put("deviceTags", s.deviceTags());
-				p.put("discoveredDeviceType", s.discoveredDeviceType());
+				p.put("discoveredDriver", s.discoveredDeviceType());
 				p.put("snapshotTaskId", s.snapshotTaskId() == 0 ? null : s.snapshotTaskId());
 				p.put("discoveredDeviceId", s.discoverResultDeviceId());
 			}

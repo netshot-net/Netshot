@@ -22,7 +22,7 @@ export function DeviceConfigurationCompareWidget() {
     }))
   )
   const dialog = useAlertDialog()
-  const { device, type } = useDevice()
+  const { device, driver } = useDevice()
 
   const cancel = useCallback(() => {
     setCurrent(null)
@@ -37,7 +37,7 @@ export function DeviceConfigurationCompareWidget() {
           current={current}
           compare={compare}
           device={device}
-          type={type}
+          driver={driver}
         />
       ),
       hideFooter: true,

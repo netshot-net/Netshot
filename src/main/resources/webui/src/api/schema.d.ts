@@ -610,6 +610,46 @@ export interface paths {
         patch: operations["updateCredentialSet"];
         trace?: never;
     };
+    "/device-drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the device drivers
+         * @description Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.
+         */
+        get: operations["listDeviceDrivers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/device-drivers/reload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reload the device drivers
+         * @description Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).
+         */
+        post: operations["reloadDeviceDrivers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/device-families": {
         parameters: {
             query?: never;
@@ -837,46 +877,6 @@ export interface paths {
         get: operations["listDeviceTags"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/device-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the device types
-         * @description Lists the device types: the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.
-         */
-        get: operations["listDeviceTypes"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/device-types/reload": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Reload the device drivers
-         * @description Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).
-         */
-        post: operations["reloadDeviceTypes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2548,6 +2548,80 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["CredentialSet"][] | null;
         };
+        Access: {
+            name: string | null;
+            /** @enum {string|null} */
+            protocol: "TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS" | null;
+            description: string | null;
+            /** Format: int32 */
+            defaultPort: number;
+            group: string | null;
+            /** Format: int32 */
+            priority: number;
+        };
+        Attribute: {
+            name: string | null;
+            title: string | null;
+            /** @enum {string|null} */
+            type: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM" | null;
+            /** @enum {string|null} */
+            level: "DEVICE" | "CONFIG" | null;
+            comparable: boolean;
+            searchable: boolean;
+            checkable: boolean;
+        };
+        /** @description Device driver loaded by the server */
+        DeviceDriver: {
+            name: string | null;
+            description: string | null;
+            version: string | null;
+            author: string | null;
+            /** Format: int32 */
+            priority: number;
+            protocols: ("TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS")[] | null;
+            cliMainModes: string[] | null;
+            sourceHash: string | null;
+            location: components["schemas"]["Location"] | null;
+            attributes: components["schemas"]["Attribute"][] | null;
+            options: components["schemas"]["Option"][] | null;
+            accesses: components["schemas"]["Access"][] | null;
+        };
+        ListResponseDeviceDriver: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Offset of the first item of the page
+             */
+            offset: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page */
+            next: string | null;
+            /** @description Path of the previous page */
+            previous: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceDriver"][] | null;
+        };
+        Location: {
+            /** @enum {string|null} */
+            type: "EMBEDDED" | "FILE" | null;
+            fileName: string | null;
+        };
+        Option: {
+            name: string | null;
+            title: string | null;
+            /** @enum {string|null} */
+            type: "TEXT" | "BOOLEAN" | null;
+            choices: string[] | null;
+            defaultValue: unknown;
+        };
         /** @description Device family (driver and family) with its number of devices */
         DeviceFamily: {
             driver: string | null;
@@ -2731,7 +2805,7 @@ export interface components {
             mgmtAddress: string;
             /** Format: int64 */
             mgmtDomain: number;
-            /** @description Name of the device driver; if absent, the device type is auto discovered */
+            /** @description Name of the device driver; if absent, the driver is auto discovered */
             driver?: string | null;
             comments?: string | null;
             tags?: string[] | null;
@@ -2928,80 +3002,6 @@ export interface components {
             previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceTag"][] | null;
-        };
-        Access: {
-            name: string | null;
-            /** @enum {string|null} */
-            protocol: "TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS" | null;
-            description: string | null;
-            /** Format: int32 */
-            defaultPort: number;
-            group: string | null;
-            /** Format: int32 */
-            priority: number;
-        };
-        Attribute: {
-            name: string | null;
-            title: string | null;
-            /** @enum {string|null} */
-            type: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM" | null;
-            /** @enum {string|null} */
-            level: "DEVICE" | "CONFIG" | null;
-            comparable: boolean;
-            searchable: boolean;
-            checkable: boolean;
-        };
-        /** @description Device type (device driver loaded by the server) */
-        DeviceType: {
-            name: string | null;
-            description: string | null;
-            version: string | null;
-            author: string | null;
-            /** Format: int32 */
-            priority: number;
-            protocols: ("TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS")[] | null;
-            cliMainModes: string[] | null;
-            sourceHash: string | null;
-            location: components["schemas"]["Location"] | null;
-            attributes: components["schemas"]["Attribute"][] | null;
-            options: components["schemas"]["Option"][] | null;
-            accesses: components["schemas"]["Access"][] | null;
-        };
-        ListResponseDeviceType: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page */
-            next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceType"][] | null;
-        };
-        Location: {
-            /** @enum {string|null} */
-            type: "EMBEDDED" | "FILE" | null;
-            fileName: string | null;
-        };
-        Option: {
-            name: string | null;
-            title: string | null;
-            /** @enum {string|null} */
-            type: "TEXT" | "BOOLEAN" | null;
-            choices: string[] | null;
-            defaultValue: unknown;
         };
         ListResponsePartNumber: {
             /**
@@ -7076,6 +7076,159 @@ export interface operations {
             };
         };
     };
+    listDeviceDrivers: {
+        parameters: {
+            query?: {
+                /** @description Number of items to skip (paging) */
+                offset?: number;
+                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                limit?: number;
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
+                sort?: string;
+                /** @description Free text search; fields: name, description, author */
+                q?: string;
+                /** @description true to count the matching items (in count; not counted by default) */
+                count?: boolean;
+                /** @description View of the items: brief or full */
+                view?: "brief" | "full";
+                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                fields?: string;
+                /** @description Properties not to write, comma-separated */
+                omit?: string;
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: string;
+                /** @description Filter: name equal to */
+                name?: string[];
+                /** @description Filter: name not equal to */
+                name__n?: string[];
+                /** @description Filter: name equal to, ignoring the case */
+                name__ie?: string[];
+                /** @description Filter: name not equal to, ignoring the case */
+                name__nie?: string[];
+                /** @description Filter: name contains, ignoring the case */
+                name__ic?: string[];
+                /** @description Filter: name doesn't contain, ignoring the case */
+                name__nic?: string[];
+                /** @description Filter: name starts with, ignoring the case */
+                name__isw?: string[];
+                /** @description Filter: name doesn't start with, ignoring the case */
+                name__nisw?: string[];
+                /** @description Filter: name ends with, ignoring the case */
+                name__iew?: string[];
+                /** @description Filter: name doesn't end with, ignoring the case */
+                name__niew?: string[];
+                /** @description Filter: description equal to */
+                description?: string[];
+                /** @description Filter: description not equal to */
+                description__n?: string[];
+                /** @description Filter: description equal to, ignoring the case */
+                description__ie?: string[];
+                /** @description Filter: description not equal to, ignoring the case */
+                description__nie?: string[];
+                /** @description Filter: description contains, ignoring the case */
+                description__ic?: string[];
+                /** @description Filter: description doesn't contain, ignoring the case */
+                description__nic?: string[];
+                /** @description Filter: description starts with, ignoring the case */
+                description__isw?: string[];
+                /** @description Filter: description doesn't start with, ignoring the case */
+                description__nisw?: string[];
+                /** @description Filter: description ends with, ignoring the case */
+                description__iew?: string[];
+                /** @description Filter: description doesn't end with, ignoring the case */
+                description__niew?: string[];
+                /** @description Filter: author equal to */
+                author?: string[];
+                /** @description Filter: author not equal to */
+                author__n?: string[];
+                /** @description Filter: author equal to, ignoring the case */
+                author__ie?: string[];
+                /** @description Filter: author not equal to, ignoring the case */
+                author__nie?: string[];
+                /** @description Filter: author contains, ignoring the case */
+                author__ic?: string[];
+                /** @description Filter: author doesn't contain, ignoring the case */
+                author__nic?: string[];
+                /** @description Filter: author starts with, ignoring the case */
+                author__isw?: string[];
+                /** @description Filter: author doesn't start with, ignoring the case */
+                author__nisw?: string[];
+                /** @description Filter: author ends with, ignoring the case */
+                author__iew?: string[];
+                /** @description Filter: author doesn't end with, ignoring the case */
+                author__niew?: string[];
+                /** @description Filter: version equal to */
+                version?: string[];
+                /** @description Filter: version not equal to */
+                version__n?: string[];
+                /** @description Filter: version equal to, ignoring the case */
+                version__ie?: string[];
+                /** @description Filter: version not equal to, ignoring the case */
+                version__nie?: string[];
+                /** @description Filter: version contains, ignoring the case */
+                version__ic?: string[];
+                /** @description Filter: version doesn't contain, ignoring the case */
+                version__nic?: string[];
+                /** @description Filter: version starts with, ignoring the case */
+                version__isw?: string[];
+                /** @description Filter: version doesn't start with, ignoring the case */
+                version__nisw?: string[];
+                /** @description Filter: version ends with, ignoring the case */
+                version__iew?: string[];
+                /** @description Filter: version doesn't end with, ignoring the case */
+                version__niew?: string[];
+                /** @description Filter: priority equal to */
+                priority?: number[];
+                /** @description Filter: priority not equal to */
+                priority__n?: number[];
+                /** @description Filter: priority lower than */
+                priority__lt?: number[];
+                /** @description Filter: priority lower than or equal to */
+                priority__lte?: number[];
+                /** @description Filter: priority greater than */
+                priority__gt?: number[];
+                /** @description Filter: priority greater than or equal to */
+                priority__gte?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description default response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponseDeviceDriver"];
+                    "application/xml": components["schemas"]["ListResponseDeviceDriver"];
+                    "application/yaml": components["schemas"]["ListResponseDeviceDriver"];
+                };
+            };
+        };
+    };
+    reloadDeviceDrivers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description default response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": unknown;
+                };
+            };
+        };
+    };
     listDeviceFamilies: {
         parameters: {
             query?: {
@@ -8840,159 +8993,6 @@ export interface operations {
                     "application/json": components["schemas"]["ListResponseDeviceTag"];
                     "application/xml": components["schemas"]["ListResponseDeviceTag"];
                     "application/yaml": components["schemas"]["ListResponseDeviceTag"];
-                };
-            };
-        };
-    };
-    listDeviceTypes: {
-        parameters: {
-            query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
-                limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
-                sort?: string;
-                /** @description Free text search; fields: name, description, author */
-                q?: string;
-                /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
-                /** @description View of the items: brief or full */
-                view?: "brief" | "full";
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
-                /** @description Properties not to write, comma-separated */
-                omit?: string;
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
-                /** @description Filter: name equal to */
-                name?: string[];
-                /** @description Filter: name not equal to */
-                name__n?: string[];
-                /** @description Filter: name equal to, ignoring the case */
-                name__ie?: string[];
-                /** @description Filter: name not equal to, ignoring the case */
-                name__nie?: string[];
-                /** @description Filter: name contains, ignoring the case */
-                name__ic?: string[];
-                /** @description Filter: name doesn't contain, ignoring the case */
-                name__nic?: string[];
-                /** @description Filter: name starts with, ignoring the case */
-                name__isw?: string[];
-                /** @description Filter: name doesn't start with, ignoring the case */
-                name__nisw?: string[];
-                /** @description Filter: name ends with, ignoring the case */
-                name__iew?: string[];
-                /** @description Filter: name doesn't end with, ignoring the case */
-                name__niew?: string[];
-                /** @description Filter: description equal to */
-                description?: string[];
-                /** @description Filter: description not equal to */
-                description__n?: string[];
-                /** @description Filter: description equal to, ignoring the case */
-                description__ie?: string[];
-                /** @description Filter: description not equal to, ignoring the case */
-                description__nie?: string[];
-                /** @description Filter: description contains, ignoring the case */
-                description__ic?: string[];
-                /** @description Filter: description doesn't contain, ignoring the case */
-                description__nic?: string[];
-                /** @description Filter: description starts with, ignoring the case */
-                description__isw?: string[];
-                /** @description Filter: description doesn't start with, ignoring the case */
-                description__nisw?: string[];
-                /** @description Filter: description ends with, ignoring the case */
-                description__iew?: string[];
-                /** @description Filter: description doesn't end with, ignoring the case */
-                description__niew?: string[];
-                /** @description Filter: author equal to */
-                author?: string[];
-                /** @description Filter: author not equal to */
-                author__n?: string[];
-                /** @description Filter: author equal to, ignoring the case */
-                author__ie?: string[];
-                /** @description Filter: author not equal to, ignoring the case */
-                author__nie?: string[];
-                /** @description Filter: author contains, ignoring the case */
-                author__ic?: string[];
-                /** @description Filter: author doesn't contain, ignoring the case */
-                author__nic?: string[];
-                /** @description Filter: author starts with, ignoring the case */
-                author__isw?: string[];
-                /** @description Filter: author doesn't start with, ignoring the case */
-                author__nisw?: string[];
-                /** @description Filter: author ends with, ignoring the case */
-                author__iew?: string[];
-                /** @description Filter: author doesn't end with, ignoring the case */
-                author__niew?: string[];
-                /** @description Filter: version equal to */
-                version?: string[];
-                /** @description Filter: version not equal to */
-                version__n?: string[];
-                /** @description Filter: version equal to, ignoring the case */
-                version__ie?: string[];
-                /** @description Filter: version not equal to, ignoring the case */
-                version__nie?: string[];
-                /** @description Filter: version contains, ignoring the case */
-                version__ic?: string[];
-                /** @description Filter: version doesn't contain, ignoring the case */
-                version__nic?: string[];
-                /** @description Filter: version starts with, ignoring the case */
-                version__isw?: string[];
-                /** @description Filter: version doesn't start with, ignoring the case */
-                version__nisw?: string[];
-                /** @description Filter: version ends with, ignoring the case */
-                version__iew?: string[];
-                /** @description Filter: version doesn't end with, ignoring the case */
-                version__niew?: string[];
-                /** @description Filter: priority equal to */
-                priority?: number[];
-                /** @description Filter: priority not equal to */
-                priority__n?: number[];
-                /** @description Filter: priority lower than */
-                priority__lt?: number[];
-                /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
-                /** @description Filter: priority greater than */
-                priority__gt?: number[];
-                /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description default response */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ListResponseDeviceType"];
-                    "application/xml": components["schemas"]["ListResponseDeviceType"];
-                    "application/yaml": components["schemas"]["ListResponseDeviceType"];
-                };
-            };
-        };
-    };
-    reloadDeviceTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description default response */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": unknown;
                 };
             };
         };
@@ -13405,12 +13405,12 @@ export interface briefs {
     BinaryFile: Pick<components["schemas"]["BinaryFile"], "url">;
     Config: Pick<components["schemas"]["Config"], "id" | "url" | "display" | "device" | "changeDate" | "author">;
     LongText: Pick<components["schemas"]["LongText"], "url">;
+    DeviceDriver: Pick<components["schemas"]["DeviceDriver"], "name" | "description" | "version">;
     DeviceFamily: Pick<components["schemas"]["DeviceFamily"], "driver" | "family" | "deviceCount">;
     DeviceInterface: Pick<components["schemas"]["DeviceInterface"], "id" | "display" | "name" | "description" | "enabled">;
     DeviceModule: Pick<components["schemas"]["DeviceModule"], "id" | "display" | "slot" | "partNumber" | "serialNumber">;
     Task: Pick<components["schemas"]["Task"], "id" | "url" | "display" | "type" | "status">;
     DeviceTag: Pick<components["schemas"]["DeviceTag"], "name" | "deviceCount">;
-    DeviceType: Pick<components["schemas"]["DeviceType"], "name" | "description" | "version">;
     PartNumber: Pick<components["schemas"]["PartNumber"], "partNumber" | "moduleCount">;
     SoftwareVersion: Pick<components["schemas"]["SoftwareVersion"], "version" | "deviceCount">;
     Diagnostic: Pick<components["schemas"]["Diagnostic"], "id" | "url" | "display" | "name" | "type" | "resultType" | "enabled" | "targetGroup">;

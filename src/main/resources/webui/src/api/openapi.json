@@ -50,11 +50,11 @@
     "name" : "Credential sets",
     "description" : "Credentials (accounts, SNMP communities) used to access the devices"
   }, {
+    "name" : "Device drivers",
+    "description" : "The device drivers loaded by the server"
+  }, {
     "name" : "Devices",
     "description" : "Devices (network or security equipment)"
-  }, {
-    "name" : "Device drivers",
-    "description" : "Device types (the device drivers loaded by the server)"
   }, {
     "name" : "Diagnostics",
     "description" : "Diagnostics (data collected from devices by commands or scripts)"
@@ -14192,6 +14192,732 @@
         }
       }
     },
+    "/device-drivers" : {
+      "get" : {
+        "tags" : [ "Device drivers" ],
+        "summary" : "List the device drivers",
+        "description" : "Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.",
+        "operationId" : "listDeviceDrivers",
+        "parameters" : [ {
+          "name" : "offset",
+          "in" : "query",
+          "description" : "Number of items to skip (paging)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "limit",
+          "in" : "query",
+          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "q",
+          "in" : "query",
+          "description" : "Free text search; fields: name, description, author",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "count",
+          "in" : "query",
+          "description" : "true to count the matching items (in count; not counted by default)",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "view",
+          "in" : "query",
+          "description" : "View of the items: brief or full",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "brief", "full" ]
+          }
+        }, {
+          "name" : "fields",
+          "in" : "query",
+          "description" : "Properties to write, comma-separated (dotted paths for nested ones)",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "omit",
+          "in" : "query",
+          "description" : "Properties not to write, comma-separated",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "name",
+          "in" : "query",
+          "description" : "Filter: name equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__n",
+          "in" : "query",
+          "description" : "Filter: name not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__ie",
+          "in" : "query",
+          "description" : "Filter: name equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__nie",
+          "in" : "query",
+          "description" : "Filter: name not equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__ic",
+          "in" : "query",
+          "description" : "Filter: name contains, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__nic",
+          "in" : "query",
+          "description" : "Filter: name doesn't contain, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__isw",
+          "in" : "query",
+          "description" : "Filter: name starts with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__nisw",
+          "in" : "query",
+          "description" : "Filter: name doesn't start with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__iew",
+          "in" : "query",
+          "description" : "Filter: name ends with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "name__niew",
+          "in" : "query",
+          "description" : "Filter: name doesn't end with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description",
+          "in" : "query",
+          "description" : "Filter: description equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__n",
+          "in" : "query",
+          "description" : "Filter: description not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__ie",
+          "in" : "query",
+          "description" : "Filter: description equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__nie",
+          "in" : "query",
+          "description" : "Filter: description not equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__ic",
+          "in" : "query",
+          "description" : "Filter: description contains, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__nic",
+          "in" : "query",
+          "description" : "Filter: description doesn't contain, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__isw",
+          "in" : "query",
+          "description" : "Filter: description starts with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__nisw",
+          "in" : "query",
+          "description" : "Filter: description doesn't start with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__iew",
+          "in" : "query",
+          "description" : "Filter: description ends with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "description__niew",
+          "in" : "query",
+          "description" : "Filter: description doesn't end with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author",
+          "in" : "query",
+          "description" : "Filter: author equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__n",
+          "in" : "query",
+          "description" : "Filter: author not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__ie",
+          "in" : "query",
+          "description" : "Filter: author equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__nie",
+          "in" : "query",
+          "description" : "Filter: author not equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__ic",
+          "in" : "query",
+          "description" : "Filter: author contains, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__nic",
+          "in" : "query",
+          "description" : "Filter: author doesn't contain, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__isw",
+          "in" : "query",
+          "description" : "Filter: author starts with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__nisw",
+          "in" : "query",
+          "description" : "Filter: author doesn't start with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__iew",
+          "in" : "query",
+          "description" : "Filter: author ends with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "author__niew",
+          "in" : "query",
+          "description" : "Filter: author doesn't end with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version",
+          "in" : "query",
+          "description" : "Filter: version equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__n",
+          "in" : "query",
+          "description" : "Filter: version not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__ie",
+          "in" : "query",
+          "description" : "Filter: version equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__nie",
+          "in" : "query",
+          "description" : "Filter: version not equal to, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__ic",
+          "in" : "query",
+          "description" : "Filter: version contains, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__nic",
+          "in" : "query",
+          "description" : "Filter: version doesn't contain, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__isw",
+          "in" : "query",
+          "description" : "Filter: version starts with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__nisw",
+          "in" : "query",
+          "description" : "Filter: version doesn't start with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__iew",
+          "in" : "query",
+          "description" : "Filter: version ends with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "version__niew",
+          "in" : "query",
+          "description" : "Filter: version doesn't end with, ignoring the case",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "name" : "priority",
+          "in" : "query",
+          "description" : "Filter: priority equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "priority__n",
+          "in" : "query",
+          "description" : "Filter: priority not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "priority__lt",
+          "in" : "query",
+          "description" : "Filter: priority lower than",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "priority__lte",
+          "in" : "query",
+          "description" : "Filter: priority lower than or equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "priority__gt",
+          "in" : "query",
+          "description" : "Filter: priority greater than",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "priority__gte",
+          "in" : "query",
+          "description" : "Filter: priority greater than or equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        } ],
+        "responses" : {
+          "default" : {
+            "description" : "default response",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListResponseDeviceDriver"
+                }
+              },
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListResponseDeviceDriver"
+                }
+              },
+              "application/yaml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ListResponseDeviceDriver"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/device-drivers/reload" : {
+      "post" : {
+        "tags" : [ "Device drivers" ],
+        "summary" : "Reload the device drivers",
+        "description" : "Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).",
+        "operationId" : "reloadDeviceDrivers",
+        "responses" : {
+          "default" : {
+            "description" : "default response",
+            "content" : {
+              "*/*" : { }
+            }
+          }
+        }
+      }
+    },
     "/device-families" : {
       "get" : {
         "tags" : [ "Devices" ],
@@ -23108,732 +23834,6 @@
                   "$ref" : "#/components/schemas/ListResponseDeviceTag"
                 }
               }
-            }
-          }
-        }
-      }
-    },
-    "/device-types" : {
-      "get" : {
-        "tags" : [ "Device drivers" ],
-        "summary" : "List the device types",
-        "description" : "Lists the device types: the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.",
-        "operationId" : "listDeviceTypes",
-        "parameters" : [ {
-          "name" : "offset",
-          "in" : "query",
-          "description" : "Number of items to skip (paging)",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "name" : "limit",
-          "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
-          "required" : false,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        }, {
-          "name" : "sort",
-          "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "q",
-          "in" : "query",
-          "description" : "Free text search; fields: name, description, author",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "count",
-          "in" : "query",
-          "description" : "true to count the matching items (in count; not counted by default)",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "name" : "view",
-          "in" : "query",
-          "description" : "View of the items: brief or full",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "enum" : [ "brief", "full" ]
-          }
-        }, {
-          "name" : "fields",
-          "in" : "query",
-          "description" : "Properties to write, comma-separated (dotted paths for nested ones)",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "omit",
-          "in" : "query",
-          "description" : "Properties not to write, comma-separated",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "expand",
-          "in" : "query",
-          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "name",
-          "in" : "query",
-          "description" : "Filter: name equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__n",
-          "in" : "query",
-          "description" : "Filter: name not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__ie",
-          "in" : "query",
-          "description" : "Filter: name equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__nie",
-          "in" : "query",
-          "description" : "Filter: name not equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__ic",
-          "in" : "query",
-          "description" : "Filter: name contains, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__nic",
-          "in" : "query",
-          "description" : "Filter: name doesn't contain, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__isw",
-          "in" : "query",
-          "description" : "Filter: name starts with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__nisw",
-          "in" : "query",
-          "description" : "Filter: name doesn't start with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__iew",
-          "in" : "query",
-          "description" : "Filter: name ends with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "name__niew",
-          "in" : "query",
-          "description" : "Filter: name doesn't end with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description",
-          "in" : "query",
-          "description" : "Filter: description equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__n",
-          "in" : "query",
-          "description" : "Filter: description not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__ie",
-          "in" : "query",
-          "description" : "Filter: description equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__nie",
-          "in" : "query",
-          "description" : "Filter: description not equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__ic",
-          "in" : "query",
-          "description" : "Filter: description contains, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__nic",
-          "in" : "query",
-          "description" : "Filter: description doesn't contain, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__isw",
-          "in" : "query",
-          "description" : "Filter: description starts with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__nisw",
-          "in" : "query",
-          "description" : "Filter: description doesn't start with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__iew",
-          "in" : "query",
-          "description" : "Filter: description ends with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "description__niew",
-          "in" : "query",
-          "description" : "Filter: description doesn't end with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author",
-          "in" : "query",
-          "description" : "Filter: author equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__n",
-          "in" : "query",
-          "description" : "Filter: author not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__ie",
-          "in" : "query",
-          "description" : "Filter: author equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__nie",
-          "in" : "query",
-          "description" : "Filter: author not equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__ic",
-          "in" : "query",
-          "description" : "Filter: author contains, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__nic",
-          "in" : "query",
-          "description" : "Filter: author doesn't contain, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__isw",
-          "in" : "query",
-          "description" : "Filter: author starts with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__nisw",
-          "in" : "query",
-          "description" : "Filter: author doesn't start with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__iew",
-          "in" : "query",
-          "description" : "Filter: author ends with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "author__niew",
-          "in" : "query",
-          "description" : "Filter: author doesn't end with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version",
-          "in" : "query",
-          "description" : "Filter: version equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__n",
-          "in" : "query",
-          "description" : "Filter: version not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__ie",
-          "in" : "query",
-          "description" : "Filter: version equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__nie",
-          "in" : "query",
-          "description" : "Filter: version not equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__ic",
-          "in" : "query",
-          "description" : "Filter: version contains, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__nic",
-          "in" : "query",
-          "description" : "Filter: version doesn't contain, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__isw",
-          "in" : "query",
-          "description" : "Filter: version starts with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__nisw",
-          "in" : "query",
-          "description" : "Filter: version doesn't start with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__iew",
-          "in" : "query",
-          "description" : "Filter: version ends with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "version__niew",
-          "in" : "query",
-          "description" : "Filter: version doesn't end with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "priority",
-          "in" : "query",
-          "description" : "Filter: priority equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "priority__n",
-          "in" : "query",
-          "description" : "Filter: priority not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "priority__lt",
-          "in" : "query",
-          "description" : "Filter: priority lower than",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "priority__lte",
-          "in" : "query",
-          "description" : "Filter: priority lower than or equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "priority__gt",
-          "in" : "query",
-          "description" : "Filter: priority greater than",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "priority__gte",
-          "in" : "query",
-          "description" : "Filter: priority greater than or equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        } ],
-        "responses" : {
-          "default" : {
-            "description" : "default response",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListResponseDeviceType"
-                }
-              },
-              "application/xml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListResponseDeviceType"
-                }
-              },
-              "application/yaml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ListResponseDeviceType"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/device-types/reload" : {
-      "post" : {
-        "tags" : [ "Device drivers" ],
-        "summary" : "Reload the device drivers",
-        "description" : "Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).",
-        "operationId" : "reloadDeviceTypes",
-        "responses" : {
-          "default" : {
-            "description" : "default response",
-            "content" : {
-              "*/*" : { }
             }
           }
         }
@@ -45025,6 +45025,231 @@
           }
         }
       },
+      "Access" : {
+        "required" : [ "defaultPort", "description", "group", "name", "priority", "protocol" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "protocol" : {
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "TELNET", "SSH", "SNMPV1", "SNMPV2C", "SNMPV3", "HTTP", "HTTPS" ]
+          },
+          "description" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "defaultPort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "group" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "x-netshot-brief" : [ ]
+      },
+      "Attribute" : {
+        "required" : [ "checkable", "comparable", "level", "name", "searchable", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "title" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "type" : {
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "NUMERIC", "TEXT", "LONGTEXT", "DATE", "BINARY", "BINARYFILE", "ENUM" ]
+          },
+          "level" : {
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "DEVICE", "CONFIG" ]
+          },
+          "comparable" : {
+            "type" : "boolean"
+          },
+          "searchable" : {
+            "type" : "boolean"
+          },
+          "checkable" : {
+            "type" : "boolean"
+          }
+        },
+        "x-netshot-brief" : [ ]
+      },
+      "DeviceDriver" : {
+        "required" : [ "accesses", "attributes", "author", "cliMainModes", "description", "location", "name", "options", "priority", "protocols", "sourceHash", "version" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "description" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "version" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "author" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "protocols" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TELNET", "SSH", "SNMPV1", "SNMPV2C", "SNMPV3", "HTTP", "HTTPS" ]
+            }
+          },
+          "cliMainModes" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sourceHash" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "location" : {
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/Location"
+            } ]
+          },
+          "attributes" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Attribute"
+            }
+          },
+          "options" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Option"
+            }
+          },
+          "accesses" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/Access"
+            }
+          }
+        },
+        "description" : "Device driver loaded by the server",
+        "x-netshot-brief" : [ "name", "description", "version" ]
+      },
+      "ListResponseDeviceDriver" : {
+        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "description" : "Total number of matching items; absent unless count=true",
+            "format" : "int64"
+          },
+          "offset" : {
+            "type" : "integer",
+            "description" : "Offset of the first item of the page",
+            "format" : "int32"
+          },
+          "limit" : {
+            "type" : "integer",
+            "description" : "Maximum number of items of the page (0: all the items)",
+            "format" : "int32"
+          },
+          "next" : {
+            "type" : "string",
+            "description" : "Path of the next page",
+            "nullable" : true
+          },
+          "previous" : {
+            "type" : "string",
+            "description" : "Path of the previous page",
+            "nullable" : true
+          },
+          "results" : {
+            "type" : "array",
+            "description" : "The items of the page",
+            "nullable" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceDriver"
+            }
+          }
+        }
+      },
+      "Location" : {
+        "required" : [ "fileName", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "EMBEDDED", "FILE" ]
+          },
+          "fileName" : {
+            "type" : "string",
+            "nullable" : true
+          }
+        },
+        "x-netshot-brief" : [ ]
+      },
+      "Option" : {
+        "required" : [ "choices", "defaultValue", "name", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "title" : {
+            "type" : "string",
+            "nullable" : true
+          },
+          "type" : {
+            "type" : "string",
+            "nullable" : true,
+            "enum" : [ "TEXT", "BOOLEAN" ]
+          },
+          "choices" : {
+            "type" : "array",
+            "nullable" : true,
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "defaultValue" : {
+            "nullable" : true
+          }
+        },
+        "x-netshot-brief" : [ ]
+      },
       "DeviceFamily" : {
         "required" : [ "deviceCount", "driver", "family" ],
         "type" : "object",
@@ -45485,7 +45710,7 @@
           },
           "driver" : {
             "type" : "string",
-            "description" : "Name of the device driver; if absent, the device type is auto discovered",
+            "description" : "Name of the device driver; if absent, the driver is auto discovered",
             "nullable" : true
           },
           "comments" : {
@@ -45960,231 +46185,6 @@
             }
           }
         }
-      },
-      "Access" : {
-        "required" : [ "defaultPort", "description", "group", "name", "priority", "protocol" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "protocol" : {
-            "type" : "string",
-            "nullable" : true,
-            "enum" : [ "TELNET", "SSH", "SNMPV1", "SNMPV2C", "SNMPV3", "HTTP", "HTTPS" ]
-          },
-          "description" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "defaultPort" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "group" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "priority" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        },
-        "x-netshot-brief" : [ ]
-      },
-      "Attribute" : {
-        "required" : [ "checkable", "comparable", "level", "name", "searchable", "title", "type" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "title" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "type" : {
-            "type" : "string",
-            "nullable" : true,
-            "enum" : [ "NUMERIC", "TEXT", "LONGTEXT", "DATE", "BINARY", "BINARYFILE", "ENUM" ]
-          },
-          "level" : {
-            "type" : "string",
-            "nullable" : true,
-            "enum" : [ "DEVICE", "CONFIG" ]
-          },
-          "comparable" : {
-            "type" : "boolean"
-          },
-          "searchable" : {
-            "type" : "boolean"
-          },
-          "checkable" : {
-            "type" : "boolean"
-          }
-        },
-        "x-netshot-brief" : [ ]
-      },
-      "DeviceType" : {
-        "required" : [ "accesses", "attributes", "author", "cliMainModes", "description", "location", "name", "options", "priority", "protocols", "sourceHash", "version" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "description" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "version" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "author" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "priority" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "protocols" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "enum" : [ "TELNET", "SSH", "SNMPV1", "SNMPV2C", "SNMPV3", "HTTP", "HTTPS" ]
-            }
-          },
-          "cliMainModes" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "sourceHash" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "location" : {
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/Location"
-            } ]
-          },
-          "attributes" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "$ref" : "#/components/schemas/Attribute"
-            }
-          },
-          "options" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "$ref" : "#/components/schemas/Option"
-            }
-          },
-          "accesses" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "$ref" : "#/components/schemas/Access"
-            }
-          }
-        },
-        "description" : "Device type (device driver loaded by the server)",
-        "x-netshot-brief" : [ "name", "description", "version" ]
-      },
-      "ListResponseDeviceType" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
-        "type" : "object",
-        "properties" : {
-          "count" : {
-            "type" : "integer",
-            "description" : "Total number of matching items; absent unless count=true",
-            "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
-          },
-          "limit" : {
-            "type" : "integer",
-            "description" : "Maximum number of items of the page (0: all the items)",
-            "format" : "int32"
-          },
-          "next" : {
-            "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
-            "nullable" : true
-          },
-          "results" : {
-            "type" : "array",
-            "description" : "The items of the page",
-            "nullable" : true,
-            "items" : {
-              "$ref" : "#/components/schemas/DeviceType"
-            }
-          }
-        }
-      },
-      "Location" : {
-        "required" : [ "fileName", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "nullable" : true,
-            "enum" : [ "EMBEDDED", "FILE" ]
-          },
-          "fileName" : {
-            "type" : "string",
-            "nullable" : true
-          }
-        },
-        "x-netshot-brief" : [ ]
-      },
-      "Option" : {
-        "required" : [ "choices", "defaultValue", "name", "title", "type" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "title" : {
-            "type" : "string",
-            "nullable" : true
-          },
-          "type" : {
-            "type" : "string",
-            "nullable" : true,
-            "enum" : [ "TEXT", "BOOLEAN" ]
-          },
-          "choices" : {
-            "type" : "array",
-            "nullable" : true,
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "defaultValue" : {
-            "nullable" : true
-          }
-        },
-        "x-netshot-brief" : [ ]
       },
       "ListResponsePartNumber" : {
         "required" : [ "limit", "next", "offset", "previous", "results" ],

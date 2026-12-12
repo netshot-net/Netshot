@@ -1,7 +1,7 @@
-import { DeviceType } from "@/api/admin"
+import { DeviceDriver } from "@/api/admin"
 import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
-import { DeviceTypeProtocol } from "@/types"
+import { DriverProtocol } from "@/types"
 import { useSearchQuery } from "@/hooks"
 import { Button, Checkbox, Heading, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
 import { LuRefreshCcw } from "react-icons/lu"
@@ -11,22 +11,22 @@ import { useTranslation } from "react-i18next"
 import ReloadDeviceDriversTrigger from "../components/ReloadDeviceDriversTrigger"
 import { QUERIES } from "../constants"
 
-const columnHelper = createColumnHelper<DeviceType>()
+const columnHelper = createColumnHelper<DeviceDriver>()
 
 export default function AdministrationDriverScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
 
-  const { rows: data, isPending } = useListAll<DeviceType>(
+  const { rows: data, isPending } = useListAll<DeviceDriver>(
     [QUERIES.ADMIN_DRIVERS],
-    "/device-types",
+    "/device-drivers",
     { q: searchBox.query, fields: "name,description,protocols,version,sourceHash,author" }
   )
 
   const isSearching = Boolean(searchBox.query?.trim())
 
   const getProtocolCheckbox = useCallback(
-    (info: CellContext<DeviceType, DeviceTypeProtocol[]>, types: DeviceTypeProtocol | DeviceTypeProtocol[]) => (
+    (info: CellContext<DeviceDriver, DriverProtocol[]>, types: DriverProtocol | DriverProtocol[]) => (
       <Checkbox.Root
         readOnly
         checked={(Array.isArray(types) ? types : [types]).some((type) => info.getValue()?.includes(type))}
@@ -57,7 +57,7 @@ export default function AdministrationDriverScreen() {
       }),
       columnHelper.accessor("protocols", {
         id: "protocol.ssh",
-        cell: (info) => getProtocolCheckbox(info, DeviceTypeProtocol.Ssh),
+        cell: (info) => getProtocolCheckbox(info, DriverProtocol.Ssh),
         header: t("network.ssh"),
         size: 50,
         minSize: 70,
@@ -67,7 +67,7 @@ export default function AdministrationDriverScreen() {
       }),
       columnHelper.accessor("protocols", {
         id: "protocol.telnet",
-        cell: (info) => getProtocolCheckbox(info, DeviceTypeProtocol.Telnet),
+        cell: (info) => getProtocolCheckbox(info, DriverProtocol.Telnet),
         header: t("network.telnet"),
         size: 50,
         minSize: 70,
@@ -78,7 +78,7 @@ export default function AdministrationDriverScreen() {
       columnHelper.accessor("protocols", {
         id: "protocol.snmp",
         cell: (info) => getProtocolCheckbox(info, [
-          DeviceTypeProtocol.SnmpV1, DeviceTypeProtocol.SnmpV2c, DeviceTypeProtocol.SnmpV3,
+          DriverProtocol.SnmpV1, DriverProtocol.SnmpV2c, DriverProtocol.SnmpV3,
         ]),
         header: t("network.snmp"),
         size: 50,
@@ -89,7 +89,7 @@ export default function AdministrationDriverScreen() {
       }),
       columnHelper.accessor("protocols", {
         id: "protocol.http",
-        cell: (info) => getProtocolCheckbox(info, [DeviceTypeProtocol.Http, DeviceTypeProtocol.Https]),
+        cell: (info) => getProtocolCheckbox(info, [DriverProtocol.Http, DriverProtocol.Https]),
         header: t("network.http"),
         size: 50,
         minSize: 70,

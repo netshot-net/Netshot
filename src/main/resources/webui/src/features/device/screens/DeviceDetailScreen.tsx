@@ -4,7 +4,7 @@ import { LuCamera, LuSquarePen, LuChevronDown, LuRefreshCcw, LuTrash, LuZap, LuZ
 import { RouterTab, RouterTabs } from "@/components/routerTab"
 import { useToast } from "@/hooks"
 import { HttpStatus, isNetshotError } from "@/api/httpClient"
-import { DeviceStatus, DeviceType, Level, TaskType } from "@/types"
+import { DeviceStatus, DeviceDriver, Level, TaskType } from "@/types"
 import { TASK_TYPE_ICONS } from "@/features/task/constants"
 import { Button, Flex, Group, Heading, IconButton, Menu, Portal, Skeleton, Spacer, Stack } from "@chakra-ui/react"
 import { QUERIES as GLOBAL_QUERIES } from "@/constants"
@@ -12,7 +12,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { Outlet, useParams } from "react-router"
-import { useDevice, useDeviceTypes } from "../api"
+import { useDevice, useDeviceDrivers } from "../api"
 import { QUERIES } from "../constants"
 import { DisableDeviceTrigger, EditDeviceTrigger, EnableDeviceTrigger, RemoveDeviceTrigger } from "../components"
 import { DeviceNetworkClassIcon } from "@/components/entity"
@@ -26,7 +26,7 @@ export default function DeviceDetailScreen() {
   const toast = useToast()
 
   const { data: device, isPending, isError, error, refetch } = useDevice(+(id ?? 0))
-  const { data: deviceTypes, isPending: isDeviceTypePending } = useDeviceTypes()
+  const { data: drivers, isPending: isDriversPending } = useDeviceDrivers()
   const queryClient = useQueryClient()
 
   const isDeviceNotFound = isError && isNetshotError(error) && error.response?.status === HttpStatus.NotFound
@@ -51,9 +51,9 @@ export default function DeviceDetailScreen() {
 
   const isDisabled = useMemo(() => device?.status === DeviceStatus.Disabled, [device?.status])
 
-  const deviceType = useMemo<DeviceType | undefined>(() => {
-    return deviceTypes?.find((t) => t.name === device?.driver)
-  }, [device?.driver, deviceTypes])
+  const driver = useMemo<DeviceDriver | undefined>(() => {
+    return drivers?.find((t) => t.name === device?.driver)
+  }, [device?.driver, drivers])
 
   if (isDeviceNotFound) {
     return (
@@ -62,7 +62,7 @@ export default function DeviceDetailScreen() {
   }
 
   return (
-    <DeviceProvider device={device!} type={deviceType!} isLoading={isPending || isDeviceTypePending}>
+    <DeviceProvider device={device!} driver={driver!} isLoading={isPending || isDriversPending}>
       <Stack gap="0" flex="1" overflow="auto">
         <Stack gap="5" px="9" pt="9">
           <Flex alignItems="center">

@@ -29,7 +29,7 @@ If no rule is matched, then the device is non-compliant.
 To create a software rule, go to the _Compliance_ main page, select the _Software_ section then click on the _+_.
 
 * You can associate the rule with a specific device group, or with all devices.
-* You can select a device type (i.e. driver) or apply to all types.
+* You can select a device driver or apply to all drivers.
 * In _Device family_, enter a string to be found in the device family. If you check the _RegExp_ box, the string will be interpreted as a regular expression, for more flexibility.
 * If you want to define your software versions based on precise hardware part numbers, you can use the _Part number_ field to restrict the match to devices containing this piece of hardware. If you check the _RegExp_ box, the string will be interpreted as a regular expression.
 * In _Version_, enter a string to be found in the software version field of the device. If you check the _RegExp_ box, the string will be interpreted as a regular expression, for more flexibility.
@@ -44,7 +44,7 @@ _Hardware rules_ aim at following up the support status of the hardware componen
 To create a hardware rule, go to the _Compliance_ page, select the _Hardware_ section, and click on _+_ to add the rule.
 
 * You can select a specific group the rule will apply to, or any group.
-* You can select a specific device type (i.e. driver) for the rule, or any type.
+* You can select a specific device driver for the rule, or any driver.
 * You can enter a _Device family_, a string to be looked for in the family assigned by the driver. If you check the _RegExp_ box, the string will be evaluated as a regular expression.
 * You have to enter a _part number_, to find modules (as populated by the driver during snapshots).
 * If all the previous criteria match for any module contained in the device, the end-of-sale and end-of-life dates will be assigned to the device, unless an earlier date is already assigned. You can leave one of the two dates empty.
@@ -84,7 +84,7 @@ Text-based rules just check that a specific attribute of the device (most of the
 
 For example, in Cisco IOS if you want all interfaces to have a description, define a rule as follows:
 
-* Device type: _Cisco IOS and IOS-XE_
+* Device driver: _Cisco IOS and IOS-XE_
 * Field: _Running configuration_
 * Context: `^interface .*`
 * _All blocks_
@@ -93,7 +93,7 @@ For example, in Cisco IOS if you want all interfaces to have a description, defi
 
 Another example, in IOS-XR, if you want all GigabitEthernet interfaces running OSPF to be configured as point-to-point:
 
-* Device type: _Cisco IOS-XR_
+* Device driver: _Cisco IOS-XR_
 * Field: _Configuration_
 * Context:
 

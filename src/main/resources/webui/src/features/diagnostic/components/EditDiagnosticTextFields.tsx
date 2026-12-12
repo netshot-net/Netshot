@@ -1,6 +1,6 @@
 import FormControl from "@/components/FormControl"
 import { Select } from "@/components/Select"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { Stack, StackProps, Text } from "@chakra-ui/react"
 import { useEffect, useMemo } from "react"
 import { useFormContext, useWatch } from "react-hook-form"
@@ -10,7 +10,7 @@ import { Form } from "../types"
 export default function EditDiagnosticTextFields(props: StackProps) {
   const form = useFormContext<Form>()
   const { t } = useTranslation()
-  const { isPending, options } = useDeviceTypeOptions()
+  const { isPending, options } = useDeviceDriverOptions()
 
   const deviceDriver = useWatch({
     control: form.control,
@@ -38,12 +38,12 @@ export default function EditDiagnosticTextFields(props: StackProps) {
     <Stack gap="6" {...props}>
       <Select
         required
-        label={t("device.type")}
-        placeholder={t("device.selectType")}
+        label={t("device.driver")}
+        placeholder={t("device.selectDriver")}
         control={form.control}
         name="deviceDriver"
         isLoading={isPending}
-        noOptionsMessage={<Text>{t("device.noDeviceTypeFound")}</Text>}
+        noOptionsMessage={<Text>{t("device.noDriverFound")}</Text>}
         options={options}
         itemToString={(item) => item?.label}
         itemToValue={(item) => item.value?.name}

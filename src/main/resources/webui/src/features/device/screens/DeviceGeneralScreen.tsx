@@ -13,10 +13,10 @@ export default function DeviceGeneralScreen() {
   const { t } = useTranslation()
   const { formatDateTime } = useLocalization()
   const networkClassOptions = useDeviceNetworkClassOptions()
-  const { device, type, isLoading } = useDevice()
+  const { device, driver, isLoading } = useDevice()
   const attributeDefinitions = useMemo<DeviceAttributeDefinition[]>(() => {
-    return type?.attributes.filter((a) => a.level === DeviceAttributeLevel.Device)
-  }, [type])
+    return driver?.attributes.filter((a) => a.level === DeviceAttributeLevel.Device)
+  }, [driver])
 
   return (
     <Stack gap="12">
@@ -42,7 +42,7 @@ export default function DeviceGeneralScreen() {
                   <DeviceAccessLinks
                     mgmtAddress={device.mgmtAddress}
                     accesses={device.accesses ?? []}
-                    accessDefinitions={type?.accesses}
+                    accessDefinitions={driver?.accesses}
                   />
                 )}
               </Flex>
@@ -101,7 +101,7 @@ export default function DeviceGeneralScreen() {
           </Flex>
           <Flex alignItems="center">
             <Box flex="0 0 auto" w="200px">
-              <Text color="grey.400">{t("device.type")}</Text>
+              <Text color="grey.400">{t("device.driver")}</Text>
             </Box>
             <Skeleton loading={!!isLoading}>
               <Text>{device?.driverDescription ?? t("common.nA")}</Text>
@@ -199,7 +199,7 @@ export default function DeviceGeneralScreen() {
           </Flex>
         </Stack>
       </Stack>
-      {type?.attributes?.length > 0 && attributeDefinitions?.length > 0 && (
+      {driver?.attributes?.length > 0 && attributeDefinitions?.length > 0 && (
         <Stack gap="5">
           <Heading fontSize="lg">{t("diagnostic.specificAttributes")}</Heading>
           <Stack gap="3">

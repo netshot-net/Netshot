@@ -92,7 +92,7 @@ export type DeviceAttributeDefinition = {
   type: DeviceAttributeType
 }
 
-export enum DeviceTypeProtocol {
+export enum DriverProtocol {
   Ssh = "SSH",
   Telnet = "TELNET",
   SnmpV1 = "SNMPV1",
@@ -104,7 +104,7 @@ export enum DeviceTypeProtocol {
 
 export type DeviceAccessDefinition = {
   name: string
-  protocol: DeviceTypeProtocol
+  protocol: DriverProtocol
   description?: string
   defaultPort: number
   group: string
@@ -143,10 +143,10 @@ export type DeviceTag = Schemas["DeviceTag"]
 export type DeviceComplianceResult = Schemas["DeviceComplianceResult"]
 
 /** The loaded drivers: the enums of the UI have the values of the API. */
-export type DeviceType = Omit<Schemas["DeviceType"], "attributes" | "accesses" | "options" | "protocols"> & {
+export type DeviceDriver = Omit<Schemas["DeviceDriver"], "attributes" | "accesses" | "options" | "protocols"> & {
   name: string
   description: string
-  protocols: DeviceTypeProtocol[]
+  protocols: DriverProtocol[]
   attributes: DeviceAttributeDefinition[]
   accesses: DeviceAccessDefinition[]
   options: DeviceOptionDefinition[]

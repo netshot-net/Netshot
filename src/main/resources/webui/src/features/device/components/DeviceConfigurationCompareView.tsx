@@ -1,5 +1,5 @@
 import { ConfigCompareView } from "@/components"
-import { Config, Device, DeviceType } from "@/types"
+import { Config, Device, DeviceDriver } from "@/types"
 import { getConfigDeviceAttributeDefinitions } from "@/utils"
 import { Button, Separator, Stack } from "@chakra-ui/react"
 import { useMemo } from "react"
@@ -17,15 +17,15 @@ export type DeviceConfigurationCompareViewProps = {
   current: Config | null
   compare: Config | null
   device: Device
-  type: DeviceType
+  driver: DeviceDriver
 }
 
 export default function DeviceConfigurationCompareView(props: DeviceConfigurationCompareViewProps) {
-  const { current, compare, device, type } = props
+  const { current, compare, device, driver } = props
   const { t } = useTranslation()
   const { data: configs } = useDeviceConfigs(device?.id)
 
-  const attributeDefinitions = type ? getConfigDeviceAttributeDefinitions(type.attributes) : []
+  const attributeDefinitions = driver ? getConfigDeviceAttributeDefinitions(driver.attributes) : []
 
   const defaultValues = useMemo(() => {
     const idx1 = configs?.findIndex((c) => c.id === current?.id) ?? -1

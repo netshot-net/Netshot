@@ -1,6 +1,6 @@
 import api from "@/api"
 import { ConfigCompareView } from "@/components"
-import { useDevice, useDeviceTypes } from "@/features/device/api"
+import { useDevice, useDeviceDrivers } from "@/features/device/api"
 import { Config } from "@/types"
 import { getConfigDeviceAttributeDefinitions } from "@/utils"
 import { Center, Spinner, Stack, Text } from "@chakra-ui/react"
@@ -19,7 +19,7 @@ export default function ConfigurationChangeCompareView(
   const { configId, deviceId } = props
   const { t } = useTranslation()
 
-  const { data: deviceTypes, isPending: isDeviceTypeLoading } = useDeviceTypes()
+  const { data: drivers, isPending: isDriversLoading } = useDeviceDrivers()
   const { data: device, isPending: isDeviceLoading } = useDevice(deviceId)
 
   const {
@@ -31,11 +31,11 @@ export default function ConfigurationChangeCompareView(
     queryFn: () => api.config.getDiff(configId),
   })
 
-  const isLoading = isDiffLoading || isDeviceTypeLoading || isDeviceLoading
-  const deviceType = deviceTypes?.find((t) => t.name === device?.driver)
+  const isLoading = isDiffLoading || isDriversLoading || isDeviceLoading
+  const driver = drivers?.find((t) => t.name === device?.driver)
 
-  const attributeDefinitions = deviceType
-    ? getConfigDeviceAttributeDefinitions(deviceType.attributes)
+  const attributeDefinitions = driver
+    ? getConfigDeviceAttributeDefinitions(driver.attributes)
     : []
 
   if (isLoading) {

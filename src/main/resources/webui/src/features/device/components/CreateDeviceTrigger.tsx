@@ -3,7 +3,7 @@ import { Schemas } from "@/api/client"
 import { NetshotError } from "@/api/httpClient"
 import { Switch } from "@/components"
 import { DomainSelect } from "@/features/administration/components"
-import DeviceTypeSelect from "./DeviceTypeSelect"
+import DeviceDriverSelect from "./DeviceDriverSelect"
 import DeviceAccessFields, { buildAccessesPayload, DeviceAccessFormValue } from "./DeviceAccessFields"
 import DeviceOptionFields, { buildOptionsPayload, DeviceOptionFormValue } from "./DeviceOptionFields"
 import DeviceTagsInput from "./DeviceTagsInput"
@@ -12,7 +12,7 @@ import { TaskDialog } from "@/features/task/components"
 import { MUTATIONS, QUERIES } from "@/constants"
 import { useCustomDialog, useDialogConfig, useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
-import { DeviceType } from "@/types"
+import { DeviceDriver } from "@/types"
 import validators from "@/utils/validators"
 import { Separator, Stack } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -21,13 +21,13 @@ import { useTranslation } from "react-i18next"
 import React, { useEffect } from "react"
 import Slot from "@/components/Slot"
 import { useCredentialSets } from "../api"
-import { useDeviceTypeOptions } from "../hooks"
+import { useDeviceDriverOptions } from "../hooks"
 
 type Form = {
   ipAddress: string
   domain: string | null
   autoDiscover: boolean
-  deviceType?: DeviceType["name"] | null
+  driver?: DeviceDriver["name"] | null
   accesses?: DeviceAccessFormValue[]
   options?: Record<string, DeviceOptionFormValue>
   comments: string
@@ -42,15 +42,15 @@ const COLLAPSED_SIZE = "sm"
 function DeviceCreateForm() {
   const form = useFormContext()
   const { t } = useTranslation()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
   const dialogConfig = useDialogConfig()
 
   const autoDiscover = useWatch({ control: form.control, name: "autoDiscover" })
-  const deviceType = useWatch({ control: form.control, name: "deviceType" })
+  const driver = useWatch({ control: form.control, name: "driver" })
 
-  const selectedDeviceType = getOptionByDriver(deviceType)?.value
-  const hasAccesses = Boolean(selectedDeviceType && (selectedDeviceType.accesses?.length ?? 0) > 0)
-  const hasOptions = Boolean(selectedDeviceType && (selectedDeviceType.options?.length ?? 0) > 0)
+  const selectedDriver = getOptionByDriver(driver)?.value
+  const hasAccesses = Boolean(selectedDriver && (selectedDriver.accesses?.length ?? 0) > 0)
+  const hasOptions = Boolean(selectedDriver && (selectedDriver.options?.length ?? 0) > 0)
   const showRightColumn = !autoDiscover && (hasAccesses || hasOptions)
 
   const updateDialogConfig = dialogConfig.update
@@ -72,9 +72,9 @@ function DeviceCreateForm() {
           rules={validators.hostOrIp()}
         />
         <Separator />
-        <Switch label={t("device.autodiscover")} description={t("device.automaticallyDiscoverType")} control={form.control} name="autoDiscover" />
+        <Switch label={t("device.autodiscover")} description={t("device.automaticallyDiscoverDriver")} control={form.control} name="autoDiscover" />
         {!autoDiscover && (
-          <DeviceTypeSelect required label={t("device.type")} control={form.control} name="deviceType" />
+          <DeviceDriverSelect required label={t("device.driver")} control={form.control} name="driver" />
         )}
         <Separator />
         <FormControl
@@ -93,11 +93,11 @@ function DeviceCreateForm() {
           <Separator orientation="vertical" />
           <Stack flex="1" overflow="auto" gap="6" p="1">
             {hasAccesses && (
-              <DeviceAccessFields control={form.control} setValue={form.setValue} accessDefinitions={selectedDeviceType!.accesses} />
+              <DeviceAccessFields control={form.control} setValue={form.setValue} accessDefinitions={selectedDriver!.accesses} />
             )}
             {hasAccesses && hasOptions && <Separator />}
             {hasOptions && (
-              <DeviceOptionFields control={form.control} setValue={form.setValue} optionDefinitions={selectedDeviceType!.options} />
+              <DeviceOptionFields control={form.control} setValue={form.setValue} optionDefinitions={selectedDriver!.options} />
             )}
           </Stack>
         </>
@@ -113,7 +113,7 @@ export default function CreateDeviceTrigger({ children, ...rest }: CreateDeviceT
   const taskDialog = useCustomDialog()
   const queryClient = useQueryClient()
   const { data: credentialSets } = useCredentialSets()
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
 
   const form = useForm<Form>({
     mode: "onChange",
@@ -124,7 +124,7 @@ export default function CreateDeviceTrigger({ children, ...rest }: CreateDeviceT
       autoDiscover: true,
       accesses: [],
       options: {},
-      deviceType: null,
+      driver: null,
       comments: "",
       tags: [],
     },
@@ -146,13 +146,13 @@ export default function CreateDeviceTrigger({ children, ...rest }: CreateDeviceT
       description: <DeviceCreateForm />,
       form,
       async onSubmit(values: Form) {
-        // Without a driver, a discovery task finds the type of the device (and no access nor option can be given)
+        // Without a driver, a discovery task finds the driver of the device (and no access nor option can be given)
         const newDevice: Schemas["DeviceCreationRequest"] = {
           mgmtAddress: values.ipAddress,
           mgmtDomain: +(values.domain ?? 0),
         }
-        if (!values.autoDiscover && values.deviceType) {
-          newDevice.driver = values.deviceType
+        if (!values.autoDiscover && values.driver) {
+          newDevice.driver = values.driver
         }
 
         if (values.comments) {
@@ -168,7 +168,7 @@ export default function CreateDeviceTrigger({ children, ...rest }: CreateDeviceT
             newDevice.accesses = accesses
           }
 
-          const optionDefinitions = getOptionByDriver(values?.deviceType ?? null)?.value?.options
+          const optionDefinitions = getOptionByDriver(values?.driver ?? null)?.value?.options
           const options = buildOptionsPayload(values.options, optionDefinitions)
           if (Object.keys(options).length > 0) {
             newDevice.options = options as unknown as Schemas["DeviceCreationRequest"]["options"]

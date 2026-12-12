@@ -19,7 +19,7 @@ export default function TextDiagnosticDetail() {
     <Stack gap="3">
       <Flex>
         <Box flex="0 0 auto" w="240px">
-          <Text color="grey.400">{t("device.type")}</Text>
+          <Text color="grey.400">{t("device.driver")}</Text>
         </Box>
         <Skeleton loading={isLoading}>
           <Text>{diagnostic?.deviceDriverDescription ?? t("common.any")}</Text>

@@ -55,7 +55,7 @@ public enum ListSchema {
 	DEVICE_INTERFACES(DeviceCatalogService::interfaceSchema),
 	DEVICE_MODULES(DeviceCatalogService::moduleSchema),
 	DEVICE_TAGS(DeviceCatalogService::tagSchema),
-	DEVICE_TYPES(DeviceDriverService::listSchema),
+	DEVICE_DRIVERS(DeviceDriverService::listSchema),
 	DEVICES(SearchService::deviceListSchema),
 	DIAGNOSTIC_RESULTS(DiagnosticService::listResultSchema),
 	DIAGNOSTICS(DiagnosticService::listSchema),

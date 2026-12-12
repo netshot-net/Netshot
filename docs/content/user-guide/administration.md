@@ -129,7 +129,7 @@ Use **Test connection** after configuring an instance to confirm it can authenti
 
 Once an instance exists, individual credential fields on a device credential set can be switched from Local to Vault-backed, pointing at a path within that instance's KV mount (e.g. `app/creds/username`: the secret path, then the key, which can go down into nested JSON objects with `.`). A path can't have empty, `.` or `..` segments, nor `%`, `?`, `#` or control characters, and Netshot doesn't follow the HTTP redirections of the Vault server: a path only reads the secret it names, within the KV mount of the instance. Vault-issued auth tokens are refreshed automatically in the background before they expire (a token which Vault refuses before then, e.g. revoked or out of uses, is replaced by a new login), and resolved secrets are cached briefly to limit load on Vault — both behaviors are tunable via the `netshot.vault.*` settings in the [configuration reference](../configuration-reference.md#vault-integration).
 
-## Device types
+## Device drivers
 
 The Admin page lets an administrator reload [device driver](device-drivers.md) files at runtime: click **Reload the drivers** to re-scan and pick up any change made to them. This action requires the Admin permission level.
 

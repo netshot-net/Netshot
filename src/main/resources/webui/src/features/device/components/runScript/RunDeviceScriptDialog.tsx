@@ -5,14 +5,14 @@ import {
   MonacoEditorControl,
   ScheduleForm,
 } from "@/components"
-import DeviceTypeSelect from "../DeviceTypeSelect"
+import DeviceDriverSelect from "../DeviceDriverSelect"
 import { ScheduleFormType } from "@/components/ScheduleForm"
 import { TaskDialog } from "@/features/task/components"
 import { MUTATIONS } from "@/constants"
 import { useCustomDialog, useDialogConfig } from "@/dialog"
-import { useDeviceTypeOptions } from "@/features/device/hooks"
+import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useToast } from "@/hooks"
-import { Device, DeviceTypeProtocol, DriverOptionType, Script, ScriptUserInputDefinition } from "@/types"
+import { Device, DriverProtocol, DriverOptionType, Script, ScriptUserInputDefinition } from "@/types"
 import DriverValueField from "@/features/device/components/DriverValueField"
 import { useVaultInstanceChoices } from "@/features/device/api"
 import VaultableInput from "@/components/VaultableInput"
@@ -95,7 +95,7 @@ function ConfigureStep(props: ConfigureStepProps) {
       h={isExpanded ? "full" : undefined}
       p="1"
     >
-      <DeviceTypeSelect
+      <DeviceDriverSelect
         required
         control={form.control}
         name="driver"
@@ -337,7 +337,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     },
   })
 
-  const { getOptionByDriver } = useDeviceTypeOptions()
+  const { getOptionByDriver } = useDeviceDriverOptions()
 
   const scriptValue = useWatch({ control: form.control, name: "script" })
   const driverValue = useWatch({ control: form.control, name: "driver" })
@@ -371,8 +371,8 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
 
   function writeNewScript() {
     const protocols = getOptionByDriver(driverValue)?.value?.protocols ?? []
-    const hasCliAccess = protocols.includes(DeviceTypeProtocol.Ssh) || protocols.includes(DeviceTypeProtocol.Telnet)
-    const hasHttpAccess = protocols.includes(DeviceTypeProtocol.Http) || protocols.includes(DeviceTypeProtocol.Https)
+    const hasCliAccess = protocols.includes(DriverProtocol.Ssh) || protocols.includes(DriverProtocol.Telnet)
+    const hasHttpAccess = protocols.includes(DriverProtocol.Http) || protocols.includes(DriverProtocol.Https)
     const template = !hasCliAccess && hasHttpAccess ? NEW_HTTP_SCRIPT_TEMPLATE : NEW_SCRIPT_TEMPLATE
 
     form.setValue("script", template, { shouldValidate: true })
