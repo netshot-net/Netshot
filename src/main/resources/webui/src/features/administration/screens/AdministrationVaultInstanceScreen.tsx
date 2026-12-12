@@ -6,6 +6,7 @@ import { useSearchQuery } from "@/hooks"
 import { HttpsCaTrustMode, VaultAuthMethod, VaultInstanceType } from "@/types"
 import {
   Button,
+  Checkbox,
   Heading,
   Icon,
   IconButton,
@@ -16,7 +17,7 @@ import {
 } from "@chakra-ui/react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMemo } from "react"
-import { LuCheck, LuSquarePen, LuPlus, LuShieldOff, LuTrash } from "react-icons/lu"
+import { LuSquarePen, LuPlus, LuShieldOff, LuTrash } from "react-icons/lu"
 import { useTranslation } from "react-i18next"
 import AddVaultInstanceTrigger from "../components/AddVaultInstanceTrigger"
 import EditVaultInstanceTrigger from "../components/EditVaultInstanceTrigger"
@@ -95,17 +96,20 @@ export default function AdministrationVaultInstanceScreen() {
         size: 10000,
       }),
       columnHelper.accessor("nonAdminUse", {
-        cell: (info) =>
-          info.getValue() ? (
-            <Tooltip content={t("vault.nonAdminUseDescription")}>
-              <Icon size="sm" color="green.solid" aria-label={t("vault.nonAdminUse")}>
-                <LuCheck />
-              </Icon>
-            </Tooltip>
-          ) : null,
+        cell: (info) => (
+          <Checkbox.Root readOnly checked={info.getValue() === true} colorPalette="green">
+            <Checkbox.HiddenInput />
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+          </Checkbox.Root>
+        ),
         header: t("vault.nonAdminUse"),
         enableSorting: false,
         size: 8000,
+        meta: {
+          align: "center",
+        },
       }),
       columnHelper.display({
         id: "actions",
