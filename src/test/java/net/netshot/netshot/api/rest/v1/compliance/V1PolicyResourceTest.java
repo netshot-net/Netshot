@@ -18,6 +18,11 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.array;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -83,7 +88,7 @@ class V1PolicyResourceTest {
 
 	private static List<String> values(JsonNode page, String property) {
 		List<String> values = new ArrayList<>();
-		page.get("results").forEach(item -> values.add(item.get(property).asText()));
+		page.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
@@ -113,7 +118,7 @@ class V1PolicyResourceTest {
 		Assertions.assertEquals(List.of("Security"), values(this.reader.get("/compliance/policies?q=curi").json(), "name"));
 
 		JsonNode withGroups = this.reader.get("/compliance/policies?fields=name,targetGroups&name=Security").json().get("results").get(0);
-		Assertions.assertEquals(this.core.id(), withGroups.get("targetGroups").get(0).get("id").asLong());
+		Assertions.assertEquals(this.core.id(), longOf(withGroups.get("targetGroups").get(0).get("id")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "folder"), keys(withGroups.get("targetGroups").get(0)));
 
 		JsonNode rules = this.reader.get("/compliance/policies/" + security.id() + "/rules?sort=name").json();
@@ -127,38 +132,37 @@ class V1PolicyResourceTest {
 	@Test
 	@DisplayName("Create, read, replace, patch and delete")
 	void lifecycle() throws Exception {
-		Answer created = this.admin.post("/compliance/policies", """
-			{"name": "Security", "targetGroups": [%d]}""".formatted(this.core.id()));
+		Answer created = this.admin.post("/compliance/policies", object("name", "Security", "targetGroups", array(this.core.id())));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		JsonNode policy = created.json();
-		long id = policy.get("id").asLong();
+		long id = longOf(policy.get("id"));
 		Assertions.assertEquals("/api/v1/compliance/policies/" + id, created.header("Location"));
-		Assertions.assertEquals(this.core.id(), policy.get("targetGroups").get(0).get("id").asLong());
+		Assertions.assertEquals(this.core.id(), longOf(policy.get("targetGroups").get(0).get("id")));
 
 		// GET -> PUT round trip (the groups are sent back as objects)
 		JsonNode read = this.admin.get("/compliance/policies/" + id).json();
 		((ObjectNode) read).put("name", "Security 2");
-		Answer replaced = this.admin.put("/compliance/policies/" + id, read.toString());
+		Answer replaced = this.admin.put("/compliance/policies/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertEquals("Security 2", replaced.json().get("name").asText());
+		Assertions.assertEquals("Security 2", textOf(replaced.json().get("name")));
 		Assertions.assertEquals(1, replaced.json().get("targetGroups").size());
 
-		Answer patched = this.admin.patch("/compliance/policies/" + id, "{\"targetGroups\": [%d, %d]}".formatted(this.core.id(), this.edge.id()));
+		Answer patched = this.admin.patch("/compliance/policies/" + id, object("targetGroups", array(this.core.id(), this.edge.id())));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		Assertions.assertEquals(2, patched.json().get("targetGroups").size());
 		Answer expanded = this.reader.get("/compliance/policies/" + id + "?expand=targetGroups");
 		Assertions.assertTrue(expanded.json().get("targetGroups").get(0).has("hiddenFromReports"));
 
-		Assertions.assertEquals(400, this.admin.patch("/compliance/policies/" + id, "{\"targetGroups\": [%d]}".formatted(TestServer.UNKNOWN_ID))
+		Assertions.assertEquals(400, this.admin.patch("/compliance/policies/" + id, object("targetGroups", array(TestServer.UNKNOWN_ID)))
 			.status());
-		Assertions.assertEquals(400, this.admin.patch("/compliance/policies/" + id, "{\"name\": \" \"}").status());
-		Assertions.assertEquals(409, this.admin.post("/compliance/policies", "{\"name\": \"Security 2\"}").status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/policies", "{}").status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/policies/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
-		Assertions.assertEquals(404, this.admin.patch("/compliance/policies/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(400, this.admin.patch("/compliance/policies/" + id, object("name", " ")).status());
+		Assertions.assertEquals(409, this.admin.post("/compliance/policies", object("name", "Security 2")).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/policies", object()).status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/policies/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
+		Assertions.assertEquals(404, this.admin.patch("/compliance/policies/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/policies/" + TestServer.UNKNOWN_ID).status());
-		Assertions.assertEquals(403, this.reader.post("/compliance/policies", "{\"name\": \"X\"}").status());
-		Assertions.assertEquals(403, this.reader.put("/compliance/policies/" + id, "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(403, this.reader.post("/compliance/policies", object("name", "X")).status());
+		Assertions.assertEquals(403, this.reader.put("/compliance/policies/" + id, object("name", "X")).status());
 		Assertions.assertEquals(403, this.reader.delete("/compliance/policies/" + id).status());
 
 		Assertions.assertEquals(204, this.admin.delete("/compliance/policies/" + id).status());

@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -83,7 +87,7 @@ class V1CursorPagingTest {
 		String parent = template.substring(0, template.indexOf("/{"));
 		List<String> paths = new ArrayList<>();
 		for (JsonNode item : this.get(parent + "?limit=0&fields=id").get("results")) {
-			paths.add(template.replaceFirst("\\{[^}]*\\}", item.get("id").asText()));
+			paths.add(template.replaceFirst("\\{[^}]*\\}", Long.toString(longOf(item.get("id")))));
 		}
 		return paths;
 	}
@@ -123,11 +127,11 @@ class V1CursorPagingTest {
 						String next = path + "?" + query + "limit=" + PAGE;
 						while (next != null) {
 							JsonNode page = this.get(next);
-							Assertions.assertEquals(PAGE, page.get("limit").asInt(), next);
+							Assertions.assertEquals(PAGE, intOf(page.get("limit")), next);
 							page.get("results").forEach(paged::add);
 							pages++;
 							Assertions.assertTrue(pages <= whole.size() + 1, next + ": no end");
-							next = page.get("next").isNull() ? null : V1Client.path(page.get("next").asText());
+							next = page.get("next").isNull() ? null : V1Client.path(textOf(page.get("next")));
 							if (next != null) {
 								Assertions.assertEquals(PAGE, page.get("results").size(), path + ": a page with a next one is full");
 							}
@@ -149,7 +153,7 @@ class V1CursorPagingTest {
 	@DisplayName("A cursor only continues its own list: same path, filters, search and order; limit and selection can change")
 	void cursorScope() throws Exception {
 		JsonNode first = this.get("/devices?sort=name&limit=1");
-		String next = V1Client.path(first.get("next").asText());
+		String next = V1Client.path(textOf(first.get("next")));
 		String cursor = next.replaceAll(".*[?&]cursor=([^&]*).*", "$1");
 		Assertions.assertEquals(200, this.admin.get("/devices?sort=name&limit=5&cursor=" + cursor).status(), "limit can change");
 		Assertions.assertEquals(200, this.admin.get("/devices?sort=name&fields=name&count=true&cursor=" + cursor).status(), "selection");
@@ -157,7 +161,7 @@ class V1CursorPagingTest {
 			"/domains?sort=name")) {
 			Answer answer = this.admin.get(other + "&cursor=" + cursor);
 			Assertions.assertEquals(400, answer.status(), other + " -> " + answer);
-			Assertions.assertEquals(ListParams.CURSOR, answer.json().get("errors").get(0).get("field").asText(), other);
+			Assertions.assertEquals(ListParams.CURSOR, textOf(answer.json().get("errors").get(0).get("field")), other);
 		}
 		for (String invalid : List.of("zzz", "e30", cursor.substring(0, cursor.length() - 4))) {
 			Answer answer = this.admin.get("/devices?sort=name&cursor=" + invalid);
@@ -165,6 +169,6 @@ class V1CursorPagingTest {
 		}
 		Answer offset = this.admin.get("/devices?offset=10");
 		Assertions.assertEquals(400, offset.status(), "no offset -> " + offset);
-		Assertions.assertEquals("offset", offset.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("offset", textOf(offset.json().get("errors").get(0).get("field")));
 	}
 }

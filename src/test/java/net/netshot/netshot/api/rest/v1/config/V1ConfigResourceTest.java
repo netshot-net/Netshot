@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.config;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Instant;
@@ -130,7 +134,7 @@ class V1ConfigResourceTest {
 		Answer answer = this.reader.get(path);
 		Assertions.assertEquals(200, answer.status(), path + " -> " + answer);
 		List<Long> ids = new ArrayList<>();
-		answer.json().get("results").forEach(item -> ids.add(item.get("id").asLong()));
+		answer.json().get("results").forEach(item -> ids.add(longOf(item.get("id"))));
 		return ids;
 	}
 
@@ -142,13 +146,13 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(List.of(this.other, this.second, this.first), this.ids("/configs"));
 		JsonNode item = page.get("results").get(1);
 		Assertions.assertEquals(Set.of("id", "url", "display", "device", "changeDate", "author"), keys(item));
-		Assertions.assertTrue(item.get("url").asText().endsWith("/api/v1/configs/" + this.second), item.toString());
-		Assertions.assertEquals(FEBRUARY, Instant.parse(item.get("changeDate").asText()));
-		Assertions.assertEquals("bob", item.get("author").asText());
+		Assertions.assertTrue(textOf(item.get("url")).endsWith("/api/v1/configs/" + this.second), item.toString());
+		Assertions.assertEquals(FEBRUARY, Instant.parse(textOf(item.get("changeDate"))));
+		Assertions.assertEquals("bob", textOf(item.get("author")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver", "driverDescription",
 			"networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale"), keys(item.get("device")));
-		Assertions.assertEquals(this.router1.id(), item.get("device").get("id").asLong());
-		Assertions.assertEquals(this.router1.name(), item.get("device").get("name").asText());
+		Assertions.assertEquals(this.router1.id(), longOf(item.get("device").get("id")));
+		Assertions.assertEquals(this.router1.name(), textOf(item.get("device").get("name")));
 
 		Assertions.assertEquals(List.of(this.second, this.first), this.ids("/configs?device=" + this.router1.id()));
 		Assertions.assertEquals(List.of(this.other, this.first), this.ids("/configs?author=alice"));
@@ -167,7 +171,7 @@ class V1ConfigResourceTest {
 		JsonNode firstPage = this.reader.get("/configs?limit=2&count=false").json();
 		Assertions.assertFalse(firstPage.has("count"));
 		Assertions.assertEquals(List.of(this.other, this.second), this.ids("/configs?limit=2"));
-		String next = V1Client.path(firstPage.get("next").asText());
+		String next = V1Client.path(textOf(firstPage.get("next")));
 		Assertions.assertEquals(List.of(this.first), this.ids(next));
 		Assertions.assertTrue(this.reader.get(next).json().get("next").isNull());
 	}
@@ -176,14 +180,14 @@ class V1ConfigResourceTest {
 	@DisplayName("List: full view has the attributes, never the long texts")
 	void listFull() throws Exception {
 		JsonNode item = this.reader.get("/configs?view=full&device=%d&limit=1".formatted(this.router1.id())).json().get("results").get(0);
-		Assertions.assertEquals(this.second, item.get("id").asLong());
+		Assertions.assertEquals(this.second, longOf(item.get("id")));
 		Assertions.assertTrue(item.has("attributes"));
 		Assertions.assertTrue(item.has("customHash"));
 		Assertions.assertFalse(item.toString().contains("hostname"), "no long text in a list");
 		JsonNode fields = this.reader.get("/configs?fields=author,attributes&limit=1").json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "author", "attributes"), keys(fields));
 		JsonNode expanded = this.reader.get("/configs?expand=device&fields=device&limit=1").json().get("results").get(0);
-		Assertions.assertEquals("Unknown IOS device", expanded.get("device").get("family").asText(), expanded.toString());
+		Assertions.assertEquals("Unknown IOS device", textOf(expanded.get("device").get("family")), expanded.toString());
 	}
 
 	@Test
@@ -193,23 +197,23 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		Assertions.assertNotNull(answer.header("ETag"));
 		JsonNode config = answer.json();
-		Assertions.assertEquals(this.second, config.get("id").asLong());
-		Assertions.assertEquals("bob", config.get("author").asText());
-		Assertions.assertEquals(this.router1.id(), config.get("device").get("id").asLong());
+		Assertions.assertEquals(this.second, longOf(config.get("id")));
+		Assertions.assertEquals("bob", textOf(config.get("author")));
+		Assertions.assertEquals(this.router1.id(), longOf(config.get("device").get("id")));
 		JsonNode attributes = config.get("attributes");
 		List<String> names = new ArrayList<>();
-		attributes.forEach(a -> names.add(a.get("name").asText()));
+		attributes.forEach(a -> names.add(textOf(a.get("name"))));
 		Assertions.assertEquals(List.of("backup", "iosImageFile", "iosVersion", "runningConfig"), names);
 		JsonNode file = attributes.get(0);
-		Assertions.assertEquals("BINARYFILE", file.get("type").asText());
-		Assertions.assertEquals("backup.tar.gz", file.get("originalName").asText());
-		Assertions.assertEquals(5, file.get("fileSize").asInt());
-		Assertions.assertEquals("sha256:abcdef", file.get("checksum").asText());
-		Assertions.assertTrue(file.get("url").asText().endsWith("/configs/%d/items/backup".formatted(this.second)), file.toString());
-		Assertions.assertEquals("TEXT", attributes.get(2).get("type").asText());
-		Assertions.assertEquals("16.1.6", attributes.get(2).get("text").asText());
+		Assertions.assertEquals("BINARYFILE", textOf(file.get("type")));
+		Assertions.assertEquals("backup.tar.gz", textOf(file.get("originalName")));
+		Assertions.assertEquals(5, intOf(file.get("fileSize")));
+		Assertions.assertEquals("sha256:abcdef", textOf(file.get("checksum")));
+		Assertions.assertTrue(textOf(file.get("url")).endsWith("/configs/%d/items/backup".formatted(this.second)), file.toString());
+		Assertions.assertEquals("TEXT", textOf(attributes.get(2).get("type")));
+		Assertions.assertEquals("16.1.6", textOf(attributes.get(2).get("text")));
 		JsonNode longText = attributes.get(3);
-		Assertions.assertEquals("LONGTEXT", longText.get("type").asText());
+		Assertions.assertEquals("LONGTEXT", textOf(longText.get("type")));
 		Assertions.assertEquals(Set.of("type", "name", "url"), keys(longText));
 		Assertions.assertEquals(404, this.reader.get("/configs/" + TestServer.UNKNOWN_ID).status());
 		Assertions.assertEquals(400, this.reader.get("/configs/%d?bogus=1".formatted(this.second)).status());
@@ -251,28 +255,28 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		JsonNode diff = answer.json();
 		Assertions.assertEquals(Set.of("original", "revised", "originalDate", "revisedDate", "deltas"), keys(diff));
-		Assertions.assertEquals(this.first, diff.get("original").get("id").asLong());
-		Assertions.assertEquals(this.second, diff.get("revised").get("id").asLong());
+		Assertions.assertEquals(this.first, longOf(diff.get("original").get("id")));
+		Assertions.assertEquals(this.second, longOf(diff.get("revised").get("id")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "device", "changeDate", "author"), keys(diff.get("revised")));
-		Assertions.assertEquals(JANUARY, Instant.parse(diff.get("originalDate").asText()));
-		Assertions.assertEquals(FEBRUARY, Instant.parse(diff.get("revisedDate").asText()));
+		Assertions.assertEquals(JANUARY, Instant.parse(textOf(diff.get("originalDate"))));
+		Assertions.assertEquals(FEBRUARY, Instant.parse(textOf(diff.get("revisedDate"))));
 		JsonNode deltas = diff.get("deltas");
 		Assertions.assertEquals(1, deltas.size(), deltas.toString());
 		JsonNode changes = deltas.elements().next();
 		Assertions.assertEquals(2, changes.size(), changes.toString());
 		Set<String> types = new TreeSet<>();
-		changes.forEach(change -> types.add(change.get("type").asText()));
+		changes.forEach(change -> types.add(textOf(change.get("type"))));
 		Assertions.assertEquals(Set.of("CHANGE", "INSERT"), types);
 		JsonNode change = changes.get(0);
 		Assertions.assertEquals(Set.of("type", "originalPosition", "revisedPosition", "originalLines", "revisedLines", "preContext",
 			"postContext", "hierarchy"), keys(change));
 		Assertions.assertEquals(List.of("service timestamps debug datetime msec"),
-			List.of(change.get("originalLines").get(0).asText()));
-		Assertions.assertEquals("service timestamps debug uptime", change.get("revisedLines").get(0).asText());
+			List.of(textOf(change.get("originalLines").get(0))));
+		Assertions.assertEquals("service timestamps debug uptime", textOf(change.get("revisedLines").get(0)));
 
 		// By default, the original is the previous configuration of the device
 		JsonNode previous = this.reader.get("/configs/%d/diff".formatted(this.second)).json();
-		Assertions.assertEquals(this.first, previous.get("original").get("id").asLong());
+		Assertions.assertEquals(this.first, longOf(previous.get("original").get("id")));
 		Assertions.assertEquals(deltas, previous.get("deltas"));
 		// The first configuration of a device is compared with an empty one
 		JsonNode initial = this.reader.get("/configs/%d/diff".formatted(this.first)).json();
@@ -301,7 +305,7 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(List.of(this.first), this.ids("/devices/%d/configs?author=alice".formatted(this.router1.id())));
 		Assertions.assertEquals(List.of(this.first, this.second), this.ids("/devices/%d/configs?sort=changeDate".formatted(this.router1.id())));
 		JsonNode page = this.reader.get("/devices/%d/configs?limit=1&count=true".formatted(this.router1.id())).json();
-		Assertions.assertEquals(2, page.get("count").asInt());
+		Assertions.assertEquals(2, intOf(page.get("count")));
 		Assertions.assertFalse(page.get("next").isNull());
 		Assertions.assertEquals(404, this.reader.get("/devices/%d/configs".formatted(TestServer.UNKNOWN_ID)).status());
 		Assertions.assertEquals(400, this.reader.get("/devices/%d/configs?bogus=1".formatted(this.router1.id())).status());
@@ -311,14 +315,14 @@ class V1ConfigResourceTest {
 	@DisplayName("Stats: configuration changes by month, by device and author")
 	void stats() throws Exception {
 		JsonNode months = this.reader.get("/configs/stats?interval=month&from=2026-01-01&to=2026-04-01").json();
-		Assertions.assertEquals("changeDate", months.get("on").asText());
+		Assertions.assertEquals("changeDate", textOf(months.get("on")));
 		List<Long> counts = new ArrayList<>();
-		months.get("results").forEach(r -> counts.add(r.get("count").asLong()));
+		months.get("results").forEach(r -> counts.add(longOf(r.get("count"))));
 		Assertions.assertEquals(List.of(1L, 1L, 1L), counts);
 		JsonNode byDevice = this.reader.get("/configs/stats?groupBy=device").json();
-		Assertions.assertEquals(3, byDevice.get("count").asLong());
-		Assertions.assertEquals("router00001", byDevice.get("results").get(0).get("device").get("display").asText());
-		Assertions.assertEquals(2, byDevice.get("results").get(0).get("count").asLong());
+		Assertions.assertEquals(3, longOf(byDevice.get("count")));
+		Assertions.assertEquals("router00001", textOf(byDevice.get("results").get(0).get("device").get("display")));
+		Assertions.assertEquals(2, longOf(byDevice.get("results").get(0).get("count")));
 		JsonNode byAuthor = this.reader.get("/configs/stats?groupBy=author&device=" + this.router1.id()).json();
 		Assertions.assertEquals(2, byAuthor.get("results").size());
 		Assertions.assertEquals(400, this.reader.get("/configs/stats?groupBy=customHash").status());

@@ -18,6 +18,12 @@
  */
 package net.netshot.netshot.api.rest.v1.domain;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.array;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.platform.database.schema.Tables;
@@ -39,6 +46,8 @@ import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
+import net.netshot.netshot.testing.api.v1.V1Xml;
+import net.netshot.netshot.testing.api.v1.V1Yaml;
 
 /**
  * The domains of the v1 API, over HTTP: also the reference test of the v1 conventions (envelope, filters,
@@ -73,20 +82,14 @@ class V1DomainResourceTest {
 		});
 	}
 
-	private static String domainJson(String name, String description, String address) {
-		return """
-			{"name": %s, "description": %s, "server4Address": %s}"""
-			.formatted(quote(name), quote(description), quote(address));
-	}
-
-	private static String quote(String text) {
-		return text == null ? "null" : "\"" + text + "\"";
+	private static ObjectNode domainJson(String name, String description, String address) {
+		return object("name", name, "description", description, "server4Address", address);
 	}
 
 	private long create(String name, String description, String address) throws IOException, InterruptedException {
 		Answer answer = this.admin.post("/domains", domainJson(name, description, address));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	private static Set<String> names(JsonNode object) {
@@ -97,7 +100,7 @@ class V1DomainResourceTest {
 
 	private static List<String> values(JsonNode list, String property) {
 		List<String> values = new ArrayList<>();
-		list.get("results").forEach(item -> values.add(item.get(property).asText()));
+		list.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
@@ -107,32 +110,32 @@ class V1DomainResourceTest {
 		Answer answer = this.admin.post("/domains", domainJson("Paris", "Paris DC", "10.0.1.1"));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		JsonNode domain = answer.json();
-		long id = domain.get("id").asLong();
+		long id = longOf(domain.get("id"));
 		Assertions.assertEquals("/api/v1/domains/" + id, answer.header("Location"));
 		Assertions.assertEquals("\"0\"", answer.header("ETag"));
 		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "description",
 			"server4Address", "server6Address"), names(domain));
-		Assertions.assertEquals("/api/v1/domains/" + id, domain.get("url").asText());
-		Assertions.assertEquals("Paris", domain.get("display").asText());
-		Assertions.assertEquals("10.0.1.1", domain.get("server4Address").asText());
-		Assertions.assertTrue(domain.get("changeDate").asText().matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z"),
-			domain.get("changeDate").asText());
+		Assertions.assertEquals("/api/v1/domains/" + id, textOf(domain.get("url")));
+		Assertions.assertEquals("Paris", textOf(domain.get("display")));
+		Assertions.assertEquals("10.0.1.1", textOf(domain.get("server4Address")));
+		Assertions.assertTrue(textOf(domain.get("changeDate")).matches("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z"),
+			textOf(domain.get("changeDate")));
 	}
 
 	@Test
 	@DisplayName("Invalid bodies are refused with problem details")
 	void invalidBodies() throws Exception {
-		Answer missing = this.admin.post("/domains", "{\"description\": \"x\", \"server4Address\": \"10.0.0.1\"}");
+		Answer missing = this.admin.post("/domains", object("description", "x", "server4Address", "10.0.0.1"));
 		Assertions.assertEquals(400, missing.status(), missing.toString());
 		Assertions.assertTrue(missing.header("Content-Type").startsWith("application/problem+json"));
-		Assertions.assertEquals("NETSHOT_INVALID_REQUEST_PARAMETER", missing.json().get("code").asText());
-		Assertions.assertEquals("name", missing.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("NETSHOT_INVALID_REQUEST_PARAMETER", textOf(missing.json().get("code")));
+		Assertions.assertEquals("name", textOf(missing.json().get("errors").get(0).get("field")));
 
-		Answer unknown = this.admin.post("/domains", "{\"name\": \"A\", \"server4Address\": \"10.0.0.1\", \"color\": \"red\"}");
+		Answer unknown = this.admin.post("/domains", object("name", "A", "server4Address", "10.0.0.1", "color", "red"));
 		Assertions.assertEquals(400, unknown.status(), unknown.toString());
-		Assertions.assertEquals("color", unknown.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("color", textOf(unknown.json().get("errors").get(0).get("field")));
 
-		Answer malformed = this.admin.post("/domains", "{\"name\": ");
+		Answer malformed = this.admin.send("POST", "/domains", "{\"name\": ");
 		Assertions.assertEquals(400, malformed.status(), malformed.toString());
 
 		Answer badAddress = this.admin.post("/domains", domainJson("A", null, "300.0.0.1"));
@@ -142,15 +145,15 @@ class V1DomainResourceTest {
 		Answer duplicate = this.admin.post("/domains", domainJson("A", null, "10.0.0.2"));
 		Assertions.assertEquals(409, duplicate.status(), duplicate.toString());
 		JsonNode problem = duplicate.json();
-		Assertions.assertEquals("urn:netshot:error:duplicate-domain", problem.get("type").asText());
-		Assertions.assertEquals("Duplicate domain", problem.get("title").asText());
-		Assertions.assertEquals(409, problem.get("status").asInt());
-		Assertions.assertEquals(111, problem.get("errorCode").asInt());
-		Assertions.assertEquals("/api/v1/domains", problem.get("instance").asText());
+		Assertions.assertEquals("urn:netshot:error:duplicate-domain", textOf(problem.get("type")));
+		Assertions.assertEquals("Duplicate domain", textOf(problem.get("title")));
+		Assertions.assertEquals(409, intOf(problem.get("status")));
+		Assertions.assertEquals(111, intOf(problem.get("errorCode")));
+		Assertions.assertEquals("/api/v1/domains", textOf(problem.get("instance")));
 
 		// Read-only properties are ignored, so that a read representation can be sent back
 		Answer roundTrip = this.admin.post("/domains",
-			"{\"id\": 5, \"url\": \"x\", \"version\": 3, \"name\": \"B\", \"server4Address\": \"10.0.0.3\", \"server6Address\": \"::\"}");
+			object("id", 5, "url", "x", "version", 3, "name", "B", "server4Address", "10.0.0.3", "server6Address", "::"));
 		Assertions.assertEquals(201, roundTrip.status(), roundTrip.toString());
 	}
 
@@ -164,21 +167,21 @@ class V1DomainResourceTest {
 		Assertions.assertEquals(200, first.status(), first.toString());
 		JsonNode page = first.json();
 		Assertions.assertEquals(Set.of("count", "limit", "next", "results"), names(page));
-		Assertions.assertEquals(5, page.get("count").asLong());
-		Assertions.assertEquals(2, page.get("limit").asInt());
-		String next = page.get("next").asText();
+		Assertions.assertEquals(5, longOf(page.get("count")));
+		Assertions.assertEquals(2, intOf(page.get("limit")));
+		String next = textOf(page.get("next"));
 		Assertions.assertTrue(next.startsWith("/api/v1/domains?") && next.contains("count=true") && next.contains("limit=2")
 			&& next.contains("cursor="), next);
 		Assertions.assertEquals(List.of("D1", "D2"), values(page, "name"));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(page.get("results").get(0)));
 
 		// The next page follows the last item, even if the list changed meanwhile (an offset would skip D3)
-		this.admin.delete("/domains/" + page.get("results").get(1).get("id").asLong());
+		this.admin.delete("/domains/" + longOf(page.get("results").get(1).get("id")));
 		this.create("D6", "Domain 6", "10.0.0.6");
 		JsonNode second = this.admin.get(V1Client.path(next)).json();
 		Assertions.assertEquals(List.of("D3", "D4"), values(second, "name"));
-		Assertions.assertEquals(5, second.get("count").asLong());
-		JsonNode last = this.admin.get(V1Client.path(second.get("next").asText())).json();
+		Assertions.assertEquals(5, longOf(second.get("count")));
+		JsonNode last = this.admin.get(V1Client.path(textOf(second.get("next")))).json();
 		Assertions.assertEquals(List.of("D5", "D6"), values(last, "name"));
 		Assertions.assertTrue(last.get("next").isNull(), "no next page after the last item, even with a full page");
 
@@ -186,7 +189,7 @@ class V1DomainResourceTest {
 		JsonNode uncounted = this.admin.get("/domains?limit=2").json();
 		Assertions.assertFalse(uncounted.has("count"), "no count key unless counted");
 		Assertions.assertFalse(this.admin.get("/domains?limit=2&count=false").json().has("count"));
-		String cursor = uncounted.get("next").asText().replaceAll(".*[?&]cursor=([^&]*).*", "$1");
+		String cursor = textOf(uncounted.get("next")).replaceAll(".*[?&]cursor=([^&]*).*", "$1");
 		Assertions.assertEquals(List.of("D4", "D5", "D6"), values(this.admin.get("/domains?limit=10&cursor=" + cursor).json(), "name"));
 		Assertions.assertTrue(this.admin.get("/domains?limit=5").json().get("next").isNull(), "5 items, page of 5: no next page");
 
@@ -196,7 +199,7 @@ class V1DomainResourceTest {
 
 		// limit=0: all the items, no next page (even uncounted)
 		JsonNode all = this.admin.get("/domains?limit=0&count=false").json();
-		Assertions.assertEquals(0, all.get("limit").asInt());
+		Assertions.assertEquals(0, intOf(all.get("limit")));
 		Assertions.assertEquals(5, all.get("results").size());
 		Assertions.assertTrue(all.get("next").isNull());
 		Assertions.assertEquals(List.of("D4", "D5", "D6"), values(this.admin.get("/domains?limit=0&cursor=" + cursor).json(), "name"),
@@ -246,10 +249,10 @@ class V1DomainResourceTest {
 			"description__empty=maybe", "id=x")) {
 			Answer answer = this.admin.get("/domains?" + query);
 			Assertions.assertEquals(400, answer.status(), query + " -> " + answer);
-			Assertions.assertEquals("NETSHOT_INVALID_REQUEST_PARAMETER", answer.json().get("code").asText(), query);
+			Assertions.assertEquals("NETSHOT_INVALID_REQUEST_PARAMETER", textOf(answer.json().get("code")), query);
 		}
 		Answer unknown = this.admin.get("/domains?color=red");
-		Assertions.assertEquals("color", unknown.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("color", textOf(unknown.json().get("errors").get(0).get("field")));
 	}
 
 	@Test
@@ -283,7 +286,7 @@ class V1DomainResourceTest {
 
 		Answer missing = this.admin.get("/domains/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
-		Assertions.assertEquals("NETSHOT_DOMAIN_NOT_FOUND", missing.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DOMAIN_NOT_FOUND", textOf(missing.json().get("code")));
 		Assertions.assertEquals(404, this.admin.get("/nothing").status());
 		Assertions.assertTrue(this.admin.get("/nothing").header("Content-Type").startsWith("application/problem+json"));
 	}
@@ -294,20 +297,20 @@ class V1DomainResourceTest {
 		long id = this.create("Paris", "Paris DC", "10.0.1.1");
 		Answer replaced = this.admin.put("/domains/" + id, domainJson("Paris 2", null, "10.0.1.2"), "If-Match", "\"0\"");
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertEquals("Paris 2", replaced.json().get("name").asText());
-		Assertions.assertEquals("10.0.1.2", replaced.json().get("server4Address").asText());
-		Assertions.assertEquals(1, replaced.json().get("version").asInt());
+		Assertions.assertEquals("Paris 2", textOf(replaced.json().get("name")));
+		Assertions.assertEquals("10.0.1.2", textOf(replaced.json().get("server4Address")));
+		Assertions.assertEquals(1, intOf(replaced.json().get("version")));
 		Assertions.assertEquals("\"1\"", replaced.header("ETag"));
 
 		Answer stale = this.admin.put("/domains/" + id, domainJson("Paris 3", null, "10.0.1.2"), "If-Match", "\"0\"");
 		Assertions.assertEquals(412, stale.status(), stale.toString());
-		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", stale.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", textOf(stale.json().get("code")));
 		Assertions.assertEquals(400, this.admin.put("/domains/" + id, domainJson("Paris 3", null, "10.0.1.2"), "If-Match", "W/\"1\"").status());
 
 		// Absent optional property: reset (replacement), absent required property: refused
-		Answer noDescription = this.admin.put("/domains/" + id, "{\"name\": \"Paris\", \"server4Address\": \"10.0.1.1\"}");
+		Answer noDescription = this.admin.put("/domains/" + id, object("name", "Paris", "server4Address", "10.0.1.1"));
 		Assertions.assertEquals(200, noDescription.status(), noDescription.toString());
-		Assertions.assertEquals(400, this.admin.put("/domains/" + id, "{\"name\": \"Paris\"}").status());
+		Assertions.assertEquals(400, this.admin.put("/domains/" + id, object("name", "Paris")).status());
 		Assertions.assertEquals(404, this.admin.put("/domains/" + TestServer.UNKNOWN_ID, domainJson("X", null, "10.0.0.9")).status());
 	}
 
@@ -315,27 +318,26 @@ class V1DomainResourceTest {
 	@DisplayName("PATCH merges the given properties")
 	void patch() throws Exception {
 		long id = this.create("Paris", "Paris DC", "10.0.1.1");
-		Answer patched = this.admin.patch("/domains/" + id, "{\"description\": \"Main DC\"}");
+		Answer patched = this.admin.patch("/domains/" + id, object("description", "Main DC"));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
-		Assertions.assertEquals("Paris", patched.json().get("name").asText());
-		Assertions.assertEquals("Main DC", patched.json().get("description").asText());
-		Assertions.assertEquals("10.0.1.1", patched.json().get("server4Address").asText());
+		Assertions.assertEquals("Paris", textOf(patched.json().get("name")));
+		Assertions.assertEquals("Main DC", textOf(patched.json().get("description")));
+		Assertions.assertEquals("10.0.1.1", textOf(patched.json().get("server4Address")));
 
-		Answer cleared = this.admin.patch("/domains/" + id, "{\"description\": null}");
+		Answer cleared = this.admin.patch("/domains/" + id, object("description", null));
 		Assertions.assertEquals(200, cleared.status(), cleared.toString());
-		Assertions.assertEquals("", cleared.json().get("description").asText());
+		Assertions.assertEquals("", textOf(cleared.json().get("description")));
 
-		Assertions.assertEquals(412, this.admin.patch("/domains/" + id, "{\"name\": \"X\"}", "If-Match", "\"0\"").status());
-		Assertions.assertEquals(200, this.admin.patch("/domains/" + id, "{\"name\": \"X\"}", "If-Match", "\"2\"").status());
-		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, "{\"color\": \"red\"}").status());
-		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, "[1]").status());
-		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, "{\"name\": null}").status());
-		Assertions.assertEquals(404, this.admin.patch("/domains/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(412, this.admin.patch("/domains/" + id, object("name", "X"), "If-Match", "\"0\"").status());
+		Assertions.assertEquals(200, this.admin.patch("/domains/" + id, object("name", "X"), "If-Match", "\"2\"").status());
+		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, object("color", "red")).status());
+		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, array(1)).status());
+		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, object("name", null)).status());
+		Assertions.assertEquals(404, this.admin.patch("/domains/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
 
-		Answer xml = this.admin.send("PATCH", "/domains/" + id, "<domain><description>From XML</description></domain>",
-			"Content-Type", "application/xml");
+		Answer xml = this.admin.sendXml("PATCH", "/domains/" + id, "domain", object("description", "From XML"));
 		Assertions.assertEquals(200, xml.status(), xml.toString());
-		Assertions.assertEquals("From XML", xml.json().get("description").asText());
+		Assertions.assertEquals("From XML", textOf(xml.json().get("description")));
 	}
 
 	@Test
@@ -346,35 +348,30 @@ class V1DomainResourceTest {
 		Assertions.assertEquals(204, this.admin.delete("/domains/" + id, "If-Match", "\"0\"").status());
 		Answer again = this.admin.delete("/domains/" + id);
 		Assertions.assertEquals(404, again.status());
-		Assertions.assertEquals("NETSHOT_DOMAIN_NOT_FOUND", again.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DOMAIN_NOT_FOUND", textOf(again.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("XML and YAML")
 	void formats() throws Exception {
-		Answer created = this.admin.send("POST", "/domains",
-			"<domain><name>Paris</name><description xsi:nil=\"true\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>"
-				+ "<server4Address>10.0.1.1</server4Address></domain>",
-			"Content-Type", "application/xml", "Accept", "application/xml");
+		Answer created = this.admin.sendXml("POST", "/domains", "domain",
+			object("name", "Paris", "description", null, "server4Address", "10.0.1.1"), "Accept", "application/xml");
 		Assertions.assertEquals(201, created.status(), created.toString());
-		Assertions.assertTrue(created.body().startsWith("<domain>"), created.body());
-		Assertions.assertTrue(created.body().contains("<name>Paris</name>"), created.body());
+		String location = V1Client.path(created.header("Location"));
+		V1Xml.assertMatches(this.admin.get(location).json(), created.body(), "domain");
 
 		Answer list = this.admin.get("/domains?view=full&count=true", "Accept", "application/xml");
 		Assertions.assertEquals(200, list.status(), list.toString());
-		Assertions.assertTrue(list.body().startsWith("<list><count>1</count>"), list.body());
-		Assertions.assertTrue(list.body().contains("<results><id>"), list.body());
-		Assertions.assertTrue(list.body().contains("<next xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>"),
-			list.body());
+		V1Xml.assertMatches(this.admin.get("/domains?view=full&count=true").json(), list.body(), "list");
 
 		Answer yaml = this.admin.get("/domains?count=true", "Accept", "application/yaml");
 		Assertions.assertEquals(200, yaml.status(), yaml.toString());
-		Assertions.assertTrue(yaml.body().contains("count: 1"), yaml.body());
+		V1Yaml.assertMatches(this.admin.get("/domains?count=true").json(), yaml.body());
 
 		Answer xmlProblem = this.admin.get("/domains/" + TestServer.UNKNOWN_ID, "Accept", "application/xml");
 		Assertions.assertEquals(404, xmlProblem.status());
 		Assertions.assertTrue(xmlProblem.header("Content-Type").startsWith("application/problem+xml"), xmlProblem.toString());
-		Assertions.assertTrue(xmlProblem.body().startsWith("<problem>"), xmlProblem.body());
+		V1Xml.assertMatches(this.admin.get("/domains/" + TestServer.UNKNOWN_ID).json(), xmlProblem.body(), "problem");
 	}
 
 	@Test

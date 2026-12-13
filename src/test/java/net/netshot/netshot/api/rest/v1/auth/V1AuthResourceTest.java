@@ -18,6 +18,12 @@
  */
 package net.netshot.netshot.api.rest.v1.auth;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -31,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.aaa.user.UiUser;
@@ -82,9 +89,8 @@ class V1AuthResourceTest {
 		TestWiring.get().core().transactions().run(dsl -> new UserRepository().add(dsl, stored));
 	}
 
-	private static String credentials(String username, String password) {
-		return """
-			{"username": "%s", "password": "%s"}""".formatted(username, password);
+	private static ObjectNode credentials(String username, String password) {
+		return object("username", username, "password", password);
 	}
 
 	/**
@@ -113,17 +119,17 @@ class V1AuthResourceTest {
 		Assertions.assertNotNull(cookie);
 		Assertions.assertTrue(answer.headers().allValues("Set-Cookie").stream().anyMatch(c -> c.contains("HttpOnly")));
 		JsonNode session = answer.json();
-		Assertions.assertEquals("/api/v1/auth/session", session.get("url").asText());
-		Assertions.assertTrue(session.get("creationDate").asText().endsWith("Z"));
-		Assertions.assertTrue(session.get("maxIdleTime").asInt() > 0);
+		Assertions.assertEquals("/api/v1/auth/session", textOf(session.get("url")));
+		Assertions.assertTrue(textOf(session.get("creationDate")).endsWith("Z"));
+		Assertions.assertTrue(intOf(session.get("maxIdleTime")) > 0);
 		JsonNode user = session.get("user");
-		Assertions.assertEquals(USERNAME, user.get("username").asText());
-		Assertions.assertEquals("USER", user.get("kind").asText());
-		Assertions.assertEquals("SESSION", user.get("authMethod").asText());
-		Assertions.assertTrue(user.get("local").asBoolean());
-		Assertions.assertEquals(UiUser.LEVEL_READWRITE, user.get("level").asInt());
-		Assertions.assertEquals("read-write", user.get("role").asText());
-		Assertions.assertTrue(user.get("url").asText().startsWith("/api/v1/users/"));
+		Assertions.assertEquals(USERNAME, textOf(user.get("username")));
+		Assertions.assertEquals("USER", textOf(user.get("kind")));
+		Assertions.assertEquals("SESSION", textOf(user.get("authMethod")));
+		Assertions.assertTrue(boolOf(user.get("local")));
+		Assertions.assertEquals(UiUser.LEVEL_READWRITE, intOf(user.get("level")));
+		Assertions.assertEquals("read-write", textOf(user.get("role")));
+		Assertions.assertTrue(textOf(user.get("url")).startsWith("/api/v1/users/"));
 		// No secret anywhere
 		Assertions.assertFalse(answer.body().contains(PASSWORD));
 		Assertions.assertFalse(answer.body().toLowerCase().contains("hash"));
@@ -137,12 +143,12 @@ class V1AuthResourceTest {
 
 		Answer session = this.anonymous.get("/auth/session", "Cookie", cookie);
 		Assertions.assertEquals(200, session.status(), session.toString());
-		Assertions.assertEquals(USERNAME, session.json().get("user").get("username").asText());
+		Assertions.assertEquals(USERNAME, textOf(session.json().get("user").get("username")));
 
 		Answer me = this.anonymous.get("/auth/me", "Cookie", cookie);
 		Assertions.assertEquals(200, me.status(), me.toString());
-		Assertions.assertEquals("SESSION", me.json().get("authMethod").asText());
-		Assertions.assertEquals(USERNAME, me.json().get("display").asText());
+		Assertions.assertEquals("SESSION", textOf(me.json().get("authMethod")));
+		Assertions.assertEquals(USERNAME, textOf(me.json().get("display")));
 
 		// The session is a real one: other resources accept it, within the level
 		Assertions.assertEquals(200, this.anonymous.get("/domains", "Cookie", cookie).status());
@@ -174,7 +180,7 @@ class V1AuthResourceTest {
 
 		Answer wrong = this.anonymous.post("/auth/session", credentials(USERNAME, "wrongpassword"), "Cookie", cookie);
 		Assertions.assertEquals(401, wrong.status(), wrong.toString());
-		Assertions.assertEquals("NETSHOT_AUTHENTICATION_FAILED", wrong.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_AUTHENTICATION_FAILED", textOf(wrong.json().get("code")));
 		// The dropped session may be expired by a Set-Cookie: no cookie of the answer gives a session
 		String after = sessionCookie(wrong);
 		if (after != null) {
@@ -187,7 +193,7 @@ class V1AuthResourceTest {
 
 		Answer unknown = this.anonymous.post("/auth/session", credentials("nobody", "wrongpassword"));
 		Assertions.assertEquals(401, unknown.status(), unknown.toString());
-		Assertions.assertEquals(wrong.json().get("detail").asText(), unknown.json().get("detail").asText(),
+		Assertions.assertEquals(textOf(wrong.json().get("detail")), textOf(unknown.json().get("detail")),
 			"The answer must not tell whether the user exists");
 		Assertions.assertNull(sessionCookie(unknown));
 	}
@@ -195,20 +201,20 @@ class V1AuthResourceTest {
 	@Test
 	@DisplayName("Invalid login bodies are refused with a 400")
 	void invalidBodies() throws Exception {
-		Assertions.assertEquals(400, this.anonymous.post("/auth/session", "{}").status());
-		Assertions.assertEquals(400, this.anonymous.post("/auth/session", "{\"username\": \"a\"}").status());
-		Assertions.assertEquals(400, this.anonymous.post("/auth/session", "{\"password\": \"a\"}").status());
+		Assertions.assertEquals(400, this.anonymous.post("/auth/session", object()).status());
+		Assertions.assertEquals(400, this.anonymous.post("/auth/session", object("username", "a")).status());
+		Assertions.assertEquals(400, this.anonymous.post("/auth/session", object("password", "a")).status());
 		Answer both = this.anonymous.post("/auth/session",
-			"{\"username\": \"a\", \"password\": \"b\", \"authorizationCode\": \"c\", \"redirectUri\": \"https://x/\"}");
+			object("username", "a", "password", "b", "authorizationCode", "c", "redirectUri", "https://x/"));
 		Assertions.assertEquals(400, both.status(), both.toString());
-		Assertions.assertEquals(400, this.anonymous.post("/auth/session", "{\"authorizationCode\": \"c\"}").status());
+		Assertions.assertEquals(400, this.anonymous.post("/auth/session", object("authorizationCode", "c")).status());
 		Answer code = this.anonymous.post("/auth/session",
-			"{\"authorizationCode\": \"c\", \"redirectUri\": \"https://x/\", \"newPassword\": \"x\"}");
+			object("authorizationCode", "c", "redirectUri", "https://x/", "newPassword", "x"));
 		Assertions.assertEquals(400, code.status(), code.toString());
-		Answer unknown = this.anonymous.post("/auth/session", "{\"username\": \"a\", \"password\": \"b\", \"color\": \"red\"}");
+		Answer unknown = this.anonymous.post("/auth/session", object("username", "a", "password", "b", "color", "red"));
 		Assertions.assertEquals(400, unknown.status(), unknown.toString());
 		// OIDC is not configured: the code can't be validated
-		Answer unconfigured = this.anonymous.post("/auth/session", "{\"authorizationCode\": \"c\", \"redirectUri\": \"https://x/\"}");
+		Answer unconfigured = this.anonymous.post("/auth/session", object("authorizationCode", "c", "redirectUri", "https://x/"));
 		Assertions.assertEquals(401, unconfigured.status(), unconfigured.toString());
 	}
 
@@ -236,7 +242,7 @@ class V1AuthResourceTest {
 
 		Answer token = this.admin.get("/auth/session");
 		Assertions.assertEquals(404, token.status(), token.toString());
-		Assertions.assertEquals("NETSHOT_SESSION_NOT_FOUND", token.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_SESSION_NOT_FOUND", textOf(token.json().get("code")));
 	}
 
 	@Test
@@ -245,17 +251,17 @@ class V1AuthResourceTest {
 		Answer answer = this.admin.get("/auth/me");
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		JsonNode me = answer.json();
-		Assertions.assertEquals("API_TOKEN", me.get("kind").asText());
-		Assertions.assertEquals("API_TOKEN", me.get("authMethod").asText());
+		Assertions.assertEquals("API_TOKEN", textOf(me.get("kind")));
+		Assertions.assertEquals("API_TOKEN", textOf(me.get("authMethod")));
 		Assertions.assertTrue(me.get("username").isNull());
 		Assertions.assertTrue(me.get("local").isNull());
-		Assertions.assertEquals(UiUser.LEVEL_ADMIN, me.get("level").asInt());
-		Assertions.assertEquals("admin", me.get("role").asText());
-		Assertions.assertEquals("Test Token - level 1000", me.get("display").asText());
-		Assertions.assertEquals("/api/v1/api-tokens/" + me.get("id").asLong(), me.get("url").asText());
+		Assertions.assertEquals(UiUser.LEVEL_ADMIN, intOf(me.get("level")));
+		Assertions.assertEquals("admin", textOf(me.get("role")));
+		Assertions.assertEquals("Test Token - level 1000", textOf(me.get("display")));
+		Assertions.assertEquals("/api/v1/api-tokens/" + longOf(me.get("id")), textOf(me.get("url")));
 
 		V1Client readOnly = new V1Client(this.server, UiUser.LEVEL_READONLY);
-		Assertions.assertEquals("read-only", readOnly.get("/auth/me").json().get("role").asText());
+		Assertions.assertEquals("read-only", textOf(readOnly.get("/auth/me").json().get("role")));
 	}
 
 	@Test
@@ -264,12 +270,12 @@ class V1AuthResourceTest {
 		String cookie = sessionCookie(this.doLogin());
 		String newPassword = "Brandnewpassword2";
 
-		Answer wrong = this.anonymous.send("PATCH", "/auth/me", "{\"currentPassword\": \"nope\", \"newPassword\": \"" + newPassword + "\"}",
+		Answer wrong = this.anonymous.send("PATCH", "/auth/me", object("currentPassword", "nope", "newPassword", newPassword),
 			"Cookie", cookie);
 		Assertions.assertEquals(400, wrong.status(), wrong.toString());
-		Assertions.assertEquals("NETSHOT_INVALID_PASSWORD", wrong.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_INVALID_PASSWORD", textOf(wrong.json().get("code")));
 
-		Answer missing = this.anonymous.send("PATCH", "/auth/me", "{\"currentPassword\": \"" + PASSWORD + "\"}", "Cookie", cookie);
+		Answer missing = this.anonymous.send("PATCH", "/auth/me", object("currentPassword", PASSWORD), "Cookie", cookie);
 		Assertions.assertEquals(400, missing.status(), missing.toString());
 
 		// A password policy
@@ -277,15 +283,15 @@ class V1AuthResourceTest {
 		config.setProperty("netshot.aaa.passwordpolicy.mintotalchars", "20");
 		TestConfig.init(config);
 		Answer policy = this.anonymous.send("PATCH", "/auth/me",
-			"{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"" + newPassword + "\"}", "Cookie", cookie);
+			object("currentPassword", PASSWORD, "newPassword", newPassword), "Cookie", cookie);
 		Assertions.assertEquals(400, policy.status(), policy.toString());
-		Assertions.assertEquals("NETSHOT_FAILED_PASSWORD_POLICY", policy.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_FAILED_PASSWORD_POLICY", textOf(policy.json().get("code")));
 		TestConfig.init(this.originalConfig);
 
 		Answer changed = this.anonymous.send("PATCH", "/auth/me",
-			"{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"" + newPassword + "\"}", "Cookie", cookie);
+			object("currentPassword", PASSWORD, "newPassword", newPassword), "Cookie", cookie);
 		Assertions.assertEquals(200, changed.status(), changed.toString());
-		Assertions.assertEquals(USERNAME, changed.json().get("username").asText());
+		Assertions.assertEquals(USERNAME, textOf(changed.json().get("username")));
 		Assertions.assertFalse(changed.body().contains(newPassword));
 
 		Assertions.assertEquals(401, this.anonymous.post("/auth/session", credentials(USERNAME, PASSWORD)).status(),
@@ -294,7 +300,7 @@ class V1AuthResourceTest {
 
 		// An API token has no password
 		Answer token = this.admin.send("PATCH", "/auth/me",
-			"{\"currentPassword\": \"a\", \"newPassword\": \"b\"}");
+			object("currentPassword", "a", "newPassword", "b"));
 		Assertions.assertEquals(400, token.status(), token.toString());
 	}
 
@@ -308,11 +314,11 @@ class V1AuthResourceTest {
 
 		Answer expired = this.anonymous.post("/auth/session", credentials("expireduser", PASSWORD));
 		Assertions.assertEquals(403, expired.status(), expired.toString());
-		Assertions.assertEquals("NETSHOT_EXPIRED_PASSWORD", expired.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_EXPIRED_PASSWORD", textOf(expired.json().get("code")));
 		Assertions.assertNull(sessionCookie(expired));
 
 		Answer renewed = this.anonymous.post("/auth/session",
-			"{\"username\": \"expireduser\", \"password\": \"" + PASSWORD + "\", \"newPassword\": \"Anotherpassword3\"}");
+			object("username", "expireduser", "password", PASSWORD, "newPassword", "Anotherpassword3"));
 		Assertions.assertEquals(201, renewed.status(), renewed.toString());
 		Assertions.assertNotNull(sessionCookie(renewed));
 		Assertions.assertEquals(401, this.anonymous.post("/auth/session", credentials("expireduser", PASSWORD)).status());

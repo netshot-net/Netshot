@@ -18,6 +18,11 @@
  */
 package net.netshot.netshot.api.rest.v1.task;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -97,7 +102,7 @@ class V1TaskResourceTest {
 
 	private static List<Long> ids(JsonNode page) {
 		List<Long> ids = new ArrayList<>();
-		page.get("results").forEach(item -> ids.add(item.get("id").asLong()));
+		page.get("results").forEach(item -> ids.add(longOf(item.get("id"))));
 		return ids;
 	}
 
@@ -121,8 +126,8 @@ class V1TaskResourceTest {
 		Assertions.assertEquals(List.of(this.deviceTask.id(), this.childTask.id(), this.groupTask.id()), ids(page));
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(first));
-		Assertions.assertEquals("TakeSnapshotTask", first.get("type").asText());
-		Assertions.assertTrue(first.get("display").asText().startsWith("Device snapshot - "), first.toString());
+		Assertions.assertEquals("TakeSnapshotTask", textOf(first.get("type")));
+		Assertions.assertTrue(textOf(first.get("display")).startsWith("Device snapshot - "), first.toString());
 
 		Assertions.assertEquals(List.of(this.childTask.id()), this.list("?status=FAILURE"));
 		Assertions.assertEquals(List.of(this.groupTask.id()), this.list("?type=TakeGroupSnapshotTask"));
@@ -142,16 +147,16 @@ class V1TaskResourceTest {
 			.json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver", "driverDescription",
 			"networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale"), keys(child.get("device")));
-		Assertions.assertEquals("router00001", child.get("device").get("name").asText());
+		Assertions.assertEquals("router00001", textOf(child.get("device").get("name")));
 		Assertions.assertTrue(child.get("group").isNull());
 		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(child.get("parentTask")));
-		Assertions.assertEquals("TakeGroupSnapshotTask", child.get("parentTask").get("type").asText());
+		Assertions.assertEquals("TakeGroupSnapshotTask", textOf(child.get("parentTask").get("type")));
 
 		JsonNode expanded = this.reader.get("/tasks/%d?expand=device&fields=device".formatted(this.childTask.id())).json();
-		Assertions.assertEquals("Unknown IOS device", expanded.get("device").get("family").asText(), expanded.toString());
+		Assertions.assertEquals("Unknown IOS device", textOf(expanded.get("device").get("family")), expanded.toString());
 
 		JsonNode group = this.reader.get("/tasks/" + this.groupTask.id()).json();
-		Assertions.assertEquals("Core", group.get("group").get("name").asText());
+		Assertions.assertEquals("Core", textOf(group.get("group").get("name")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "folder", "type"), keys(group.get("group")));
 	}
 
@@ -162,16 +167,16 @@ class V1TaskResourceTest {
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		Assertions.assertEquals("\"" + TestTasks.find(this.deviceTask.id()).version() + "\"", answer.header("ETag"));
 		JsonNode task = answer.json();
-		Assertions.assertEquals("SUCCESS", task.get("status").asText());
-		Assertions.assertEquals("Device snapshot", task.get("description").asText());
-		Assertions.assertEquals("bob", task.get("author").asText());
-		Assertions.assertEquals("ASAP", task.get("scheduleType").asText());
-		Assertions.assertFalse(task.get("parameters").get("dontRunDiagnostics").asBoolean());
-		Assertions.assertTrue(task.get("parameters").get("dontCheckCompliance").asBoolean());
+		Assertions.assertEquals("SUCCESS", textOf(task.get("status")));
+		Assertions.assertEquals("Device snapshot", textOf(task.get("description")));
+		Assertions.assertEquals("bob", textOf(task.get("author")));
+		Assertions.assertEquals("ASAP", textOf(task.get("scheduleType")));
+		Assertions.assertFalse(boolOf(task.get("parameters").get("dontRunDiagnostics")));
+		Assertions.assertTrue(boolOf(task.get("parameters").get("dontCheckCompliance")));
 		Assertions.assertTrue(task.has("log"));
 
 		JsonNode full = this.reader.get("/tasks?view=full&type=TakeGroupSnapshotTask").json().get("results").get(0);
-		Assertions.assertEquals(0, full.get("parameters").get("limitToOutofdateDeviceHours").asInt());
+		Assertions.assertEquals(0, intOf(full.get("parameters").get("limitToOutofdateDeviceHours")));
 
 		Assertions.assertEquals(404, this.reader.get("/tasks/" + TestServer.UNKNOWN_ID).status());
 		Assertions.assertEquals(403, this.reader.get("/tasks/%d/debug-log".formatted(this.deviceTask.id()), "Accept", "text/plain").status());
@@ -181,7 +186,7 @@ class V1TaskResourceTest {
 
 		Answer cancel = this.admin.post("/tasks/%d/cancel".formatted(this.deviceTask.id()), null);
 		Assertions.assertEquals(409, cancel.status(), cancel.toString());
-		Assertions.assertEquals("NETSHOT_TASK_NOT_CANCELLABLE", cancel.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_TASK_NOT_CANCELLABLE", textOf(cancel.json().get("code")));
 		Assertions.assertEquals(404, this.admin.post("/tasks/%d/cancel".formatted(TestServer.UNKNOWN_ID), null).status());
 		Assertions.assertEquals(403, this.reader.post("/tasks/%d/cancel".formatted(this.deviceTask.id()), null).status());
 	}

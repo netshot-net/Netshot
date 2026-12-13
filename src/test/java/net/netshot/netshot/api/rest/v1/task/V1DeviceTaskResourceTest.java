@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.api.rest.v1.task;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,7 +89,7 @@ class V1DeviceTaskResourceTest {
 		Answer answer = this.reader.get("/devices/%d/tasks%s".formatted(device.id(), query));
 		Assertions.assertEquals(200, answer.status(), query + " -> " + answer);
 		List<Long> ids = new ArrayList<>();
-		answer.json().get("results").forEach(item -> ids.add(item.get("id").asLong()));
+		answer.json().get("results").forEach(item -> ids.add(longOf(item.get("id"))));
 		return ids;
 	}
 
@@ -100,10 +103,10 @@ class V1DeviceTaskResourceTest {
 		Assertions.assertEquals(List.of(this.succeeded.id()), this.ids(this.router1, "?author=bob"));
 		Assertions.assertEquals(List.of(), this.ids(this.router1, "?author=carol"));
 		JsonNode page = this.reader.get("/devices/%d/tasks?limit=1&count=true".formatted(this.router1.id())).json();
-		Assertions.assertEquals(2, page.get("count").asInt());
+		Assertions.assertEquals(2, intOf(page.get("count")));
 		Assertions.assertFalse(page.get("next").isNull());
 		JsonNode first = this.reader.get("/devices/%d/tasks?fields=device,status".formatted(this.router1.id())).json().get("results").get(0);
-		Assertions.assertEquals(this.router1.id(), first.get("device").get("id").asLong());
+		Assertions.assertEquals(this.router1.id(), longOf(first.get("device").get("id")));
 	}
 
 	@Test

@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.api.rest.v1.export;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.http.HttpResponse;
@@ -176,7 +179,7 @@ class V1ListExportTest {
 		// limit=0: all the rows, as without a limit
 		Assertions.assertEquals(4, lines(this.export("/devices?limit=0", CSV)).size());
 		// The JSON list is paged as usual
-		Assertions.assertEquals(100, this.admin.get("/devices").json().get("limit").asInt());
+		Assertions.assertEquals(100, intOf(this.admin.get("/devices").json().get("limit")));
 	}
 
 	@Test
@@ -268,7 +271,7 @@ class V1ListExportTest {
 	void errors() throws Exception {
 		Answer json = this.admin.get("/devices?include=interfaces");
 		Assertions.assertEquals(400, json.status(), json.toString());
-		Assertions.assertEquals("include", json.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("include", textOf(json.json().get("errors").get(0).get("field")));
 		HttpResponse<byte[]> csv = this.export("/devices?include=interfaces", CSV);
 		Assertions.assertEquals(400, csv.statusCode());
 		Assertions.assertEquals(400, this.export("/devices?include=nothing", XLSX).statusCode());
@@ -288,6 +291,6 @@ class V1ListExportTest {
 		// The internal parameter can't be given by a client
 		Answer forged = this.admin.get("/devices?_export=csv");
 		Assertions.assertEquals(200, forged.status(), forged.toString());
-		Assertions.assertEquals(100, forged.json().get("limit").asInt());
+		Assertions.assertEquals(100, intOf(forged.json().get("limit")));
 	}
 }

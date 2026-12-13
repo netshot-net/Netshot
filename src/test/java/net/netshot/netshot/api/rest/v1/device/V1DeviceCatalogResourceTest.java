@@ -18,6 +18,11 @@
  */
 package net.netshot.netshot.api.rest.v1.device;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -93,8 +98,8 @@ class V1DeviceCatalogResourceTest {
 		Answer answer = this.reader.get(path);
 		Assertions.assertEquals(200, answer.status(), path + " -> " + answer);
 		List<String> items = new ArrayList<>();
-		answer.json().get("results").forEach(item -> items.add(item.get(nameProperty).asText()
-			+ (countProperty == null ? "" : "=" + item.get(countProperty).asLong())));
+		answer.json().get("results").forEach(item -> items.add(textOf(item.get(nameProperty))
+			+ (countProperty == null ? "" : "=" + longOf(item.get(countProperty)))));
 		return items;
 	}
 
@@ -118,11 +123,11 @@ class V1DeviceCatalogResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/device-families?family__regex=a").status());
 		Assertions.assertEquals(400, this.reader.get("/device-families?sort=bogus").status());
 		JsonNode first = this.reader.get("/device-families?limit=1&count=true").json();
-		Assertions.assertEquals(2, first.get("count").asInt());
-		Assertions.assertEquals(List.of("Cisco ISR"), List.of(first.get("results").get(0).get("family").asText()));
-		JsonNode paged = this.reader.get(V1Client.path(first.get("next").asText())).json();
-		Assertions.assertEquals(2, paged.get("count").asInt());
-		Assertions.assertEquals(List.of("Unknown IOS device"), List.of(paged.get("results").get(0).get("family").asText()));
+		Assertions.assertEquals(2, intOf(first.get("count")));
+		Assertions.assertEquals(List.of("Cisco ISR"), List.of(textOf(first.get("results").get(0).get("family"))));
+		JsonNode paged = this.reader.get(V1Client.path(textOf(first.get("next")))).json();
+		Assertions.assertEquals(2, intOf(paged.get("count")));
+		Assertions.assertEquals(List.of("Unknown IOS device"), List.of(textOf(paged.get("results").get(0).get("family"))));
 		Assertions.assertTrue(paged.get("next").isNull());
 	}
 
@@ -161,7 +166,7 @@ class V1DeviceCatalogResourceTest {
 		Assertions.assertEquals(1, page.get("results").size());
 		JsonNode brief = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("name", "description", "version"), keys(brief));
-		Assertions.assertEquals("CiscoIOS12", brief.get("name").asText());
+		Assertions.assertEquals("CiscoIOS12", textOf(brief.get("name")));
 
 		JsonNode driver = this.reader.get("/device-drivers?name=CiscoIOS12&view=full").json().get("results").get(0);
 		Assertions.assertEquals(Set.of("name", "description", "version", "author", "priority", "protocols", "cliMainModes",
@@ -169,14 +174,14 @@ class V1DeviceCatalogResourceTest {
 		Assertions.assertTrue(driver.get("protocols").toString().contains("SSH"), driver.get("protocols").toString());
 		JsonNode running = null;
 		for (JsonNode attribute : driver.get("attributes")) {
-			if (attribute.get("name").asText().equals("runningConfig")) {
+			if (textOf(attribute.get("name")).equals("runningConfig")) {
 				running = attribute;
 			}
 		}
 		Assertions.assertNotNull(running, driver.get("attributes").toString());
-		Assertions.assertEquals("CONFIG", running.get("level").asText());
-		Assertions.assertEquals("LONGTEXT", running.get("type").asText());
-		Assertions.assertTrue(running.get("comparable").asBoolean());
+		Assertions.assertEquals("CONFIG", textOf(running.get("level")));
+		Assertions.assertEquals("LONGTEXT", textOf(running.get("type")));
+		Assertions.assertTrue(boolOf(running.get("comparable")));
 		Assertions.assertTrue(driver.get("accesses").size() > 0);
 
 		Assertions.assertTrue(this.list("/device-drivers", "name", null).contains("CiscoIOS12"));
@@ -190,10 +195,10 @@ class V1DeviceCatalogResourceTest {
 	@Test
 	@DisplayName("Reload of the device drivers (admin)")
 	void reloadDrivers() throws Exception {
-		int before = this.reader.get("/device-drivers?limit=1&count=true").json().get("count").asInt();
+		int before = intOf(this.reader.get("/device-drivers?limit=1&count=true").json().get("count"));
 		Answer reload = this.admin.post("/device-drivers/reload", null);
 		Assertions.assertEquals(204, reload.status(), reload.toString());
-		Assertions.assertEquals(before, this.reader.get("/device-drivers?limit=1&count=true").json().get("count").asInt(),
+		Assertions.assertEquals(before, intOf(this.reader.get("/device-drivers?limit=1&count=true").json().get("count")),
 			"The same drivers are loaded again");
 		Assertions.assertEquals(403, this.reader.post("/device-drivers/reload", null).status());
 	}

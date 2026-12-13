@@ -18,6 +18,12 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.array;
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +107,7 @@ class V1RuleResourceTest {
 
 	private static List<String> values(JsonNode page, String property) {
 		List<String> values = new ArrayList<>();
-		page.get("results").forEach(item -> values.add(item.get(property).asText()));
+		page.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
@@ -123,9 +129,9 @@ class V1RuleResourceTest {
 		Assertions.assertEquals(List.of("Text rule", "JS rule", "Python rule"), values(page, "name"), "without sort: by ID");
 		JsonNode js = page.get("results").get(1);
 		Assertions.assertEquals(Set.of("id", "url", "display", "type", "name", "enabled", "policy"), keys(js));
-		Assertions.assertEquals("JAVASCRIPT", js.get("type").asText());
-		Assertions.assertEquals(this.policy.id(), js.get("policy").get("id").asLong());
-		Assertions.assertEquals("Security", js.get("policy").get("name").asText());
+		Assertions.assertEquals("JAVASCRIPT", textOf(js.get("type")));
+		Assertions.assertEquals(this.policy.id(), longOf(js.get("policy").get("id")));
+		Assertions.assertEquals("Security", textOf(js.get("policy").get("name")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name"), keys(js.get("policy")));
 
 		Assertions.assertEquals(List.of("Text rule"), values(this.reader.get("/compliance/rules?type=TEXT").json(), "name"));
@@ -137,7 +143,7 @@ class V1RuleResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/compliance/rules?type=OTHER").status());
 
 		JsonNode full = this.reader.get("/compliance/rules?view=full&type=TEXT").json().get("results").get(0);
-		Assertions.assertEquals("runningConfig", full.get("field").asText());
+		Assertions.assertEquals("runningConfig", textOf(full.get("field")));
 		JsonNode expanded = this.reader.get("/compliance/rules?expand=policy&type=PYTHON").json().get("results").get(0);
 		Assertions.assertTrue(expanded.get("policy").has("targetGroups"));
 	}
@@ -145,67 +151,78 @@ class V1RuleResourceTest {
 	@Test
 	@DisplayName("Create, read, replace, patch and delete rules of each kind")
 	void lifecycle() throws Exception {
-		Answer created = this.admin.post("/compliance/rules", """
-			{"type": "TEXT", "name": "No telnet", "policy": %d, "field": "runningConfig", "text": "transport input telnet",
-			"invert": true, "deviceDriver": "CiscoIOS12"}""".formatted(this.policy.id()));
+		Answer created = this.admin.post("/compliance/rules", object(
+			"type", "TEXT",
+			"name", "No telnet",
+			"policy", this.policy.id(),
+			"field", "runningConfig",
+			"text", "transport input telnet",
+			"invert", true,
+			"deviceDriver", "CiscoIOS12"));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		JsonNode rule = created.json();
-		long id = rule.get("id").asLong();
+		long id = longOf(rule.get("id"));
 		Assertions.assertEquals("/api/v1/compliance/rules/" + id, created.header("Location"));
-		Assertions.assertEquals("TEXT", rule.get("type").asText());
-		Assertions.assertFalse(rule.get("enabled").asBoolean());
-		Assertions.assertTrue(rule.get("invert").asBoolean());
-		Assertions.assertEquals("CiscoIOS12", rule.get("deviceDriver").asText());
+		Assertions.assertEquals("TEXT", textOf(rule.get("type")));
+		Assertions.assertFalse(boolOf(rule.get("enabled")));
+		Assertions.assertTrue(boolOf(rule.get("invert")));
+		Assertions.assertEquals("CiscoIOS12", textOf(rule.get("deviceDriver")));
 
 		// GET -> PUT round trip (the policy is sent back as an object)
 		JsonNode read = this.admin.get("/compliance/rules/" + id).json();
 		((ObjectNode) read).put("enabled", true);
 		((ObjectNode) read).put("text", "transport input ssh");
-		Answer replaced = this.admin.put("/compliance/rules/" + id, read.toString());
+		Answer replaced = this.admin.put("/compliance/rules/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertTrue(replaced.json().get("enabled").asBoolean());
-		Assertions.assertEquals("transport input ssh", replaced.json().get("text").asText());
+		Assertions.assertTrue(boolOf(replaced.json().get("enabled")));
+		Assertions.assertEquals("transport input ssh", textOf(replaced.json().get("text")));
 
 		// PUT is a full replacement: the optional properties not given are cleared
-		Answer cleared = this.admin.put("/compliance/rules/" + id, "{\"type\": \"TEXT\", \"name\": \"No telnet\", \"field\": \"x\"}");
+		Answer cleared = this.admin.put("/compliance/rules/" + id, object("type", "TEXT", "name", "No telnet", "field", "x"));
 		Assertions.assertEquals(200, cleared.status(), cleared.toString());
 		Assertions.assertTrue(cleared.json().get("deviceDriver").isNull());
-		Assertions.assertFalse(cleared.json().get("enabled").asBoolean());
+		Assertions.assertFalse(boolOf(cleared.json().get("enabled")));
 
-		Answer patched = this.admin.patch("/compliance/rules/" + id, "{\"regExp\": true, \"text\": \"telnet.*\"}");
+		Answer patched = this.admin.patch("/compliance/rules/" + id, object("regExp", true, "text", "telnet.*"));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
-		Assertions.assertTrue(patched.json().get("regExp").asBoolean());
-		Assertions.assertEquals("x", patched.json().get("field").asText());
+		Assertions.assertTrue(boolOf(patched.json().get("regExp")));
+		Assertions.assertEquals("x", textOf(patched.json().get("field")));
 
 		// Script rules: the template is the default script
-		Answer js = this.admin.post("/compliance/rules", "{\"type\": \"JAVASCRIPT\", \"name\": \"JS\", \"policy\": %d}".formatted(this.policy.id()));
+		Answer js = this.admin.post("/compliance/rules", object("type", "JAVASCRIPT", "name", "JS", "policy", this.policy.id()));
 		Assertions.assertEquals(201, js.status(), js.toString());
-		Assertions.assertTrue(js.json().get("script").asText().contains("function check(device)"));
-		Answer py = this.admin.post("/compliance/rules", "{\"type\": \"PYTHON\", \"name\": \"Py\", \"policy\": %d, \"enabled\": true, \"script\": \"x\"}"
-			.formatted(this.policy.id()));
+		Assertions.assertTrue(textOf(js.json().get("script")).contains("function check(device)"));
+		Answer py = this.admin.post("/compliance/rules", object(
+			"type", "PYTHON",
+			"name", "Py",
+			"policy", this.policy.id(),
+			"enabled", true,
+			"script", "x"));
 		Assertions.assertEquals(201, py.status(), py.toString());
-		Assertions.assertTrue(py.json().get("enabled").asBoolean());
-		Assertions.assertEquals("x", py.json().get("script").asText());
+		Assertions.assertTrue(boolOf(py.json().get("enabled")));
+		Assertions.assertEquals("x", textOf(py.json().get("script")));
 
 		// Errors
-		long jsId = js.json().get("id").asLong();
-		Assertions.assertEquals(400, this.admin.patch("/compliance/rules/" + jsId, "{\"type\": \"PYTHON\"}").status());
-		Assertions.assertEquals(400, this.admin.put("/compliance/rules/" + jsId, "{\"type\": \"PYTHON\", \"name\": \"JS\"}").status());
-		Assertions.assertEquals(400, this.admin.patch("/compliance/rules/" + jsId, "{\"policy\": %d}".formatted(this.other.id())).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/rules", "{\"type\": \"JAVASCRIPT\", \"name\": \"No policy\"}").status());
+		long jsId = longOf(js.json().get("id"));
+		Assertions.assertEquals(400, this.admin.patch("/compliance/rules/" + jsId, object("type", "PYTHON")).status());
+		Assertions.assertEquals(400, this.admin.put("/compliance/rules/" + jsId, object("type", "PYTHON", "name", "JS")).status());
+		Assertions.assertEquals(400, this.admin.patch("/compliance/rules/" + jsId, object("policy", this.other.id())).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/rules", object("type", "JAVASCRIPT", "name", "No policy")).status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/rules",
-			"{\"type\": \"JAVASCRIPT\", \"name\": \"X\", \"policy\": %d}".formatted(TestServer.UNKNOWN_ID)).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/rules", "{\"name\": \"No type\", \"policy\": %d}".formatted(this.policy.id()))
+			object("type", "JAVASCRIPT", "name", "X", "policy", TestServer.UNKNOWN_ID)).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/rules", object("name", "No type", "policy", this.policy.id()))
 			.status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/rules", "{\"type\": \"JAVASCRIPT\", \"policy\": %d}".formatted(this.policy.id()))
+		Assertions.assertEquals(400, this.admin.post("/compliance/rules", object("type", "JAVASCRIPT", "policy", this.policy.id()))
 			.status());
-		Assertions.assertEquals(409, this.admin.post("/compliance/rules", "{\"type\": \"JAVASCRIPT\", \"name\": \"JS\", \"policy\": %d}"
-			.formatted(this.policy.id())).status());
+		Assertions.assertEquals(409, this.admin.post("/compliance/rules", object(
+			"type", "JAVASCRIPT",
+			"name", "JS",
+			"policy", this.policy.id())).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/rules/" + TestServer.UNKNOWN_ID).status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID, "{\"type\": \"PYTHON\", \"name\": \"X\"}").status());
-		Assertions.assertEquals(404, this.admin.patch("/compliance/rules/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
-		Assertions.assertEquals(403, this.reader.post("/compliance/rules", "{\"type\": \"PYTHON\", \"name\": \"X\", \"policy\": 1}").status());
-		Assertions.assertEquals(403, this.reader.put("/compliance/rules/" + id, "{\"type\": \"TEXT\", \"name\": \"X\"}").status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID, object("type", "PYTHON", "name", "X")).status());
+		Assertions.assertEquals(404, this.admin.patch("/compliance/rules/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
+		Assertions.assertEquals(403, this.reader.post("/compliance/rules", object("type", "PYTHON", "name", "X", "policy", 1)).status());
+		Assertions.assertEquals(403, this.reader.put("/compliance/rules/" + id, object("type", "TEXT", "name", "X")).status());
 		Assertions.assertEquals(403, this.reader.delete("/compliance/rules/" + id).status());
 
 		Assertions.assertEquals(204, this.admin.delete("/compliance/rules/" + id).status());
@@ -222,65 +239,68 @@ class V1RuleResourceTest {
 
 		Instant in2030 = Instant.parse("2030-01-01T00:00:00Z");
 		Instant in2040 = Instant.parse("2040-01-01T00:00:00Z");
-		Answer put = this.admin.put(path, """
-			{"exemptions": [{"device": %d, "expirationDate": "%s"}, {"device": %d, "expirationDate": "%s"}]}"""
-			.formatted(this.router1.id(), in2030, this.router2.id(), in2040));
+		Answer put = this.admin.put(path, object(
+			"exemptions", array(
+				object("device", this.router1.id(), "expirationDate", in2030),
+				object("device", this.router2.id(), "expirationDate", in2040))));
 		Assertions.assertEquals(200, put.status(), put.toString());
 		Assertions.assertEquals(2, put.json().get("results").size());
 
 		JsonNode page = this.reader.get(path + "?sort=-expirationDate").json();
-		Assertions.assertEquals(this.router2.id(), page.get("results").get(0).get("device").get("id").asLong());
-		Assertions.assertEquals("router00002", page.get("results").get(0).get("device").get("name").asText());
-		Assertions.assertEquals(Instant.parse("2040-01-01T00:00:00Z"), Instant.parse(page.get("results").get(0).get("expirationDate").asText()));
+		Assertions.assertEquals(this.router2.id(), longOf(page.get("results").get(0).get("device").get("id")));
+		Assertions.assertEquals("router00002", textOf(page.get("results").get(0).get("device").get("name")));
+		Assertions.assertEquals(Instant.parse("2040-01-01T00:00:00Z"), Instant.parse(textOf(page.get("results").get(0).get("expirationDate"))));
 		Assertions.assertEquals(1, this.reader.get(path + "?device=" + this.router1.id()).json().get("results").size());
 		Assertions.assertEquals(1, this.reader.get(path + "?limit=1").json().get("results").size());
 
 		// The set given replaces the whole current one; the listed objects can be sent back
 		JsonNode current = this.reader.get(path + "?device=" + this.router1.id()).json();
-		Answer back = this.admin.put(path, "{\"exemptions\": " + current.get("results").toString() + "}");
+		Answer back = this.admin.put(path, object("exemptions", current.get("results")));
 		Assertions.assertEquals(200, back.status(), back.toString());
-		Assertions.assertEquals(this.router1.id(), back.json().get("results").get(0).get("device").get("id").asLong());
+		Assertions.assertEquals(this.router1.id(), longOf(back.json().get("results").get(0).get("device").get("id")));
 		Assertions.assertEquals(1, back.json().get("results").size());
 
-		Assertions.assertEquals(400, this.admin.put(path, "{\"exemptions\": [{\"device\": %d, \"expirationDate\": \"%s\"}]}"
-			.formatted(TestServer.UNKNOWN_ID, in2030)).status());
-		Assertions.assertEquals(400, this.admin.put(path, "{\"exemptions\": [{\"device\": %d, \"expirationDate\": \"%s\"}, {\"device\": %d, \"expirationDate\": \"%s\"}]}"
-			.formatted(this.router1.id(), in2030, this.router1.id(), in2040)).status());
-		Assertions.assertEquals(400, this.admin.put(path, "{\"exemptions\": [{\"device\": %d}]}".formatted(this.router1.id())).status());
+		Assertions.assertEquals(400, this.admin.put(path, object(
+			"exemptions", array(object("device", TestServer.UNKNOWN_ID, "expirationDate", in2030)))).status());
+		Assertions.assertEquals(400, this.admin.put(path, object(
+			"exemptions", array(
+				object("device", this.router1.id(), "expirationDate", in2030),
+				object("device", this.router1.id(), "expirationDate", in2040)))).status());
+		Assertions.assertEquals(400, this.admin.put(path, object("exemptions", array(object("device", this.router1.id())))).status());
 		Assertions.assertEquals(1, this.reader.get(path).json().get("results").size());
-		Assertions.assertEquals(403, this.reader.put(path, "{\"exemptions\": []}").status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions", "{\"exemptions\": []}").status());
+		Assertions.assertEquals(403, this.reader.put(path, object("exemptions", array())).status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions", object("exemptions", array())).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions").status());
 
-		Assertions.assertEquals(0, this.admin.put(path, "{\"exemptions\": []}").json().get("results").size());
+		Assertions.assertEquals(0, this.admin.put(path, object("exemptions", array())).json().get("results").size());
 	}
 
 	@Test
 	@DisplayName("Test a rule definition against a device")
 	void testRule() throws Exception {
-		String conforming = """
-			{"rule": {"type": "JAVASCRIPT", "name": "t", "script": "function check(device) { return CONFORMING; }"}, "device": %d}"""
-			.formatted(this.router1.id());
+		ObjectNode conforming = object(
+			"rule", object("type", "JAVASCRIPT", "name", "t", "script", "function check(device) { return CONFORMING; }"),
+			"device", this.router1.id());
 		Answer ok = this.admin.post("/compliance/rules/test", conforming);
 		Assertions.assertEquals(200, ok.status(), ok.toString());
-		Assertions.assertEquals("CONFORMING", ok.json().get("result").asText());
+		Assertions.assertEquals("CONFORMING", textOf(ok.json().get("result")));
 
-		Answer nok = this.admin.post("/compliance/rules/test", """
-			{"rule": {"type": "JAVASCRIPT", "name": "t", "script": "function check(device) { return NONCONFORMING; }"}, "device": %d}"""
-			.formatted(this.router1.id()));
+		Answer nok = this.admin.post("/compliance/rules/test", object(
+			"rule", object("type", "JAVASCRIPT", "name", "t", "script", "function check(device) { return NONCONFORMING; }"),
+			"device", this.router1.id()));
 		Assertions.assertEquals(200, nok.status(), nok.toString());
-		Assertions.assertEquals("NONCONFORMING", nok.json().get("result").asText());
+		Assertions.assertEquals("NONCONFORMING", textOf(nok.json().get("result")));
 
-		Answer text = this.admin.post("/compliance/rules/test", """
-			{"rule": {"type": "TEXT", "name": "t", "field": "name", "text": "nothing-like-this"}, "device": %d}"""
-			.formatted(this.router1.id()));
+		Answer text = this.admin.post("/compliance/rules/test", object(
+			"rule", object("type", "TEXT", "name", "t", "field", "name", "text", "nothing-like-this"),
+			"device", this.router1.id()));
 		Assertions.assertEquals(200, text.status(), text.toString());
-		Assertions.assertEquals("NONCONFORMING", text.json().get("result").asText());
+		Assertions.assertEquals("NONCONFORMING", textOf(text.json().get("result")));
 
-		Assertions.assertEquals(404, this.admin.post("/compliance/rules/test", conforming.replace(String.valueOf(this.router1.id()),
-			String.valueOf(TestServer.UNKNOWN_ID))).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/rules/test", "{\"device\": %d}".formatted(this.router1.id())).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/rules/test", "{\"rule\": {\"type\": \"NOPE\", \"name\": \"t\"}, \"device\": 1}")
+		Assertions.assertEquals(404, this.admin.post("/compliance/rules/test",
+			conforming.deepCopy().put("device", TestServer.UNKNOWN_ID)).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/rules/test", object("device", this.router1.id())).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/rules/test", object("rule", object("type", "NOPE", "name", "t"), "device", 1))
 			.status());
 		Assertions.assertEquals(403, this.reader.post("/compliance/rules/test", conforming).status());
 		int stored = TestWiring.get().core().transactions().read(dsl -> dsl.fetchCount(Tables.RULE));

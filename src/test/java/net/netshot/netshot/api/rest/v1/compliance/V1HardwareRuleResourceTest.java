@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -80,7 +84,7 @@ class V1HardwareRuleResourceTest {
 
 	private static List<String> values(JsonNode page, String property) {
 		List<String> values = new ArrayList<>();
-		page.get("results").forEach(item -> values.add(item.get(property).asText()));
+		page.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
@@ -93,11 +97,16 @@ class V1HardwareRuleResourceTest {
 	@Test
 	@DisplayName("List: brief view, filters, search, group reference")
 	void list() throws Exception {
-		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", """
-			{"partNumber": "WS-C3750", "endOfSale": "2030-01-01T00:00:00Z", "endOfLife": "2035-01-01T00:00:00Z"}""").status());
-		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", """
-			{"partNumber": "N9K-.*", "partNumberRegExp": true, "driver": "CiscoIOS12", "group": %d,
-			"endOfLife": "2031-01-01T00:00:00Z"}""".formatted(this.core.id())).status());
+		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", object(
+			"partNumber", "WS-C3750",
+			"endOfSale", "2030-01-01T00:00:00Z",
+			"endOfLife", "2035-01-01T00:00:00Z")).status());
+		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", object(
+			"partNumber", "N9K-.*",
+			"partNumberRegExp", true,
+			"driver", "CiscoIOS12",
+			"group", this.core.id(),
+			"endOfLife", "2031-01-01T00:00:00Z")).status());
 
 		JsonNode page = this.reader.get("/compliance/hardware-rules?sort=partNumber").json();
 		Assertions.assertEquals(2, page.get("results").size());
@@ -115,41 +124,43 @@ class V1HardwareRuleResourceTest {
 
 		JsonNode withGroup = this.reader.get("/compliance/hardware-rules?fields=partNumber,group&partNumberRegExp=true").json()
 			.get("results").get(0);
-		Assertions.assertEquals(this.core.id(), withGroup.get("group").get("id").asLong());
+		Assertions.assertEquals(this.core.id(), longOf(withGroup.get("group").get("id")));
 	}
 
 	@Test
 	@DisplayName("Create, read, replace, patch and delete")
 	void lifecycle() throws Exception {
-		Answer created = this.admin.post("/compliance/hardware-rules", """
-			{"partNumber": "WS-C3750", "endOfSale": "2030-01-01T00:00:00Z", "group": %d}""".formatted(this.core.id()));
+		Answer created = this.admin.post("/compliance/hardware-rules", object(
+			"partNumber", "WS-C3750",
+			"endOfSale", "2030-01-01T00:00:00Z",
+			"group", this.core.id()));
 		Assertions.assertEquals(201, created.status(), created.toString());
-		long id = created.json().get("id").asLong();
+		long id = longOf(created.json().get("id"));
 		Assertions.assertEquals("/api/v1/compliance/hardware-rules/" + id, created.header("Location"));
-		Assertions.assertEquals(this.core.id(), created.json().get("group").get("id").asLong());
+		Assertions.assertEquals(this.core.id(), longOf(created.json().get("group").get("id")));
 		Assertions.assertTrue(created.json().get("endOfLife").isNull());
 
 		JsonNode read = this.admin.get("/compliance/hardware-rules/" + id).json();
 		((ObjectNode) read).put("endOfLife", "2036-01-01T00:00:00Z");
-		Answer replaced = this.admin.put("/compliance/hardware-rules/" + id, read.toString());
+		Answer replaced = this.admin.put("/compliance/hardware-rules/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertTrue(replaced.json().get("endOfLife").asText().startsWith("2036-01-01"));
-		Assertions.assertEquals(this.core.id(), replaced.json().get("group").get("id").asLong());
+		Assertions.assertTrue(textOf(replaced.json().get("endOfLife")).startsWith("2036-01-01"));
+		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("group").get("id")));
 
-		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, "{\"group\": null, \"family\": \"Catalyst\", \"endOfSale\": null}");
+		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("group", null, "family", "Catalyst", "endOfSale", null));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		Assertions.assertTrue(patched.json().get("group").isNull());
 		Assertions.assertTrue(patched.json().get("endOfSale").isNull());
-		Assertions.assertEquals("Catalyst", patched.json().get("family").asText());
+		Assertions.assertEquals("Catalyst", textOf(patched.json().get("family")));
 
-		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", "{\"group\": %d}".formatted(TestServer.UNKNOWN_ID)).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", "{\"driver\": \"NoSuchDriver\"}").status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", "{\"endOfLife\": \"soon\"}").status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("group", TestServer.UNKNOWN_ID)).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("driver", "NoSuchDriver")).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("endOfLife", "soon")).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID).status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID, "{}").status());
-		Assertions.assertEquals(404, this.admin.patch("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID, "{}").status());
-		Assertions.assertEquals(403, this.reader.post("/compliance/hardware-rules", "{}").status());
-		Assertions.assertEquals(403, this.reader.put("/compliance/hardware-rules/" + id, "{}").status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID, object()).status());
+		Assertions.assertEquals(404, this.admin.patch("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID, object()).status());
+		Assertions.assertEquals(403, this.reader.post("/compliance/hardware-rules", object()).status());
+		Assertions.assertEquals(403, this.reader.put("/compliance/hardware-rules/" + id, object()).status());
 		Assertions.assertEquals(403, this.reader.delete("/compliance/hardware-rules/" + id).status());
 
 		Assertions.assertEquals(204, this.admin.delete("/compliance/hardware-rules/" + id).status());

@@ -18,8 +18,15 @@
  */
 package net.netshot.netshot.api.rest.v1.credentials;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -30,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
@@ -82,16 +90,17 @@ class V1CredentialSetResourceTest {
 		});
 	}
 
-	private static String ssh(String name, String extra) {
-		return "{\"name\": \"%s\", \"type\": \"SSH\", \"username\": \"admin\", \"password\": \"%s\"%s}".formatted(name, PASSWORD,
-			extra == null ? "" : ", " + extra);
+	private static ObjectNode ssh(String name, Object... extra) {
+		ObjectNode body = object("name", name, "type", "SSH", "username", "admin", "password", PASSWORD);
+		body.setAll(object(extra));
+		return body;
 	}
 
-	private long create(String body) throws Exception {
+	private long create(JsonNode body) throws Exception {
 		Answer answer = this.admin.post("/credential-sets", body);
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		this.assertNoSecret(answer);
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	private void assertNoSecret(Answer answer) {
@@ -108,37 +117,36 @@ class V1CredentialSetResourceTest {
 
 	private static List<String> values(JsonNode list, String property) {
 		List<String> values = new ArrayList<>();
-		list.get("results").forEach(item -> values.add(item.get(property).asText()));
+		list.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
 	private long createVault(String name) throws Exception {
-		Answer answer = this.admin.post("/vault-instances", ("{\"name\": \"%s\", \"type\": \"HASHICORP_KV2\", "
-			+ "\"baseUrl\": \"http://127.0.0.1:1\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"role\", "
-			+ "\"appRoleSecretId\": \"vaulted-SECRET\"}").formatted(name));
+		Answer answer = this.admin.post("/vault-instances", object("name", name, "type", "HASHICORP_KV2",
+			"baseUrl", "http://127.0.0.1:1", "authMethod", "APPROLE", "appRoleId", "role", "appRoleSecretId", "vaulted-SECRET"));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	@Test
 	@DisplayName("Create an SSH credential set: 201, flags, no secret in the response")
 	void createSsh() throws Exception {
 		long domainId = TestDevices.addDomain("Paris", "Paris DC").id();
-		Answer answer = this.admin.post("/credential-sets", ssh("Main", "\"superPassword\": \"" + ENABLE + "\", \"mgmtDomain\": " + domainId));
+		Answer answer = this.admin.post("/credential-sets", ssh("Main", "superPassword", ENABLE, "mgmtDomain", domainId));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		this.assertNoSecret(answer);
 		JsonNode cs = answer.json();
-		long id = cs.get("id").asLong();
+		long id = longOf(cs.get("id"));
 		Assertions.assertEquals("/api/v1/credential-sets/" + id, answer.header("Location"));
 		Assertions.assertEquals("\"0\"", answer.header("ETag"));
-		Assertions.assertEquals("SSH", cs.get("type").asText());
-		Assertions.assertEquals("admin", cs.get("username").asText());
-		Assertions.assertTrue(cs.get("hasPassword").asBoolean());
-		Assertions.assertTrue(cs.get("hasSuperPassword").asBoolean());
+		Assertions.assertEquals("SSH", textOf(cs.get("type")));
+		Assertions.assertEquals("admin", textOf(cs.get("username")));
+		Assertions.assertTrue(boolOf(cs.get("hasPassword")));
+		Assertions.assertTrue(boolOf(cs.get("hasSuperPassword")));
 		Assertions.assertTrue(cs.get("hasPrivateKey").isNull());
 		Assertions.assertTrue(cs.get("passwordVault").isNull());
-		Assertions.assertEquals(domainId, cs.get("mgmtDomain").get("id").asLong());
-		Assertions.assertFalse(cs.get("deviceSpecific").asBoolean());
+		Assertions.assertEquals(domainId, longOf(cs.get("mgmtDomain").get("id")));
+		Assertions.assertFalse(boolOf(cs.get("deviceSpecific")));
 		Assertions.assertFalse(cs.has("password"));
 		Assertions.assertFalse(cs.has("superPassword"));
 		DeviceSshAccount stored = (DeviceSshAccount) TestDevices.findCredentialSet(id);
@@ -146,73 +154,86 @@ class V1CredentialSetResourceTest {
 		Assertions.assertEquals(Secret.local(ENABLE), stored.superPassword());
 
 		// The domain can also be given as an object, as read
-		Answer asObject = this.admin.post("/credential-sets", ssh("Other", "\"mgmtDomain\": {\"id\": " + domainId + ", \"name\": \"x\"}"));
+		Answer asObject = this.admin.post("/credential-sets", ssh("Other", "mgmtDomain", object("id", domainId, "name", "x")));
 		Assertions.assertEquals(201, asObject.status(), asObject.toString());
-		Assertions.assertEquals(domainId, asObject.json().get("mgmtDomain").get("id").asLong());
-		Assertions.assertFalse(asObject.json().get("hasSuperPassword").asBoolean());
+		Assertions.assertEquals(domainId, longOf(asObject.json().get("mgmtDomain").get("id")));
+		Assertions.assertFalse(boolOf(asObject.json().get("hasSuperPassword")));
 
 		// A read representation can be sent back (read-only properties and has* flags ignored), but misses the secrets
-		Answer back = this.admin.post("/credential-sets", answer.body().replace("\"Main\"", "\"Copy\""));
+		Answer back = this.admin.post("/credential-sets", ((ObjectNode) answer.json()).put("name", "Copy"));
 		Assertions.assertEquals(400, back.status(), back.toString());
-		Assertions.assertEquals("password", back.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("password", textOf(back.json().get("errors").get(0).get("field")));
 	}
 
 	@Test
 	@DisplayName("Create: the secrets each type needs are required, the others are refused")
 	void createValidation() throws Exception {
-		String[] invalid = {
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\"}|password",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"password\": \"p\"}|username",
-			"{\"name\": \"A\", \"type\": \"TELNET\", \"username\": \"u\"}|password",
-			"{\"name\": \"A\", \"type\": \"HTTP\", \"username\": \"u\"}|password",
-			"{\"name\": \"A\", \"type\": \"SSH_KEY\", \"username\": \"u\"}|privateKey",
-			"{\"name\": \"A\", \"type\": \"SNMP_V2C\"}|community",
-			"{\"name\": \"A\", \"type\": \"SNMP_V1\"}|community",
-			"{\"name\": \"A\", \"type\": \"SNMP_V3\", \"username\": \"u\", \"authType\": \"SHA\"}|authKey",
-			"{\"name\": \"A\", \"type\": \"SNMP_V3\", \"username\": \"u\", \"authType\": \"SHA\", \"authKey\": \"k\", \"privType\": \"AES128\"}|privKey",
-			"{\"name\": \"A\", \"type\": \"SNMP_V3\", \"username\": \"u\", \"privType\": \"AES128\", \"privKey\": \"k\"}|privType",
-			"{\"name\": \"A\", \"type\": \"SNMP_V2C\", \"community\": \"c\", \"password\": \"p\"}|password",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\", \"authType\": \"SHA\"}|authType",
-			"{\"name\": \"A\", \"type\": \"FOO\"}|type",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\", \"mgmtDomain\": 987654}|mgmtDomain",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\", \"mgmtDomain\": \"abc\"}|mgmtDomain",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\", \"passwordVault\": {\"vaultInstance\": 1, \"path\": \"a/b\"}}|password",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"passwordVault\": {\"vaultInstance\": 987654, \"path\": \"a/b\"}}|passwordVault",
-			"{\"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\"}|name",
-			"{\"name\": \"A\", \"type\": \"SSH\", \"username\": \"u\", \"password\": \"p\", \"color\": \"red\"}|color",
-		};
-		for (String test : invalid) {
-			String[] parts = test.split("\\|");
-			Answer answer = this.admin.post("/credential-sets", parts[0]);
+		List<Map.Entry<String, ObjectNode>> invalid = List.of(
+			Map.entry("password", object("name", "A", "type", "SSH", "username", "u")),
+			Map.entry("username", object("name", "A", "type", "SSH", "password", "p")),
+			Map.entry("password", object("name", "A", "type", "TELNET", "username", "u")),
+			Map.entry("password", object("name", "A", "type", "HTTP", "username", "u")),
+			Map.entry("privateKey", object("name", "A", "type", "SSH_KEY", "username", "u")),
+			Map.entry("community", object("name", "A", "type", "SNMP_V2C")),
+			Map.entry("community", object("name", "A", "type", "SNMP_V1")),
+			Map.entry("authKey", object("name", "A", "type", "SNMP_V3", "username", "u", "authType", "SHA")),
+			Map.entry("privKey", object("name", "A", "type", "SNMP_V3", "username", "u", "authType", "SHA", "authKey", "k", "privType", "AES128")),
+			Map.entry("privType", object("name", "A", "type", "SNMP_V3", "username", "u", "privType", "AES128", "privKey", "k")),
+			Map.entry("password", object("name", "A", "type", "SNMP_V2C", "community", "c", "password", "p")),
+			Map.entry("authType", object("name", "A", "type", "SSH", "username", "u", "password", "p", "authType", "SHA")),
+			Map.entry("type", object("name", "A", "type", "FOO")),
+			Map.entry("mgmtDomain", object("name", "A", "type", "SSH", "username", "u", "password", "p", "mgmtDomain", 987654)),
+			Map.entry("mgmtDomain", object("name", "A", "type", "SSH", "username", "u", "password", "p", "mgmtDomain", "abc")),
+			Map.entry("password", object(
+				"name", "A",
+				"type", "SSH",
+				"username", "u",
+				"password", "p",
+				"passwordVault", object("vaultInstance", 1, "path", "a/b"))),
+			Map.entry("passwordVault", object(
+				"name", "A",
+				"type", "SSH",
+				"username", "u",
+				"passwordVault", object("vaultInstance", 987654, "path", "a/b"))),
+			Map.entry("name", object("type", "SSH", "username", "u", "password", "p")),
+			Map.entry("color", object("name", "A", "type", "SSH", "username", "u", "password", "p", "color", "red")));
+		for (Map.Entry<String, ObjectNode> test : invalid) {
+			Answer answer = this.admin.post("/credential-sets", test.getValue());
 			Assertions.assertEquals(400, answer.status(), test + " -> " + answer);
-			Assertions.assertEquals(parts[1], answer.json().get("errors").get(0).get("field").asText(), test + " -> " + answer);
+			Assertions.assertEquals(test.getKey(), textOf(answer.json().get("errors").get(0).get("field")), test + " -> " + answer);
 		}
 		Assertions.assertEquals(0, this.admin.get("/credential-sets").json().get("results").size());
 
 		// Every type can be created
-		for (String body : List.of(
-			"{\"name\": \"T\", \"type\": \"TELNET\", \"username\": \"u\", \"password\": \"%s\"}".formatted(PASSWORD),
-			"{\"name\": \"H\", \"type\": \"HTTP\", \"username\": \"u\", \"password\": \"%s\"}".formatted(PASSWORD),
-			"{\"name\": \"K\", \"type\": \"SSH_KEY\", \"username\": \"u\", \"privateKey\": \"%s\"}".formatted(KEY),
-			"{\"name\": \"S1\", \"type\": \"SNMP_V1\", \"community\": \"%s\"}".formatted(COMMUNITY),
-			"{\"name\": \"S2\", \"type\": \"SNMP_V2C\", \"community\": \"%s\"}".formatted(COMMUNITY),
-			"{\"name\": \"S3\", \"type\": \"SNMP_V3\", \"username\": \"u\", \"authType\": \"SHA\", \"authKey\": \"%s\", \"privType\": \"AES128\", \"privKey\": \"%s\"}"
-				.formatted(AUTH_KEY, PRIV_KEY),
-			"{\"name\": \"S3none\", \"type\": \"SNMP_V3\", \"username\": \"u\"}")) {
+		for (ObjectNode body : List.of(
+			object("name", "T", "type", "TELNET", "username", "u", "password", PASSWORD),
+			object("name", "H", "type", "HTTP", "username", "u", "password", PASSWORD),
+			object("name", "K", "type", "SSH_KEY", "username", "u", "privateKey", KEY),
+			object("name", "S1", "type", "SNMP_V1", "community", COMMUNITY),
+			object("name", "S2", "type", "SNMP_V2C", "community", COMMUNITY),
+			object(
+				"name", "S3",
+				"type", "SNMP_V3",
+				"username", "u",
+				"authType", "SHA",
+				"authKey", AUTH_KEY,
+				"privType", "AES128",
+				"privKey", PRIV_KEY),
+			object("name", "S3none", "type", "SNMP_V3", "username", "u"))) {
 			this.create(body);
 		}
-		Answer duplicate = this.admin.post("/credential-sets", ssh("T", null));
+		Answer duplicate = this.admin.post("/credential-sets", ssh("T"));
 		Assertions.assertEquals(409, duplicate.status(), duplicate.toString());
-		Assertions.assertEquals("NETSHOT_DUPLICATE_CREDENTIALS", duplicate.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DUPLICATE_CREDENTIALS", textOf(duplicate.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("List: brief view, filters, search, sort, device specific")
 	void list() throws Exception {
 		long domainId = TestDevices.addDomain("Paris", null).id();
-		long ssh1 = this.create(ssh("Alpha SSH", "\"mgmtDomain\": " + domainId));
-		this.create(ssh("Beta SSH", null));
-		this.create("{\"name\": \"Gamma SNMP\", \"type\": \"SNMP_V2C\", \"community\": \"" + COMMUNITY + "\"}");
+		long ssh1 = this.create(ssh("Alpha SSH", "mgmtDomain", domainId));
+		this.create(ssh("Beta SSH"));
+		this.create(object("name", "Gamma SNMP", "type", "SNMP_V2C", "community", COMMUNITY));
 		TestDevices.addCredentialSet(DeviceSshAccount.builder().name("DEVICESPECIFIC-1").deviceSpecific(true)
 			.username(Secret.local("specific-user")).password(Secret.local("x")).build());
 
@@ -253,20 +274,25 @@ class V1CredentialSetResourceTest {
 		this.assertNoSecret(get);
 		Answer missing = this.admin.get("/credential-sets/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
-		Assertions.assertEquals("NETSHOT_CREDENTIALS_NOT_FOUND", missing.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_CREDENTIALS_NOT_FOUND", textOf(missing.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("PUT without the secrets keeps them, null clears the optional ones")
 	void replace() throws Exception {
-		long id = this.create("{\"name\": \"Main\", \"type\": \"SSH_KEY\", \"username\": \"admin\", \"privateKey\": \"" + KEY
-			+ "\", \"password\": \"" + PASSWORD + "\", \"superPassword\": \"" + ENABLE + "\"}");
+		long id = this.create(object(
+			"name", "Main",
+			"type", "SSH_KEY",
+			"username", "admin",
+			"privateKey", KEY,
+			"password", PASSWORD,
+			"superPassword", ENABLE));
 
-		Answer renamed = this.admin.put("/credential-sets/" + id, "{\"name\": \"Renamed\", \"type\": \"SSH_KEY\"}", "If-Match", "\"0\"");
+		Answer renamed = this.admin.put("/credential-sets/" + id, object("name", "Renamed", "type", "SSH_KEY"), "If-Match", "\"0\"");
 		Assertions.assertEquals(200, renamed.status(), renamed.toString());
 		this.assertNoSecret(renamed);
-		Assertions.assertEquals("Renamed", renamed.json().get("name").asText());
-		Assertions.assertEquals(1, renamed.json().get("version").asInt());
+		Assertions.assertEquals("Renamed", textOf(renamed.json().get("name")));
+		Assertions.assertEquals(1, intOf(renamed.json().get("version")));
 		Assertions.assertEquals("\"1\"", renamed.header("ETag"));
 		DeviceSshKeyAccount stored = (DeviceSshKeyAccount) TestDevices.findCredentialSet(id);
 		Assertions.assertEquals(Secret.local("admin"), stored.username());
@@ -276,60 +302,66 @@ class V1CredentialSetResourceTest {
 
 		// A new value replaces the stored one
 		Assertions.assertEquals(200, this.admin.put("/credential-sets/" + id,
-			"{\"name\": \"Renamed\", \"type\": \"SSH_KEY\", \"superPassword\": \"new-enable\"}").status());
+			object("name", "Renamed", "type", "SSH_KEY", "superPassword", "new-enable")).status());
 		Assertions.assertEquals(Secret.local("new-enable"), ((DeviceSshKeyAccount) TestDevices.findCredentialSet(id)).superPassword());
 
 		// null clears the optional secrets
 		Answer cleared = this.admin.put("/credential-sets/" + id,
-			"{\"name\": \"Renamed\", \"type\": \"SSH_KEY\", \"superPassword\": null, \"password\": null}");
+			object("name", "Renamed", "type", "SSH_KEY", "superPassword", null, "password", null));
 		Assertions.assertEquals(200, cleared.status(), cleared.toString());
-		Assertions.assertFalse(cleared.json().get("hasSuperPassword").asBoolean());
-		Assertions.assertFalse(cleared.json().get("hasPassword").asBoolean());
-		Assertions.assertTrue(cleared.json().get("hasPrivateKey").asBoolean());
+		Assertions.assertFalse(boolOf(cleared.json().get("hasSuperPassword")));
+		Assertions.assertFalse(boolOf(cleared.json().get("hasPassword")));
+		Assertions.assertTrue(boolOf(cleared.json().get("hasPrivateKey")));
 		stored = (DeviceSshKeyAccount) TestDevices.findCredentialSet(id);
 		Assertions.assertNull(stored.superPassword());
 		Assertions.assertNull(stored.password());
 		Assertions.assertEquals(Secret.local(KEY), stored.privateKey());
 
 		// ... but not the required ones
-		Answer required = this.admin.put("/credential-sets/" + id, "{\"name\": \"Renamed\", \"type\": \"SSH_KEY\", \"privateKey\": null}");
+		Answer required = this.admin.put("/credential-sets/" + id, object("name", "Renamed", "type", "SSH_KEY", "privateKey", null));
 		Assertions.assertEquals(400, required.status(), required.toString());
-		Assertions.assertEquals("privateKey", required.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("privateKey", textOf(required.json().get("errors").get(0).get("field")));
 		Assertions.assertEquals(Secret.local(KEY), ((DeviceSshKeyAccount) TestDevices.findCredentialSet(id)).privateKey());
 
 		// The type can't change, nor the type be unknown
-		Answer type = this.admin.put("/credential-sets/" + id, ssh("Renamed", null));
+		Answer type = this.admin.put("/credential-sets/" + id, ssh("Renamed"));
 		Assertions.assertEquals(400, type.status(), type.toString());
-		Assertions.assertEquals("NETSHOT_INVALID_CREDENTIALS_TYPE", type.json().get("code").asText());
-		Assertions.assertEquals(404, this.admin.put("/credential-sets/" + TestServer.UNKNOWN_ID, ssh("X", null)).status());
+		Assertions.assertEquals("NETSHOT_INVALID_CREDENTIALS_TYPE", textOf(type.json().get("code")));
+		Assertions.assertEquals(404, this.admin.put("/credential-sets/" + TestServer.UNKNOWN_ID, ssh("X")).status());
 
 		// If-Match
-		Answer stale = this.admin.put("/credential-sets/" + id, "{\"name\": \"Late\", \"type\": \"SSH_KEY\"}", "If-Match", "\"0\"");
+		Answer stale = this.admin.put("/credential-sets/" + id, object("name", "Late", "type", "SSH_KEY"), "If-Match", "\"0\"");
 		Assertions.assertEquals(412, stale.status(), stale.toString());
-		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", stale.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", textOf(stale.json().get("code")));
 		Assertions.assertEquals("Renamed", TestDevices.findCredentialSet(id).name());
 	}
 
 	@Test
 	@DisplayName("SNMPv3: dropping a protocol drops its key")
 	void snmpV3() throws Exception {
-		long id = this.create("{\"name\": \"S3\", \"type\": \"SNMP_V3\", \"username\": \"u\", \"authType\": \"SHA\", \"authKey\": \""
-			+ AUTH_KEY + "\", \"privType\": \"AES128\", \"privKey\": \"" + PRIV_KEY + "\"}");
+		long id = this.create(object(
+			"name", "S3",
+			"type", "SNMP_V3",
+			"username", "u",
+			"authType", "SHA",
+			"authKey", AUTH_KEY,
+			"privType", "AES128",
+			"privKey", PRIV_KEY));
 		Answer answer = this.admin.get("/credential-sets/" + id);
-		Assertions.assertEquals("SHA", answer.json().get("authType").asText());
-		Assertions.assertTrue(answer.json().get("hasAuthKey").asBoolean());
-		Assertions.assertTrue(answer.json().get("hasPrivKey").asBoolean());
+		Assertions.assertEquals("SHA", textOf(answer.json().get("authType")));
+		Assertions.assertTrue(boolOf(answer.json().get("hasAuthKey")));
+		Assertions.assertTrue(boolOf(answer.json().get("hasPrivKey")));
 		Assertions.assertTrue(answer.json().get("hasCommunity").isNull());
 
-		Answer patched = this.admin.patch("/credential-sets/" + id, "{\"privType\": \"NONE\"}");
+		Answer patched = this.admin.patch("/credential-sets/" + id, object("privType", "NONE"));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
-		Assertions.assertFalse(patched.json().get("hasPrivKey").asBoolean());
-		Assertions.assertTrue(patched.json().get("hasAuthKey").asBoolean());
+		Assertions.assertFalse(boolOf(patched.json().get("hasPrivKey")));
+		Assertions.assertTrue(boolOf(patched.json().get("hasAuthKey")));
 		DeviceSnmpv3Community stored = (DeviceSnmpv3Community) TestDevices.findCredentialSet(id);
 		Assertions.assertEquals(Secret.local(AUTH_KEY), stored.authKey());
 		Assertions.assertNull(stored.privKey());
 
-		Answer bad = this.admin.patch("/credential-sets/" + id, "{\"authType\": \"NONE\", \"privType\": \"AES128\", \"privKey\": \"k\"}");
+		Answer bad = this.admin.patch("/credential-sets/" + id, object("authType", "NONE", "privType", "AES128", "privKey", "k"));
 		Assertions.assertEquals(400, bad.status(), bad.toString());
 	}
 
@@ -337,41 +369,41 @@ class V1CredentialSetResourceTest {
 	@DisplayName("PATCH merges, keeps the secrets, and replaces a Vault location by a value")
 	void patch() throws Exception {
 		long domainId = TestDevices.addDomain("Paris", null).id();
-		long id = this.create(ssh("Main", "\"superPassword\": \"" + ENABLE + "\", \"mgmtDomain\": " + domainId));
+		long id = this.create(ssh("Main", "superPassword", ENABLE, "mgmtDomain", domainId));
 
-		Answer renamed = this.admin.patch("/credential-sets/" + id, "{\"name\": \"Patched\", \"username\": \"root\"}");
+		Answer renamed = this.admin.patch("/credential-sets/" + id, object("name", "Patched", "username", "root"));
 		Assertions.assertEquals(200, renamed.status(), renamed.toString());
 		this.assertNoSecret(renamed);
-		Assertions.assertEquals("Patched", renamed.json().get("name").asText());
-		Assertions.assertEquals("root", renamed.json().get("username").asText());
-		Assertions.assertEquals(domainId, renamed.json().get("mgmtDomain").get("id").asLong());
+		Assertions.assertEquals("Patched", textOf(renamed.json().get("name")));
+		Assertions.assertEquals("root", textOf(renamed.json().get("username")));
+		Assertions.assertEquals(domainId, longOf(renamed.json().get("mgmtDomain").get("id")));
 		DeviceSshAccount stored = (DeviceSshAccount) TestDevices.findCredentialSet(id);
 		Assertions.assertEquals(Secret.local(PASSWORD), stored.password());
 		Assertions.assertEquals(Secret.local(ENABLE), stored.superPassword());
 
 		// The domain: another one, then none
 		long otherDomain = TestDevices.addDomain("Lyon", null).id();
-		Assertions.assertEquals(otherDomain, this.admin.patch("/credential-sets/" + id, "{\"mgmtDomain\": {\"id\": " + otherDomain + "}}")
-			.json().get("mgmtDomain").get("id").asLong());
-		Assertions.assertTrue(this.admin.patch("/credential-sets/" + id, "{\"mgmtDomain\": null}").json().get("mgmtDomain").isNull());
+		Assertions.assertEquals(otherDomain, longOf(this.admin.patch("/credential-sets/" + id, object("mgmtDomain", object("id", otherDomain)))
+			.json().get("mgmtDomain").get("id")));
+		Assertions.assertTrue(this.admin.patch("/credential-sets/" + id, object("mgmtDomain", null)).json().get("mgmtDomain").isNull());
 
 		// A secret set to null is cleared (optional only)
-		Answer cleared = this.admin.patch("/credential-sets/" + id, "{\"superPassword\": null}");
+		Answer cleared = this.admin.patch("/credential-sets/" + id, object("superPassword", null));
 		Assertions.assertEquals(200, cleared.status(), cleared.toString());
-		Assertions.assertFalse(cleared.json().get("hasSuperPassword").asBoolean());
+		Assertions.assertFalse(boolOf(cleared.json().get("hasSuperPassword")));
 		Assertions.assertNull(((DeviceSshAccount) TestDevices.findCredentialSet(id)).superPassword());
-		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, "{\"password\": null}").status());
+		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, object("password", null)).status());
 		Assertions.assertEquals(Secret.local(PASSWORD), ((DeviceSshAccount) TestDevices.findCredentialSet(id)).password());
 
 		// Vault locations
 		long vaultId = this.createVault("Vault");
 		Answer vaulted = this.admin.patch("/credential-sets/" + id,
-			"{\"passwordVault\": {\"vaultInstance\": " + vaultId + ", \"path\": \"app/creds/password\"}}");
+			object("passwordVault", object("vaultInstance", vaultId, "path", "app/creds/password")));
 		Assertions.assertEquals(200, vaulted.status(), vaulted.toString());
-		Assertions.assertTrue(vaulted.json().get("hasPassword").asBoolean());
-		Assertions.assertEquals(vaultId, vaulted.json().get("passwordVault").get("vaultInstance").get("id").asLong());
-		Assertions.assertEquals("Vault", vaulted.json().get("passwordVault").get("vaultInstance").get("name").asText());
-		Assertions.assertEquals("app/creds/password", vaulted.json().get("passwordVault").get("path").asText());
+		Assertions.assertTrue(boolOf(vaulted.json().get("hasPassword")));
+		Assertions.assertEquals(vaultId, longOf(vaulted.json().get("passwordVault").get("vaultInstance").get("id")));
+		Assertions.assertEquals("Vault", textOf(vaulted.json().get("passwordVault").get("vaultInstance").get("name")));
+		Assertions.assertEquals("app/creds/password", textOf(vaulted.json().get("passwordVault").get("path")));
 		stored = (DeviceSshAccount) TestDevices.findCredentialSet(id);
 		Assertions.assertInstanceOf(VaultSecret.class, stored.password(), "the local value is dropped");
 		Assertions.assertEquals(vaultId, Secret.vaultInstanceId(stored.password()));
@@ -379,20 +411,20 @@ class V1CredentialSetResourceTest {
 		// A path which could designate another secret is refused
 		for (String path : List.of("app/../admin/password", "app/%2e%2e/admin/password", "app//creds/password", "app/creds?x/password", "password")) {
 			Answer unsafe = this.admin.patch("/credential-sets/" + id,
-				"{\"passwordVault\": {\"vaultInstance\": " + vaultId + ", \"path\": \"" + path + "\"}}");
+				object("passwordVault", object("vaultInstance", vaultId, "path", path)));
 			Assertions.assertEquals(400, unsafe.status(), path + " -> " + unsafe);
-			Assertions.assertEquals("passwordVault", unsafe.json().get("errors").get(0).get("field").asText(), path + " -> " + unsafe);
+			Assertions.assertEquals("passwordVault", textOf(unsafe.json().get("errors").get(0).get("field")), path + " -> " + unsafe);
 		}
 		Assertions.assertEquals("app/creds/password", Secret.vaultPath(((DeviceSshAccount) TestDevices.findCredentialSet(id)).password()));
 
 		// Unrelated changes keep the Vault location; a value replaces it
-		Assertions.assertEquals(200, this.admin.patch("/credential-sets/" + id, "{\"name\": \"Still vaulted\"}").status());
+		Assertions.assertEquals(200, this.admin.patch("/credential-sets/" + id, object("name", "Still vaulted")).status());
 		Assertions.assertEquals(vaultId, Secret.vaultInstanceId(((DeviceSshAccount) TestDevices.findCredentialSet(id)).password()));
 		Assertions.assertEquals(200, this.admin.put("/credential-sets/" + id,
-			"{\"name\": \"Still vaulted\", \"type\": \"SSH\", \"passwordVault\": {\"vaultInstance\": {\"id\": " + vaultId + "}, \"path\": \"a/b\"}}")
+			object("name", "Still vaulted", "type", "SSH", "passwordVault", object("vaultInstance", object("id", vaultId), "path", "a/b")))
 			.status());
 		Assertions.assertEquals("a/b", Secret.vaultPath(((DeviceSshAccount) TestDevices.findCredentialSet(id)).password()));
-		Answer local = this.admin.patch("/credential-sets/" + id, "{\"password\": \"" + PASSWORD + "\"}");
+		Answer local = this.admin.patch("/credential-sets/" + id, object("password", PASSWORD));
 		Assertions.assertEquals(200, local.status(), local.toString());
 		Assertions.assertTrue(local.json().get("passwordVault").isNull());
 		stored = (DeviceSshAccount) TestDevices.findCredentialSet(id);
@@ -401,39 +433,40 @@ class V1CredentialSetResourceTest {
 
 		// The Vault instance is referenced: it can't be deleted
 		Assertions.assertEquals(200, this.admin.patch("/credential-sets/" + id,
-			"{\"usernameVault\": {\"vaultInstance\": " + vaultId + ", \"path\": \"app/creds/username\"}}").status());
+			object("usernameVault", object("vaultInstance", vaultId, "path", "app/creds/username"))).status());
 		Answer inUse = this.admin.delete("/vault-instances/" + vaultId);
 		Assertions.assertEquals(409, inUse.status(), inUse.toString());
-		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_IN_USE", inUse.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_IN_USE", textOf(inUse.json().get("code")));
 
 		// If-Match, bad patches
-		Assertions.assertEquals(412, this.admin.patch("/credential-sets/" + id, "{\"name\": \"X\"}", "If-Match", "\"0\"").status());
-		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, "{\"color\": \"red\"}").status());
-		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, "{\"type\": \"TELNET\"}").status());
-		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, "{\"password\": \"x\", \"passwordVault\": {\"vaultInstance\": "
-			+ vaultId + ", \"path\": \"a\"}}").status());
-		Assertions.assertEquals(404, this.admin.patch("/credential-sets/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(412, this.admin.patch("/credential-sets/" + id, object("name", "X"), "If-Match", "\"0\"").status());
+		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, object("color", "red")).status());
+		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, object("type", "TELNET")).status());
+		Assertions.assertEquals(400, this.admin.patch("/credential-sets/" + id, object(
+			"password", "x",
+			"passwordVault", object("vaultInstance", vaultId, "path", "a"))).status());
+		Assertions.assertEquals(404, this.admin.patch("/credential-sets/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
 	}
 
 	@Test
 	@DisplayName("DELETE: 204, If-Match, 404, device-specific refused")
 	void delete() throws Exception {
-		long id = this.create(ssh("Main", null));
+		long id = this.create(ssh("Main"));
 		Assertions.assertEquals(412, this.admin.delete("/credential-sets/" + id, "If-Match", "\"3\"").status());
 		Assertions.assertEquals(204, this.admin.delete("/credential-sets/" + id, "If-Match", "\"0\"").status());
 		Answer again = this.admin.delete("/credential-sets/" + id);
 		Assertions.assertEquals(404, again.status());
-		Assertions.assertEquals("NETSHOT_CREDENTIALS_NOT_FOUND", again.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_CREDENTIALS_NOT_FOUND", textOf(again.json().get("code")));
 
 		long specific = TestDevices.addCredentialSet(DeviceSshAccount.builder().name("DEVICESPECIFIC-2").deviceSpecific(true)
 			.username(Secret.local("u")).password(Secret.local(PASSWORD)).build()).id();
 		Answer read = this.admin.get("/credential-sets/" + specific);
 		Assertions.assertEquals(200, read.status(), read.toString());
-		Assertions.assertTrue(read.json().get("deviceSpecific").asBoolean());
+		Assertions.assertTrue(boolOf(read.json().get("deviceSpecific")));
 		Assertions.assertTrue(read.json().get("url").isNull());
 		this.assertNoSecret(read);
 		Assertions.assertEquals(409, this.admin.delete("/credential-sets/" + specific).status());
-		Assertions.assertEquals(409, this.admin.put("/credential-sets/" + specific, ssh("X", null)).status());
+		Assertions.assertEquals(409, this.admin.put("/credential-sets/" + specific, ssh("X")).status());
 		Assertions.assertNotNull(TestDevices.findCredentialSet(specific));
 	}
 
@@ -451,16 +484,16 @@ class V1CredentialSetResourceTest {
 	@Test
 	@DisplayName("Authentication and permissions")
 	void permissions() throws Exception {
-		long id = this.create(ssh("Main", null));
+		long id = this.create(ssh("Main"));
 		Assertions.assertEquals(401, new V1Client(this.server, null).get("/credential-sets").status());
 		V1Client readOnly = new V1Client(this.server, UiUser.LEVEL_READONLY);
 		Assertions.assertEquals(200, readOnly.get("/credential-sets").status());
 		Assertions.assertEquals(200, readOnly.get("/credential-sets/" + id).status());
-		Assertions.assertEquals(403, readOnly.post("/credential-sets", ssh("Other", null)).status());
-		Assertions.assertEquals(403, readOnly.put("/credential-sets/" + id, ssh("Other", null)).status());
-		Assertions.assertEquals(403, readOnly.patch("/credential-sets/" + id, "{\"name\": \"Other\"}").status());
+		Assertions.assertEquals(403, readOnly.post("/credential-sets", ssh("Other")).status());
+		Assertions.assertEquals(403, readOnly.put("/credential-sets/" + id, ssh("Other")).status());
+		Assertions.assertEquals(403, readOnly.patch("/credential-sets/" + id, object("name", "Other")).status());
 		Assertions.assertEquals(403, readOnly.delete("/credential-sets/" + id).status());
 		V1Client operator = new V1Client(this.server, UiUser.LEVEL_EXECUTEREADWRITE);
-		Assertions.assertEquals(403, operator.post("/credential-sets", ssh("Other", null)).status());
+		Assertions.assertEquals(403, operator.post("/credential-sets", ssh("Other")).status());
 	}
 }

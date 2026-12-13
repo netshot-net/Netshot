@@ -18,6 +18,11 @@
  */
 package net.netshot.netshot.api.rest.v1.auth;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.time.Duration;
@@ -141,8 +146,7 @@ class V1AuthenticationTest {
 		}
 
 		private String logIn() throws Exception {
-			Answer answer = new V1Client(server, null).post("/auth/session", """
-				{"username": "%s", "password": "%s"}""".formatted(USERNAME, PASSWORD));
+			Answer answer = new V1Client(server, null).post("/auth/session", object("username", USERNAME, "password", PASSWORD));
 			Assertions.assertEquals(201, answer.status(), answer.toString());
 			return sessionCookie(answer);
 		}
@@ -228,8 +232,7 @@ class V1AuthenticationTest {
 		}
 
 		private Answer logIn(String authorizationCode) throws Exception {
-			return new V1Client(server, null).post("/auth/session", """
-				{"authorizationCode": "%s", "redirectUri": "%s"}""".formatted(authorizationCode, REDIRECT_URI));
+			return new V1Client(server, null).post("/auth/session", object("authorizationCode", authorizationCode, "redirectUri", REDIRECT_URI));
 		}
 
 		@Test
@@ -246,9 +249,9 @@ class V1AuthenticationTest {
 			Assertions.assertEquals(201, login.status(), login.toString());
 			String cookie = sessionCookie(login);
 			JsonNode me = new V1Client(server, null).get("/auth/me", "Cookie", cookie).json();
-			Assertions.assertEquals(username, me.get("username").asText());
-			Assertions.assertFalse(me.get("local").asBoolean());
-			Assertions.assertEquals(role.getLevel(), me.get("level").asInt());
+			Assertions.assertEquals(username, textOf(me.get("username")));
+			Assertions.assertFalse(boolOf(me.get("local")));
+			Assertions.assertEquals(role.getLevel(), intOf(me.get("level")));
 
 			Assertions.assertEquals(403, status("/api-tokens", "Cookie", cookie), "Missing privilege");
 
