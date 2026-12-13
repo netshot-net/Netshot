@@ -141,7 +141,7 @@ public class TaskResource {
 	public static ListResponse<TaskDto> list(ListParams lists, TaskMapper taskMapper, TaskService taskService, TaskResponses responses,
 		HttpServletRequest request, UriInfo uriInfo, Criterion scope) {
 		MultivaluedMap<String, String> params = uriInfo.getQueryParameters();
-		ListQuery listQuery = lists.parse(params, ListSchema.TASKS.schema());
+		ListQuery listQuery = lists.parse(uriInfo, ListSchema.TASKS.schema());
 		Selection selection = Selection.of(params, TaskDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, TaskDto.class);
 		ListQuery query = scope == null ? listQuery : listQuery.and(scope);

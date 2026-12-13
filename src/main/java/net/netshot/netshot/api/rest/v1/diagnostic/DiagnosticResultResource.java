@@ -118,7 +118,7 @@ public class DiagnosticResultResource {
 	@ListFilters(ListSchema.DIAGNOSTIC_RESULTS)
 	public ListResponse<DiagnosticResultDto> listDiagnosticResults(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		this.deviceService.get(id);
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.DIAGNOSTIC_RESULTS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DIAGNOSTIC_RESULTS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DiagnosticResultDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, DiagnosticResultDto.class);
 		ListResult<DiagnosticResult> results = this.diagnosticService.listResults(query.and(new Criterion("device", Lookup.EXACT, List.of(id))));

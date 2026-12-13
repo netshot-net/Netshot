@@ -97,6 +97,7 @@ import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.net.PhysicalAddress;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
@@ -592,11 +593,12 @@ public class DeviceRepository {
 	 * @param condition another condition (such as the one of a device search query)
 	 * @return the summaries of the window of the query
 	 */
-	public List<DeviceSummary> findSummaries(DSLContext dsl, ListQuery query, Condition condition) {
-		return query.page().apply(dsl.select(DeviceSummary.FIELDS).from(DEVICE)
+	public ListResult<DeviceSummary> findSummaries(DSLContext dsl, ListQuery query, Condition condition) {
+		return LIST.fetch(query, dsl.select(DeviceSummary.FIELDS).select(LIST.positionFields(query)).from(DEVICE)
 				.where(LIST.condition(query)).and(condition)
-				.orderBy(LIST.orderBy(query)))
-			.fetch(DeviceSummary::fromRecord);
+				.and(LIST.after(query))
+				.orderBy(LIST.orderBy(query)),
+			DeviceSummary::fromRecord);
 	}
 
 	/**
@@ -609,17 +611,18 @@ public class DeviceRepository {
 	 * @param parts the collections to load (the others are empty)
 	 * @return the devices of the window of the query, without their modules and network interfaces
 	 */
-	public List<Device> findAll(DSLContext dsl, ListQuery query, Condition condition, Set<Device.Part> parts) {
+	public ListResult<Device> findAll(DSLContext dsl, ListQuery query, Condition condition, Set<Device.Part> parts) {
 		List<SelectField<?>> fields = new ArrayList<>(LIST_FIELDS);
 		parts.forEach(part -> fields.add(PART_FIELDS.get(part)));
-		return query.page().apply(dsl.select(fields)
+		return LIST.fetch(query, dsl.select(fields).select(LIST.positionFields(query))
 				.from(DEVICE)
 				.leftJoin(DOMAIN).on(DOMAIN.ID.eq(DEVICE.MGMT_DOMAIN))
 				.leftJoin(EOL).on(EOL.ID.eq(DEVICE.EOL_MODULE))
 				.leftJoin(EOS).on(EOS.ID.eq(DEVICE.EOS_MODULE))
 				.where(LIST.condition(query)).and(condition)
-				.orderBy(LIST.orderBy(query)))
-			.fetch(this::toDevice);
+				.and(LIST.after(query))
+				.orderBy(LIST.orderBy(query)),
+			this::toDevice);
 	}
 
 	/**

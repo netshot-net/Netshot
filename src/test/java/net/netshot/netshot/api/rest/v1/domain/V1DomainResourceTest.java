@@ -163,39 +163,46 @@ class V1DomainResourceTest {
 		Answer first = this.admin.get("/domains?limit=2&count=true");
 		Assertions.assertEquals(200, first.status(), first.toString());
 		JsonNode page = first.json();
+		Assertions.assertEquals(Set.of("count", "limit", "next", "results"), names(page));
 		Assertions.assertEquals(5, page.get("count").asLong());
-		Assertions.assertEquals(0, page.get("offset").asInt());
 		Assertions.assertEquals(2, page.get("limit").asInt());
-		Assertions.assertEquals("/api/v1/domains?offset=2&count=true&limit=2", page.get("next").asText());
-		Assertions.assertTrue(page.get("previous").isNull());
+		String next = page.get("next").asText();
+		Assertions.assertTrue(next.startsWith("/api/v1/domains?") && next.contains("count=true") && next.contains("limit=2")
+			&& next.contains("cursor="), next);
 		Assertions.assertEquals(List.of("D1", "D2"), values(page, "name"));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(page.get("results").get(0)));
 
-		JsonNode last = this.admin.get("/domains?limit=2&offset=4").json();
-		Assertions.assertEquals(List.of("D5"), values(last, "name"));
-		Assertions.assertTrue(last.get("next").isNull());
-		Assertions.assertEquals("/api/v1/domains?offset=2&limit=2", last.get("previous").asText());
+		// The next page follows the last item, even if the list changed meanwhile (an offset would skip D3)
+		this.admin.delete("/domains/" + page.get("results").get(1).get("id").asLong());
+		this.create("D6", "Domain 6", "10.0.0.6");
+		JsonNode second = this.admin.get(V1Client.path(next)).json();
+		Assertions.assertEquals(List.of("D3", "D4"), values(second, "name"));
+		Assertions.assertEquals(5, second.get("count").asLong());
+		JsonNode last = this.admin.get(V1Client.path(second.get("next").asText())).json();
+		Assertions.assertEquals(List.of("D5", "D6"), values(last, "name"));
+		Assertions.assertTrue(last.get("next").isNull(), "no next page after the last item, even with a full page");
 
-		// Not counted by default: a next page as long as a page is full
+		// Not counted by default; the limit can change from a page to the next one
 		JsonNode uncounted = this.admin.get("/domains?limit=2").json();
 		Assertions.assertFalse(uncounted.has("count"), "no count key unless counted");
-		Assertions.assertFalse(uncounted.get("next").isNull());
 		Assertions.assertFalse(this.admin.get("/domains?limit=2&count=false").json().has("count"));
-		JsonNode beyond = this.admin.get("/domains?limit=5").json();
-		Assertions.assertEquals("/api/v1/domains?offset=5&limit=5", beyond.get("next").asText(), "full page: maybe more");
-		Assertions.assertEquals(0, this.admin.get("/domains?limit=5&offset=5").json().get("results").size());
+		String cursor = uncounted.get("next").asText().replaceAll(".*[?&]cursor=([^&]*).*", "$1");
+		Assertions.assertEquals(List.of("D4", "D5", "D6"), values(this.admin.get("/domains?limit=10&cursor=" + cursor).json(), "name"));
+		Assertions.assertTrue(this.admin.get("/domains?limit=5").json().get("next").isNull(), "5 items, page of 5: no next page");
 
 		// No maximum page size
 		Assertions.assertEquals(200, this.admin.get("/domains?limit=100000").status());
 		Assertions.assertEquals(400, this.admin.get("/domains?limit=-1").status());
 
 		// limit=0: all the items, no next page (even uncounted)
-		JsonNode all = this.admin.get("/domains?limit=0&count=false&offset=1").json();
+		JsonNode all = this.admin.get("/domains?limit=0&count=false").json();
 		Assertions.assertEquals(0, all.get("limit").asInt());
-		Assertions.assertEquals(4, all.get("results").size());
+		Assertions.assertEquals(5, all.get("results").size());
 		Assertions.assertTrue(all.get("next").isNull());
-		Assertions.assertEquals("/api/v1/domains?offset=0&count=false&limit=0", all.get("previous").asText());
-		Assertions.assertEquals(400, this.admin.get("/domains?offset=-1").status());
+		Assertions.assertEquals(List.of("D4", "D5", "D6"), values(this.admin.get("/domains?limit=0&cursor=" + cursor).json(), "name"),
+			"the rest of the list from a cursor");
+		Assertions.assertEquals(400, this.admin.get("/domains?offset=1").status(), "no offset");
+		Assertions.assertEquals(400, this.admin.get("/domains?cursor=bogus").status());
 		Assertions.assertEquals(400, this.admin.get("/domains?limit=abc").status());
 	}
 
@@ -357,7 +364,7 @@ class V1DomainResourceTest {
 		Assertions.assertEquals(200, list.status(), list.toString());
 		Assertions.assertTrue(list.body().startsWith("<list><count>1</count>"), list.body());
 		Assertions.assertTrue(list.body().contains("<results><id>"), list.body());
-		Assertions.assertTrue(list.body().contains("<previous xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>"),
+		Assertions.assertTrue(list.body().contains("<next xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:nil=\"true\"/>"),
 			list.body());
 
 		Answer yaml = this.admin.get("/domains?count=true", "Accept", "application/yaml");

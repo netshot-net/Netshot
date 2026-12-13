@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.platform.query;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -27,14 +29,39 @@ import java.util.function.Function;
  * @param <T> the type of the items
  * @param items the items of the requested window
  * @param count the total number of matching items, or null if it wasn't asked for
+ * @param next the position of the last item ({@link ListQuery#after()} of the next page) when more items follow,
+ *     null if this window is the last one (or the window has no limit)
  */
-public record ListResult<T>(List<T> items, Long count) {
+public record ListResult<T>(List<T> items, Long count, List<Object> next) {
 
 	/**
 	 * Copies the items.
 	 */
 	public ListResult {
 		items = List.copyOf(items);
+		if (next != null) {
+			next = Collections.unmodifiableList(new ArrayList<>(next));
+		}
+	}
+
+	/**
+	 * Builds a result without next position (the whole list, or its last window).
+	 *
+	 * @param items the items of the requested window
+	 * @param count the total number of matching items, or null if it wasn't asked for
+	 */
+	public ListResult(List<T> items, Long count) {
+		this(items, count, null);
+	}
+
+	/**
+	 * Gets a copy of this result with the total number of matching items.
+	 *
+	 * @param total the total number of matching items, or null if it wasn't asked for
+	 * @return the result
+	 */
+	public ListResult<T> withCount(Long total) {
+		return new ListResult<>(this.items, total, this.next);
 	}
 
 	/**
@@ -45,6 +72,6 @@ public record ListResult<T>(List<T> items, Long count) {
 	 * @return the mapped result
 	 */
 	public <U> ListResult<U> map(Function<? super T, ? extends U> mapper) {
-		return new ListResult<>(this.items.stream().<U>map(mapper).toList(), this.count);
+		return new ListResult<>(this.items.stream().<U>map(mapper).toList(), this.count, this.next);
 	}
 }

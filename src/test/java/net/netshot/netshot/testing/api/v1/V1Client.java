@@ -87,6 +87,16 @@ public final class V1Client {
 	}
 
 	/**
+	 * Gets the path, under the v1 API, of a link of the API (the next page of a list: {@code /api/v1/domains?cursor=...}).
+	 *
+	 * @param link the link
+	 * @return the path, e.g. {@code /domains?cursor=...}
+	 */
+	public static String path(String link) {
+		return link.substring(link.indexOf("/v1/") + "/v1".length());
+	}
+
+	/**
 	 * Creates a client authenticated with an API token of a level.
 	 *
 	 * @param server the test server

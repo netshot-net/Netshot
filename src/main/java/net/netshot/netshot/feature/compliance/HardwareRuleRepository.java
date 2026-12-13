@@ -29,6 +29,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.SortOrder;
 
 /**
@@ -57,11 +58,12 @@ public class HardwareRuleRepository {
 	 * @param query the query
 	 * @return the rules of the window of the query
 	 */
-	public List<HardwareRule> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(HARDWARE_RULE.fields()).from(HARDWARE_RULE)
+	public ListResult<HardwareRule> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(HARDWARE_RULE.fields()).select(LIST.positionFields(query)).from(HARDWARE_RULE)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(HardwareRuleRepository::toRule);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			HardwareRuleRepository::toRule);
 	}
 
 	/**

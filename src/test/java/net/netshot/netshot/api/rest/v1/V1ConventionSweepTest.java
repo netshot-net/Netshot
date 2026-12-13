@@ -151,8 +151,8 @@ class V1ConventionSweepTest {
 				Set<String> keys = new TreeSet<>();
 				json.fieldNames().forEachRemaining(keys::add);
 				// The count is written only when asked (count=true), always given by an unpaged list
-				Assertions.assertEquals(endpoint.isUnpaged() ? Set.of("count", "limit", "next", "offset", "previous", "results")
-					: Set.of("limit", "next", "offset", "previous", "results"), keys, path);
+				Assertions.assertEquals(endpoint.isUnpaged() ? Set.of("count", "limit", "next", "results")
+					: Set.of("limit", "next", "results"), keys, path);
 				Assertions.assertTrue(json.get("results").isArray(), path);
 
 				Answer unknown = this.admin.get(path + "?zzzUnknown=1");
@@ -160,7 +160,8 @@ class V1ConventionSweepTest {
 				Assertions.assertEquals("zzzUnknown", unknown.json().get("errors").get(0).get("field").asText(), path);
 				if (endpoint.isUnpaged()) {
 					// A single page, as documented: no paging, sort or search
-					for (String query : List.of("limit=0", "offset=1", "sort=id", "q=x", "count=false", "count=true")) {
+					Assertions.assertEquals(0, json.get("limit").asInt(), path + ": a single page (limit 0: all the items)");
+					for (String query : List.of("limit=0", "cursor=x", "sort=id", "q=x", "count=false", "count=true")) {
 						assertProblem(this.admin.get(path + "?" + query), 400, path + "?" + query);
 					}
 				}
@@ -174,7 +175,7 @@ class V1ConventionSweepTest {
 					Answer counted = this.admin.get(path + "?limit=0&count=true");
 					Assertions.assertEquals(counted.json().get("results").size(), counted.json().get("count").asInt(), path + "?count=true");
 				}
-				for (String query : List.of("limit=-1", "offset=-1", "sort=zzzUnknown", "fields=zzzUnknown", "view=zzz", "count=maybe")) {
+				for (String query : List.of("limit=-1", "offset=1", "cursor=zzz", "sort=zzzUnknown", "fields=zzzUnknown", "view=zzz", "count=maybe")) {
 					assertProblem(this.admin.get(path + "?" + query), 400, path + "?" + query);
 				}
 
@@ -210,7 +211,7 @@ class V1ConventionSweepTest {
 
 	/** The common query parameters, whose documentation is checked against what each GET endpoint accepts. */
 	private static final List<String> COMMON_PARAMETERS = List.of(Selection.VIEW, Selection.FIELDS, Selection.OMIT, Selection.EXPAND,
-		ListParams.OFFSET, ListParams.LIMIT, ListParams.SORT, ListParams.SEARCH, ListParams.COUNT,
+		ListParams.CURSOR, ListParams.LIMIT, ListParams.SORT, ListParams.SEARCH, ListParams.COUNT,
 		StatsParams.GROUP_BY, StatsParams.INTERVAL, StatsParams.ON, StatsParams.FROM, StatsParams.TO, StatsParams.TIME_ZONE);
 
 	// Whether the answer refuses the parameter as unknown (rather than its value, or not at all)

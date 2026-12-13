@@ -42,17 +42,16 @@ A list answers one page, in an envelope (here with `count=true`):
 ```json
 {
   "count": 1234,
-  "offset": 0,
   "limit": 100,
-  "next": "/api/v1/devices?offset=100&limit=100",
-  "previous": null,
+  "next": "/api/v1/devices?count=true&cursor=eyJ2IjoxLCJzIjoi...&limit=100",
   "results": [ ... ]
 }
 ```
 
-- `offset` and `limit` select the page. Without `limit`, a page holds `netshot.http.api.pagesize.default` items (100, see the [configuration reference](../configuration-reference.md#embedded-http-server)); there is no maximum. `limit=0` gives all the matching items in one answer (`limit` is then `0` in the answer, and `next` is `null`).
-- `count` is the total number of matching items, given with `count=true` only (absent otherwise): counting costs more than reading a page on a large list. Without it, `next` is given as long as a page is full (the last page can then be empty).
-- `sort=name,-changeDate` sorts the list (`-` for a descending order); the empty values come last in both directions (with `sort=-lastSnapshotSuccessDate`, the devices never snapshotted are at the end); the ID always ends the order, so that the pages are stable. Without `sort`, a list is in the order of its IDs (the cheapest, indexed order), except where its resource tells otherwise (tasks: newest first; configurations: by decreasing change date; software rules: by priority; compliance results: by device, then rule).
+- `limit` is the size of the page. Without `limit`, a page holds `netshot.http.api.pagesize.default` items (100, see the [configuration reference](../configuration-reference.md#embedded-http-server)); there is no maximum. `limit=0` gives all the matching items in one answer (`limit` is then `0` in the answer, and `next` is `null`).
+- The pages follow each other by cursor (keyset paging): `next` is the path of the next page, with a `cursor` parameter (the position of the last item of the page), or `null` on the last page (a page with a `next` link is full, and the next one isn't empty). Follow `next` as it is: the cursor is opaque (don't parse or build it), and a page starts after the last item of the previous one, even if items were added or removed meanwhile (none is skipped or given twice, unlike with an offset). A cursor continues its own list only: same path, filters, `q` and `sort`; only `limit`, `count` and the selection parameters (`view`, `fields`, `omit`, `expand`) can change from a page to the next one, anything else is refused (400, on `cursor`). There is no `offset` (400) nor previous page; a cursor doesn't expire.
+- `count` is the total number of matching items, given with `count=true` only (absent otherwise): counting costs more than reading a page on a large list.
+- `sort=name,-changeDate` sorts the list (`-` for a descending order); the empty values come last in both directions (with `sort=-lastSnapshotSuccessDate`, the devices never snapshotted are at the end); the ID always ends the order, in the direction of the last sorted field (`sort=-name` orders the devices of the same name by decreasing ID), so that the pages are defined. Without `sort`, a list is in the order of its IDs (the cheapest, indexed order), except where its resource tells otherwise (tasks: newest first; configurations: by decreasing change date; software rules: by priority; compliance results: by device, then rule).
 - `q=<text>` searches the text in the main text properties (case-insensitive).
 
 ### Filters
@@ -95,7 +94,7 @@ curl -H "X-Netshot-API-Token: <token>" -H "Accept: text/csv" -o devices.csv \
 The export is the same list as in JSON: same filters, `q`, `sort` and selection (`view`, `fields`, `omit`). The answer is an attachment (`Content-Disposition: attachment; filename="devices-20261101-120000.csv"`), without the list envelope; the number of matching items is in the `X-Total-Count` header (with `count=true`). A client which prefers JSON, or accepts `*/*`, gets JSON; only the lists can be exported (406 otherwise).
 
 - Columns: the properties of the items (the brief view by default: `view=full` or `fields` for more). A nested object gives dotted columns (`mgmtDomain.description`, selected with `fields`), a reference gives its `display`, a list gives one cell (`;`-separated), an empty value an empty cell. Dates are ISO-8601 (UTC); in Excel, numbers, booleans and dates (UTC) are typed cells. In CSV, a text starting with `=`, `+`, `-` or `@` gets a leading `'`, so spreadsheet applications don't run it as a formula.
-- An export isn't paginated: it has all the matching items, unless `limit` (and `offset`) is given. It can't have more than `netshot.http.api.export.maxrows` rows (100000 by default, see the [configuration reference](../configuration-reference.md#embedded-http-server)): beyond, the request is refused (400), asking for filters or `limit`/`offset`.
+- An export isn't paginated: it has all the matching items, unless `limit` is given; the next rows are then given by the `Link` header (`<...cursor=...>; rel="next"`, absent on the last rows), and the `cursor` of a list page can be exported too. It can't have more than `netshot.http.api.export.maxrows` rows (100000 by default, see the [configuration reference](../configuration-reference.md#embedded-http-server)): beyond, the request is refused (400), asking for filters or `limit`.
 
 ## Statistics
 

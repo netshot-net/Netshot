@@ -105,8 +105,8 @@ public class SearchService {
 	public ListResult<DeviceSummary> listDeviceSummaries(ListQuery listQuery, String searchQuery) {
 		Condition condition = this.searchCondition(searchQuery);
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.deviceRepository.findSummaries(dsl, listQuery, condition),
-				listQuery.count() ? this.deviceRepository.count(dsl, listQuery, condition) : null));
+			return this.transactions.read(dsl -> this.deviceRepository.findSummaries(dsl, listQuery, condition)
+				.withCount(listQuery.count() ? this.deviceRepository.count(dsl, listQuery, condition) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the devices.", e);
@@ -140,8 +140,8 @@ public class SearchService {
 	public ListResult<Device> listDevices(ListQuery listQuery, String searchQuery, Set<Device.Part> parts) {
 		Condition condition = this.searchCondition(searchQuery);
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.deviceRepository.findAll(dsl, listQuery, condition, parts),
-				listQuery.count() ? this.deviceRepository.count(dsl, listQuery, condition) : null));
+			return this.transactions.read(dsl -> this.deviceRepository.findAll(dsl, listQuery, condition, parts)
+				.withCount(listQuery.count() ? this.deviceRepository.count(dsl, listQuery, condition) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the devices.", e);

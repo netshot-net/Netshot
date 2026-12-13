@@ -77,7 +77,7 @@ public class Config extends TableImpl<ConfigRecord> {
 	/**
 	 * The column <code>config.change_date</code>.
 	 */
-	public final TableField<ConfigRecord, Instant> CHANGE_DATE = createField(DSL.name("change_date"), SQLDataType.LOCALDATETIME(6), this, "", new UtcInstantConverter());
+	public final TableField<ConfigRecord, Instant> CHANGE_DATE = createField(DSL.name("change_date"), SQLDataType.LOCALDATETIME(6).nullable(false), this, "", new UtcInstantConverter());
 
 	/**
 	 * The column <code>config.version</code>.

@@ -113,7 +113,7 @@ public class VaultInstanceResource {
 		+ "allowing the non-admin use (nonAdminUse).")
 	@ListFilters(ListSchema.VAULT_INSTANCES)
 	public ListResponse<VaultInstanceDto> listVaultInstances() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.VAULT_INSTANCES.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.VAULT_INSTANCES.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.BRIEF),
 			VaultInstanceDto.class);
 		return ListResponse.of(this.uriInfo, query, this.vaultInstanceService.listVisible(query, this.isAdmin()),

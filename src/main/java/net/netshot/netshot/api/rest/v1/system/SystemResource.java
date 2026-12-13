@@ -19,7 +19,6 @@
 package net.netshot.netshot.api.rest.v1.system;
 
 import java.time.Instant;
-import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -115,7 +114,7 @@ public class SystemResource {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters(), ListParams.EXPORT);
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), ClusterMemberDto.class, Selection.View.FULL),
 			ClusterMemberDto.class);
-		return single(this.clusterService.members().stream().map(this.systemMapper::toDto).toList());
+		return ListResponse.whole(this.clusterService.members().stream().map(this.systemMapper::toDto).toList());
 	}
 
 	/**
@@ -158,17 +157,6 @@ public class SystemResource {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters(), ListParams.EXPORT);
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), ServiceDto.class, Selection.View.FULL),
 			ServiceDto.class);
-		return single(this.serviceHealthService.services().stream().map(this.systemMapper::toDto).toList());
-	}
-
-	/**
-	 * Builds the page of a list which is always given whole.
-	 *
-	 * @param <T> the type of the items
-	 * @param items the items
-	 * @return the page
-	 */
-	private static <T> ListResponse<T> single(List<T> items) {
-		return new ListResponse<>((long) items.size(), 0, items.size(), null, null, items);
+		return ListResponse.whole(this.serviceHealthService.services().stream().map(this.systemMapper::toDto).toList());
 	}
 }

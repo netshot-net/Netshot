@@ -28,7 +28,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +38,11 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.RecordMapper;
+import org.jooq.Result;
 import org.jooq.SelectField;
 import org.jooq.SelectJoinStep;
+import org.jooq.SelectLimitStep;
 import org.jooq.SortField;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
@@ -51,6 +53,7 @@ import net.netshot.netshot.platform.query.FieldSpec;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.Interval;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.query.SortOrder;
@@ -128,8 +131,18 @@ public final class QueryMapping {
 	private record Mapped(FieldSpec spec, Field<?> column, CustomFilter custom, Field<?> groupExpression, Join join) {
 	}
 
-	/** The columns which identify an item (the ID column, or the columns of a composite key). */
-	private final List<Field<?>> keyColumns;
+	/**
+	 * A field of the complete order of a list.
+	 *
+	 * @param column the column (or expression)
+	 * @param descending whether the order is descending
+	 * @param nullable whether the column can be null (the key columns can't)
+	 */
+	private record Ordered(Field<?> column, boolean descending, boolean nullable) {
+	}
+
+	/** The prefix of the aliases of the {@link #positionFields}. */
+	private static final String POSITION_PREFIX = "position_";
 
 	/** The fields, by name. */
 	private final Map<String, Mapped> fields;
@@ -137,12 +150,11 @@ public final class QueryMapping {
 	/** The neutral schema. */
 	private final QuerySchema schema;
 
-	private QueryMapping(List<Field<?>> keyColumns, Map<String, Mapped> fields, List<SortOrder> defaultSort) {
-		this.keyColumns = List.copyOf(keyColumns);
+	private QueryMapping(List<String> keyFields, Map<String, Mapped> fields, List<SortOrder> defaultSort) {
 		this.fields = Map.copyOf(fields);
 		Map<String, FieldSpec> specs = new LinkedHashMap<>();
 		fields.forEach((name, mapped) -> specs.put(name, mapped.spec()));
-		this.schema = new QuerySchema(specs, defaultSort);
+		this.schema = new QuerySchema(specs, defaultSort, keyFields);
 	}
 
 	/**
@@ -199,40 +211,149 @@ public final class QueryMapping {
 	}
 
 	/**
-	 * Builds the order of a query: the order of the query (or the default one), ended by the ID (or by the columns of
-	 * the key which are not sorted on yet), so that the pages are defined. The empty values
-	 * (null) come last in both directions (PostgreSQL puts them first in a descending order).
+	 * Builds the order of a query: its {@linkplain QuerySchema#ordering(List) complete order}, the order of the query
+	 * (or the default one) ended by the key, so that the pages are defined. The empty values (null) come last in both
+	 * directions (PostgreSQL puts them first in a descending order).
 	 *
 	 * @param query the query
 	 * @return the sort fields
 	 */
 	public List<SortField<?>> orderBy(ListQuery query) {
-		List<SortOrder> orders = query.sort().isEmpty() ? this.schema.defaultSort() : query.sort();
 		List<SortField<?>> sortFields = new ArrayList<>();
-		Set<Field<?>> sorted = new HashSet<>();
-		for (SortOrder order : orders) {
-			Mapped mapped = this.fields.get(order.field());
-			if (mapped == null || mapped.column() == null || !mapped.spec().sortable()) {
-				throw new IllegalArgumentException("Can't sort by " + order.field());
+		for (Ordered ordered : this.ordering(query)) {
+			if (!ordered.descending()) {
+				sortFields.add(ordered.column().asc());
 			}
-			if (!order.descending()) {
-				sortFields.add(mapped.column().asc());
-			}
-			else if (mapped.column().getDataType().nullable()) {
-				sortFields.add(mapped.column().desc().nullsLast());
+			else if (ordered.nullable()) {
+				sortFields.add(ordered.column().desc().nullsLast());
 			}
 			else {
 				// A non null column keeps the plain order (which its index gives)
-				sortFields.add(mapped.column().desc());
-			}
-			sorted.add(mapped.column());
-		}
-		for (Field<?> key : this.keyColumns) {
-			if (!sorted.contains(key)) {
-				sortFields.add(key.asc());
+				sortFields.add(ordered.column().desc());
 			}
 		}
 		return sortFields;
+	}
+
+	/**
+	 * Gets the fields to add to the selection of a list query read with {@link #fetch}: the expressions of its
+	 * order, aliased, so that the position of the last item of a page can be read.
+	 *
+	 * @param query the query
+	 * @return the fields to select
+	 */
+	public List<Field<?>> positionFields(ListQuery query) {
+		List<Ordered> ordering = this.ordering(query);
+		List<Field<?>> selected = new ArrayList<>();
+		for (int i = 0; i < ordering.size(); i++) {
+			selected.add(ordering.get(i).column().as(POSITION_PREFIX + i));
+		}
+		return selected;
+	}
+
+	/**
+	 * Builds the condition of the items which follow the position of a query ({@link ListQuery#after()}) in its order:
+	 * keyset paging. True if the query has no position.
+	 *
+	 * @param query the query
+	 * @return the condition
+	 * @throws IllegalArgumentException if the position doesn't match the order of the query
+	 */
+	@SuppressWarnings("unchecked")
+	public Condition after(ListQuery query) {
+		if (query.after() == null) {
+			return DSL.noCondition();
+		}
+		List<Ordered> ordering = this.ordering(query);
+		List<Object> values = query.after();
+		if (values.size() != ordering.size()) {
+			throw new IllegalArgumentException("The position doesn't match the order of the list");
+		}
+		boolean simple = ordering.stream().noneMatch(Ordered::nullable)
+			&& ordering.stream().allMatch(o -> o.descending() == ordering.get(0).descending())
+			&& values.stream().allMatch(v -> v != null);
+		if (simple) {
+			// Row value comparison, which an index on the ordered columns can serve
+			List<Field<?>> columns = new ArrayList<>();
+			List<Field<?>> bound = new ArrayList<>();
+			for (int i = 0; i < ordering.size(); i++) {
+				Field<Object> column = (Field<Object>) ordering.get(i).column();
+				columns.add(column);
+				bound.add(DSL.val(values.get(i), column));
+			}
+			return ordering.get(0).descending() ? DSL.row(columns).lt(DSL.row(bound)) : DSL.row(columns).gt(DSL.row(bound));
+		}
+		// Lexicographic order: equal on the first fields, then after on the next one; null is the last value
+		List<Condition> any = new ArrayList<>();
+		List<Condition> equal = new ArrayList<>();
+		for (int i = 0; i < ordering.size(); i++) {
+			Ordered ordered = ordering.get(i);
+			Field<Object> column = (Field<Object>) ordered.column();
+			Object value = values.get(i);
+			if (value != null) {
+				Field<Object> bound = DSL.val(value, column);
+				Condition next = ordered.descending() ? column.lt(bound) : column.gt(bound);
+				if (ordered.nullable()) {
+					next = next.or(column.isNull());
+				}
+				any.add(DSL.and(equal).and(next));
+				equal.add(column.eq(bound));
+			}
+			else {
+				// Nothing follows null in this field
+				equal.add(column.isNull());
+			}
+		}
+		return DSL.or(any);
+	}
+
+	/**
+	 * Reads the window of a list query: runs the query (which selects the {@link #positionFields}, has the
+	 * {@link #after} condition and the {@link #orderBy} order), with one more item than the limit to know whether
+	 * more items follow, and gives the position of the last item when they do.
+	 *
+	 * @param <R> the type of the records
+	 * @param <T> the type of the items
+	 * @param query the list query
+	 * @param select the select statement, ordered
+	 * @param mapper the mapper from the records to the items
+	 * @return the items, with the next position (without total number)
+	 */
+	public <R extends Record, T> ListResult<T> fetch(ListQuery query, SelectLimitStep<R> select,
+		RecordMapper<? super R, ? extends T> mapper) {
+		Page page = query.page();
+		Integer limit = page.limit();
+		Page window = limit == null || limit == Integer.MAX_VALUE ? page : new Page(page.offset(), limit + 1);
+		Result<R> records = window.apply(select).fetch();
+		List<Object> next = null;
+		if (limit != null && records.size() > limit) {
+			R last = records.get(limit - 1);
+			int count = this.ordering(query).size();
+			next = new ArrayList<>(count);
+			for (int i = 0; i < count; i++) {
+				next.add(last.get(POSITION_PREFIX + i));
+			}
+		}
+		int size = limit == null ? records.size() : Math.min(limit, records.size());
+		List<T> items = new ArrayList<>(size);
+		for (int i = 0; i < size; i++) {
+			items.add(mapper.map(records.get(i)));
+		}
+		return new ListResult<>(items, null, next);
+	}
+
+	private List<Ordered> ordering(ListQuery query) {
+		List<Ordered> ordering = new ArrayList<>();
+		for (SortOrder order : this.schema.ordering(query.sort())) {
+			Mapped mapped = this.fields.get(order.field());
+			boolean key = this.schema.keyFields().contains(order.field());
+			if (mapped == null || mapped.column() == null || !(key || mapped.spec().sortable())) {
+				throw new IllegalArgumentException("Can't sort by " + order.field());
+			}
+			boolean nullable = !key && mapped.column().getDataType().nullable();
+			ordering.add(new Ordered(mapped.column(), order.descending(), nullable));
+		}
+		return ordering;
 	}
 
 	/**
@@ -618,7 +739,17 @@ public final class QueryMapping {
 					throw new IllegalArgumentException("The default sort field isn't sortable: " + order.field());
 				}
 			}
-			return new QueryMapping(this.keyColumns, this.fields, this.defaultSort);
+			// The key columns are fields (to end the order and give the position of an item by name)
+			List<String> keyFields = new ArrayList<>();
+			for (Field<?> key : this.keyColumns) {
+				String name = this.fields.entrySet().stream()
+					.filter(e -> key.equals(e.getValue().column()))
+					.map(Map.Entry::getKey)
+					.findFirst()
+					.orElseThrow(() -> new IllegalArgumentException("The key column isn't a field: " + key));
+				keyFields.add(name);
+			}
+			return new QueryMapping(keyFields, this.fields, this.defaultSort);
 		}
 	}
 }

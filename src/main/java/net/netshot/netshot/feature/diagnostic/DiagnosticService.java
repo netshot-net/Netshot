@@ -88,8 +88,8 @@ public class DiagnosticService {
 	 */
 	public ListResult<Diagnostic> list(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findAll(dsl, query)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the diagnostics.", e);
@@ -115,8 +115,8 @@ public class DiagnosticService {
 	 */
 	public ListResult<DiagnosticResult> listResults(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.resultRepository.findAll(dsl, query),
-				query.count() ? this.resultRepository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.resultRepository.findAll(dsl, query)
+				.withCount(query.count() ? this.resultRepository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the diagnostic results.", e);

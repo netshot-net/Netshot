@@ -96,7 +96,7 @@ public class ApiTokenResource {
 		+ "view by default.")
 	@ListFilters(ListSchema.API_TOKENS)
 	public ListResponse<ApiTokenDto> listApiTokens() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.API_TOKENS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.API_TOKENS.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), ApiTokenDto.class, Selection.View.BRIEF),
 			ApiTokenDto.class);
 		return ListResponse.of(this.uriInfo, query, this.apiTokenService.list(query), this.apiTokenMapper::toDto);

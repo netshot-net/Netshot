@@ -23,16 +23,16 @@ export type Brief = briefs
 export type ListResponse<T> = {
   /** The total number of matching items, only on the lists requested with count=true. */
   count?: number
-  offset: number
+  /** The maximum number of items of the page (0: all the items). */
   limit: number
+  /** The path of the next page (with its cursor), null on the last page. */
   next?: string | null
-  previous?: string | null
   /** The device search query as the server applies it (canonical form), on the device lists searched with a query. */
   query?: string | null
   results: T[]
 }
 
-/** The parameters of a list request: filters (field[__lookup]), q, sort, offset/limit and selection. */
+/** The parameters of a list request: filters (field[__lookup]), q, sort, cursor/limit and selection. */
 export type ListParams = Record<string, string | number | boolean | Array<string | number> | null | undefined>
 
 /** Repeated parameters (status=A&status=B), not the qs default (status[0]=A). */
@@ -62,11 +62,21 @@ export async function list<T>(path: string, params: ListParams = {}, signal?: Ab
 }
 
 /**
+ * Gets the cursor of the next page of a list (from its next link), to pass as the cursor parameter.
+ */
+export function nextCursor(page: ListResponse<unknown> | undefined): string | undefined {
+  if (!page?.next) {
+    return undefined
+  }
+  return new URLSearchParams(page.next.split("?")[1] ?? "").get("cursor") ?? undefined
+}
+
+/**
  * Gets every item of a list in one request (limit=0: no page), for the lists the screens show whole and the choices
  * of the selectors.
  */
 export async function listAll<T>(path: string, params: ListParams = {}, signal?: AbortSignal) {
-  return (await list<T>(path, { ...params, offset: undefined, limit: 0 }, signal)).results
+  return (await list<T>(path, { ...params, cursor: undefined, limit: 0 }, signal)).results
 }
 
 /**

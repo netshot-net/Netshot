@@ -88,13 +88,17 @@ public class ExportFilter implements ContainerRequestFilter, ContainerResponseFi
 		}
 		if (ListExport.body(this.httpRequest) == null && list.results().size() > this.lists.exportMaxRows()) {
 			throw NetshotException.invalidParameter(ListParams.LIMIT,
-				"The export can't have more than %d rows: filter the list or use limit and offset".formatted(this.lists.exportMaxRows()));
+				"The export can't have more than %d rows: filter the list, or use limit and the cursor of the next link".formatted(this.lists.exportMaxRows()));
 		}
 		responseContext.setEntity(list, responseContext.getEntityAnnotations(), mediaType(format));
 		responseContext.getHeaders().putSingle(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"%s-%s.%s\"".formatted(
 			resourceName(requestContext.getUriInfo().getPath()), new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date()), format.extension()));
 		if (list.count() != null) {
 			responseContext.getHeaders().putSingle(TOTAL_COUNT, list.count());
+		}
+		if (list.next() != null) {
+			// The next chunk of a limited export (the cursor is in the link)
+			responseContext.getHeaders().putSingle(HttpHeaders.LINK, "<%s>; rel=\"next\"".formatted(list.next()));
 		}
 	}
 

@@ -91,18 +91,17 @@
         "description" : "Lists the API tokens (never their values), in their brief view by default.",
         "operationId" : "listApiTokens",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -2225,18 +2224,17 @@
         "description" : "Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names.",
         "operationId" : "listResults",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -3448,18 +3446,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -4286,18 +4283,17 @@
         "description" : "Lists the hardware compliance rules, in their brief view by default.",
         "operationId" : "listHardwareRules",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -5640,18 +5636,17 @@
         "description" : "Lists the compliance policies, in their brief view by default. The targetGroup filter gives the policies applying to a group.",
         "operationId" : "listPolicies",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -6402,18 +6397,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -7385,18 +7379,17 @@
         "description" : "Lists the compliance rules of all the policies, in their brief view by default (the type, TEXT, JAVASCRIPT or PYTHON, tells which other properties a rule has).",
         "operationId" : "listRules",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -8752,18 +8745,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -9141,18 +9133,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -9625,18 +9616,17 @@
         "description" : "Lists the software compliance rules, in the order they are checked in by default (priority is the position of the rule, from 1).",
         "operationId" : "listSoftwareRules",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -11875,18 +11865,17 @@
         "description" : "Lists the configurations of all the devices, in their brief view by default (device, date, author), the latest first. The attributes are only there in the full view (or with fields=attributes), and never hold the long texts and files: download them from their url. The filters on domain and group apply to the device of the configuration.",
         "operationId" : "listConfigs",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -12486,18 +12475,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -13076,18 +13064,17 @@
         "description" : "Lists the global credential sets, in their brief view by default. The credential sets specific to a device access are left out, unless the deviceSpecific filter is given (deviceSpecific=true lists only those, deviceSpecific=false only the global ones). The secrets are never returned.",
         "operationId" : "listCredentialSets",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -14199,18 +14186,17 @@
         "description" : "Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.",
         "operationId" : "listDeviceDrivers",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -14925,18 +14911,17 @@
         "description" : "Lists the distinct device families (driver and family) of the devices, with their number of devices. An aggregate: items have no id nor url.",
         "operationId" : "listDeviceFamilies",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -15384,18 +15369,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -16329,18 +16313,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -17218,18 +17201,17 @@
             "type" : "string"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -23526,18 +23508,17 @@
         "description" : "Lists the distinct tags attached to at least one device, with their number of devices. An aggregate: items have no id nor url.",
         "operationId" : "listDeviceTags",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -23846,18 +23827,17 @@
         "description" : "Lists the distinct part numbers of the modules, with their number of modules. An aggregate: items have no id nor url.",
         "operationId" : "listPartNumbers",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -24166,18 +24146,17 @@
         "description" : "Lists the distinct (non empty) software versions of the devices, with their number of devices. An aggregate: items have no id nor url.",
         "operationId" : "listSoftwareVersions",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -24486,18 +24465,17 @@
         "description" : "Lists the diagnostics, in their brief view by default.",
         "operationId" : "listDiagnostics",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -25561,18 +25539,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -26315,18 +26292,17 @@
         "description" : "Lists the device domains, in their brief view by default.",
         "operationId" : "listDomains",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -27345,18 +27321,17 @@
         "description" : "Lists the device groups, in their brief view by default. The device filter gives the groups a device is a member of.",
         "operationId" : "listGroups",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -28583,18 +28558,17 @@
             "type" : "string"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -31364,18 +31338,17 @@
         "description" : "Lists the hooks, in their brief view by default.",
         "operationId" : "listHooks",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -32430,18 +32403,17 @@
         "description" : "Lists the command scripts, in their brief view by default (without the code). The user inputs are only extracted (by evaluating the scripts) when they are asked for.",
         "operationId" : "listScripts",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -34059,18 +34031,17 @@
             "format" : "int64"
           }
         }, {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -36107,18 +36078,17 @@
         "description" : "Lists the tasks, in their brief view by default, the latest first.",
         "operationId" : "listTasks",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -40319,18 +40289,17 @@
         "description" : "Lists the Netshot users, in their brief view by default.",
         "operationId" : "listUsers",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -41149,18 +41118,17 @@
         "description" : "Lists the Vault instances, in their brief view by default. The secrets are never returned. A user who is not an administrator only sees the instances allowing the non-admin use (nonAdminUse).",
         "operationId" : "listVaultInstances",
         "parameters" : [ {
-          "name" : "offset",
+          "name" : "cursor",
           "in" : "query",
-          "description" : "Number of items to skip (paging)",
+          "description" : "Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one",
           "required" : false,
           "schema" : {
-            "type" : "integer",
-            "format" : "int32"
+            "type" : "string"
           }
         }, {
           "name" : "limit",
           "in" : "query",
-          "description" : "Number of items of the page (0: all the items, unless a maximum page size is set)",
+          "description" : "Number of items of the page (0: all the items)",
           "required" : false,
           "schema" : {
             "type" : "integer",
@@ -42644,18 +42612,13 @@
         "x-netshot-brief" : [ "id", "url", "display", "description", "level" ]
       },
       "ListResponseApiToken" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -42664,12 +42627,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -43467,18 +43425,13 @@
         "x-netshot-brief" : [ "id", "url", "display", "type", "name", "enabled", "policy" ]
       },
       "ListResponseDeviceComplianceResult" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -43487,12 +43440,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -43965,18 +43913,13 @@
         "description" : "Definition of a hardware compliance rule"
       },
       "ListResponseHardwareRule" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -43985,12 +43928,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44025,18 +43963,13 @@
         "description" : "Definition of a compliance policy"
       },
       "ListResponsePolicy" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -44045,12 +43978,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44064,18 +43992,13 @@
         }
       },
       "ListResponseRule" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -44084,12 +44007,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44263,18 +44181,13 @@
         "x-netshot-brief" : [ "device", "expirationDate" ]
       },
       "ListResponseExemption" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -44283,12 +44196,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44484,18 +44392,13 @@
         "description" : "Definition of a software compliance rule"
       },
       "ListResponseSoftwareRule" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -44504,12 +44407,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44823,18 +44721,13 @@
         "x-netshot-brief" : [ ]
       },
       "ListResponseConfig" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -44843,12 +44736,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -44987,18 +44875,13 @@
         "description" : "Location of a secret in a Vault instance"
       },
       "ListResponseCredentialSet" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45007,12 +44890,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -45166,18 +45044,13 @@
         "x-netshot-brief" : [ "name", "description", "version" ]
       },
       "ListResponseDeviceDriver" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45186,12 +45059,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -45271,18 +45139,13 @@
         "x-netshot-brief" : [ "driver", "family", "deviceCount" ]
       },
       "ListResponseDeviceFamily" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45291,12 +45154,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -45383,18 +45241,13 @@
         "x-netshot-brief" : [ ]
       },
       "ListResponseDeviceInterface" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45403,12 +45256,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -45463,18 +45311,13 @@
         "x-netshot-brief" : [ "id", "display", "slot", "partNumber", "serialNumber" ]
       },
       "ListResponseDeviceModule" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45483,12 +45326,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -45878,18 +45716,13 @@
         "description" : "Options of a compliance check of a device"
       },
       "ListResponseDevice" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -45898,12 +45731,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46148,18 +45976,13 @@
         "x-netshot-brief" : [ "name", "deviceCount" ]
       },
       "ListResponseDeviceTag" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46168,12 +45991,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46187,18 +46005,13 @@
         }
       },
       "ListResponsePartNumber" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46207,12 +46020,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46242,18 +46050,13 @@
         "x-netshot-brief" : [ "partNumber", "moduleCount" ]
       },
       "ListResponseSoftwareVersion" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46262,12 +46065,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46427,18 +46225,13 @@
         "description" : "Definition of a diagnostic"
       },
       "ListResponseDiagnostic" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46447,12 +46240,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46501,18 +46289,13 @@
         "x-netshot-brief" : [ "display", "diagnostic", "type", "value" ]
       },
       "ListResponseDiagnosticResult" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46521,12 +46304,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46557,18 +46335,13 @@
         "description" : "Definition of a device domain"
       },
       "ListResponseDomain" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46577,12 +46350,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46632,18 +46400,13 @@
         "description" : "Definition of a device group"
       },
       "ListResponseGroup" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46652,12 +46415,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -46840,18 +46598,13 @@
         "description" : "Definition of a hook calling a URL"
       },
       "ListResponseHook" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -46860,12 +46613,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47001,18 +46749,13 @@
         "description" : "Definition of a command script"
       },
       "ListResponseScript" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47021,12 +46764,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47161,18 +46899,13 @@
         "x-netshot-brief" : [ "display" ]
       },
       "ListResponseClusterMember" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47181,12 +46914,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47200,18 +46928,13 @@
         }
       },
       "ListResponseService" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47220,12 +46943,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47272,18 +46990,13 @@
         "x-netshot-brief" : [ "display" ]
       },
       "ListResponseTask" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47292,12 +47005,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47485,18 +47193,13 @@
         "description" : "Definition of a Netshot user"
       },
       "ListResponseUser" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47505,12 +47208,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {
@@ -47606,18 +47304,13 @@
         "description" : "Definition of a Vault instance"
       },
       "ListResponseVaultInstance" : {
-        "required" : [ "limit", "next", "offset", "previous", "results" ],
+        "required" : [ "limit", "next", "results" ],
         "type" : "object",
         "properties" : {
           "count" : {
             "type" : "integer",
             "description" : "Total number of matching items; absent unless count=true",
             "format" : "int64"
-          },
-          "offset" : {
-            "type" : "integer",
-            "description" : "Offset of the first item of the page",
-            "format" : "int32"
           },
           "limit" : {
             "type" : "integer",
@@ -47626,12 +47319,7 @@
           },
           "next" : {
             "type" : "string",
-            "description" : "Path of the next page",
-            "nullable" : true
-          },
-          "previous" : {
-            "type" : "string",
-            "description" : "Path of the previous page",
+            "description" : "Path of the next page (with its cursor); null on the last page",
             "nullable" : true
           },
           "results" : {

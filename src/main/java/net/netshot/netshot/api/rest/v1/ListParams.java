@@ -26,6 +26,7 @@ import java.util.Set;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.database.Page;
@@ -36,7 +37,7 @@ import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.query.SortOrder;
 
 /**
- * Reads the list query of a v1 list request: the window ({@code offset}, {@code limit}), the order
+ * Reads the list query of a v1 list request: the window ({@code cursor}, {@code limit}), the order
  * ({@code sort=name,-changeDate}), the free text search ({@code q}), whether to count ({@code count}), and the
  * filters (every other parameter, {@code <field>[__<lookup>]=<value>}, checked against the {@link QuerySchema}
  * of the list). The parameters of the field selection ({@link Selection}) are left to it. An unknown parameter
@@ -45,8 +46,11 @@ import net.netshot.netshot.platform.query.SortOrder;
 @V1Component
 public final class ListParams {
 
-	/** Offset parameter. */
-	public static final String OFFSET = "offset";
+	/** Cursor parameter: the position to continue from (see {@link ListCursor}). */
+	public static final String CURSOR = "cursor";
+
+	/** The offset parameter, which the v1 API doesn't have (the pages follow each other by cursor). */
+	private static final String OFFSET = "offset";
 
 	/** Limit parameter. */
 	public static final String LIMIT = "limit";
@@ -71,7 +75,7 @@ public final class ListParams {
 
 	static {
 		Set<String> reserved = new HashSet<>(Selection.PARAMETERS);
-		reserved.addAll(Set.of(OFFSET, LIMIT, SORT, SEARCH, COUNT, EXPORT));
+		reserved.addAll(Set.of(CURSOR, LIMIT, SORT, SEARCH, COUNT, EXPORT));
 		RESERVED = Set.copyOf(reserved);
 	}
 
@@ -122,8 +126,22 @@ public final class ListParams {
 	/**
 	 * Reads the list query of a request. An export ({@link #EXPORT}) has no page by default: it asks for one row
 	 * more than {@link #exportMaxRows()} (so that a bigger export is detected and refused), unless the request
-	 * has a {@code limit}, which can then be up to {@link #exportMaxRows()}.
-	 * {@code limit=0} asks for all the items (no page).
+	 * has a {@code limit}, which can then be up to {@link #exportMaxRows()}. {@code limit=0} asks for all the
+	 * items (no page). A {@code cursor} continues the list after the last item of the previous page; it must come
+	 * from the same list (same path and parameters, but the limit, the count and the selection).
+	 *
+	 * @param uriInfo the request URI (the path and the query parameters)
+	 * @param schema what the list can be filtered and sorted on
+	 * @param handled the other parameters the resource reads itself (not filters)
+	 * @return the list query
+	 * @throws NetshotException if a parameter is unknown or invalid
+	 */
+	public ListQuery parse(UriInfo uriInfo, QuerySchema schema, String... handled) {
+		return this.parse(uriInfo.getQueryParameters(), uriInfo.getPath(), schema, handled);
+	}
+
+	/**
+	 * Reads the list query of a request, given its query parameters only (the scope of a cursor is then the parameters).
 	 *
 	 * @param params the query parameters
 	 * @param schema what the list can be filtered and sorted on
@@ -131,10 +149,13 @@ public final class ListParams {
 	 * @return the list query
 	 * @throws NetshotException if a parameter is unknown or invalid
 	 */
-	public ListQuery parse(MultivaluedMap<String, String> params, QuerySchema schema, String... handled) {
-		Integer offset = integer(params, OFFSET, 0);
-		if (offset == null) {
-			offset = 0;
+	ListQuery parse(MultivaluedMap<String, String> params, QuerySchema schema, String... handled) {
+		return this.parse(params, null, schema, handled);
+	}
+
+	private ListQuery parse(MultivaluedMap<String, String> params, String path, QuerySchema schema, String... handled) {
+		if (params.containsKey(OFFSET)) {
+			throw NetshotException.invalidParameter(OFFSET, "There is no offset: follow the next link of a page (cursor)");
 		}
 		Integer limit = integer(params, LIMIT, 0);
 		if (params.containsKey(EXPORT)) {
@@ -163,6 +184,9 @@ public final class ListParams {
 		}
 		String sortText = single(params, SORT);
 		List<SortOrder> sort = sortText == null ? List.of() : schema.sort(SORT, sortText);
+		String cursor = single(params, CURSOR);
+		List<Object> after = cursor == null ? null
+			: ListCursor.decode(cursor, ListCursor.scope(path, params), schema.positionTypes(sort));
 		String search = single(params, SEARCH);
 		Set<String> skipped = Set.of(handled);
 		List<Criterion> criteria = new ArrayList<>();
@@ -172,7 +196,7 @@ public final class ListParams {
 			}
 			criteria.add(schema.criterion(param.getKey(), param.getValue()));
 		}
-		return new ListQuery(criteria, search, sort, new Page(offset, limit), count);
+		return new ListQuery(criteria, search, sort, new Page(null, limit), count, after);
 	}
 
 	/**

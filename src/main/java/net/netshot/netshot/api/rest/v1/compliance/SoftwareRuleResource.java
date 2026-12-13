@@ -112,7 +112,7 @@ public class SoftwareRuleResource {
 		+ "checked in by default (priority is the position of the rule, from 1).")
 	@ListFilters(ListSchema.SOFTWARE_RULES)
 	public ListResponse<SoftwareRuleDto> listSoftwareRules() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.SOFTWARE_RULES.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.SOFTWARE_RULES.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), SoftwareRuleDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, SoftwareRuleDto.class);
 		ListResult<RankedSoftwareRule> rules = this.softwareRuleService.list(query);

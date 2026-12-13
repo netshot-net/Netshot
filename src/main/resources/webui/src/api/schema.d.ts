@@ -1686,18 +1686,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["ApiToken"][] | null;
         };
@@ -1941,18 +1934,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceComplianceResult"][] | null;
         };
@@ -2114,18 +2100,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["HardwareRule"][] | null;
         };
@@ -2143,18 +2122,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Policy"][] | null;
         };
@@ -2166,18 +2138,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Rule"][] | null;
         };
@@ -2246,18 +2211,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Exemption"][] | null;
         };
@@ -2332,18 +2290,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["SoftwareRule"][] | null;
         };
@@ -2454,18 +2405,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Config"][] | null;
         };
@@ -2533,18 +2477,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["CredentialSet"][] | null;
         };
@@ -2594,18 +2531,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceDriver"][] | null;
         };
@@ -2637,18 +2567,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceFamily"][] | null;
         };
@@ -2683,18 +2606,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceInterface"][] | null;
         };
@@ -2720,18 +2636,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceModule"][] | null;
         };
@@ -2882,18 +2791,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Device"][] | null;
             /** @description The search query of a device list, as it is applied (canonical form); absent without query */
@@ -2988,18 +2890,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DeviceTag"][] | null;
         };
@@ -3011,18 +2906,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["PartNumber"][] | null;
         };
@@ -3040,18 +2928,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["SoftwareVersion"][] | null;
         };
@@ -3112,18 +2993,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Diagnostic"][] | null;
         };
@@ -3146,18 +3020,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["DiagnosticResult"][] | null;
         };
@@ -3175,18 +3042,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Domain"][] | null;
         };
@@ -3209,18 +3069,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Group"][] | null;
         };
@@ -3288,18 +3141,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Hook"][] | null;
         };
@@ -3350,18 +3196,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Script"][] | null;
         };
@@ -3414,18 +3253,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["ClusterMember"][] | null;
         };
@@ -3437,18 +3269,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Service"][] | null;
         };
@@ -3471,18 +3296,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Task"][] | null;
         };
@@ -3559,18 +3377,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["User"][] | null;
         };
@@ -3614,18 +3425,11 @@ export interface components {
             count?: number;
             /**
              * Format: int32
-             * @description Offset of the first item of the page
-             */
-            offset: number;
-            /**
-             * Format: int32
              * @description Maximum number of items of the page (0: all the items)
              */
             limit: number;
-            /** @description Path of the next page */
+            /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description Path of the previous page */
-            previous: string | null;
             /** @description The items of the page */
             results: components["schemas"]["VaultInstance"][] | null;
         };
@@ -3646,9 +3450,9 @@ export interface operations {
     listApiTokens: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, description, level */
                 sort?: string;
@@ -4200,9 +4004,9 @@ export interface operations {
     listResults: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: device, deviceName, rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
@@ -4413,9 +4217,9 @@ export interface operations {
     listResults_1: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
@@ -4571,9 +4375,9 @@ export interface operations {
     listHardwareRules: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, endOfSale, endOfLife */
                 sort?: string;
@@ -4926,9 +4730,9 @@ export interface operations {
     listPolicies: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name */
                 sort?: string;
@@ -5187,9 +4991,9 @@ export interface operations {
     listPolicyRules: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver */
                 sort?: string;
@@ -5369,9 +5173,9 @@ export interface operations {
     listRules: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver */
                 sort?: string;
@@ -5726,9 +5530,9 @@ export interface operations {
     listExemptions: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
                 sort?: string;
@@ -5812,9 +5616,9 @@ export interface operations {
     replaceExemptions: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
                 sort?: string;
@@ -5941,9 +5745,9 @@ export interface operations {
     listSoftwareRules: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, priority, driver, family, softwareVersion, partNumber, level */
                 sort?: string;
@@ -6525,9 +6329,9 @@ export interface operations {
     listConfigs: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
@@ -6642,9 +6446,9 @@ export interface operations {
     listDeviceConfigs: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
@@ -6760,9 +6564,9 @@ export interface operations {
     listCredentialSets: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, username, changeDate */
                 sort?: string;
@@ -7079,9 +6883,9 @@ export interface operations {
     listDeviceDrivers: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
                 sort?: string;
@@ -7232,9 +7036,9 @@ export interface operations {
     listDeviceFamilies: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: driver, family, deviceCount */
                 sort?: string;
@@ -7325,9 +7129,9 @@ export interface operations {
     listDeviceInterfaces: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, description, vrf, virtualDevice, enabled, level3 */
                 sort?: string;
@@ -7499,9 +7303,9 @@ export interface operations {
     listDeviceModules: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, slot, partNumber, serialNumber, firstSeenDate, lastSeenDate, removed */
                 sort?: string;
@@ -7667,9 +7471,9 @@ export interface operations {
                 query?: string;
                 /** @description Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), compliance, groups and driverAttributes */
                 include?: string;
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
@@ -8927,9 +8731,9 @@ export interface operations {
     listDeviceTags: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, deviceCount */
                 sort?: string;
@@ -9000,9 +8804,9 @@ export interface operations {
     listPartNumbers: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: partNumber, moduleCount */
                 sort?: string;
@@ -9073,9 +8877,9 @@ export interface operations {
     listSoftwareVersions: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: version, deviceCount */
                 sort?: string;
@@ -9146,9 +8950,9 @@ export interface operations {
     listDiagnostics: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, deviceDriver */
                 sort?: string;
@@ -9457,9 +9261,9 @@ export interface operations {
     listDiagnosticResults: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, diagnosticName, type, creationDate, lastCheckDate */
                 sort?: string;
@@ -9601,9 +9405,9 @@ export interface operations {
     listDomains: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, changeDate */
                 sort?: string;
@@ -9906,9 +9710,9 @@ export interface operations {
     listGroups: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, type, changeDate */
                 sort?: string;
@@ -10243,9 +10047,9 @@ export interface operations {
             query?: {
                 /** @description Device search query, in the Netshot query language */
                 query?: string;
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
@@ -10707,9 +10511,9 @@ export interface operations {
     listHooks: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled */
                 sort?: string;
@@ -11018,9 +10822,9 @@ export interface operations {
     listScripts: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, deviceDriver, author */
                 sort?: string;
@@ -11545,9 +11349,9 @@ export interface operations {
     listDeviceTasks: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
@@ -11913,9 +11717,9 @@ export interface operations {
     listTasks: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
@@ -12702,9 +12506,9 @@ export interface operations {
     listUsers: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, username, local, level */
                 sort?: string;
@@ -12975,9 +12779,9 @@ export interface operations {
     listVaultInstances: {
         parameters: {
             query?: {
-                /** @description Number of items to skip (paging) */
-                offset?: number;
-                /** @description Number of items of the page (0: all the items, unless a maximum page size is set) */
+                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+                cursor?: string;
+                /** @description Number of items of the page (0: all the items) */
                 limit?: number;
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, baseUrl, authMethod, changeDate */
                 sort?: string;

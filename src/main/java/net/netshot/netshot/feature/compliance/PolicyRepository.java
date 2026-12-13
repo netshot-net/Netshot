@@ -41,6 +41,7 @@ import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 
 /**
@@ -91,11 +92,12 @@ public class PolicyRepository {
 	 * @param query the query
 	 * @return the policies of the window of the query
 	 */
-	public List<Policy> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(POLICY.ID, POLICY.VERSION, POLICY.CHANGE_DATE, POLICY.NAME, TARGET_GROUPS).from(POLICY)
+	public ListResult<Policy> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(POLICY.ID, POLICY.VERSION, POLICY.CHANGE_DATE, POLICY.NAME, TARGET_GROUPS).select(LIST.positionFields(query)).from(POLICY)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(PolicyRepository::toPolicy);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			PolicyRepository::toPolicy);
 	}
 
 	/**

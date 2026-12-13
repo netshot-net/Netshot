@@ -128,7 +128,7 @@ public class CredentialSetResource {
 		+ "(deviceSpecific=true lists only those, deviceSpecific=false only the global ones). The secrets are never returned.")
 	@ListFilters(ListSchema.CREDENTIAL_SETS)
 	public ListResponse<CredentialSetDto> listCredentialSets() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.CREDENTIAL_SETS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.CREDENTIAL_SETS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), CredentialSetDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, CredentialSetDto.class);
 		var result = this.credentialSetService.list(query);

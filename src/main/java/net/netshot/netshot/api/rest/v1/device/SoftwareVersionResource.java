@@ -85,7 +85,7 @@ public class SoftwareVersionResource {
 	@ListFilters(ListSchema.SOFTWARE_VERSIONS)
 	public ListResponse<SoftwareVersionDto> listSoftwareVersions() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.SOFTWARE_VERSIONS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.SOFTWARE_VERSIONS.schema());
 		Selection selection = Selection.of(params, SoftwareVersionDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, SoftwareVersionDto.class);
 		return ListResponse.of(this.uriInfo, query, this.catalogService.listSoftwareVersions(query), this.deviceInventoryMapper::toDto);

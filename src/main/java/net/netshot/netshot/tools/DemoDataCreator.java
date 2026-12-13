@@ -680,7 +680,7 @@ public class DemoDataCreator {
 
 	private void createData(DSLContext dsl, boolean force) {
 		{
-			if (!this.repositories.domain().findAll(dsl, ListQuery.ALL).isEmpty()) {
+			if (!this.repositories.domain().findAll(dsl, ListQuery.ALL).items().isEmpty()) {
 				if (!force) {
 					throw new IllegalStateException("Data already exist in the DB (domain found): use --force to add the demo data anyway");
 				}

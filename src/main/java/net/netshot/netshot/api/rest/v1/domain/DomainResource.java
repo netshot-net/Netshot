@@ -105,7 +105,7 @@ public class DomainResource {
 	@Operation(summary = "List the domains", description = "Lists the device domains, in their brief view by default.")
 	@ListFilters(ListSchema.DOMAINS)
 	public ListResponse<DomainDto> listDomains() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.DOMAINS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DOMAINS.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), DomainDto.class, Selection.View.BRIEF),
 			DomainDto.class);
 		return ListResponse.of(this.uriInfo, query, this.domainService.list(query), this.domainMapper::toDto);

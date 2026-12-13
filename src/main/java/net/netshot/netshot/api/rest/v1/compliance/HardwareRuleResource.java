@@ -109,7 +109,7 @@ public class HardwareRuleResource {
 	@Operation(summary = "List the hardware rules", description = "Lists the hardware compliance rules, in their brief view by default.")
 	@ListFilters(ListSchema.HARDWARE_RULES)
 	public ListResponse<HardwareRuleDto> listHardwareRules() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.HARDWARE_RULES.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.HARDWARE_RULES.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), HardwareRuleDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, HardwareRuleDto.class);
 		ListResult<HardwareRule> rules = this.hardwareRuleService.list(query);

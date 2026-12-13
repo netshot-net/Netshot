@@ -20,7 +20,6 @@ package net.netshot.netshot.feature.userscript;
 
 import static net.netshot.netshot.platform.database.schema.Tables.DEVICE_JS_SCRIPT;
 
-import java.util.List;
 
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -29,6 +28,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on the device scripts. The {@link DSLContext} is always the first parameter: the
@@ -57,11 +57,12 @@ public class ScriptRepository {
 	 * @param query the query
 	 * @return the scripts of the window of the query
 	 */
-	public List<DeviceJsScript> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(DEVICE_JS_SCRIPT.fields()).from(DEVICE_JS_SCRIPT)
+	public ListResult<DeviceJsScript> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(DEVICE_JS_SCRIPT.fields()).select(LIST.positionFields(query)).from(DEVICE_JS_SCRIPT)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(ScriptRepository::toScript);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			ScriptRepository::toScript);
 	}
 
 	/**

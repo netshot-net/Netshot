@@ -50,6 +50,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
 import net.netshot.netshot.platform.query.StatsQuery;
@@ -143,14 +144,14 @@ public class ConfigRepository {
 	 *        otherwise
 	 * @return the configurations of the window of the query
 	 */
-	public List<Config> findAll(DSLContext dsl, ListQuery query, boolean withAttributes) {
+	public ListResult<Config> findAll(DSLContext dsl, ListQuery query, boolean withAttributes) {
 		List<SelectField<?>> fields = new ArrayList<>(List.of(CONFIG.ID, CONFIG.VERSION, CONFIG.CHANGE_DATE, CONFIG.DEVICE,
 			CONFIG.AUTHOR, CONFIG.CUSTOM_HASH));
 		if (withAttributes) {
 			fields.add(ATTRIBUTES);
 		}
-		return query.page().apply(dsl.select(fields).from(CONFIG).where(LIST.condition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(r -> new Config(r.get(CONFIG.ID), r.get(CONFIG.VERSION), r.get(CONFIG.CHANGE_DATE), r.get(CONFIG.DEVICE),
+		return LIST.fetch(query, dsl.select(fields).select(LIST.positionFields(query)).from(CONFIG).where(LIST.condition(query)).and(LIST.after(query)).orderBy(LIST.orderBy(query)),
+			r -> new Config(r.get(CONFIG.ID), r.get(CONFIG.VERSION), r.get(CONFIG.CHANGE_DATE), r.get(CONFIG.DEVICE),
 				r.get(CONFIG.AUTHOR), r.get(CONFIG.CUSTOM_HASH), withAttributes ? r.get(ATTRIBUTES) : null));
 	}
 

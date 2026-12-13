@@ -34,6 +34,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**
@@ -104,10 +105,10 @@ public class VaultInstanceRepository {
 	 * @param query the query
 	 * @return the instances of the window of the query
 	 */
-	public List<VaultInstance> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(VAULT_INSTANCE.fields()).from(VAULT_INSTANCE)
-			.where(LIST.condition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(this::toVaultInstance);
+	public ListResult<VaultInstance> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(VAULT_INSTANCE.fields()).select(LIST.positionFields(query)).from(VAULT_INSTANCE)
+			.where(LIST.condition(query)).and(LIST.after(query)).orderBy(LIST.orderBy(query)),
+			this::toVaultInstance);
 	}
 
 	/**

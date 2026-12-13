@@ -164,7 +164,7 @@ public class ConfigResource {
 	public static ListResponse<ConfigDto> list(ListParams lists, ConfigMapper configMapper, ConfigService configService, DeviceRefs deviceRefs,
 		HttpServletRequest request, UriInfo uriInfo, Criterion scope) {
 		MultivaluedMap<String, String> params = uriInfo.getQueryParameters();
-		ListQuery listQuery = lists.parse(params, ListSchema.CONFIGS.schema());
+		ListQuery listQuery = lists.parse(uriInfo, ListSchema.CONFIGS.schema());
 		Selection selection = Selection.of(params, ConfigDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, ConfigDto.class);
 		boolean withAttributes = selection.includes("attributes");

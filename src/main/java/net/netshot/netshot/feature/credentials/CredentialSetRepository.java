@@ -45,6 +45,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.secret.LocalSecret;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.database.schema.tables.Domain;
@@ -300,10 +301,10 @@ public class CredentialSetRepository {
 	 * @param query the query
 	 * @return the credential sets of the window of the query
 	 */
-	public List<DeviceCredentialSet> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(fields(CS, DOMAIN)).from(CS).leftJoin(DOMAIN).on(DOMAIN.ID.eq(CS.MGMT_DOMAIN))
-				.where(listCondition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(this::toCredentialSet);
+	public ListResult<DeviceCredentialSet> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(fields(CS, DOMAIN)).select(LIST.positionFields(query)).from(CS).leftJoin(DOMAIN).on(DOMAIN.ID.eq(CS.MGMT_DOMAIN))
+				.where(listCondition(query)).and(LIST.after(query)).orderBy(LIST.orderBy(query)),
+			this::toCredentialSet);
 	}
 
 	/**

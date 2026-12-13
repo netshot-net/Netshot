@@ -30,6 +30,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on the users. The {@link DSLContext} is always the first parameter: the caller
@@ -58,11 +59,12 @@ public class UserRepository {
 	 * @param query the query
 	 * @return the users of the window of the query
 	 */
-	public List<UiUser> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(USER.fields()).from(USER)
+	public ListResult<UiUser> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(USER.fields()).select(LIST.positionFields(query)).from(USER)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(UserRepository::toUser);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			UserRepository::toUser);
 	}
 
 	/**

@@ -147,7 +147,7 @@ public final class VaultTokenRefresher implements Service {
 
 	private void refreshAll() {
 		// The instances are read first: no transaction is held during the logins
-		List<VaultInstance> instances = this.transactions.read(dsl -> this.repository.findAll(dsl, ListQuery.ALL));
+		List<VaultInstance> instances = this.transactions.read(dsl -> this.repository.findAll(dsl, ListQuery.ALL).items());
 		for (VaultInstance candidate : instances) {
 			if (!(candidate instanceof HashicorpVaultKv2Instance vaultInstance)) {
 				continue;

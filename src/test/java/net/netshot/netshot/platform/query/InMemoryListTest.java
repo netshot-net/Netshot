@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.platform.query;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -71,14 +72,40 @@ class InMemoryListTest {
 	}
 
 	@Test
-	@DisplayName("Sort: descending, nulls last in both directions, ties broken by the other fields")
+	@DisplayName("Sort: descending, nulls last in both directions, ties broken by the other fields (in the last direction)")
 	void sort() {
-		Assertions.assertEquals(List.of("Alpha", "beta", "gamma", "delta"),
+		Assertions.assertEquals(List.of("Alpha", "gamma", "beta", "delta"),
 			names(LIST.apply(ITEMS, query(List.of(), null, List.of(SortOrder.desc("count")), Page.ALL))));
 		Assertions.assertEquals(List.of("beta", "gamma", "Alpha", "delta"),
 			names(LIST.apply(ITEMS, query(List.of(), null, List.of(SortOrder.asc("count")), Page.ALL))));
 		Assertions.assertEquals(List.of("gamma", "delta", "beta", "Alpha"),
 			names(LIST.apply(ITEMS, query(List.of(), null, List.of(SortOrder.desc("name")), Page.ALL))));
+	}
+
+	@Test
+	@DisplayName("Keyset pages: each page starts after the position of the previous one, in every order")
+	void keysetPages() {
+		List<Item> items = List.of(new Item("beta", "Red", 2), new Item("Alpha", "blue", 10), new Item("gamma", null, 2),
+			new Item("delta", "RED", null), new Item("Beta", "red", 2), new Item("epsilon", null, null));
+		for (List<SortOrder> sort : List.of(List.<SortOrder>of(), List.of(SortOrder.desc("count")), List.of(SortOrder.asc("count")),
+			List.of(SortOrder.asc("color"), SortOrder.desc("name")), List.of(SortOrder.desc("color")))) {
+			List<String> whole = names(LIST.apply(items, query(List.of(), null, sort, Page.ALL)));
+			Assertions.assertNull(LIST.apply(items, query(List.of(), null, sort, Page.ALL)).next(), "no next without limit");
+			List<String> paged = new ArrayList<>();
+			List<Object> after = null;
+			int pages = 0;
+			do {
+				ListResult<Item> page = LIST.apply(items, new ListQuery(List.of(), null, sort, new Page(null, 2), false, after));
+				paged.addAll(names(page));
+				after = page.next();
+				pages++;
+			}
+			while (after != null);
+			Assertions.assertEquals(whole, paged, "pages of " + sort);
+			Assertions.assertEquals(3, pages, "no empty last page with " + sort);
+		}
+		Assertions.assertThrows(IllegalArgumentException.class,
+			() -> LIST.apply(items, new ListQuery(List.of(), null, List.of(), new Page(null, 2), false, List.of("x"))));
 	}
 
 	@Test

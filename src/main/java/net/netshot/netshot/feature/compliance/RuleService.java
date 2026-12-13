@@ -181,8 +181,8 @@ public class RuleService {
 	 */
 	public ListResult<Rule> list(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findAll(dsl, query)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the rules.", e);
@@ -333,8 +333,8 @@ public class RuleService {
 		try {
 			return this.transactions.read(dsl -> {
 				this.require(dsl, ruleId);
-				return new ListResult<>(this.repository.findExemptions(dsl, ofRule),
-					query.count() ? this.repository.countExemptions(dsl, ofRule) : null);
+				return this.repository.findExemptions(dsl, ofRule)
+					.withCount(query.count() ? this.repository.countExemptions(dsl, ofRule) : null);
 			});
 		}
 		catch (DataAccessException e) {
@@ -413,8 +413,8 @@ public class RuleService {
 				if (!this.repository.deviceExists(dsl, deviceId)) {
 					throw new NetshotException(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, "Unable to find the device");
 				}
-				return new ListResult<>(this.repository.findDeviceResults(dsl, deviceId, query),
-					query.count() ? this.repository.countDeviceResults(dsl, deviceId, query) : null);
+				return this.repository.findDeviceResults(dsl, deviceId, query)
+					.withCount(query.count() ? this.repository.countDeviceResults(dsl, deviceId, query) : null);
 			});
 		}
 		catch (DataAccessException e) {
@@ -441,8 +441,8 @@ public class RuleService {
 	 */
 	public ListResult<DeviceCheckResult> listResults(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findResults(dsl, query),
-				query.count() ? this.repository.countResults(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findResults(dsl, query)
+				.withCount(query.count() ? this.repository.countResults(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the compliance results.", e);

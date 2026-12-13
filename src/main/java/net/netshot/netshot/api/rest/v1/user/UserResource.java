@@ -108,7 +108,7 @@ public class UserResource {
 	@Operation(summary = "List the users", description = "Lists the Netshot users, in their brief view by default.")
 	@ListFilters(ListSchema.USERS)
 	public ListResponse<UserDto> listUsers() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.USERS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.USERS.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), UserDto.class, Selection.View.BRIEF),
 			UserDto.class);
 		return ListResponse.of(this.uriInfo, query, this.userService.list(query), this.userMapper::toDto);

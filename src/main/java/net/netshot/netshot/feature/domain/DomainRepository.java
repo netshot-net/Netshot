@@ -22,7 +22,6 @@ import static net.netshot.netshot.platform.database.schema.Tables.DOMAIN;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.List;
 
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -33,6 +32,7 @@ import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on domains. The {@link DSLContext} is always the first parameter: the caller
@@ -85,11 +85,12 @@ public class DomainRepository {
 	 * @param query the query
 	 * @return the domains of the window of the query
 	 */
-	public List<Domain> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(DOMAIN.fields()).from(DOMAIN)
+	public ListResult<Domain> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(DOMAIN.fields()).select(LIST.positionFields(query)).from(DOMAIN)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(DomainRepository::toDomain);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			DomainRepository::toDomain);
 	}
 
 	/**

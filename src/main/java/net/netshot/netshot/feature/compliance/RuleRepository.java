@@ -48,6 +48,7 @@ import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
 import net.netshot.netshot.platform.query.StatsQuery;
@@ -170,11 +171,12 @@ public class RuleRepository {
 	 * @param query the query
 	 * @return the rules of the window of the query
 	 */
-	public List<Rule> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(RULE.fields()).from(RULE)
+	public ListResult<Rule> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(RULE.fields()).select(LIST.positionFields(query)).from(RULE)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(RuleRepository::toRule);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			RuleRepository::toRule);
 	}
 
 	/**
@@ -195,11 +197,12 @@ public class RuleRepository {
 	 * @param query the query (it must be restricted to a rule)
 	 * @return the exemptions of the window of the query
 	 */
-	public List<Exemption> findExemptions(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(EXEMPTION.fields()).from(EXEMPTION)
+	public ListResult<Exemption> findExemptions(DSLContext dsl, ListQuery query) {
+		return EXEMPTION_LIST.fetch(query, dsl.select(EXEMPTION.fields()).select(EXEMPTION_LIST.positionFields(query)).from(EXEMPTION)
 			.where(EXEMPTION_LIST.condition(query))
-			.orderBy(EXEMPTION_LIST.orderBy(query)))
-			.fetch(RuleRepository::toExemption);
+			.and(EXEMPTION_LIST.after(query))
+			.orderBy(EXEMPTION_LIST.orderBy(query)),
+			RuleRepository::toExemption);
 	}
 
 	/**
@@ -236,14 +239,16 @@ public class RuleRepository {
 	 * @param query the query
 	 * @return the results of the window of the query
 	 */
-	public List<DeviceCheckResult> findDeviceResults(DSLContext dsl, long deviceId, ListQuery query) {
-		return query.page().apply(dsl.select(RULE.ID, POLICY.ID, CHECK_RESULT.RESULT, CHECK_RESULT.COMMENT, CHECK_RESULT.CHECK_DATE,
-					EXEMPTION.EXPIRATION_DATE)
+	public ListResult<DeviceCheckResult> findDeviceResults(DSLContext dsl, long deviceId, ListQuery query) {
+		return RESULT_LIST.fetch(query, dsl.select(RULE.ID, POLICY.ID, CHECK_RESULT.RESULT, CHECK_RESULT.COMMENT, CHECK_RESULT.CHECK_DATE,
+					EXEMPTION.EXPIRATION_DATE).select(RESULT_LIST.positionFields(query))
 				.from(resultsOf(deviceId))
 				.where(appliesTo(deviceId)).and(RESULT_LIST.condition(query))
-				.orderBy(RESULT_LIST.orderBy(query)))
-			.fetch(r -> new DeviceCheckResult(deviceId, r.value1(), r.value2(), r.value3() == null ? null : ResultOption.valueOf(r.value3()),
-				r.value4(), r.value5(), r.value6()));
+				.and(RESULT_LIST.after(query))
+				.orderBy(RESULT_LIST.orderBy(query)),
+			r -> new DeviceCheckResult(deviceId, r.get(RULE.ID), r.get(POLICY.ID),
+				r.get(CHECK_RESULT.RESULT) == null ? null : ResultOption.valueOf(r.get(CHECK_RESULT.RESULT)),
+				r.get(CHECK_RESULT.COMMENT), r.get(CHECK_RESULT.CHECK_DATE), r.get(EXEMPTION.EXPIRATION_DATE)));
 	}
 
 	/**
@@ -265,14 +270,16 @@ public class RuleRepository {
 	 * @param query the query
 	 * @return the results of the window of the query
 	 */
-	public List<DeviceCheckResult> findResults(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(CHECK_RESULT.DEVICE, CHECK_RESULT.RULE, POLICY.ID, CHECK_RESULT.RESULT, CHECK_RESULT.COMMENT,
-					CHECK_RESULT.CHECK_DATE, EXEMPTION.EXPIRATION_DATE)
+	public ListResult<DeviceCheckResult> findResults(DSLContext dsl, ListQuery query) {
+		return ALL_RESULT_LIST.fetch(query, dsl.select(CHECK_RESULT.DEVICE, CHECK_RESULT.RULE, POLICY.ID, CHECK_RESULT.RESULT, CHECK_RESULT.COMMENT,
+					CHECK_RESULT.CHECK_DATE, EXEMPTION.EXPIRATION_DATE).select(ALL_RESULT_LIST.positionFields(query))
 				.from(ALL_RESULTS)
 				.where(ALL_RESULT_LIST.condition(query))
-				.orderBy(ALL_RESULT_LIST.orderBy(query)))
-			.fetch(r -> new DeviceCheckResult(r.value1(), r.value2(), r.value3(), r.value4() == null ? null : ResultOption.valueOf(r.value4()),
-				r.value5(), r.value6(), r.value7()));
+				.and(ALL_RESULT_LIST.after(query))
+				.orderBy(ALL_RESULT_LIST.orderBy(query)),
+			r -> new DeviceCheckResult(r.get(CHECK_RESULT.DEVICE), r.get(CHECK_RESULT.RULE), r.get(POLICY.ID),
+				r.get(CHECK_RESULT.RESULT) == null ? null : ResultOption.valueOf(r.get(CHECK_RESULT.RESULT)),
+				r.get(CHECK_RESULT.COMMENT), r.get(CHECK_RESULT.CHECK_DATE), r.get(EXEMPTION.EXPIRATION_DATE)));
 	}
 
 	/**

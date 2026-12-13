@@ -147,7 +147,7 @@ public class DiagnosticResource {
 	@Operation(summary = "List the diagnostics", description = "Lists the diagnostics, in their brief view by default.")
 	@ListFilters(ListSchema.DIAGNOSTICS)
 	public ListResponse<DiagnosticDto> listDiagnostics() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.DIAGNOSTICS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DIAGNOSTICS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DiagnosticDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, DiagnosticDto.class);
 		ListResult<Diagnostic> result = this.diagnosticService.list(query);

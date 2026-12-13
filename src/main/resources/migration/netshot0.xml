@@ -2534,4 +2534,13 @@
 		]]></sql>
 		<sql>CREATE UNIQUE INDEX uk_device_active_mgmt_address ON device (lower(mgmt_address)) WHERE status &lt;&gt; 'DISABLED'</sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_20">
+		<!-- The configuration lists are read by keyset (cursor) pages, in their default order (latest change first, then
+			ID, both descending): the change date can't be null (Netshot always sets it; a configuration without date, if
+			any, gets 1970-01-01), so that the position of a page is a plain row comparison, served by the index. -->
+		<sql>UPDATE config SET change_date = TIMESTAMP '1970-01-01 00:00:00' WHERE change_date IS NULL</sql>
+		<sql>ALTER TABLE config ALTER COLUMN change_date SET NOT NULL</sql>
+		<sql>DROP INDEX IF EXISTS ix_config_change_date</sql>
+		<sql>CREATE INDEX ix_config_change_date ON config (change_date DESC, id DESC)</sql>
+	</changeSet>
 </databaseChangeLog>

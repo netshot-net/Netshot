@@ -120,7 +120,7 @@ public class GroupResource {
 		+ "The device filter gives the groups a device is a member of.")
 	@ListFilters(ListSchema.GROUPS)
 	public ListResponse<GroupDto> listGroups() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.GROUPS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.GROUPS.schema());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), GroupDto.class, Selection.View.BRIEF),
 			GroupDto.class);
 		return ListResponse.of(this.uriInfo, query, this.groupService.list(query), this.groupMapper::toDto);

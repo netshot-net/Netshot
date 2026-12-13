@@ -85,7 +85,7 @@ public class DeviceTagResource {
 	@ListFilters(ListSchema.DEVICE_TAGS)
 	public ListResponse<DeviceTagDto> listDeviceTags() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.DEVICE_TAGS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_TAGS.schema());
 		Selection selection = Selection.of(params, DeviceTagDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, DeviceTagDto.class);
 		return ListResponse.of(this.uriInfo, query, this.catalogService.listTags(query), this.deviceInventoryMapper::toDto);
