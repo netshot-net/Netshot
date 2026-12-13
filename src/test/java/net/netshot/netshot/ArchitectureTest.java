@@ -70,6 +70,9 @@ final class ArchitectureTest {
 
 	private static final String ROOT = "net.netshot.netshot.";
 
+	/** The package of the features, under the root: each feature is a package of its own, {@code feature.<name>}. */
+	private static final String FEATURE_PACKAGE = "feature";
+
 	/**
 	 * The layers of the feature packages (top-level packages), from the bottom: a package may depend on the packages
 	 * of the layers below its own, not on the other packages of its layer (see the backend architecture page).
@@ -483,12 +486,22 @@ final class ArchitectureTest {
 	static final ArchRule NO_CYCLES_BETWEEN_FEATURE_SLICES =
 		classes().should(new SliceCycleCondition()).allowEmptyShould(true);
 
+	/**
+	 * Gets the slice of a class: its top-level package, or the feature package for a class of
+	 * {@code feature.<name>} (each feature is its own slice, not the whole {@code feature} package).
+	 *
+	 * @param javaClass the class
+	 * @return the name of the slice, null for a class out of the root package
+	 */
 	private static String sliceOf(JavaClass javaClass) {
 		String name = javaClass.getPackageName();
 		if (!name.startsWith(ROOT)) {
 			return null;
 		}
 		String rest = name.substring(ROOT.length());
+		if (rest.startsWith(FEATURE_PACKAGE + ".")) {
+			rest = rest.substring(FEATURE_PACKAGE.length() + 1);
+		}
 		int dot = rest.indexOf('.');
 		return dot < 0 ? rest : rest.substring(0, dot);
 	}
