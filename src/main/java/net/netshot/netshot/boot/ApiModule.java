@@ -49,13 +49,16 @@ public record ApiModule(
 	 * @param compliance the compliance module
 	 * @param tasks the task module
 	 * @param inventory the inventory module
+	 * @param diagnostic the diagnostic module
+	 * @param userScript the user script module
+	 * @param report the report module
 	 * @param credentials the credentials module
 	 * @param aaa the authentication and authorization module
 	 * @param system the system module
 	 * @return the module
 	 */
 	public static ApiModule create(CoreModule core, ComplianceModule compliance, TaskModule tasks, InventoryModule inventory,
-			CredentialsModule credentials, AaaModule aaa, SystemModule system) {
+			DiagnosticModule diagnostic, UserScriptModule userScript, ReportModule report, CredentialsModule credentials, AaaModule aaa, SystemModule system) {
 		HookService hookService = new HookService(core.transactions(), core.repositories().hook());
 		HookDispatcher hookDispatcher = new HookDispatcher(hookService, tasks.taskService(), new WebHookSender(), core.driverRegistry());
 		RestDependencies restDependencies = new RestDependencies(core.config(), new ClientAddress(core.config()), core.driverRegistry(),
@@ -63,8 +66,8 @@ public record ApiModule(
 			compliance.softwareRuleService(), compliance.hardwareRuleService(), tasks.taskService(), inventory.deviceCatalogService(),
 			inventory.deviceDriverService(), inventory.domainService(), inventory.groupService(), inventory.searchService(),
 			inventory.configService(), aaa.userService(), aaa.apiTokenService(), aaa.loginService(), aaa.oidc(), aaa.tacacs(),
-			tasks.clusterService(), system.serverInfoService(), system.serviceHealthService(), inventory.diagnosticService(),
-			inventory.scriptService(), inventory.reportService(), credentials.credentialSetService(), credentials.vaultInstanceService(),
+			tasks.clusterService(), system.serverInfoService(), system.serviceHealthService(), diagnostic.diagnosticService(),
+			userScript.scriptService(), report.reportService(), credentials.credentialSetService(), credentials.vaultInstanceService(),
 			hookService, core.userSessions());
 		Optional<RestServer> restServer = core.config().current().get(RestServer.ENABLED)
 			? Optional.of(new RestServer(restDependencies, core.config()))

@@ -91,14 +91,14 @@ class OrphanBinaryFilePurgeTest {
 		long configId = device.lastConfigId();
 
 		// attrA: fully finalized, real referenced file - must survive.
-		Files.write(TestWiring.get().core().repositories().binaryFiles().pendingFilePath(attrA, device.id()), "real-data-a".getBytes());
-		TestWiring.get().core().repositories().binaryFiles().finalizeStorage(attrA, device.id(), configId);
-		Path attrAFinalPath = TestWiring.get().core().repositories().binaryFiles().filePath(attrA, device.id(), configId);
+		Files.write(TestWiring.get().core().binaryFiles().pendingFilePath(attrA, device.id()), "real-data-a".getBytes());
+		TestWiring.get().core().binaryFiles().finalizeStorage(attrA, device.id(), configId);
+		Path attrAFinalPath = TestWiring.get().core().binaryFiles().filePath(attrA, device.id(), configId);
 
 		// attrB: real, referenced, but stuck at its pending name and old -
 		// simulates a crash between commit() and finalizeStorage(). Must
 		// survive: its uid is known, so it's not an orphan.
-		Path attrBPendingPath = TestWiring.get().core().repositories().binaryFiles().pendingFilePath(attrB, device.id());
+		Path attrBPendingPath = TestWiring.get().core().binaryFiles().pendingFilePath(attrB, device.id());
 		Files.write(attrBPendingPath, "real-data-b".getBytes());
 		this.setOldMtime(attrBPendingPath);
 
@@ -123,7 +123,7 @@ class OrphanBinaryFilePurgeTest {
 		Task task = Task.of(spec, "Test", "Global", "tester");
 		TaskRun run = new TaskRun(task);
 		new PurgeDatabaseHandler(TestWiring.get().core().transactions(), TestWiring.get().core().repositories().task(),
-			TestWiring.get().core().repositories().binaryFiles()).run(task, spec, run);
+			TestWiring.get().core().binaryFiles()).run(task, spec, run);
 
 		Assertions.assertEquals(Status.SUCCESS, run.getStatus());
 		Assertions.assertTrue(Files.exists(attrAFinalPath), "The real, finalized attribute file must survive");
@@ -147,7 +147,7 @@ class OrphanBinaryFilePurgeTest {
 		Task task = Task.of(spec, "Test", "Global", "tester");
 		TaskRun run = new TaskRun(task);
 		new PurgeDatabaseHandler(TestWiring.get().core().transactions(), TestWiring.get().core().repositories().task(),
-			TestWiring.get().core().repositories().binaryFiles()).run(task, spec, run);
+			TestWiring.get().core().binaryFiles()).run(task, spec, run);
 		return run;
 	}
 
@@ -180,7 +180,7 @@ class OrphanBinaryFilePurgeTest {
 		long lastConfigId = device.lastConfigId();
 		long oldConfigId = TestDevices.addOldConfig(device.id(), Config.builder().author("").attributes(List.of(oldAttribute))
 			.changeDate(Instant.now().minus(40, ChronoUnit.DAYS)).build());
-		var binaryFiles = TestWiring.get().core().repositories().binaryFiles();
+		var binaryFiles = TestWiring.get().core().binaryFiles();
 		Files.write(binaryFiles.pendingFilePath(oldAttribute, device.id()), "old".getBytes());
 		binaryFiles.finalizeStorage(oldAttribute, device.id(), oldConfigId);
 		Files.write(binaryFiles.pendingFilePath(lastAttribute, device.id()), "last".getBytes());

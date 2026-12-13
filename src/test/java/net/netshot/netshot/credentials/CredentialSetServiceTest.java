@@ -80,7 +80,7 @@ class CredentialSetServiceTest {
 		this.transactions = TestWiring.get().core().transactions();
 		Repositories repositories = TestWiring.get().core().repositories();
 		this.service = new CredentialSetService(this.transactions, repositories.credentialSet(), repositories.domain(),
-			repositories.credentialSetAssembler());
+			TestWiring.get().core().credentialSetAssembler());
 		this.domainId = TestDevices.addDomain(Domain.builder().name("Credentials domain").description("d")
 			.server4Address(new Network4Address("10.255.0.1")).server6Address(new Network6Address("::")).build()).id();
 		this.vaultId = this.transactions.write(dsl -> TestWiring.get().core().repositories().vaultInstance().add(dsl,
@@ -455,14 +455,14 @@ class CredentialSetServiceTest {
 			public boolean remove(DSLContext dsl, long id) {
 				throw new DataAccessException("in use", new SQLException("fk", "23503"));
 			}
-		}, TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSetAssembler());
+		}, TestWiring.get().core().repositories().domain(), TestWiring.get().core().credentialSetAssembler());
 		assertError(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, () -> violating.delete(created.id(), null));
 		CredentialSetService failing = new CredentialSetService(this.transactions, new CredentialSetRepository(TestWiring.get().core().secretConverter()) {
 			@Override
 			public boolean remove(DSLContext dsl, long id) {
 				throw new DataAccessException("boom", new SQLException("down", "08006"));
 			}
-		}, TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSetAssembler());
+		}, TestWiring.get().core().repositories().domain(), TestWiring.get().core().credentialSetAssembler());
 		assertError(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, () -> failing.delete(created.id(), null));
 		Assertions.assertNotNull(this.stored(created.id()));
 	}

@@ -54,17 +54,16 @@ public record AaaModule(
 	 * Builds the module.
 	 *
 	 * @param core the core module
-	 * @param tasks the task module (the cluster, notified of the user changes)
+	 * @param cluster the cluster, notified of the user changes
 	 * @return the module
 	 */
-	public static AaaModule create(CoreModule core, TaskModule tasks) {
+	public static AaaModule create(CoreModule core, ClusterLink cluster) {
 		ConfigStore config = core.config();
 		Transactions transactions = core.transactions();
 		Repositories r = core.repositories();
 		Oidc oidc = new Oidc(config);
 		Tacacs tacacs = new Tacacs(config);
 		UserSessions userSessions = core.userSessions();
-		ClusterLink cluster = tasks.cluster();
 		// A changed user is logged out, on this server and on the other cluster members
 		SessionRevoker sessionRevoker = username -> {
 			userSessions.invalidate(username);

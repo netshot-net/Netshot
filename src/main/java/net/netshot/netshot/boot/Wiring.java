@@ -46,6 +46,9 @@ public final class Wiring {
 	private final ComplianceModule compliance;
 	private final TaskModule task;
 	private final InventoryModule inventory;
+	private final DiagnosticModule diagnostic;
+	private final UserScriptModule userScript;
+	private final ReportModule report;
 	private final CredentialsModule credentials;
 	private final AaaModule aaa;
 	private final ApiModule api;
@@ -63,13 +66,17 @@ public final class Wiring {
 		this.access = AccessModule.create(this.core);
 		this.compliance = ComplianceModule.create(this.core);
 		this.task = TaskModule.create(this.core, this.access, this.compliance);
-		this.inventory = InventoryModule.create(this.core, this.task);
-		this.credentials = CredentialsModule.create(this.core, this.task);
-		this.aaa = AaaModule.create(this.core, this.task);
+		this.inventory = InventoryModule.create(this.core, this.task.cluster());
+		this.diagnostic = DiagnosticModule.create(this.core);
+		this.userScript = UserScriptModule.create(this.core);
+		this.report = ReportModule.create(this.core);
+		this.credentials = CredentialsModule.create(this.core, this.task.cluster());
+		this.aaa = AaaModule.create(this.core, this.task.cluster());
 		// The lifecycle of the services (filled once they are all built), and the report of their state
 		this.services = new ServiceManager(List.of());
 		this.system = SystemModule.create(this.aaa, this.services);
-		this.api = ApiModule.create(this.core, this.compliance, this.task, this.inventory, this.credentials, this.aaa, this.system);
+		this.api = ApiModule.create(this.core, this.compliance, this.task, this.inventory, this.diagnostic, this.userScript, this.report,
+			this.credentials, this.aaa, this.system);
 		// The channels which subscribe to the domain events
 		this.api.hookDispatcher().register(this.core.domainEvents());
 		this.serviceList().forEach(this.services::add);
@@ -173,6 +180,33 @@ public final class Wiring {
 	 */
 	public InventoryModule inventory() {
 		return this.inventory;
+	}
+
+	/**
+	 * Gets the module of the diagnostics.
+	 *
+	 * @return the module
+	 */
+	public DiagnosticModule diagnostic() {
+		return this.diagnostic;
+	}
+
+	/**
+	 * Gets the module of the user scripts.
+	 *
+	 * @return the module
+	 */
+	public UserScriptModule userScript() {
+		return this.userScript;
+	}
+
+	/**
+	 * Gets the module of the reports.
+	 *
+	 * @return the module
+	 */
+	public ReportModule report() {
+		return this.report;
 	}
 
 	/**

@@ -91,7 +91,7 @@ final class TaskRunner {
 			return TestTasks.find(child.id());
 		}, r.task(), TestConfig.store());
 		// The SSH client of the wiring isn't started (its services aren't): the one of the tests is
-		Connectors connectors = new Connectors(wiring.core().vaultManager(), TestConnectors.sshClient(), r.deviceReads(),
+		Connectors connectors = new Connectors(wiring.core().vaultManager(), TestConnectors.sshClient(), wiring.core().deviceReads(),
 			new AccessSettings(wiring.core().config()));
 		TaskHandlers handlers = new TaskHandlers(List.of(
 			new CheckComplianceHandler(wiring.core().transactions(), wiring.compliance().complianceChecker(), wiring.core().dynamicGroups(),
@@ -103,7 +103,7 @@ final class TaskRunner {
 			new CheckGroupSoftwareHandler(wiring.core().transactions(), r.softwareRule(), r.hardwareRule(), r.device(), r.group()),
 			new DiscoverDeviceTypeHandler(wiring.core().transactions(), TestDrivers.registry(), submitter, wiring.core().dynamicGroups(), connectors,
 				r.task(), r.credentialSet(), r.domain(), r.device()),
-			new PurgeDatabaseHandler(wiring.core().transactions(), r.task(), r.binaryFiles()),
+			new PurgeDatabaseHandler(wiring.core().transactions(), r.task(), wiring.core().binaryFiles()),
 			new RunDeviceGroupScriptHandler(wiring.core().transactions(), orchestrator, TestDrivers.registry(), r.device(), r.group()),
 			new RunDeviceScriptHandler(wiring.core().transactions(), TestDrivers.registry(), submitter, wiring.core().dynamicGroups(), connectors,
 				r.device()),
@@ -113,7 +113,7 @@ final class TaskRunner {
 			new ScanSubnetsHandler(wiring.core().transactions(), orchestrator, r.credentialSet()),
 			new TakeGroupSnapshotHandler(wiring.core().transactions(), orchestrator, r.device(), r.group()),
 			new TakeSnapshotHandler(wiring.core().transactions(), TestDrivers.registry(), submitter, new AutoSnapshotQueue(), null, wiring.core().dynamicGroups(),
-				connectors, r.device(), TestConfig.store(), r.binaryFiles())));
+				connectors, r.device(), TestConfig.store(), wiring.core().binaryFiles())));
 		this.taskJob = new TaskJob(wiring.core().transactions(), handlers, wiring.core().domainEvents(), wiring.task().taskManager(),
 			wiring.task().lockManager(), r.task(), () -> 3000);
 	}

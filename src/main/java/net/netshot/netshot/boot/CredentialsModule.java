@@ -41,16 +41,15 @@ public record CredentialsModule(
 	 * Builds the module.
 	 *
 	 * @param core the core module
-	 * @param tasks the task module (the cluster, notified of the Vault instance changes)
+	 * @param cluster the cluster, notified of the Vault instance changes
 	 * @return the module
 	 */
-	public static CredentialsModule create(CoreModule core, TaskModule tasks) {
+	public static CredentialsModule create(CoreModule core, ClusterLink cluster) {
 		Transactions transactions = core.transactions();
 		Repositories r = core.repositories();
 		VaultManager vaultManager = core.vaultManager();
-		ClusterLink cluster = tasks.cluster();
 		return new CredentialsModule(
-			new CredentialSetService(transactions, r.credentialSet(), r.domain(), r.credentialSetAssembler()),
+			new CredentialSetService(transactions, r.credentialSet(), r.domain(), core.credentialSetAssembler()),
 			new VaultInstanceService(transactions, r.vaultInstance(),
 				vaultInstanceId -> {
 					vaultManager.invalidate(vaultInstanceId);

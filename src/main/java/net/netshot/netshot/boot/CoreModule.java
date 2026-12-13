@@ -19,7 +19,10 @@
 package net.netshot.netshot.boot;
 
 import net.netshot.netshot.aaa.user.UserSessions;
+import net.netshot.netshot.access.DeviceReads;
+import net.netshot.netshot.credentials.CredentialSetAssembler;
 import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.inventory.config.attribute.BinaryFileStorage;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.database.DatabaseService;
@@ -29,8 +32,8 @@ import net.netshot.netshot.platform.event.DomainEvents;
 import net.netshot.netshot.vault.VaultManager;
 
 /**
- * The objects every feature uses: the configuration, the database access and the repositories, the secrets, the
- * domain events, the device drivers, the refresher of the dynamic groups, the Vault manager and the web sessions of the
+ * The objects every feature uses: the configuration, the database access, the repositories and the data access
+ * components built on them, the secrets, the domain events, the device drivers, the refresher of the dynamic groups, the Vault manager and the web sessions of the
  * users.
  *
  * @param config the configuration store
@@ -38,6 +41,9 @@ import net.netshot.netshot.vault.VaultManager;
  * @param transactions the transaction support
  * @param secretConverter the converter of the encrypted columns
  * @param repositories the repositories
+ * @param credentialSetAssembler assembles the credential sets with their Vault instances
+ * @param binaryFiles the storage of the binary file attributes
+ * @param deviceReads the reads of the device accesses and the device scripts
  * @param domainEvents the domain events
  * @param driverRegistry the device drivers (a service)
  * @param dynamicGroups the refresher of the dynamic groups
@@ -50,6 +56,9 @@ public record CoreModule(
 	Transactions transactions,
 	LocalSecretConverter secretConverter,
 	Repositories repositories,
+	CredentialSetAssembler credentialSetAssembler,
+	BinaryFileStorage binaryFiles,
+	DeviceReads deviceReads,
 	DomainEvents domainEvents,
 	DriverRegistry driverRegistry,
 	DynamicGroups dynamicGroups,
@@ -67,8 +76,11 @@ public record CoreModule(
 		DatabaseService database = new DatabaseService(config);
 		Transactions transactions = new Transactions(database);
 		LocalSecretConverter secretConverter = new LocalSecretConverter(database.encryptionPassword());
-		Repositories repositories = Repositories.create(transactions, secretConverter, config);
-		return new CoreModule(config, database, transactions, secretConverter, repositories, new DomainEvents(), driverRegistry,
+		Repositories repositories = Repositories.create(secretConverter);
+		DeviceReads deviceReads = new DeviceReads(transactions, repositories.device(), repositories.config(), repositories.diagnosticResult(),
+			repositories.credentialSet());
+		return new CoreModule(config, database, transactions, secretConverter, repositories,
+			new CredentialSetAssembler(repositories.vaultInstance()), new BinaryFileStorage(config), deviceReads, new DomainEvents(), driverRegistry,
 			new DynamicGroups(transactions, driverRegistry, repositories.group()),
 			new VaultManager(transactions, repositories.vaultInstance(), config), new UserSessions());
 	}

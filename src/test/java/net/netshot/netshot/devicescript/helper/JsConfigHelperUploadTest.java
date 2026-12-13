@@ -47,6 +47,7 @@ import net.netshot.netshot.access.DeviceHostKeyVerifier;
 import net.netshot.netshot.access.InvalidCredentialsException;
 import net.netshot.netshot.access.Ssh;
 import net.netshot.netshot.access.collector.Collector;
+import net.netshot.netshot.access.collector.FileUploadReceiver;
 import net.netshot.netshot.access.collector.SshServer;
 import net.netshot.netshot.access.collector.TransferProtocol;
 import net.netshot.netshot.driver.protocol.SshConfig;
@@ -73,8 +74,8 @@ class JsConfigHelperUploadTest {
 		TestConfig.init(new Properties());
 	}
 
-	private JsConfigHelper helper(SshServer sshServer) {
-		return new JsConfigHelper(null, null, null, null, null, sshServer, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
+	private JsConfigHelper helper(FileUploadReceiver uploadReceiver) {
+		return new JsConfigHelper(null, null, null, null, null, uploadReceiver, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
 			new FakeTaskContext());
 	}
 
@@ -141,7 +142,7 @@ class JsConfigHelperUploadTest {
 	@DisplayName("Without SSH server, an upload ticket can't be requested")
 	void noSshServer() {
 		IOException thrown = Assertions.assertThrows(IOException.class,
-			() -> this.helper(null).requestUpload(Set.of(TransferProtocol.SCP), null));
+			() -> this.helper(FileUploadReceiver.NONE).requestUpload(Set.of(TransferProtocol.SCP), null));
 		Assertions.assertTrue(thrown.getMessage().contains("not running"));
 	}
 

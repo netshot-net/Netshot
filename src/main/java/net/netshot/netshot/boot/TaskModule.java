@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import net.netshot.netshot.access.Connectors;
+import net.netshot.netshot.access.collector.FileUploadReceiver;
 import net.netshot.netshot.access.collector.SnmpTrapReceiver;
 import net.netshot.netshot.access.collector.SyslogServer;
 import net.netshot.netshot.cluster.ClusterLink;
@@ -122,6 +123,8 @@ public record TaskModule(
 		Connectors connectors = access.connectors();
 		ComplianceChecker checker = compliance.complianceChecker();
 		DynamicGroups dynamicGroups = core.dynamicGroups();
+		// Without SSH server, the snapshots can't request an upload ticket
+		FileUploadReceiver uploadReceiver = access.sshServer().<FileUploadReceiver>map(server -> server).orElse(FileUploadReceiver.NONE);
 		TaskHandlers taskHandlers = new TaskHandlers(List.of(
 			new CheckComplianceHandler(transactions, checker, dynamicGroups, r.policy(), r.rule(),
 				r.softwareRule(), r.hardwareRule(), r.device(), r.config(), r.group()),
@@ -130,7 +133,7 @@ public record TaskModule(
 			new CheckGroupSoftwareHandler(transactions, r.softwareRule(), r.hardwareRule(), r.device(), r.group()),
 			new DiscoverDeviceTypeHandler(transactions, drivers, submitter, dynamicGroups, connectors,
 				r.task(), r.credentialSet(), r.domain(), r.device()),
-			new PurgeDatabaseHandler(transactions, r.task(), r.binaryFiles()),
+			new PurgeDatabaseHandler(transactions, r.task(), core.binaryFiles()),
 			new RunDeviceGroupScriptHandler(transactions, orchestrator, drivers, r.device(), r.group()),
 			new RunDeviceScriptHandler(transactions, drivers, submitter, dynamicGroups, connectors, r.device()),
 			new RunDiagnosticsHandler(transactions, drivers, diagnosticAdapters, submitter, dynamicGroups, connectors,
@@ -138,13 +141,13 @@ public record TaskModule(
 			new RunGroupDiagnosticsHandler(transactions, orchestrator, r.device(), r.group()),
 			new ScanSubnetsHandler(transactions, orchestrator, r.credentialSet()),
 			new TakeGroupSnapshotHandler(transactions, orchestrator, r.device(), r.group()),
-			new TakeSnapshotHandler(transactions, drivers, submitter, autoSnapshots, access.sshServer().orElse(null), dynamicGroups,
-				connectors, r.device(), config, r.binaryFiles())));
+			new TakeSnapshotHandler(transactions, drivers, submitter, autoSnapshots, uploadReceiver, dynamicGroups,
+				connectors, r.device(), config, core.binaryFiles())));
 		TaskJobFactory taskJobFactory = new TaskJobFactory(transactions, taskHandlers, core.domainEvents(), taskManager, lockManager, r.task(), config);
 		taskManager.setJobFactory(taskJobFactory);
 		TaskService taskService = new TaskService(transactions, r.task(), submitter, taskManager, drivers, r.device(), r.domain(), r.group(), r.vaultInstance());
 		DeviceCreationService deviceCreationService = new DeviceCreationService(transactions, r.device(), submitter,
-			drivers, dynamicGroups, r.domain(), r.credentialSet(), r.task(), r.credentialSetAssembler());
+			drivers, dynamicGroups, r.domain(), r.credentialSet(), r.task(), core.credentialSetAssembler());
 		SyslogServer syslogServer = new SyslogServer(drivers, autoSnapshotScheduler::scheduleSnapshotIfNeeded, config);
 		SnmpTrapReceiver snmpTrapReceiver = new SnmpTrapReceiver(drivers, autoSnapshotScheduler::scheduleSnapshotIfNeeded, config);
 		return new TaskModule(lockManager, taskManager, autoSnapshotScheduler, clusterManager, cluster,

@@ -521,7 +521,7 @@ public final class ContractSeed {
 	}
 
 	private void seedDiagnostics() {
-		DiagnosticService diagnostics = TestWiring.get().inventory().diagnosticService();
+		DiagnosticService diagnostics = TestWiring.get().diagnostic().diagnosticService();
 		this.created("diag.simple.text", diagnostics.create(new DiagnosticDefinition("SimpleDiagnostic", "Reload reason",
 			this.id("group.dynamic"), true, "TEXT", null, "CiscoIOS12", "enable", "show version | include reason",
 			"(?s).*reason: (.+?)\\n.*", "$1")).id());
@@ -546,7 +546,7 @@ public final class ContractSeed {
 	}
 
 	private void seedScripts() {
-		ScriptService scripts = TestWiring.get().inventory().scriptService();
+		ScriptService scripts = TestWiring.get().userScript().scriptService();
 		this.created("script.1", scripts.create(new ScriptDefinition("Show version", "CiscoIOS12",
 			"function run(cli, device) {\n  cli.macro(\"enable\");\n  cli.command(\"show version\");\n}", SCRIPT_AUTHOR,
 			"Maintenance")).id());

@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -69,13 +70,33 @@ final class ArchitectureTest {
 
 	private static final String ROOT = "net.netshot.netshot.";
 
-	/** Feature packages of the target architecture. */
-	private static final String[] FEATURES = {
-		ROOT + "api..", ROOT + "inventory..", ROOT + "domain..", ROOT + "driver..", ROOT + "access..", ROOT + "credentials..",
-		ROOT + "vault..", ROOT + "devicescript..", ROOT + "userscript..", ROOT + "compliance..",
-		ROOT + "diagnostic..", ROOT + "task..", ROOT + "report..", ROOT + "hook..", ROOT + "aaa..",
-		ROOT + "boot..", ROOT + "tools..", ROOT + "cluster..",
-	};
+	/**
+	 * The layers of the feature packages (top-level packages), from the bottom: a package may depend on the packages
+	 * of the layers below its own, not on the other packages of its layer (see the backend architecture page).
+	 */
+	private static final List<List<String>> FEATURE_LAYERS = List.of(
+		List.of("domain", "vault"),
+		List.of("credentials"),
+		List.of("driver"),
+		List.of("inventory"),
+		List.of("access"),
+		List.of("diagnostic"),
+		List.of("devicescript"),
+		List.of("compliance", "userscript"),
+		List.of("task"),
+		List.of("report", "cluster"));
+
+	/**
+	 * The feature packages out of the layers, which depend on platform only (and on each other as listed), with the
+	 * feature packages which may use them (the API channels and the composition root use them all).
+	 */
+	private static final Map<String, Set<String>> SIDE_PACKAGE_USERS = Map.of(
+		"aaa", Set.of("cluster", "system"),
+		"hook", Set.of(),
+		"system", Set.of());
+
+	/** The top-level packages out of the features: the building blocks, the API channels, the composition root, the tools. */
+	private static final Set<String> NON_FEATURE_PACKAGES = Set.of("platform", "api", "boot", "tools");
 
 	/** Packages allowed to use the JAX-RS client API (jakarta.ws.rs.client..): outgoing HTTP calls. */
 	private static final String[] CLIENT_USERS = {
@@ -86,11 +107,23 @@ final class ArchitectureTest {
 	// Rules on package names
 	// ---------------------------------------------------------------------
 
+	/** The building blocks (platform) only depend on themselves: on no feature, channel or composition root, present or future. */
 	@ArchTest
-	static final ArchRule PLATFORM_DOES_NOT_DEPEND_ON_FEATURES = 
+	static final ArchRule PLATFORM_DOES_NOT_DEPEND_ON_FEATURES =
 		noClasses().that().resideInAPackage(ROOT + "platform..")
-			.should().dependOnClassesThat().resideInAnyPackage(FEATURES)
+			.should().dependOnClassesThat(DescribedPredicate.and(
+				JavaClass.Predicates.resideInAPackage(ROOT.substring(0, ROOT.length() - 1) + ".."),
+				DescribedPredicate.not(JavaClass.Predicates.resideInAPackage(ROOT + "platform.."))))
 			.allowEmptyShould(true);
+
+	/**
+	 * The feature packages follow their layers ({@link #FEATURE_LAYERS}, {@link #SIDE_PACKAGE_USERS}): the absence
+	 * of cycle alone would accept a new dependency which closes no cycle (e.g. aaa on inventory). A new top-level
+	 * package must be added to the layers.
+	 */
+	@ArchTest
+	static final ArchRule FEATURES_FOLLOW_THEIR_LAYERS =
+		classes().should(new FeatureLayerCondition()).allowEmptyShould(true);
 
 	@ArchTest
 	static final ArchRule ONLY_BOOT_DEPENDS_ON_API = 
@@ -157,18 +190,41 @@ final class ArchitectureTest {
 			})
 			.allowEmptyShould(true);
 
+	/** The components of the data access which aren't repositories, built by the composition root as the repositories. */
+	private static final Set<String> DATA_ACCESS_COMPONENTS = Set.of("DeviceReads", "CredentialSetAssembler", "BinaryFileStorage");
+
 	/**
-	 * The repositories are built once, by the composition root, and handed to the classes using them by constructor:
-	 * no other class creates one (the command line tools take them from the wiring too).
+	 * The repositories (and the other components of the data access) are built once, by the composition root, and
+	 * handed to the classes using them by constructor: no other class creates one (the command line tools take them
+	 * from the wiring too).
 	 */
 	@ArchTest
 	static final ArchRule REPOSITORIES_ARE_BUILT_BY_THE_COMPOSITION_ROOT =
 		noClasses().that().resideOutsideOfPackage(ROOT + "boot..")
-			.should().callConstructorWhere(new DescribedPredicate<JavaConstructorCall>("the target is a repository") {
+			.should().callConstructorWhere(new DescribedPredicate<JavaConstructorCall>("the target is a repository or a data access component") {
 				@Override
 				public boolean test(JavaConstructorCall call) {
 					JavaClass owner = call.getTargetOwner();
-					return owner.getPackageName().startsWith(ROOT) && owner.getSimpleName().endsWith("Repository");
+					return owner.getPackageName().startsWith(ROOT)
+						&& (owner.getSimpleName().endsWith("Repository") || DATA_ACCESS_COMPONENTS.contains(owner.getSimpleName()));
+				}
+			})
+			.allowEmptyShould(true);
+
+	/**
+	 * The use cases (the {@code *Service} classes which aren't background services, see
+	 * {@link #SERVICES_ARE_BUILT_BY_THE_COMPOSITION_ROOT}) are built once, by the composition root, and handed to
+	 * the classes using them by constructor (the REST resources by injection).
+	 */
+	@ArchTest
+	static final ArchRule USE_CASES_ARE_BUILT_BY_THE_COMPOSITION_ROOT =
+		noClasses().that().resideOutsideOfPackage(ROOT + "boot..")
+			.should().callConstructorWhere(new DescribedPredicate<JavaConstructorCall>("the target is a use case (*Service)") {
+				@Override
+				public boolean test(JavaConstructorCall call) {
+					JavaClass owner = call.getTargetOwner();
+					return owner.getPackageName().startsWith(ROOT) && owner.getSimpleName().endsWith("Service")
+						&& !owner.isAssignableTo(ROOT + "platform.lifecycle.Service");
 				}
 			})
 			.allowEmptyShould(true);
@@ -489,6 +545,80 @@ final class ArchitectureTest {
 					events.add(SimpleConditionEvent.violated(item, String.format(
 						"Class <%s> (slice %s) depends on <%s> (slice %s) which is part of a dependency cycle",
 						item.getName(), from, d.getTargetClass().getName(), to)));
+				}
+			}
+		}
+	}
+
+	/**
+	 * Checks that the feature packages depend only on the feature packages below them ({@link #FEATURE_LAYERS}), on
+	 * the side packages they may use ({@link #SIDE_PACKAGE_USERS}) and on platform; and that every top-level package
+	 * is classified.
+	 */
+	private static class FeatureLayerCondition extends ArchCondition<JavaClass> {
+
+		/** The layer of each layered package, from 0 (the bottom). */
+		private final Map<String, Integer> layers = new HashMap<>();
+
+		FeatureLayerCondition() {
+			super("depend only on the feature packages of the layers below, and on the side packages they may use");
+			for (int i = 0; i < FEATURE_LAYERS.size(); i++) {
+				for (String name : FEATURE_LAYERS.get(i)) {
+					this.layers.put(name, i);
+				}
+			}
+		}
+
+		private boolean isFeature(String slice) {
+			return this.layers.containsKey(slice) || SIDE_PACKAGE_USERS.containsKey(slice);
+		}
+
+		private boolean mayDependOn(String from, String to) {
+			if (to.equals("platform")) {
+				return true;
+			}
+			if (SIDE_PACKAGE_USERS.containsKey(to)) {
+				return SIDE_PACKAGE_USERS.get(to).contains(from);
+			}
+			Integer fromLayer = this.layers.get(from);
+			Integer toLayer = this.layers.get(to);
+			return fromLayer != null && toLayer != null && toLayer < fromLayer;
+		}
+
+		/**
+		 * Gets what a feature package may depend on, for the messages.
+		 *
+		 * @param from the feature package
+		 * @return the packages it may depend on
+		 */
+		private List<String> allowed(String from) {
+			List<String> allowed = new ArrayList<>(List.of("platform"));
+			FEATURE_LAYERS.stream().flatMap(List::stream).filter(to -> this.mayDependOn(from, to)).forEach(allowed::add);
+			SIDE_PACKAGE_USERS.keySet().stream().sorted().filter(to -> this.mayDependOn(from, to)).forEach(allowed::add);
+			return allowed;
+		}
+
+		@Override
+		public void check(JavaClass item, ConditionEvents events) {
+			String from = sliceOf(item);
+			if (from == null || NON_FEATURE_PACKAGES.contains(from)) {
+				return;
+			}
+			if (!this.isFeature(from)) {
+				events.add(SimpleConditionEvent.violated(item, String.format(
+					"Class <%s> is in the top-level package %s, which isn't in the feature layers of ArchitectureTest", item.getName(), from)));
+				return;
+			}
+			Set<String> seen = new HashSet<>();
+			for (Dependency d : item.getDirectDependenciesFromSelf()) {
+				String to = sliceOf(d.getTargetClass());
+				if (to == null || to.equals(from) || this.mayDependOn(from, to)) {
+					continue;
+				}
+				if (seen.add(d.getTargetClass().getName())) {
+					events.add(SimpleConditionEvent.violated(item, String.format(
+						"Class <%s> (%s) depends on <%s> (%s): %s may only depend on %s",
+						item.getName(), from, d.getTargetClass().getName(), to, from, this.allowed(from))));
 				}
 			}
 		}

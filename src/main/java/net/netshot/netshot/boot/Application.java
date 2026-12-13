@@ -119,11 +119,16 @@ public final class Application implements AutoCloseable {
 
 	/**
 	 * Reloads the configuration from its source, the files given at startup (the services are notified of the change
-	 * by the configuration store). If the configuration can't be read, the current one is kept.
+	 * by the configuration store). If the configuration can't be read, the current one is kept. Once the application
+	 * is closing (e.g. a HUP received during the shutdown), the configuration isn't reloaded.
 	 *
 	 * @return true if the configuration was reloaded
 	 */
 	public boolean reload() {
+		if (this.isClosed()) {
+			log.info("Netshot is stopping: the configuration isn't reloaded.");
+			return false;
+		}
 		return this.wiring.core().config().reload();
 	}
 

@@ -72,7 +72,7 @@ class DeviceInventoryServiceTest {
 		this.deviceService = new DeviceService(this.transactions, repository, TestDrivers.registry(), new DynamicGroups(TestWiring.get().core().transactions(),
 			TestDrivers.registry(), TestWiring.get().core().repositories().group()),
 			TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSet(),
-				TestWiring.get().core().repositories().credentialSetAssembler(), TestWiring.get().core().repositories().binaryFiles());
+				TestWiring.get().core().credentialSetAssembler(), TestWiring.get().core().binaryFiles());
 		this.catalogService = new DeviceCatalogService(this.transactions, new DeviceInventoryRepository());
 		this.searchService = new SearchService(this.transactions, TestWiring.get().core().repositories().device(), TestDrivers.registry());
 		Domain domain = TestDevices.addDomain("Lab", "Test domain");

@@ -61,7 +61,7 @@ public record ComplianceModule(
 		Repositories r = core.repositories();
 		JsRuleRuntime jsRuleRuntime = new JsRuleRuntime(core.config());
 		PyRuleRuntime pyRuleRuntime = new PyRuleRuntime(core.config());
-		RuleEvaluators ruleEvaluators = RuleEvaluators.standard(jsRuleRuntime, pyRuleRuntime, core.driverRegistry(), r.deviceReads());
+		RuleEvaluators ruleEvaluators = RuleEvaluators.standard(jsRuleRuntime, pyRuleRuntime, core.driverRegistry(), core.deviceReads());
 		return new ComplianceModule(jsRuleRuntime, pyRuleRuntime, ruleEvaluators, new ComplianceChecker(ruleEvaluators),
 			new PolicyService(transactions, r.policy(), r.group()),
 			new RuleService(transactions, r.rule(), r.policy(), ruleEvaluators, r.device()),

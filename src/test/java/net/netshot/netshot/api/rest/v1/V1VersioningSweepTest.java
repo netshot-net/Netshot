@@ -276,9 +276,9 @@ class V1VersioningSweepTest {
 			unchanged(wrap, CredentialSetRequest.class, credentialSetMapper::toRequest, credentialSetMapper::toDefinition), null));
 		changes.put("/vault-instances/{id}", (w, id, wrap) -> w.credentials().vaultInstanceService().update(id,
 			unchanged(wrap, VaultInstanceRequest.class, vaultInstanceMapper::toRequest, vaultInstanceMapper::toChange), null));
-		changes.put("/diagnostics/{id}", (w, id, wrap) -> w.inventory().diagnosticService().update(id,
+		changes.put("/diagnostics/{id}", (w, id, wrap) -> w.diagnostic().diagnosticService().update(id,
 			unchanged(wrap, DiagnosticRequest.class, diagnosticMapper::toRequest, diagnosticMapper::toDefinition), null));
-		changes.put("/scripts/{id}", (w, id, wrap) -> w.inventory().scriptService().update(id,
+		changes.put("/scripts/{id}", (w, id, wrap) -> w.userScript().scriptService().update(id,
 			unchanged(wrap, ScriptRequest.class, scriptMapper::toRequest, r -> scriptMapper.toDefinition(r, null)), null));
 		changes.put("/hooks/{id}", (w, id, wrap) -> w.api().hookService().update(id,
 			unchanged(wrap, HookRequest.class, hookMapper::toRequest, hookMapper::toHook), null));

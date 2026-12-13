@@ -69,7 +69,7 @@ class PyRuleDeviceAccessTest {
 	@BeforeAll
 	void createData() {
 		this.evaluators = RuleEvaluators.standard(new JsRuleRuntime(TestConfig.store()), new PyRuleRuntime(TestConfig.store()),
-			TestDrivers.registry(), TestWiring.get().core().repositories().deviceReads());
+			TestDrivers.registry(), TestWiring.get().core().deviceReads());
 		this.domain = TestDevices.addDomain("Test domain", "Fake domain for tests");
 		this.current = TestDevices.addFakeCiscoIos(this.domain, 1);
 		this.other = TestDevices.addFakeCiscoIos(this.domain, 2);

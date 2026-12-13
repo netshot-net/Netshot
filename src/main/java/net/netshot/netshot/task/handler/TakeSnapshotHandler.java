@@ -22,7 +22,7 @@ import java.time.Instant;
 
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.access.Connectors;
-import net.netshot.netshot.access.collector.SshServer;
+import net.netshot.netshot.access.collector.FileUploadReceiver;
 import net.netshot.netshot.devicescript.DeviceScript;
 import net.netshot.netshot.devicescript.SnapshotDeviceScript;
 import net.netshot.netshot.driver.DriverRegistry;
@@ -62,8 +62,8 @@ public class TakeSnapshotHandler implements TaskHandler<TakeSnapshotTask> {
 	/** Folder to dump the configurations into, after each snapshot. */
 	static final Setting<String> DUMP_PATH = Setting.text("netshot.snapshots.dump").live();
 
-	/** The embedded SSH server, where the devices upload files (null if disabled). */
-	private final SshServer sshServer;
+	/** The receiver of the files the devices upload (the embedded SSH server, or none). */
+	private final FileUploadReceiver uploadReceiver;
 	/** The transaction support. */
 	private final Transactions transactions;
 	private final DeviceRepository deviceRepository;
@@ -83,7 +83,7 @@ public class TakeSnapshotHandler implements TaskHandler<TakeSnapshotTask> {
 	 * @param driverRegistry the loaded device drivers
 	 * @param taskSubmitter the task submitter
 	 * @param autoSnapshots the devices with a queued automatic snapshot (cleared at the end of an automatic snapshot)
-	 * @param sshServer the embedded SSH server, where the devices upload files (null if disabled)
+	 * @param uploadReceiver the receiver of the files the devices upload (the embedded SSH server, {@link FileUploadReceiver#NONE} if disabled)
 	 * @param dynamicGroups the refresher of the dynamic groups
 	 * @param connectors the secret resolver and the SSH client of the device accesses
 	 * @param deviceRepository the device repository
@@ -91,13 +91,13 @@ public class TakeSnapshotHandler implements TaskHandler<TakeSnapshotTask> {
 	 * @param binaryFiles the storage of the binary file attributes
 	 */
 	public TakeSnapshotHandler(Transactions transactions, DriverRegistry driverRegistry, TaskSubmitter taskSubmitter, AutoSnapshotQueue autoSnapshots,
-		SshServer sshServer, DynamicGroups dynamicGroups, Connectors connectors, DeviceRepository deviceRepository, ConfigStore config,
+		FileUploadReceiver uploadReceiver, DynamicGroups dynamicGroups, Connectors connectors, DeviceRepository deviceRepository, ConfigStore config,
 		BinaryFileStorage binaryFiles) {
 		this.transactions = transactions;
 		this.connectors = connectors;
 		this.dynamicGroups = dynamicGroups;
 		this.driverRegistry = driverRegistry;
-		this.sshServer = sshServer;
+		this.uploadReceiver = uploadReceiver;
 		this.taskSubmitter = taskSubmitter;
 		this.autoSnapshots = autoSnapshots;
 		this.deviceRepository = deviceRepository;
@@ -138,7 +138,7 @@ public class TakeSnapshotHandler implements TaskHandler<TakeSnapshotTask> {
 			run.setStatus(Status.CANCELLED);
 			return;
 		}
-		DeviceScript deviceScript = new SnapshotDeviceScript(this.driverRegistry, this.connectors, this.sshServer, run.logger,
+		DeviceScript deviceScript = new SnapshotDeviceScript(this.driverRegistry, this.connectors, this.uploadReceiver, run.logger,
 			this.dumpPath.get(), this.binaryFiles);
 		try {
 			// Start over from a fresh device from DB
