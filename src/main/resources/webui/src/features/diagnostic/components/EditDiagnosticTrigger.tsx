@@ -78,6 +78,10 @@ export default function EditDiagnosticTrigger(props: EditDiagnosticTriggerProps)
   })
 
   form.watch((values) => {
+    // A simple diagnostic has no script field: an error set on it would never be
+    // cleared by the validation, and would silently block the submission
+    if (!hasScript) return
+
     if (values.script?.length === 0) {
       form.setError("script", {
         message: t("common.thisFieldIsRequired"),
