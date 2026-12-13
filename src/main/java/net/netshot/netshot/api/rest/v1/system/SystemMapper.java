@@ -72,7 +72,7 @@ public class SystemMapper {
 	 * @param epochMillis the time in epoch milliseconds, 0 if not set
 	 * @return the instant, null if not set
 	 */
-	private static Instant toInstant(long epochMillis) {
+	private Instant toInstant(long epochMillis) {
 		return epochMillis == 0L ? null : Instant.ofEpochMilli(epochMillis);
 	}
 
