@@ -185,7 +185,7 @@ class V1DomainResourceTest {
 		Assertions.assertEquals("/api/v1/domains?offset=5&limit=5", beyond.get("next").asText(), "full page: maybe more");
 		Assertions.assertEquals(0, this.admin.get("/domains?limit=5&offset=5").json().get("results").size());
 
-		// No maximum by default (netshot.http.api.pagesize.max)
+		// No maximum page size
 		Assertions.assertEquals(200, this.admin.get("/domains?limit=100000").status());
 		Assertions.assertEquals(400, this.admin.get("/domains?limit=-1").status());
 
