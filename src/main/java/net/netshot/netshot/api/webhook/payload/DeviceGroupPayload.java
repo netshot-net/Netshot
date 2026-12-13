@@ -16,7 +16,7 @@
  * You should have received a copy of the GNU General Public License
  * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.netshot.netshot.api.hook.payload;
+package net.netshot.netshot.api.webhook.payload;
 
 import java.util.Date;
 

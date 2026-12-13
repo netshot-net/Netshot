@@ -141,14 +141,14 @@ final class ArchitectureTest {
 
 	/** API channels are independent: each owns its DTOs, and they only share services and entities. */
 	@ArchTest
-	static final ArchRule REST_CHANNEL_DOES_NOT_DEPEND_ON_HOOK_CHANNEL = 
+	static final ArchRule REST_CHANNEL_DOES_NOT_DEPEND_ON_WEBHOOK_CHANNEL = 
 		noClasses().that().resideInAPackage(ROOT + "api.rest..")
-			.should().dependOnClassesThat().resideInAPackage(ROOT + "api.hook..")
+			.should().dependOnClassesThat().resideInAPackage(ROOT + "api.webhook..")
 			.allowEmptyShould(true);
 
 	@ArchTest
-	static final ArchRule HOOK_CHANNEL_DOES_NOT_DEPEND_ON_REST_CHANNEL = 
-		noClasses().that().resideInAPackage(ROOT + "api.hook..")
+	static final ArchRule WEBHOOK_CHANNEL_DOES_NOT_DEPEND_ON_REST_CHANNEL = 
+		noClasses().that().resideInAPackage(ROOT + "api.webhook..")
 			.should().dependOnClassesThat().resideInAPackage(ROOT + "api.rest..")
 			.allowEmptyShould(true);
 

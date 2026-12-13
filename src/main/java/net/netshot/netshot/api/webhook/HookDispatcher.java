@@ -16,13 +16,13 @@
  * You should have received a copy of the GNU General Public License
  * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.netshot.netshot.api.hook;
+package net.netshot.netshot.api.webhook;
 
 import java.util.List;
 
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.api.hook.payload.TaskPayload;
-import net.netshot.netshot.api.hook.payload.TaskPayloads;
+import net.netshot.netshot.api.webhook.payload.TaskPayload;
+import net.netshot.netshot.api.webhook.payload.TaskPayloads;
 import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.hook.Hook;
 import net.netshot.netshot.hook.HookService;

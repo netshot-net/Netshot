@@ -20,11 +20,11 @@ package net.netshot.netshot.boot;
 
 import java.util.Optional;
 
-import net.netshot.netshot.api.hook.HookDispatcher;
-import net.netshot.netshot.api.hook.WebHookSender;
 import net.netshot.netshot.api.rest.ClientAddress;
 import net.netshot.netshot.api.rest.RestDependencies;
 import net.netshot.netshot.api.rest.RestServer;
+import net.netshot.netshot.api.webhook.HookDispatcher;
+import net.netshot.netshot.api.webhook.WebHookSender;
 import net.netshot.netshot.hook.HookService;
 
 /**

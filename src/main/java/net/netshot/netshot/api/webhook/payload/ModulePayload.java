@@ -16,27 +16,30 @@
  * You should have received a copy of the GNU General Public License
  * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.netshot.netshot.api.hook.payload;
+package net.netshot.netshot.api.webhook.payload;
 
 import java.util.Date;
 
 
 
 /**
- * A management domain, as nested in the webhook payloads.
+ * A hardware module of a device, as nested in the webhook payloads (the module responsible for
+ * the end of life or end of sale of the device).
  *
- * @param id the domain ID
- * @param changeDate the last change date
- * @param name the name
- * @param description the description
- * @param server4Address the IPv4 address of the domain server
- * @param server6Address the IPv6 address of the domain server
+ * @param id the module ID
+ * @param slot the slot
+ * @param partNumber the part number
+ * @param serialNumber the serial number
+ * @param firstSeenDate when the module was first seen
+ * @param lastSeenDate when the module was last seen
+ * @param removed whether the module was removed
  */
-public record DomainPayload(
+public record ModulePayload(
 	long id,
-	Date changeDate,
-	String name,
-	String description,
-	String server4Address,
-	String server6Address) {
+	String slot,
+	String partNumber,
+	String serialNumber,
+	Date firstSeenDate,
+	Date lastSeenDate,
+	boolean removed) {
 }
