@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -54,7 +55,6 @@ import net.netshot.netshot.feature.report.ReportExportSink.ExportedDevice;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedInterface;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedMembership;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedModule;
-import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
@@ -65,6 +65,9 @@ import net.netshot.netshot.platform.net.NetworkAddress;
  * ({@link DeviceSummary} and the records of this package).</p>
  */
 public class ReportRepository {
+
+	/** The number of rows read at once by the streamed exports (the JDBC fetch size). */
+	static final int EXPORT_FETCH_SIZE = 1000;
 
 	/**
 	 * Finds the configuration compliance of the groups not hidden from the reports, counting only some devices.
@@ -170,24 +173,26 @@ public class ReportRepository {
 	}
 
 	/**
-	 * Finds a page of the devices to export, by name.
+	 * Streams the devices to export, by name: one query, read by chunks of {@link #EXPORT_FETCH_SIZE} rows (so that
+	 * the export sees one state of the data, in bounded memory). The stream must be closed, within the transaction.
 	 *
 	 * @param dsl the jOOQ context
 	 * @param domains the domains to filter on (empty: any)
 	 * @param groups the groups to filter on (empty: any)
 	 * @param devices the devices to filter on (null: any, empty: none)
-	 * @param page the window on the result
 	 * @return the devices
 	 */
-	public List<ExportedDevice> findDevicesToExport(DSLContext dsl, Set<Long> domains, Set<Long> groups, Set<Long> devices, Page page) {
-		return page.apply(dsl.select(DEVICE.ID, DEVICE.NAME, DEVICE.MGMT_ADDRESS, DOMAIN.NAME, DEVICE.NETWORK_CLASS, DEVICE.FAMILY,
+	public Stream<ExportedDevice> streamDevicesToExport(DSLContext dsl, Set<Long> domains, Set<Long> groups, Set<Long> devices) {
+		return dsl.select(DEVICE.ID, DEVICE.NAME, DEVICE.MGMT_ADDRESS, DOMAIN.NAME, DEVICE.NETWORK_CLASS, DEVICE.FAMILY,
 					DEVICE.CREATED_DATE, DEVICE.CHANGE_DATE, DEVICE.SOFTWARE_VERSION, DEVICE.SOFTWARE_LEVEL, DEVICE.EOS_DATE,
 					DEVICE.EOL_DATE, DEVICE.LOCATION, DEVICE.CONTACT)
 				.from(DEVICE)
 				.leftJoin(DOMAIN).on(DOMAIN.ID.eq(DEVICE.MGMT_DOMAIN))
 				.where(exportedDevices(domains, groups, devices))
-				.orderBy(DEVICE.NAME.asc(), DEVICE.ID.asc()))
-			.fetch(r -> new ExportedDevice(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(DEVICE.MGMT_ADDRESS), r.get(DOMAIN.NAME),
+				.orderBy(DEVICE.NAME.asc(), DEVICE.ID.asc())
+			.fetchSize(EXPORT_FETCH_SIZE)
+			.stream()
+			.map(r -> new ExportedDevice(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(DEVICE.MGMT_ADDRESS), r.get(DOMAIN.NAME),
 				r.get(DEVICE.NETWORK_CLASS) == null ? null : Device.NetworkClass.valueOf(r.get(DEVICE.NETWORK_CLASS)),
 				r.get(DEVICE.FAMILY), toDate(r.get(DEVICE.CREATED_DATE)), toDate(r.get(DEVICE.CHANGE_DATE)), r.get(DEVICE.SOFTWARE_VERSION),
 				r.get(DEVICE.SOFTWARE_LEVEL) == null ? null : ConformanceLevel.valueOf(r.get(DEVICE.SOFTWARE_LEVEL)),
@@ -226,28 +231,30 @@ public class ReportRepository {
 	}
 
 	/**
-	 * Finds a page of the modules to export, by device name.
+	 * Streams the modules to export, by device name: one query, read by chunks (see {@link #streamDevicesToExport}).
+	 * The stream must be closed, within the transaction.
 	 *
 	 * @param dsl the jOOQ context
 	 * @param history whether to include the removed modules
 	 * @param domains the domains to filter on (empty: any)
 	 * @param groups the groups to filter on (empty: any)
 	 * @param devices the devices to filter on (null: any, empty: none)
-	 * @param page the window on the result
 	 * @return the modules
 	 */
-	public List<ExportedModule> findModulesToExport(DSLContext dsl, boolean history, Set<Long> domains, Set<Long> groups, Set<Long> devices, Page page) {
+	public Stream<ExportedModule> streamModulesToExport(DSLContext dsl, boolean history, Set<Long> domains, Set<Long> groups, Set<Long> devices) {
 		Condition condition = exportedDevices(domains, groups, devices);
 		if (!history) {
 			condition = condition.and(MODULE.REMOVED.isDistinctFrom(true));
 		}
-		return page.apply(dsl.select(DEVICE.ID, DEVICE.NAME, MODULE.SLOT, MODULE.PART_NUMBER, MODULE.SERIAL_NUMBER,
+		return dsl.select(DEVICE.ID, DEVICE.NAME, MODULE.SLOT, MODULE.PART_NUMBER, MODULE.SERIAL_NUMBER,
 					MODULE.FIRST_SEEN_DATE, MODULE.LAST_SEEN_DATE, MODULE.REMOVED)
 				.from(MODULE)
 				.join(DEVICE).on(DEVICE.ID.eq(MODULE.DEVICE))
 				.where(condition)
-				.orderBy(DEVICE.NAME.asc(), MODULE.ID.asc()))
-			.fetch(r -> new ExportedModule(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(MODULE.SLOT), r.get(MODULE.PART_NUMBER),
+				.orderBy(DEVICE.NAME.asc(), MODULE.ID.asc())
+			.fetchSize(EXPORT_FETCH_SIZE)
+			.stream()
+			.map(r -> new ExportedModule(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(MODULE.SLOT), r.get(MODULE.PART_NUMBER),
 				r.get(MODULE.SERIAL_NUMBER), toDate(r.get(MODULE.FIRST_SEEN_DATE)), toDate(r.get(MODULE.LAST_SEEN_DATE)),
 				Boolean.TRUE.equals(r.get(MODULE.REMOVED))));
 	}
@@ -285,24 +292,26 @@ public class ReportRepository {
 	}
 
 	/**
-	 * Finds a page of the device attributes to export, by device name.
+	 * Streams the device attributes to export, by device name: one query, read by chunks (see
+	 * {@link #streamDevicesToExport}). The stream must be closed, within the transaction.
 	 *
 	 * @param dsl the jOOQ context
 	 * @param domains the domains to filter on (empty: any)
 	 * @param groups the groups to filter on (empty: any)
 	 * @param devices the devices to filter on (null: any, empty: none)
-	 * @param page the window on the result
 	 * @return the attributes
 	 */
-	public List<AttributeToExport> findDeviceAttributesToExport(DSLContext dsl, Set<Long> domains, Set<Long> groups, Set<Long> devices, Page page) {
-		return page.apply(dsl.select(DEVICE.ID, DEVICE.NAME, DEVICE.DRIVER, DEVICE_ATTRIBUTE.TYPE, DEVICE_ATTRIBUTE.NAME,
+	public Stream<AttributeToExport> streamDeviceAttributesToExport(DSLContext dsl, Set<Long> domains, Set<Long> groups, Set<Long> devices) {
+		return dsl.select(DEVICE.ID, DEVICE.NAME, DEVICE.DRIVER, DEVICE_ATTRIBUTE.TYPE, DEVICE_ATTRIBUTE.NAME,
 					DEVICE_ATTRIBUTE.TEXT, DEVICE_ATTRIBUTE.NUMBER, DEVICE_ATTRIBUTE.ASSUMPTION, LONG_TEXT_CONFIGURATION.TEXT)
 				.from(DEVICE_ATTRIBUTE)
 				.join(DEVICE).on(DEVICE.ID.eq(DEVICE_ATTRIBUTE.DEVICE))
 				.leftJoin(LONG_TEXT_CONFIGURATION).on(LONG_TEXT_CONFIGURATION.ID.eq(DEVICE_ATTRIBUTE.LONG_TEXT))
 				.where(exportedDevices(domains, groups, devices))
-				.orderBy(DEVICE.NAME.asc(), DEVICE_ATTRIBUTE.ID.asc()))
-			.fetch(r -> new AttributeToExport(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(DEVICE.DRIVER), r.get(DEVICE_ATTRIBUTE.NAME),
+				.orderBy(DEVICE.NAME.asc(), DEVICE_ATTRIBUTE.ID.asc())
+			.fetchSize(EXPORT_FETCH_SIZE)
+			.stream()
+			.map(r -> new AttributeToExport(r.get(DEVICE.ID), r.get(DEVICE.NAME), r.get(DEVICE.DRIVER), r.get(DEVICE_ATTRIBUTE.NAME),
 				switch (r.get(DEVICE_ATTRIBUTE.TYPE)) {
 					case "N" -> r.get(DEVICE_ATTRIBUTE.NUMBER);
 					case "B" -> r.get(DEVICE_ATTRIBUTE.ASSUMPTION);

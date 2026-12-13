@@ -21,6 +21,7 @@ package net.netshot.netshot.feature.report;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.jooq.DSLContext;
 
@@ -30,7 +31,6 @@ import net.netshot.netshot.feature.driver.AttributeDefinition;
 import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.compliance.CheckResult;
-import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedAttribute;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedDevice;
@@ -49,9 +49,6 @@ import net.netshot.netshot.feature.report.ReportRepository.AttributeToExport;
  */
 @Slf4j
 public class ReportService {
-
-	/** The size of the pages read by the export. */
-	private static final int EXPORT_PAGE_SIZE = 1000;
 
 	private final Transactions transactions;
 	private final ReportRepository repository;
@@ -73,7 +70,7 @@ public class ReportService {
 	/**
 	 * Exports the devices and optionally their interfaces, inventory, compliance, groups and
 	 * attributes. The data is read in one read-only transaction and pushed to the sink as it is
-	 * read, page by page; any exception, from the queries or from the sink, goes through.
+	 * read (the devices, modules and attributes streamed: each section is one query, which sees one state of the data); any exception, from the queries or from the sink, goes through.
 	 *
 	 * @param selection what to export
 	 * @param sink the receiver of the data
@@ -143,43 +140,27 @@ public class ReportService {
 
 	private void exportDevices(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
 		sink.devicesStart(selection.compliance(), selection.locations());
-		for (int n = 0; true; n += EXPORT_PAGE_SIZE) {
-			List<ExportedDevice> devices = this.repository.findDevicesToExport(dsl, selection.domains(), selection.groups(),
-				selection.devices(), new Page(n, EXPORT_PAGE_SIZE));
-			if (devices.size() == 0) {
-				break;
-			}
-			for (ExportedDevice device : devices) {
-				sink.device(device);
-			}
+		try (Stream<ExportedDevice> devices = this.repository.streamDevicesToExport(dsl, selection.domains(), selection.groups(),
+			selection.devices())) {
+			devices.forEach(sink::device);
 		}
 	}
 
 	private void exportInventory(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
 		log.debug("Exporting device inventory");
 		sink.inventoryStart(selection.inventoryHistory());
-		for (int n = 0; true; n += EXPORT_PAGE_SIZE) {
-			List<ExportedModule> modules = this.repository.findModulesToExport(dsl, selection.inventoryHistory(),
-				selection.domains(), selection.groups(), selection.devices(), new Page(n, EXPORT_PAGE_SIZE));
-			if (modules.size() == 0) {
-				break;
-			}
-			for (ExportedModule module : modules) {
-				sink.module(module);
-			}
+		try (Stream<ExportedModule> modules = this.repository.streamModulesToExport(dsl, selection.inventoryHistory(),
+			selection.domains(), selection.groups(), selection.devices())) {
+			modules.forEach(sink::module);
 		}
 	}
 
 	private void exportAttributes(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
 		log.debug("Exporting driver-specific device attributes");
 		sink.attributesStart();
-		for (int n = 0; true; n += EXPORT_PAGE_SIZE) {
-			List<AttributeToExport> attributes = this.repository.findDeviceAttributesToExport(dsl,
-				selection.domains(), selection.groups(), selection.devices(), new Page(n, EXPORT_PAGE_SIZE));
-			if (attributes.size() == 0) {
-				break;
-			}
-			for (AttributeToExport attribute : attributes) {
+		try (Stream<AttributeToExport> attributes = this.repository.streamDeviceAttributesToExport(dsl,
+			selection.domains(), selection.groups(), selection.devices())) {
+			attributes.forEach(attribute -> {
 				try {
 					String value = attribute.value().toString();
 					DeviceDriver driver = this.driverRegistry.forDevice(attribute.deviceId(), attribute.driver());
@@ -191,7 +172,7 @@ public class ReportService {
 					log.warn("Error while exporting attribute (device {}, name {})... skipping",
 						attribute.deviceId(), attribute.name(), e);
 				}
-			}
+			});
 		}
 	}
 }
