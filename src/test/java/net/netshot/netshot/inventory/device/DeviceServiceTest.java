@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.inventory.device;
 
+import static net.netshot.netshot.platform.database.schema.Tables.DEVICE;
 import static net.netshot.netshot.platform.database.schema.Tables.DEVICE_ACCESS;
 
 import java.nio.file.Files;
@@ -27,12 +28,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.UnaryOperator;
 
 import org.apache.sshd.common.config.keys.KeyUtils;
 import org.apache.sshd.common.config.keys.PublicKeyEntry;
 import org.apache.sshd.common.keyprovider.KeyPairProvider;
+import org.jooq.exception.DataAccessException;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -340,6 +350,67 @@ class DeviceServiceTest {
 		Device added = this.service.get(TestDevices.add(copy).id());
 		Assertions.assertEquals(success, added.lastSnapshotSuccessDate());
 		Assertions.assertEquals(failure, added.lastSnapshotFailureDate());
+	}
+
+	@Test
+	@DisplayName("Concurrent updates of two devices to one address: both pass the check, the database refuses the second one")
+	void concurrentUpdatesToOneAddress() throws Exception {
+		Device first = this.createDevice(this.nextAddress());
+		Device second = this.createDevice(this.nextAddress());
+		String address = this.nextAddress();
+		// Both updates lock their own device and wait for each other before the duplicate check
+		CyclicBarrier barrier = new CyclicBarrier(2);
+		Callable<Device> updateFirst = () -> this.service.update(first.id(), device -> {
+			await(barrier);
+			return TestDevices.change(device, d -> d.mgmtAddress(address));
+		}, null);
+		Callable<Device> updateSecond = () -> this.service.update(second.id(), device -> {
+			await(barrier);
+			return TestDevices.change(device, d -> d.mgmtAddress(address.toUpperCase()));
+		}, null);
+		ExecutorService executor = Executors.newFixedThreadPool(2);
+		try {
+			List<Future<Device>> results = executor.invokeAll(List.of(updateFirst, updateSecond), 30, TimeUnit.SECONDS);
+			int succeeded = 0;
+			for (Future<Device> result : results) {
+				try {
+					result.get();
+					succeeded++;
+				}
+				catch (ExecutionException e) {
+					NetshotException error = Assertions.assertInstanceOf(NetshotException.class, e.getCause());
+					Assertions.assertEquals(ErrorCode.NETSHOT_DUPLICATE_DEVICE, error.getErrorCode(), error.getMessage());
+				}
+			}
+			Assertions.assertEquals(1, succeeded, "Exactly one of the updates must succeed");
+		}
+		finally {
+			executor.shutdownNow();
+		}
+		long active = this.transactions.read(dsl -> (long) dsl.fetchCount(DEVICE,
+			DSL.lower(DEVICE.MGMT_ADDRESS).eq(address.toLowerCase()).and(DEVICE.STATUS.ne(Device.Status.DISABLED.name()))));
+		Assertions.assertEquals(1, active);
+	}
+
+	private static void await(CyclicBarrier barrier) {
+		try {
+			barrier.await(10, TimeUnit.SECONDS);
+		}
+		catch (Exception e) {
+			throw new IllegalStateException("The other update didn't come", e);
+		}
+	}
+
+	@Test
+	@DisplayName("The database refuses two active devices with one address (whatever its case), not when one is disabled")
+	void uniqueActiveAddressIndex() {
+		String address = "Router-" + this.addressCounter.getAndIncrement() + ".example.net";
+		TestDevices.add(Device.create("CiscoIOS12", address, null, Domain.reference(this.domainId), "tester"));
+		DataAccessException e = Assertions.assertThrows(DataAccessException.class,
+			() -> TestDevices.add(Device.create("CiscoIOS12", address.toLowerCase(), null, Domain.reference(this.domainId), "tester")));
+		Assertions.assertTrue(DeviceRepository.isDuplicateMgmtAddress(e), e.getMessage());
+		Assertions.assertDoesNotThrow(() -> TestDevices.add(Device.create("CiscoIOS12", address, null, Domain.reference(this.domainId), "tester")
+			.toBuilder().status(Device.Status.DISABLED).build()));
 	}
 
 	@Test

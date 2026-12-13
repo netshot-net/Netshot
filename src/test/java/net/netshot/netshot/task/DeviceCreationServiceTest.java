@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.sshd.common.config.keys.KeyUtils;
 import org.apache.sshd.common.config.keys.PublicKeyEntry;
 import org.apache.sshd.common.keyprovider.KeyPairProvider;
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +48,9 @@ import net.netshot.netshot.inventory.device.AccessSpecificCredential;
 import net.netshot.netshot.inventory.device.Device;
 import net.netshot.netshot.inventory.device.DeviceAccess;
 import net.netshot.netshot.inventory.device.DeviceCreation;
+import net.netshot.netshot.inventory.device.DeviceRepository;
 import net.netshot.netshot.inventory.device.DeviceService;
+import net.netshot.netshot.inventory.device.DeviceSummary;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.database.schema.Tables;
@@ -355,6 +358,54 @@ class DeviceCreationServiceTest {
 		this.service.update(first.id(), device -> TestDevices.change(device, d -> d.status(Device.Status.DISABLED)), null);
 		Device second = this.createDevice(address);
 		Assertions.assertNotEquals(first.id(), second.id());
+	}
+
+	/**
+	 * Builds a creation service whose duplicate check misses the existing devices, as when a device is added
+	 * concurrently.
+	 *
+	 * @param missedChecks the number of checks which miss the existing devices (then the check works)
+	 * @return the service
+	 */
+	private DeviceCreationService racingCreationService(int missedChecks) {
+		AtomicInteger checks = new AtomicInteger();
+		DeviceRepository racing = new DeviceRepository(TestWiring.get().core().repositories().config(),
+			TestWiring.get().core().repositories().diagnosticResult(), TestWiring.get().core().repositories().credentialSet()) {
+			@Override
+			public DeviceSummary findActiveByMgmtAddress(DSLContext dsl, String address, Long excludedId) {
+				return checks.getAndIncrement() < missedChecks ? null : super.findActiveByMgmtAddress(dsl, address, excludedId);
+			}
+		};
+		return new DeviceCreationService(this.transactions, racing, task -> {
+			this.submittedTasks.add(task);
+			return task;
+		}, TestDrivers.registry(), new DynamicGroups(this.transactions, TestDrivers.registry(), TestWiring.get().core().repositories().group()),
+			TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSet(), TestWiring.get().core().repositories().task(),
+			TestWiring.get().core().repositories().credentialSetAssembler());
+	}
+
+	@Test
+	@DisplayName("create() checks the address again in the transaction which adds the device")
+	void createDuplicateAddedMeanwhile() {
+		String address = this.nextAddress();
+		Device first = this.createDevice(address);
+		this.submittedTasks.clear();
+		NetshotException error = assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE,
+			() -> this.racingCreationService(1).create(this.creation(address)));
+		Assertions.assertTrue(error.getMessage().contains("(" + first.id() + ")"), error.getMessage());
+		Assertions.assertEquals(1, this.countDevices(address));
+		Assertions.assertEquals(List.of(), this.submittedTasks);
+	}
+
+	@Test
+	@DisplayName("create() reports the unique index of the active addresses as a duplicate, when a concurrent creation got past the checks")
+	void createDuplicateRefusedByTheDatabase() {
+		String address = this.nextAddress();
+		this.createDevice(address);
+		this.submittedTasks.clear();
+		assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE, () -> this.racingCreationService(Integer.MAX_VALUE).create(this.creation(address)));
+		Assertions.assertEquals(1, this.countDevices(address));
+		Assertions.assertEquals(List.of(), this.submittedTasks);
 	}
 
 	@Test

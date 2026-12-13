@@ -2514,4 +2514,24 @@
 			<column name="secret_input_values" type="TEXT"/>
 		</addColumn>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_19">
+		<!-- At most one active (not disabled) device per management address, case insensitive: the duplicate check of the
+			device creation and edition, which a concurrent creation or edition, or a discovery, could get round. The
+			duplicates already stored are disabled first, except the oldest one (lowest ID) of each address, with a note at
+			the start of their comments. -->
+		<sql><![CDATA[
+			UPDATE device d SET
+				status = 'DISABLED',
+				version = d.version + 1,
+				change_date = date_trunc('second', now() AT TIME ZONE 'UTC'),
+				comments = left('Disabled by the upgrade to Netshot 0.26: the active device ' || k.id
+					|| ' has the same management address.' || CASE WHEN coalesce(d.comments, '') = '' THEN '' ELSE E'\n' || d.comments END, 4096)
+			FROM (
+				SELECT lower(mgmt_address) AS address, min(id) AS id FROM device
+				WHERE status <> 'DISABLED' AND mgmt_address IS NOT NULL
+				GROUP BY lower(mgmt_address) HAVING count(*) > 1) k
+			WHERE d.status <> 'DISABLED' AND lower(d.mgmt_address) = k.address AND d.id <> k.id
+		]]></sql>
+		<sql>CREATE UNIQUE INDEX uk_device_active_mgmt_address ON device (lower(mgmt_address)) WHERE status &lt;&gt; 'DISABLED'</sql>
+	</changeSet>
 </databaseChangeLog>

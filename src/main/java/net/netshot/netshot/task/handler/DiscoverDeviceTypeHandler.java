@@ -42,8 +42,10 @@ import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.inventory.device.Device;
 import net.netshot.netshot.inventory.device.DeviceAccess;
 import net.netshot.netshot.inventory.device.DeviceRepository;
+import net.netshot.netshot.inventory.device.DeviceValidation;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.database.Transactions;
+import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.task.Task.Status;
 import net.netshot.netshot.task.Task;
@@ -164,6 +166,8 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 				InetAddress ipAddress = Device.resolveIpAddress(spec.deviceAddress());
 				Object[] created = this.transactions.write(dsl -> {
 					Domain domain = spec.domainId() == null ? null : this.domainRepository.find(dsl, spec.domainId());
+					// Another device may have been added with this address while the type was being discovered
+					DeviceValidation.validateUniqueMgmtAddress(this.deviceRepository, dsl, spec.deviceAddress(), Device.Status.INPRODUCTION, null);
 					Device.DeviceBuilder device = Device.create(deviceType, spec.deviceAddress(), ipAddress, domain, task.author()).toBuilder();
 					// Create a bare (enabled, no pin) DeviceAccess row for every access the
 					// driver declares, so each is usable via the domain's auto-try pool -
@@ -193,15 +197,27 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 				run.setResultDeviceId(newDevice.id());
 				run.setResult(DiscoverDeviceTypeTask.SNAPSHOT_TASK_ID, snapshotTask.id());
 			}
+			catch (NetshotException e) {
+				log.warn("Task {}. Couldn't add the new device: {}", task.id(), e.getMessage());
+				run.logger.error("Couldn't add the device: {}", e.getMessage());
+				run.setStatus(Status.FAILURE);
+			}
 			catch (DataAccessException e) {
 				log.error("Task {}. Couldn't save the new device.", task.id(), e);
-				run.logger.error("Database error while adding the device");
+				if (DeviceRepository.isDuplicateMgmtAddress(e)) {
+					run.logger.error("Couldn't add the device: {}", DeviceValidation.duplicateMgmtAddress().getMessage());
+				}
+				else {
+					run.logger.error("Database error while adding the device");
+				}
+				run.setStatus(Status.FAILURE);
 				newDevice = null;
 				snapshotTask = null;
 			}
 			catch (Exception e) {
 				log.error("Task {}. Error while saving the new device or the new task.", task.id(), e);
 				run.logger.error("Couldn't add the device after discovery");
+				run.setStatus(Status.FAILURE);
 			}
 
 			if (newDevice != null) {

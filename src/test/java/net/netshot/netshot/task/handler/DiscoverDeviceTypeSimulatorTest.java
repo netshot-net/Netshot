@@ -211,4 +211,18 @@ class DiscoverDeviceTypeSimulatorTest {
 		Assertions.assertEquals(0, TestDevices.count());
 		Assertions.assertEquals(List.of(), this.runner.submitted());
 	}
+
+	@Test
+	@DisplayName("Fails without creating a device when an active device got the address during the discovery")
+	void failsOnDuplicateAddress() throws Exception {
+		String address = networkAddress(SWITCH);
+		Device existing = TestDevices.add(Device.create("CiscoIOS12", address, this.domain, "tester"));
+		long id = this.runner.run(this.discovery(address, v2c("public")));
+
+		Task task = TaskRunner.load(id);
+		Assertions.assertEquals(Status.FAILURE, task.status(), task.log());
+		Assertions.assertTrue(task.log().contains("(%d) already exists".formatted(existing.id())), task.log());
+		Assertions.assertEquals(1, TestDevices.count());
+		Assertions.assertEquals(List.of(), this.runner.submitted());
+	}
 }

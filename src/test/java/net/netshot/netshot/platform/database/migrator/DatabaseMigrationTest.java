@@ -639,6 +639,58 @@ class DatabaseMigrationTest {
 	}
 
 	@Nested
+	@DisplayName("0.26.0_19 - at most one active device per management address")
+	class ActiveMgmtAddressMigrationTest {
+
+		@Test
+		@DisplayName("The duplicate active devices are disabled, except the oldest one of each address, then the unique index refuses new ones")
+		void disablesDuplicatesThenIndexes() throws Exception {
+			TestConfig.init(DatabaseMigrationTest.this.getFreshDatabaseConfig("activemgmtaddressmigrationtest"));
+			updateToChangeSet("0.26.0_18", "netshot");
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				statement.execute("insert into device (id, version, mgmt_address, status, comments) values "
+					// Two active devices with one address (different case): the oldest one stays active
+					+ "(601, 0, 'Router1.example.net', 'INPRODUCTION', null), "
+					+ "(602, 3, 'router1.example.net', 'PREPRODUCTION', 'Core router'), "
+					// A disabled device with this address isn't a duplicate
+					+ "(603, 0, 'router1.example.net', 'DISABLED', 'Old one'), "
+					// Three active devices with one address, the oldest one first by ID
+					+ "(612, 0, '10.0.0.1', 'INPRODUCTION', ''), "
+					+ "(611, 0, '10.0.0.1', 'INPRODUCTION', null), "
+					+ "(613, 0, '10.0.0.1', 'INPRODUCTION', null), "
+					// No duplicate
+					+ "(620, 0, '10.0.0.2', 'INPRODUCTION', 'Alone')");
+			}
+
+			Database.migrate(TestConfig.store().current());
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				String note = "Disabled by the upgrade to Netshot 0.26: the active device %d has the same management address.";
+				Assertions.assertEquals(List.of(
+					List.of("601", "INPRODUCTION", "0", "null"),
+					List.of("602", "DISABLED", "4", note.formatted(601) + "\nCore router"),
+					List.of("603", "DISABLED", "0", "Old one"),
+					List.of("611", "INPRODUCTION", "0", "null"),
+					List.of("612", "DISABLED", "1", note.formatted(611)),
+					List.of("613", "DISABLED", "1", note.formatted(611)),
+					List.of("620", "INPRODUCTION", "0", "Alone")),
+					rows(statement, "select id, status, version, coalesce(comments, 'null') from device order by id", 4));
+				Assertions.assertEquals(List.of(List.of("0")),
+					rows(statement, "select count(*) from device where id in (602, 612, 613) and change_date is null", 1),
+					"The disabled devices get a change date");
+				SQLException e = Assertions.assertThrows(SQLException.class, () -> statement.execute(
+					"insert into device (id, version, mgmt_address, status) values (630, 0, 'ROUTER1.example.net', 'INPRODUCTION')"));
+				Assertions.assertEquals("23505", e.getSQLState());
+				Assertions.assertTrue(e.getMessage().contains("uk_device_active_mgmt_address"), e.getMessage());
+				statement.execute("insert into device (id, version, mgmt_address, status) values (631, 0, 'ROUTER1.example.net', 'DISABLED')");
+			}
+		}
+	}
+
+	@Nested
 	@DisplayName("0.26.0_4 - hooks in one table, with their enumerations stored by name")
 	class HookSingleTableMigrationTest {
 

@@ -48,6 +48,18 @@ public final class DatabaseErrors {
 	}
 
 	/**
+	 * Tells whether a jOOQ statement failed on a given unique constraint or unique index, from the SQL state of the
+	 * failure and the name of the constraint the server reports (the name of the index, for a unique index).
+	 *
+	 * @param e the failure
+	 * @param constraint the name of the constraint or index
+	 * @return true for a violation of this constraint
+	 */
+	public static boolean isUniqueViolation(DataAccessException e, String constraint) {
+		return isUniqueViolation(e) && constraint.equals(violatedConstraint(e));
+	}
+
+	/**
 	 * Tells whether a jOOQ statement failed on a foreign key (the row is still referenced, or
 	 * references a missing one), from the SQL state of the failure: {@code 23503}, or {@code 23001}
 	 * ({@code restrict_violation}) which PostgreSQL 18+ reports for an {@code ON DELETE RESTRICT} foreign key.

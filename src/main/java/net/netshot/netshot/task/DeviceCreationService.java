@@ -41,7 +41,6 @@ import net.netshot.netshot.inventory.device.Device;
 import net.netshot.netshot.inventory.device.DeviceAccess;
 import net.netshot.netshot.inventory.device.DeviceCreation;
 import net.netshot.netshot.inventory.device.DeviceRepository;
-import net.netshot.netshot.inventory.device.DeviceSummary;
 import net.netshot.netshot.inventory.device.DeviceValidation;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.database.Transactions;
@@ -151,13 +150,7 @@ public class DeviceCreationService {
 			// Read-write transaction on purpose (the duplicate check must see the latest data)
 			return this.transactions.write(dsl -> {
 				log.debug("Looking for an active device with this IP address.");
-				DeviceSummary duplicate = this.repository.findActiveByMgmtAddress(dsl, creation.ipAddress(), null);
-				if (duplicate != null) {
-					log.error("Device {} is already present with this IP address.", duplicate.id());
-					throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, String.format(
-						"The device '%s' (%d) already exists with this IP address.",
-						duplicate.name(), duplicate.id()));
-				}
+				DeviceValidation.validateUniqueMgmtAddress(this.repository, dsl, creation.ipAddress(), Device.Status.INPRODUCTION, null);
 				Domain domain = this.domainRepository.find(dsl, creation.domainId());
 				if (domain == null) {
 					log.error("No such domain of ID {}.", creation.domainId());
@@ -219,6 +212,8 @@ public class DeviceCreationService {
 				List<DeviceAccess> accesses = DeviceValidation.validateAccesses(this.credentialSetRepository, dsl, driver, creation.accesses(),
 					creation.specificCredentials());
 				Map<String, Object> options = DeviceValidation.validateOptions(driver, creation.options());
+				// Again, in the transaction which adds the device (another one may have been added since the first check)
+				DeviceValidation.validateUniqueMgmtAddress(this.repository, dsl, creation.ipAddress(), Device.Status.INPRODUCTION, null);
 				Device.DeviceBuilder newDevice = Device.create(driver.getName(), creation.ipAddress(), ipAddress, domain, creation.author()).toBuilder();
 				accesses = DeviceValidation.applySpecificCredentials(this.credentialSetRepository, this.credentialSetAssembler, dsl, driver, List.of(), accesses,
 					creation.specificCredentials());
@@ -240,6 +235,13 @@ public class DeviceCreationService {
 		}
 		catch (NetshotException e) {
 			throw e;
+		}
+		catch (DataAccessException e) {
+			log.error("Error while creating the device", e);
+			if (DeviceRepository.isDuplicateMgmtAddress(e)) {
+				throw DeviceValidation.duplicateMgmtAddress();
+			}
+			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Database error");
 		}
 		catch (Exception e) {
 			log.error("Error while creating the device", e);

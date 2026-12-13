@@ -39,7 +39,6 @@ import net.netshot.netshot.driver.DeviceDriver;
 import net.netshot.netshot.driver.DriverRegistry;
 import net.netshot.netshot.inventory.device.Device.Status;
 import net.netshot.netshot.inventory.group.DynamicGroups;
-import net.netshot.netshot.platform.database.DatabaseErrors;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.error.ErrorCode;
@@ -160,14 +159,7 @@ public class DeviceService {
 				Versions.check("device", version, expectedVersion);
 				Device existing = this.repository.find(dsl, id);
 				Device edited = this.applyChange(dsl, existing, change.apply(existing));
-				if (!Device.Status.DISABLED.equals(edited.status())) {
-					DeviceSummary duplicate = this.repository.findActiveByMgmtAddress(dsl, edited.mgmtAddress(), edited.id());
-					if (duplicate != null) {
-						throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, String.format(
-							"The device '%s' (%d) already exists with this IP address.",
-							duplicate.name(), duplicate.id()));
-					}
-				}
+				DeviceValidation.validateUniqueMgmtAddress(this.repository, dsl, edited.mgmtAddress(), edited.status(), edited.id());
 				this.repository.save(dsl, existing, edited);
 				return new Edit(existing, edited);
 			});
@@ -175,8 +167,8 @@ public class DeviceService {
 		}
 		catch (DataAccessException e) {
 			log.error("Cannot edit the device.", e);
-			if (DatabaseErrors.isUniqueViolation(e)) {
-				throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, "A device with this IP address already exists.");
+			if (DeviceRepository.isDuplicateMgmtAddress(e)) {
+				throw DeviceValidation.duplicateMgmtAddress();
 			}
 			if (DeviceRepository.isUnknownDomain(e)) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_DOMAIN, "Unable to find the domain");

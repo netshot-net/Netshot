@@ -503,7 +503,8 @@ public class DeviceRepository {
 	}
 
 	/**
-	 * Finds an active (not disabled) device having the given management address (case insensitive).
+	 * Finds an active (not disabled) device having the given management address (case insensitive). A unique index
+	 * ({@link #ACTIVE_MGMT_ADDRESS_INDEX}) backs this check, for the changes made concurrently.
 	 *
 	 * @param dsl the jOOQ context
 	 * @param address the management address
@@ -852,6 +853,23 @@ public class DeviceRepository {
 	public boolean saveSnapshotDate(DSLContext dsl, long id, boolean success, Instant date) {
 		Field<Instant> column = success ? DEVICE.LAST_SNAPSHOT_SUCCESS_DATE : DEVICE.LAST_SNAPSHOT_FAILURE_DATE;
 		return dsl.update(DEVICE).set(column, date).where(DEVICE.ID.eq(id)).execute() > 0;
+	}
+
+	/**
+	 * The unique index of the management addresses of the active devices (lower case, the disabled devices left out):
+	 * the database side of the duplicate check ({@link #findActiveByMgmtAddress}).
+	 */
+	static final String ACTIVE_MGMT_ADDRESS_INDEX = "uk_device_active_mgmt_address";
+
+	/**
+	 * Tells whether a statement failed because another active device has the same management address (a concurrent
+	 * change got past the duplicate check, {@link #findActiveByMgmtAddress}).
+	 *
+	 * @param e the failure
+	 * @return true for a violation of the unique management address of the active devices
+	 */
+	public static boolean isDuplicateMgmtAddress(DataAccessException e) {
+		return DatabaseErrors.isUniqueViolation(e, ACTIVE_MGMT_ADDRESS_INDEX);
 	}
 
 	/**

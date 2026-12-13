@@ -89,6 +89,38 @@ public final class DeviceValidation {
 	}
 
 	/**
+	 * Checks that no other active device has a management address (case insensitive), when the device is active.
+	 *
+	 * @param repository the device repository
+	 * @param dsl the jOOQ context
+	 * @param address the management address
+	 * @param status the status of the device (no check if disabled)
+	 * @param excludedId the ID of the device itself, or null for a new one
+	 * @throws NetshotException if another active device has this address
+	 */
+	public static void validateUniqueMgmtAddress(DeviceRepository repository, DSLContext dsl, String address, Device.Status status,
+		Long excludedId) {
+		if (Device.Status.DISABLED.equals(status)) {
+			return;
+		}
+		DeviceSummary duplicate = repository.findActiveByMgmtAddress(dsl, address, excludedId);
+		if (duplicate != null) {
+			throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, String.format(
+				"The device '%s' (%d) already exists with this IP address.", duplicate.name(), duplicate.id()));
+		}
+	}
+
+	/**
+	 * Gives the error of a device change which failed because another active device has the same management address
+	 * (a change made concurrently got past {@link #validateUniqueMgmtAddress}).
+	 *
+	 * @return the error
+	 */
+	public static NetshotException duplicateMgmtAddress() {
+		return new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, "A device with this IP address already exists.");
+	}
+
+	/**
 	 * Validates device comments: at most {@link Device#MAX_COMMENTS_LENGTH} characters.
 	 * @param comments the comments to validate (may be null)
 	 * @throws NetshotException if the comments are too long
