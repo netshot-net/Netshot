@@ -19,6 +19,7 @@
 package net.netshot.netshot.platform.database;
 
 import java.sql.Connection;
+import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.jooq.DSLContext;
@@ -29,8 +30,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
+import net.netshot.netshot.platform.config.Config;
+import net.netshot.netshot.platform.config.ConfigStore;
+import net.netshot.netshot.platform.database.schema.Keys;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.testing.DatabaseTest;
+import net.netshot.netshot.testing.TestDatabase;
 import net.netshot.netshot.testing.TestWiring;
 
 @DatabaseTest
@@ -163,5 +168,46 @@ class TransactionsTest {
 			throw new IllegalStateException();
 		}));
 		Assertions.assertEquals(0, this.countDomains("tx-system-rollback"));
+	}
+
+	@Test
+	@DisplayName("readPrimary() reads the read-write database, never commits, while read() uses netshot.db.readurl")
+	void readPrimaryReadsTheReadWriteDatabase(TestDatabase database) {
+		// A replica lagging behind: an empty copy of the domain table, in a schema of its own
+		this.transactions().run(dsl -> {
+			dsl.execute("DROP SCHEMA IF EXISTS replica CASCADE");
+			dsl.execute("CREATE SCHEMA replica");
+			dsl.execute("CREATE TABLE replica.domain (LIKE public.domain INCLUDING ALL)");
+		});
+		Properties config = database.netshotConfig();
+		String url = config.getProperty("netshot.db.url");
+		Assertions.assertTrue(url.contains("currentSchema=public"), "Unexpected test database URL " + url);
+		config.setProperty("netshot.db.readurl", url.replace("currentSchema=public", "currentSchema=replica"));
+		DatabaseService service = new DatabaseService(new ConfigStore(Config.of(config)));
+		service.start();
+		try {
+			Transactions transactions = new Transactions(service);
+			transactions.run(dsl -> insertDomain(dsl, "tx-primary", "on the primary"));
+			Assertions.assertEquals(0, (int) transactions.read(dsl -> dsl.fetchCount(Tables.DOMAIN, Tables.DOMAIN.NAME.eq("tx-primary"))),
+				"read() must use the replica");
+			Assertions.assertEquals(1, (int) transactions.readPrimary(dsl -> dsl.fetchCount(Tables.DOMAIN, Tables.DOMAIN.NAME.eq("tx-primary"))),
+				"readPrimary() must use the read-write database");
+			Assertions.assertEquals(1, (int) transactions.readPrimary(dsl -> insertDomain(dsl, "tx-primary-rollback", "not committed")));
+			Assertions.assertEquals(0, this.countDomains("tx-primary-rollback"));
+		}
+		finally {
+			service.stop();
+			this.transactions().run(dsl -> dsl.execute("DROP SCHEMA replica CASCADE"));
+		}
+	}
+
+	@Test
+	@DisplayName("DatabaseErrors tells the violated foreign key by the name of its constraint")
+	void foreignKeyViolationByConstraint() {
+		DataAccessException e = Assertions.assertThrows(DataAccessException.class, () -> this.transactions().run(dsl -> dsl
+			.insertInto(Tables.DEVICE).set(Tables.DEVICE.VERSION, 0).set(Tables.DEVICE.MGMT_DOMAIN, -1L).execute()));
+		Assertions.assertTrue(DatabaseErrors.isForeignKeyViolation(e));
+		Assertions.assertTrue(DatabaseErrors.isForeignKeyViolation(e, Keys.DEVICE__FK_DEVICE_MGMT_DOMAIN));
+		Assertions.assertFalse(DatabaseErrors.isForeignKeyViolation(e, Keys.DEVICE_CREDENTIAL_SET__FK_DEVICE_CREDENTIAL_SET_MGMT_DOMAIN));
 	}
 }

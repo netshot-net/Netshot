@@ -161,9 +161,10 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 			Device newDevice = null;
 			try {
 				final String deviceType = discoveredDeviceType;
+				InetAddress ipAddress = Device.resolveIpAddress(spec.deviceAddress());
 				Object[] created = this.transactions.write(dsl -> {
 					Domain domain = spec.domainId() == null ? null : this.domainRepository.find(dsl, spec.domainId());
-					Device.DeviceBuilder device = Device.create(deviceType, spec.deviceAddress(), domain, task.author()).toBuilder();
+					Device.DeviceBuilder device = Device.create(deviceType, spec.deviceAddress(), ipAddress, domain, task.author()).toBuilder();
 					// Create a bare (enabled, no pin) DeviceAccess row for every access the
 					// driver declares, so each is usable via the domain's auto-try pool -
 					// an access with no row at all is never used (see AccessManager).

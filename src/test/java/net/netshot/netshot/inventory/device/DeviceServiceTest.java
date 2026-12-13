@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.UnaryOperator;
 
@@ -51,6 +52,8 @@ import net.netshot.netshot.inventory.config.Config;
 import net.netshot.netshot.inventory.config.attribute.ConfigBinaryFileAttribute;
 import net.netshot.netshot.inventory.group.DynamicGroups;
 import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.platform.config.ConfigStore;
+import net.netshot.netshot.platform.database.DatabaseService;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
@@ -64,6 +67,7 @@ import net.netshot.netshot.task.Task;
 import net.netshot.netshot.task.TaskSubmitter;
 import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.DatabaseTest;
+import net.netshot.netshot.testing.TestDatabase;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestWiring;
@@ -254,7 +258,9 @@ class DeviceServiceTest {
 		Assertions.assertEquals(Device.Status.DISABLED, updated.status());
 		Assertions.assertEquals("New comments", updated.comments());
 		Assertions.assertEquals(newAddress, updated.mgmtAddress());
-		Assertions.assertEquals(newAddress, updated.cachedIpAddress().getHostAddress());
+		Assertions.assertEquals(newAddress, updated.cachedIpAddress().getHostAddress(),
+			"the new address is resolved (once the change is committed)");
+		Assertions.assertEquals(created.version() + 1, updated.version(), "one change, and the IP address isn't a change");
 		Assertions.assertEquals(this.otherDomainId, updated.mgmtDomain().id());
 		Assertions.assertEquals(java.util.Set.of("x"), updated.tags());
 		Assertions.assertEquals(1, updated.accesses().size(), "the accesses are replaced as a whole");
@@ -334,6 +340,57 @@ class DeviceServiceTest {
 		Device added = this.service.get(TestDevices.add(copy).id());
 		Assertions.assertEquals(success, added.lastSnapshotSuccessDate());
 		Assertions.assertEquals(failure, added.lastSnapshotFailureDate());
+	}
+
+	@Test
+	@DisplayName("update() returns the device from the read-write database, even when netshot.db.readurl lags behind")
+	void updateReadsThePrimary(TestDatabase database) {
+		Device created = this.createDevice(this.nextAddress());
+		// A replica lagging behind: empty copies of the tables, in a schema of their own
+		this.transactions.run(dsl -> dsl.execute("""
+			DO $$
+			DECLARE t record;
+			BEGIN
+				DROP SCHEMA IF EXISTS replica CASCADE;
+				CREATE SCHEMA replica;
+				FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+					EXECUTE format('CREATE TABLE replica.%I (LIKE public.%I INCLUDING ALL)', t.tablename, t.tablename);
+				END LOOP;
+			END $$"""));
+		Properties config = database.netshotConfig();
+		String url = config.getProperty("netshot.db.url");
+		config.setProperty("netshot.db.readurl", url.replace("currentSchema=public", "currentSchema=replica"));
+		DatabaseService replicated = new DatabaseService(new ConfigStore(net.netshot.netshot.platform.config.Config.of(config)));
+		replicated.start();
+		try {
+			Transactions replicatedTransactions = new Transactions(replicated);
+			DeviceService replicatedService = new DeviceService(replicatedTransactions, TestWiring.get().core().repositories().device(), TestDrivers.registry(),
+				new DynamicGroups(replicatedTransactions, TestDrivers.registry(), TestWiring.get().core().repositories().group()),
+				TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSet(),
+				TestWiring.get().core().repositories().credentialSetAssembler(), TestWiring.get().core().repositories().binaryFiles());
+			assertError(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, () -> replicatedService.get(created.id()));
+			Device updated = replicatedService.update(created.id(), device -> TestDevices.change(device, d -> d.comments("On the primary")), null);
+			Assertions.assertEquals("On the primary", updated.comments());
+			Assertions.assertEquals(created.version() + 1, updated.version());
+		}
+		finally {
+			replicated.stop();
+			this.transactions.run(dsl -> dsl.execute("DROP SCHEMA replica CASCADE"));
+		}
+	}
+
+	@Test
+	@DisplayName("The resolved IP address is only recorded if the device still has the resolved management address")
+	void saveCachedIpAddressChecksTheAddress() throws Exception {
+		Device created = this.createDevice(this.nextAddress());
+		DeviceRepository repository = TestWiring.get().core().repositories().device();
+		java.net.InetAddress other = java.net.InetAddress.getByName("10.255.0.1");
+		Assertions.assertFalse((boolean) this.transactions.write(dsl -> repository.saveCachedIpAddress(dsl, created.id(), "10.255.255.255", other)));
+		Assertions.assertEquals(created.cachedIpAddress(), this.service.get(created.id()).cachedIpAddress());
+		Assertions.assertTrue((boolean) this.transactions.write(dsl -> repository.saveCachedIpAddress(dsl, created.id(), created.mgmtAddress(), other)));
+		Device stored = this.service.get(created.id());
+		Assertions.assertEquals(other, stored.cachedIpAddress());
+		Assertions.assertEquals(created.version(), stored.version(), "a cache, not a change of the device");
 	}
 
 	@Test

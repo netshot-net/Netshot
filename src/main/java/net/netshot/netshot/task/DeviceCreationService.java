@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.task;
 
+import java.net.InetAddress;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -211,13 +212,14 @@ public class DeviceCreationService {
 			log.warn("Invalid posted device driver.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_DEVICE_DRIVER, "Invalid device type.");
 		}
+		InetAddress ipAddress = Device.resolveIpAddress(creation.ipAddress());
 		CreatedDevice created;
 		try {
 			created = this.transactions.write(dsl -> {
 				List<DeviceAccess> accesses = DeviceValidation.validateAccesses(this.credentialSetRepository, dsl, driver, creation.accesses(),
 					creation.specificCredentials());
 				Map<String, Object> options = DeviceValidation.validateOptions(driver, creation.options());
-				Device.DeviceBuilder newDevice = Device.create(driver.getName(), creation.ipAddress(), domain, creation.author()).toBuilder();
+				Device.DeviceBuilder newDevice = Device.create(driver.getName(), creation.ipAddress(), ipAddress, domain, creation.author()).toBuilder();
 				accesses = DeviceValidation.applySpecificCredentials(this.credentialSetRepository, this.credentialSetAssembler, dsl, driver, List.of(), accesses,
 					creation.specificCredentials());
 				if (accesses != null) {

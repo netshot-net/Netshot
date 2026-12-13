@@ -248,7 +248,8 @@ public record Device(
 	}
 
 	/**
-	 * Builds a new device (not stored yet), with the default values.
+	 * Builds a new device (not stored yet), with the default values, resolving its management address (a name
+	 * resolution, which can be slow: don't call it in a transaction).
 	 *
 	 * @param driver the name of the driver
 	 * @param address the management address
@@ -257,6 +258,21 @@ public record Device(
 	 * @return the device
 	 */
 	public static Device create(String driver, String address, Domain domain, String creator) {
+		return create(driver, address, resolveIpAddress(address), domain, creator);
+	}
+
+	/**
+	 * Builds a new device (not stored yet), with the default values and the IP address its management address
+	 * resolves to (resolved by the caller, out of any transaction).
+	 *
+	 * @param driver the name of the driver
+	 * @param address the management address
+	 * @param ipAddress the IP address the management address resolves to, or null
+	 * @param domain the management domain
+	 * @param creator who creates the device
+	 * @return the device
+	 */
+	public static Device create(String driver, String address, InetAddress ipAddress, Domain domain, String creator) {
 		return Device.builder()
 			.name(DEFAULTNAME)
 			.comments("")
@@ -269,7 +285,7 @@ public record Device(
 			.creator(creator)
 			.driver(driver)
 			.mgmtAddress(address)
-			.cachedIpAddress(resolveIpAddress(address))
+			.cachedIpAddress(ipAddress)
 			.mgmtDomain(domain)
 			.networkClass(NetworkClass.UNKNOWN)
 			.softwareLevel(ConformanceLevel.UNKNOWN)

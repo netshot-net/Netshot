@@ -205,9 +205,23 @@ public class TaskService {
 	 * @throws NetshotException if the task doesn't exist or can't be read
 	 */
 	public Task get(long id) {
+		return this.get(id, false);
+	}
+
+	/**
+	 * Gets a task, from the read-only pool or from the primary database (to see a change just committed).
+	 *
+	 * @param id the task ID
+	 * @param primary true to read the primary database
+	 * @return the task
+	 * @throws NetshotException if the task doesn't exist or can't be read
+	 */
+	private Task get(long id, boolean primary) {
 		Task task;
 		try {
-			task = this.transactions.read(dsl -> this.repository.find(dsl, id));
+			task = primary
+				? this.transactions.readPrimary(dsl -> this.repository.find(dsl, id))
+				: this.transactions.read(dsl -> this.repository.find(dsl, id));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the task {}.", id, e);
@@ -294,13 +308,14 @@ public class TaskService {
 	 *
 	 * @param id the task ID
 	 * @param author the user cancelling the task
-	 * @return the task, as it is once cancelled (detached)
+	 * @return the task, as it is once cancelled (read from the primary database, which holds the change for sure)
 	 * @throws NetshotException if the task doesn't exist, can't be cancelled or can't be read
 	 */
 	public Task cancel(long id, String author) {
 		Task task;
 		try {
-			task = this.transactions.read(dsl -> this.repository.find(dsl, id));
+			// From the primary database: the status decides how the task is cancelled
+			task = this.transactions.readPrimary(dsl -> this.repository.find(dsl, id));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the task {}.", id, e);
@@ -311,7 +326,7 @@ public class TaskService {
 			throw new NetshotException(ErrorCode.NETSHOT_TASK_NOT_FOUND, "Unable to find the task.");
 		}
 		this.cancel(task, author);
-		return this.get(id);
+		return this.get(id, true);
 	}
 
 	private void cancel(Task task, String author) {

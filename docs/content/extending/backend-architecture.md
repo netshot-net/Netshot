@@ -69,11 +69,12 @@ Services open their transactions through `platform.database.Transactions`, never
 | Method | Pool | Transaction |
 |---|---|---|
 | `<T> T read(Function<DSLContext, T>)` | read-only | none committed: rolled back at the end |
+| `<T> T readPrimary(Function<DSLContext, T>)` | read-write | none committed: rolled back at the end; for a read which must see a change just committed |
 | `<T> T write(Function<DSLContext, T>)` | read-write | committed on success |
 | `void run(Consumer<DSLContext>)` | read-write | same as `write`, without result |
 | `<T> T system(Function<DSLContext, T>)` | system (small) | committed on success; for the task dispatch and the cluster bookkeeping only |
 
-On any exception (including a failing commit) the transaction is rolled back and the exception is rethrown unchanged. Note that the read-only pool only points to a different database when `netshot.db.readurl` is set: otherwise it is the read-write database, and what a `read` writes is rolled back.
+On any exception (including a failing commit) the transaction is rolled back and the exception is rethrown unchanged. Note that the read-only pool only points to a different database when `netshot.db.readurl` is set: otherwise it is the read-write database, and what a `read` writes is rolled back. That database may be a replica lagging behind: a use case which reads back what it has just changed (to return it, or to decide on the current state) reads with `readPrimary`, never with `read`.
 
 ```java
 public Domain rename(long id, String name) {
@@ -88,7 +89,7 @@ public Domain rename(long id, String name) {
 ```
 
 !!! warning
-    Do not hold a transaction across device I/O, hooks or other long operations. A snapshot, a script or diagnostics load the device in one transaction, talk to the device without any, then save it in another one; the save checks the version of the device (`DataChangedException` when it was changed meanwhile).
+    Do not hold a transaction across device I/O, name resolutions (`Device.resolveIpAddress`), hooks or other long operations. A snapshot, a script or diagnostics load the device in one transaction, talk to the device without any, then save it in another one; the save checks the version of the device (`DataChangedException` when it was changed meanwhile).
 
 ## Database access with jOOQ
 
@@ -147,10 +148,12 @@ Device device = transactions.write(dsl -> {
     Device edited = applyChange(dsl, existing, change.apply(existing));  // the change is computed from the locked device
     // ... duplicate address check ...
     repository.save(dsl, existing, edited);              // version-checked update
-    return edited;
+    return new Edit(existing, edited);
 });
-DynamicGroups.refreshAllGroupsOfOneDevice(device.id());   // after the commit
-return get(id);
+// after the commit
+if (addressChanged) refreshCachedIpAddress(id, address);  // name resolution, out of any transaction
+dynamicGroups.refreshAllGroupsOfOneDevice(id);
+return get(id, true);                                     // readPrimary: the replica may lag behind
 ```
 
 ## DTO conventions

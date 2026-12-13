@@ -38,6 +38,7 @@ import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERF
 import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERFACE_IP6ADDRESSES;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ import org.jooq.JSONB;
 import org.jooq.Record;
 import org.jooq.Result;
 import org.jooq.SelectField;
+import org.jooq.exception.DataAccessException;
 import org.jooq.exception.DataChangedException;
 import org.jooq.impl.DSL;
 
@@ -81,9 +83,11 @@ import net.netshot.netshot.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.inventory.diagnostic.DiagnosticResultRepository;
 import net.netshot.netshot.inventory.group.DeviceGroup;
 import net.netshot.netshot.inventory.group.GroupRepository;
+import net.netshot.netshot.platform.database.DatabaseErrors;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.Versions;
+import net.netshot.netshot.platform.database.schema.Keys;
 import net.netshot.netshot.platform.database.schema.tables.DeviceCredentialSet;
 import net.netshot.netshot.platform.database.schema.tables.Domain;
 import net.netshot.netshot.platform.database.schema.tables.records.NetworkInterfaceIp4addressesRecord;
@@ -848,6 +852,34 @@ public class DeviceRepository {
 	public boolean saveSnapshotDate(DSLContext dsl, long id, boolean success, Instant date) {
 		Field<Instant> column = success ? DEVICE.LAST_SNAPSHOT_SUCCESS_DATE : DEVICE.LAST_SNAPSHOT_FAILURE_DATE;
 		return dsl.update(DEVICE).set(column, date).where(DEVICE.ID.eq(id)).execute() > 0;
+	}
+
+	/**
+	 * Tells whether a statement failed because the management domain of a device doesn't exist (anymore).
+	 *
+	 * @param e the failure
+	 * @return true for a violation of the foreign key of the management domain of the device
+	 */
+	public static boolean isUnknownDomain(DataAccessException e) {
+		return DatabaseErrors.isForeignKeyViolation(e, Keys.DEVICE__FK_DEVICE_MGMT_DOMAIN);
+	}
+
+	/**
+	 * Records the IP address the management address of a device resolves to, if the device still has this
+	 * management address. Like {@link #saveSnapshotDate}, only this column is written (without touching the
+	 * version or the change date): it is a cache, refreshed whenever the device is connected to.
+	 *
+	 * @param dsl the jOOQ context
+	 * @param id the device ID
+	 * @param mgmtAddress the management address which was resolved
+	 * @param ipAddress the IP address it resolves to, or null if it doesn't
+	 * @return true if the device exists with this management address
+	 */
+	public boolean saveCachedIpAddress(DSLContext dsl, long id, String mgmtAddress, InetAddress ipAddress) {
+		return dsl.update(DEVICE)
+			.set(DEVICE.CACHED_IP_ADDRESS, ipAddress)
+			.where(DEVICE.ID.eq(id), DEVICE.MGMT_ADDRESS.eq(mgmtAddress))
+			.execute() > 0;
 	}
 
 	/**

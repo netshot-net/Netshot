@@ -67,6 +67,20 @@ public class Transactions {
 	}
 
 	/**
+	 * Runs some work with a connection of the read-write pool, rolled back at the end like
+	 * {@link #read}: for the queries which must see what was just committed (the result of a
+	 * change), since the read-only pool may point to a replica ({@code netshot.db.readurl})
+	 * which isn't up to date yet.
+	 *
+	 * @param <T> the type of the result
+	 * @param work the work to run
+	 * @return the result of the work
+	 */
+	public <T> T readPrimary(Function<DSLContext, T> work) {
+		return inTransaction(PoolKind.READ_WRITE, false, work);
+	}
+
+	/**
 	 * Runs some work in a read-write transaction, committed when the work
 	 * completes, rolled back when it throws.
 	 *

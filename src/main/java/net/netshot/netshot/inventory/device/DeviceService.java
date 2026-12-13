@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.inventory.device;
 
+import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -108,14 +109,27 @@ public class DeviceService {
 	 * @throws NetshotException if the device doesn't exist, or can't be read
 	 */
 	public Device get(long id) {
+		return this.get(id, false);
+	}
+
+	/**
+	 * Gets a device, from the read-only pool or from the primary database (to see a change just committed).
+	 *
+	 * @param id the device ID
+	 * @param primary true to read the primary database
+	 * @return the device
+	 * @throws NetshotException if the device doesn't exist, or can't be read
+	 */
+	private Device get(long id, boolean primary) {
+		Function<DSLContext, Device> work = dsl -> {
+			Device device = this.repository.find(dsl, id);
+			if (device == null) {
+				throw new NetshotException(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, "Can't find this device");
+			}
+			return device;
+		};
 		try {
-			return this.transactions.read(dsl -> {
-				Device device = this.repository.find(dsl, id);
-				if (device == null) {
-					throw new NetshotException(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, "Can't find this device");
-				}
-				return device;
-			});
+			return primary ? this.transactions.readPrimary(work) : this.transactions.read(work);
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the device", e);
@@ -130,14 +144,15 @@ public class DeviceService {
 	 * @param id the device ID
 	 * @param change gives the new properties from the current device
 	 * @param expectedVersion the version the device must be at, or null for any
-	 * @return the device as it is once edited, as {@link #get(long)} returns it
+	 * @return the device as it is once edited, as {@link #get(long)} returns it (read from the primary database, which
+	 *         holds the change for sure)
 	 * @throws NetshotException if the device doesn't exist or isn't at the expected version, a property is invalid,
 	 *         the management address is already used by an active device, or the device can't be stored
 	 */
 	public Device update(long id, Function<Device, DeviceChange> change, Long expectedVersion) {
-		Device device;
+		Edit edit;
 		try {
-			device = this.transactions.write(dsl -> {
+			edit = this.transactions.write(dsl -> {
 				Integer version = this.repository.lock(dsl, id);
 				if (version == null) {
 					throw new NetshotException(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, "The device doesn't exist.");
@@ -154,22 +169,55 @@ public class DeviceService {
 					}
 				}
 				this.repository.save(dsl, existing, edited);
-				return edited;
+				return new Edit(existing, edited);
 			});
-			AAA_LOG.info("{} has been edited.", device);
+			AAA_LOG.info("{} has been edited.", edit.edited());
 		}
 		catch (DataAccessException e) {
 			log.error("Cannot edit the device.", e);
 			if (DatabaseErrors.isUniqueViolation(e)) {
 				throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_DEVICE, "A device with this IP address already exists.");
 			}
-			if (DatabaseErrors.isForeignKeyViolation(e) && e.getMessage() != null && e.getMessage().contains("domain")) {
+			if (DeviceRepository.isUnknownDomain(e)) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_DOMAIN, "Unable to find the domain");
 			}
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to save the device.");
 		}
-		this.dynamicGroups.refreshAllGroupsOfOneDevice(device.id());
-		return this.get(id);
+		if (!edit.edited().mgmtAddress().equals(edit.existing().mgmtAddress())) {
+			this.refreshCachedIpAddress(id, edit.edited().mgmtAddress());
+		}
+		this.dynamicGroups.refreshAllGroupsOfOneDevice(id);
+		return this.get(id, true);
+	}
+
+	/**
+	 * A change of a device.
+	 *
+	 * @param existing the device before the change
+	 * @param edited the device once changed
+	 */
+	private record Edit(Device existing, Device edited) {
+	}
+
+	/**
+	 * Resolves the new management address of a device, outside of any transaction (a name resolution can be slow),
+	 * and records the IP address it resolves to. A failure is only logged: the address is resolved again whenever
+	 * the device is connected to.
+	 *
+	 * @param id the device ID
+	 * @param mgmtAddress the management address
+	 */
+	private void refreshCachedIpAddress(long id, String mgmtAddress) {
+		InetAddress ipAddress = Device.resolveIpAddress(mgmtAddress);
+		if (ipAddress == null) {
+			return;
+		}
+		try {
+			this.transactions.run(dsl -> this.repository.saveCachedIpAddress(dsl, id, mgmtAddress, ipAddress));
+		}
+		catch (DataAccessException e) {
+			log.error("Unable to save the IP address of the device {}.", id, e);
+		}
 	}
 
 	private Device applyChange(DSLContext dsl, Device device, DeviceChange change) {
@@ -197,7 +245,8 @@ public class DeviceService {
 			.options(options == null ? Map.of() : options)
 			.tags(Device.normalizeTags(change.tags()));
 		if (!change.mgmtAddress().equals(device.mgmtAddress())) {
-			edited.cachedIpAddress(Device.resolveIpAddress(change.mgmtAddress()));
+			// The new address is resolved once the change is committed (see refreshCachedIpAddress)
+			edited.cachedIpAddress(null);
 		}
 		return edited.build();
 	}
