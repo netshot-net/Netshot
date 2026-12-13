@@ -156,7 +156,7 @@
 
 **Python**: the embedded Python version moves from 3.11 to 3.12. If you use a [Python virtualenv](extending/python-virtualenv.md), recreate it with the matching GraalPy version (see [GraalPy](installation/linux.md#10-optional-graalpy)) and reinstall your packages. Python scripts can no longer see the environment variables of the Netshot process, and Python compliance rules can now import the modules of the Python standard library (such as `json`) with the default file system filter. With that filter, a Python script can no longer check whether a file exists outside the GraalPy libraries and the virtualenv, nor read its size, dates or link target.
 
-**Logging**: the Java classes were moved to a new package layout, so `netshot.log.class.<ClassName>` settings referring to Netshot classes (`net.netshot.netshot.*`) must be updated to the new package names.
+**Logging**: the Java classes were moved to a new package layout, so `netshot.log.class.<ClassName>` settings referring to Netshot classes (`net.netshot.netshot.*`) must be updated to the new package names: the features are now under `net.netshot.netshot.feature` (for example `netshot.log.class.net.netshot.netshot.feature.access = DEBUG` for the device accesses), the REST API under `net.netshot.netshot.api.rest`.
 
 **Clustering**: when `netshot.cluster.id` is not set, the member ID generated from the MAC address now ends with the HTTP port (it previously always ended with `0000`). Each such member therefore joins the cluster under a new ID after the upgrade; the tasks assigned to its former ID are handled like those of a lost member. Set `netshot.cluster.id` to keep a stable ID.
 

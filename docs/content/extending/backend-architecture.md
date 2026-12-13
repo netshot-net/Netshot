@@ -7,7 +7,7 @@ This page is for developers working on the Netshot core server (Java). It descri
 
 ## Layers and packages
 
-Everything lives under `net.netshot.netshot`.
+Everything lives under `net.netshot.netshot`. The top level only holds the layers: the entry point, `boot`, `platform`, `api`, `tools`, and `feature`, whose sub-packages are the features. This documentation names a feature package by its short name: `inventory` is `feature.inventory`, `access.DeviceReads` is `feature.access.DeviceReads`.
 
 ```text
 Netshot            entry point only (main)
@@ -28,12 +28,13 @@ api/               API channels: how the outside world talks to the core
 │   └── v1/        the v1 REST API, served on /api/v1 (its own Jersey application), used by the web UI
 ├── webhook/       webhook channel: HookDispatcher (reacts to domain events), WebHookSender (HTTP), payload/ (payload DTOs and mapper)
 └── grpc/          (later)
-domain/ credentials/ driver/ inventory/ access/ vault/ diagnostic/ devicescript/
-compliance/ userscript/ task/ report/ hook/ aaa/ cluster/ system/ tools/
-                   features: domain records, repositories, services, engines
+feature/           the features: domain records, repositories, services, engines
+├── domain/ credentials/ driver/ inventory/ access/ vault/ diagnostic/ devicescript/
+└── compliance/ userscript/ task/ report/ hook/ aaa/ cluster/ system/
+tools/             the commands of the command line other than start (demo data)
 ```
 
-- **Feature packages** (`inventory`, `task`, `compliance`...) hold the domain model of the feature, its repositories and its services. The domain model is made of plain immutable records (with a Lombok `@Builder(toBuilder = true)` when they have many components), a sealed interface for a family of types (`Hook` and `WebHook`; `User` with `UiUser` and `ApiToken`; `Rule`, `DeviceCredentialSet`, `DeviceAttribute`, `TaskSpec`...), with no mapping annotation (see [Database access with jOOQ](#database-access-with-jooq)).
+- **Feature packages** (`feature.inventory`, `feature.task`, `feature.compliance`...) hold the domain model of the feature, its repositories and its services. The domain model is made of plain immutable records (with a Lombok `@Builder(toBuilder = true)` when they have many components), a sealed interface for a family of types (`Hook` and `WebHook`; `User` with `UiUser` and `ApiToken`; `Rule`, `DeviceCredentialSet`, `DeviceAttribute`, `TaskSpec`...), with no mapping annotation (see [Database access with jOOQ](#database-access-with-jooq)).
 - **Domain records** carry the invariants on their own state only. No database access, no I/O, no static registry lookup, and no Jackson/JAXB serialization annotation (no API channel serializes a domain record: the DTOs and the webhook payloads are written by the mappers). Where some code must change an object step by step (the device scripts and drivers on a device or a configuration, a running task), a separate mutable class holds the working state: `DeviceDraft`, `ConfigDraft`, `TaskRun`.
 - **Repositories** contain queries only; the `DSLContext` is passed explicitly as first parameter. They hold no state: `boot.Wiring` builds one of each (the `boot.Repositories` record, in the `CoreModule`) and hands it by constructor to the classes using it (services, task handlers, the task engine...); no other class creates a repository (`ArchitectureTest.REPOSITORIES_ARE_BUILT_BY_THE_COMPOSITION_ROOT`: the command line tools and the tests take them from the wiring too). A repository using another one (`DeviceRepository` saves the configuration and the diagnostic results of a snapshot) receives it by constructor too. The device accesses and the device scripts read the database through `access.DeviceReads` (in `Connectors`), the credential sets are built by `credentials.CredentialSetAssembler`: both are built by the wiring as well, with `BinaryFileStorage`, as components of the `CoreModule` (not of `Repositories`, which holds the repositories only).
 - **Services** implement the use cases and own the transaction boundaries (see [Transactions](#transactions)). They throw neutral exceptions (see [Errors](#errors)), and know nothing of HTTP.
@@ -45,7 +46,7 @@ The REST API must stay byte-for-byte equivalent (JSON, XML, YAML) while it is re
 
 ## Dependency rules
 
-The rules are enforced by `ArchitectureTest` (ArchUnit): `platform` depends only on itself (on no feature, channel or composition root); the feature packages follow the layers below; only `boot` (and `Netshot`) depend on `api`, and `api` does not depend on `boot`; only the entry points (`Netshot`, `tools`) use `boot`, and nothing depends on `Netshot`; the repositories (and the other data access components: `DeviceReads`, `CredentialSetAssembler`, `BinaryFileStorage`), the use cases (the `*Service` classes) and the background services (`platform.lifecycle.Service`) are built by `boot` only, no static field holds the configuration, the object graph, a service or a repository, and HK2 stays in `api.rest`; `api.rest` and `api.webhook` do not depend on each other; `api` does not reach the database (neither jOOQ nor `platform.database`, except the `Page` window); JAX-RS server classes are used only by the REST layer, and the JAX-RS client and `core` types only by the packages making outgoing calls; `@JsonView` and the JAXB annotations are only used by the API channels and the cluster wire format; and there is no cycle between top-level packages.
+The rules are enforced by `ArchitectureTest` (ArchUnit): `platform` depends only on itself (on no feature, channel or composition root); the feature packages follow the layers below; only `boot` (and `Netshot`) depend on `api`, and `api` does not depend on `boot`; only the entry points (`Netshot`, `tools`) use `boot`, and nothing depends on `Netshot`; the repositories (and the other data access components: `DeviceReads`, `CredentialSetAssembler`, `BinaryFileStorage`), the use cases (the `*Service` classes) and the background services (`platform.lifecycle.Service`) are built by `boot` only, no static field holds the configuration, the object graph, a service or a repository, and HK2 stays in `api.rest`; `api.rest` and `api.webhook` do not depend on each other; `api` does not reach the database (neither jOOQ nor `platform.database`, except the `Page` window); JAX-RS server classes are used only by the REST layer, and the JAX-RS client and `core` types only by the packages making outgoing calls; `@JsonView` and the JAXB annotations are only used by the API channels and the cluster wire format; the top level only holds `boot`, `platform`, `api`, `tools` and `feature`; and there is no cycle between the top-level packages and the features (each feature is a slice of its own).
 
 The feature packages around the devices are layered, each one only depending on the ones before it (not on the other packages of its own step):
 
@@ -58,11 +59,11 @@ The feature packages around the devices are layered, each one only depending on 
 
 Above them: `report` (the reports, which read the inventory) and `cluster` (which depends on `task`, and on `aaa` to revoke the user sessions), then the API channels (`api`) and the composition root (`boot`). The side packages `aaa`, `hook` and `system` only depend on `platform` (and `system` on `aaa`), and only `cluster` and `system` use `aaa`.
 
-`ArchitectureTest.FEATURES_FOLLOW_THEIR_LAYERS` checks these layers (`FEATURE_LAYERS` and `SIDE_PACKAGE_USERS` in the test): the rule against the cycles alone would accept a new dependency which closes no cycle. A new top-level package must be added there.
+`ArchitectureTest.FEATURES_FOLLOW_THEIR_LAYERS` checks these layers (`FEATURE_LAYERS` and `SIDE_PACKAGE_USERS` in the test): the rule against the cycles alone would accept a new dependency which closes no cycle. A new feature goes in `feature.<name>` and must be added there.
 
 When a lower package needs something of an upper one, the type belongs lower (a value type or a result, as the address types moved to `platform.net`), or the lower package declares a port that the upper one implements (`DrivenDevice`, `SnapshotRequester`, `ClusterCoordinator`), or the use case belongs to the upper package (`DeviceCreationService`).
 
-All the rules are *strict*: any violation fails the build, including the rule against the cycles between top-level packages (it reports each class dependency which belongs to a cycle) and the one against the mutable static fields. Should a new rule have violations which can't be removed at once, it can be *frozen* (ArchUnit's `FreezingArchRule`): its existing violations are then recorded in `src/test/resources/archunit_store/` and tolerated, only new ones fail, and that store must only shrink (`./mvnw test -Dtest=ArchitectureTest -DargLine=-Darchunit.freeze.refreeze=true` after a cleanup, then review the diff).
+All the rules are *strict*: any violation fails the build, including the rule against the cycles between the top-level packages and the features (it reports each class dependency which belongs to a cycle) and the one against the mutable static fields. Should a new rule have violations which can't be removed at once, it can be *frozen* (ArchUnit's `FreezingArchRule`): its existing violations are then recorded in `src/test/resources/archunit_store/` and tolerated, only new ones fail, and that store must only shrink (`./mvnw test -Dtest=ArchitectureTest -DargLine=-Darchunit.freeze.refreeze=true` after a cleanup, then review the diff).
 
 ## Transactions
 
@@ -367,7 +368,7 @@ Domain records carry no `@JsonView`, JAXB or Jackson annotation: do not add any 
 
 ### 11. Run the checks
 
-`./mvnw checkstyle:check`, then `V0ContractTest`, `V0ContractCoverageTest`, `WebHookContractTest`, your two new test classes, `ArchitectureTest`, and finally the whole `./mvnw test`. For `ArchitectureTest`: the `NO_CYCLES_BETWEEN_FEATURE_SLICES` rule fails on any dependency of the new classes which closes a cycle between top-level packages; place the classes according to the layering described in [Dependency rules](#dependency-rules).
+`./mvnw checkstyle:check`, then `V0ContractTest`, `V0ContractCoverageTest`, `WebHookContractTest`, your two new test classes, `ArchitectureTest`, and finally the whole `./mvnw test`. For `ArchitectureTest`: the `NO_CYCLES_BETWEEN_FEATURE_SLICES` rule fails on any dependency of the new classes which closes a cycle between top-level packages or features; place the classes according to the layering described in [Dependency rules](#dependency-rules).
 
 ### 12. Document
 
