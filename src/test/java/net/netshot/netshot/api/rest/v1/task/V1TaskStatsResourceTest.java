@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.task;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -121,9 +125,9 @@ class V1TaskStatsResourceTest {
 		for (JsonNode row : stats.get("results")) {
 			StringBuilder text = new StringBuilder();
 			for (String property : properties) {
-				text.append(row.get(property).asText()).append(':');
+				text.append(textOf(row.get(property))).append(':');
 			}
-			rows.add(text.append(row.get("count").asLong()).toString());
+			rows.add(text.append(longOf(row.get("count"))).toString());
 		}
 		return rows;
 	}
@@ -132,24 +136,24 @@ class V1TaskStatsResourceTest {
 	@DisplayName("Stats: counts by status and type, by time bucket of execution, with the filters of the task list")
 	void stats() throws Exception {
 		JsonNode byStatus = this.get("/tasks/stats?groupBy=status");
-		Assertions.assertEquals(5, byStatus.get("count").asLong());
+		Assertions.assertEquals(5, longOf(byStatus.get("count")));
 		Assertions.assertEquals(Set.of("SUCCESS:2", "FAILURE:1", "RUNNING:1", "SCHEDULED:1"), Set.copyOf(rows(byStatus, "status")));
 		Assertions.assertEquals(Set.of("TakeSnapshotTask:4", "TakeGroupSnapshotTask:1"),
 			Set.copyOf(rows(this.get("/tasks/stats?groupBy=type"), "type")));
 		JsonNode byGroup = this.get("/tasks/stats?groupBy=group&type=TakeGroupSnapshotTask");
 		Assertions.assertEquals(1, byGroup.get("results").size());
-		Assertions.assertEquals("Core", byGroup.get("results").get(0).get("group").get("display").asText());
-		Assertions.assertEquals(1, byGroup.get("results").get(0).get("count").asLong());
+		Assertions.assertEquals("Core", textOf(byGroup.get("results").get(0).get("group").get("display")));
+		Assertions.assertEquals(1, longOf(byGroup.get("results").get(0).get("count")));
 
 		// The executed tasks by day and by hour, on the day of the fixtures
 		JsonNode byDay = this.get("/tasks/stats?interval=day&from=" + DAY_START + "&to=" + DAY_END + "&groupBy=status");
-		Assertions.assertEquals("executionDate", byDay.get("on").asText());
+		Assertions.assertEquals("executionDate", textOf(byDay.get("on")));
 		Assertions.assertEquals(Set.of(DAY_START.replace("Z", ".000Z") + ":SUCCESS:2", DAY_START.replace("Z", ".000Z") + ":FAILURE:1"),
 			Set.copyOf(rows(byDay, "start", "status")));
 		JsonNode byHour = this.get("/tasks/stats?interval=hour&from=" + DAY_START + "&to=" + DAY_END + "&status=FAILURE");
 		Assertions.assertEquals(24, byHour.get("results").size());
-		Assertions.assertEquals(1, byHour.get("results").get(18).get("count").asLong());
-		Assertions.assertEquals(0, byHour.get("results").get(6).get("count").asLong());
+		Assertions.assertEquals(1, longOf(byHour.get("results").get(18).get("count")));
+		Assertions.assertEquals(0, longOf(byHour.get("results").get(6).get("count")));
 		JsonNode children = this.get("/tasks/stats?parentTask=" + this.groupTask.id() + "&groupBy=status");
 		Assertions.assertEquals(List.of("FAILURE:1"), rows(children, "status"));
 	}
@@ -170,21 +174,21 @@ class V1TaskStatsResourceTest {
 	void statusCounts() throws Exception {
 		JsonNode counts = this.get("/tasks/status-counts");
 		Assertions.assertEquals(Set.of("countByStatus", "threadCount"), keys(counts));
-		Assertions.assertTrue(counts.get("threadCount").asInt() >= 0);
+		Assertions.assertTrue(intOf(counts.get("threadCount")) >= 0);
 		JsonNode byStatus = counts.get("countByStatus");
 		for (Task.Status status : Task.Status.values()) {
 			Assertions.assertTrue(byStatus.has(status.name()), status.name());
 		}
-		Assertions.assertEquals(2, byStatus.get("SUCCESS").asInt());
-		Assertions.assertEquals(1, byStatus.get("FAILURE").asInt());
-		Assertions.assertEquals(1, byStatus.get("SCHEDULED").asInt());
-		Assertions.assertEquals(1, byStatus.get("RUNNING").asInt());
-		Assertions.assertEquals(0, byStatus.get("CANCELLED").asInt());
+		Assertions.assertEquals(2, intOf(byStatus.get("SUCCESS")));
+		Assertions.assertEquals(1, intOf(byStatus.get("FAILURE")));
+		Assertions.assertEquals(1, intOf(byStatus.get("SCHEDULED")));
+		Assertions.assertEquals(1, intOf(byStatus.get("RUNNING")));
+		Assertions.assertEquals(0, intOf(byStatus.get("CANCELLED")));
 
 		byStatus = this.get("/tasks/status-counts?parentTask=" + this.groupTask.id()).get("countByStatus");
-		Assertions.assertEquals(1, byStatus.get("FAILURE").asInt());
-		Assertions.assertEquals(0, byStatus.get("SUCCESS").asInt());
-		Assertions.assertEquals(0, byStatus.get("RUNNING").asInt());
+		Assertions.assertEquals(1, intOf(byStatus.get("FAILURE")));
+		Assertions.assertEquals(0, intOf(byStatus.get("SUCCESS")));
+		Assertions.assertEquals(0, intOf(byStatus.get("RUNNING")));
 
 		this.assertBadRequest("/tasks/status-counts?parentTask=abc");
 		this.assertBadRequest("/tasks/status-counts?parentTask=0");

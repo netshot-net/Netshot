@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -136,9 +140,9 @@ class V1ComplianceResultResourceTest {
 			StringBuilder text = new StringBuilder();
 			for (String property : properties) {
 				JsonNode value = row.get(property);
-				text.append(value.isObject() ? value.get("display").asText() : value.asText()).append(':');
+				text.append(value.isObject() ? textOf(value.get("display")) : textOf(value)).append(':');
 			}
-			rows.add(text.append(row.get("count").asLong()).toString());
+			rows.add(text.append(longOf(row.get("count"))).toString());
 		}
 		return rows;
 	}
@@ -151,20 +155,20 @@ class V1ComplianceResultResourceTest {
 		Assertions.assertEquals(5, page.get("results").size());
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("device", "rule", "policy", "result", "checkDate"), keys(first));
-		Assertions.assertEquals(this.router1.id(), first.get("device").get("id").asLong());
-		Assertions.assertEquals(this.router1.name(), first.get("device").get("name").asText());
-		Assertions.assertEquals("Security", first.get("policy").get("name").asText());
-		Assertions.assertEquals("TEXT", first.get("rule").get("type").asText());
+		Assertions.assertEquals(this.router1.id(), longOf(first.get("device").get("id")));
+		Assertions.assertEquals(this.router1.name(), textOf(first.get("device").get("name")));
+		Assertions.assertEquals("Security", textOf(first.get("policy").get("name")));
+		Assertions.assertEquals("TEXT", textOf(first.get("rule").get("type")));
 
 		// Default order: device name, then policy and rule
 		Assertions.assertEquals(List.of(this.router1.id(), this.router1.id(), this.router2.id(), this.router2.id(), this.router3.id()),
-			page.get("results").findValues("device").stream().map(d -> d.get("id").asLong()).toList());
+			page.get("results").findValues("device").stream().map(d -> longOf(d.get("id"))).toList());
 
 		JsonNode full = this.get("/compliance-results?view=full&device=" + this.router1.id() + "&rule=" + this.banner.id())
 			.get("results").get(0);
-		Assertions.assertEquals("CONFORMING", full.get("result").asText());
-		Assertions.assertEquals("ok", full.get("comment").asText());
-		Assertions.assertEquals("2040-01-01T00:00:00.000Z", full.get("exemptionExpirationDate").asText());
+		Assertions.assertEquals("CONFORMING", textOf(full.get("result")));
+		Assertions.assertEquals("ok", textOf(full.get("comment")));
+		Assertions.assertEquals("2040-01-01T00:00:00.000Z", textOf(full.get("exemptionExpirationDate")));
 
 		JsonNode expanded = this.get("/compliance-results?expand=rule&rule=" + this.telnet.id()).get("results").get(0);
 		Assertions.assertTrue(expanded.get("rule").has("regExp"));
@@ -197,12 +201,12 @@ class V1ComplianceResultResourceTest {
 		Assertions.assertEquals(1, this.get("/compliance-results?exemptionExpirationDate__gt=2030-01-01T00:00:00Z").get("results").size());
 
 		JsonNode byDate = this.get("/compliance-results?sort=-checkDate");
-		Assertions.assertEquals("2026-10-03T12:00:00.000Z", byDate.get("results").get(0).get("checkDate").asText());
+		Assertions.assertEquals("2026-10-03T12:00:00.000Z", textOf(byDate.get("results").get(0).get("checkDate")));
 		JsonNode first = this.get("/compliance-results?limit=1&sort=checkDate&count=true");
-		JsonNode page = this.get(V1Client.path(first.get("next").asText()).replace("limit=1", "limit=2"));
-		Assertions.assertEquals(5, page.get("count").asInt());
+		JsonNode page = this.get(V1Client.path(textOf(first.get("next"))).replace("limit=1", "limit=2"));
+		Assertions.assertEquals(5, intOf(page.get("count")));
 		Assertions.assertEquals(2, page.get("results").size());
-		Assertions.assertEquals("2026-10-01T11:00:00.000Z", page.get("results").get(0).get("checkDate").asText());
+		Assertions.assertEquals("2026-10-01T11:00:00.000Z", textOf(page.get("results").get(0).get("checkDate")));
 
 		// The same rows through the list of the device
 		JsonNode ofDevice = this.get("/devices/" + this.router1.id() + "/compliance-results");
@@ -223,7 +227,7 @@ class V1ComplianceResultResourceTest {
 	@DisplayName("Stats: counts by result, policy, rule, device, group and domain, with the list filters")
 	void stats() throws Exception {
 		JsonNode byResult = this.get("/compliance-results/stats?groupBy=result");
-		Assertions.assertEquals(5, byResult.get("count").asLong());
+		Assertions.assertEquals(5, longOf(byResult.get("count")));
 		Assertions.assertEquals(List.of("NONCONFORMING:3", "CONFORMING:2"), rows(byResult, "result"));
 
 		JsonNode byPolicyResult = this.get("/compliance-results/stats?groupBy=policy,result&policyName=Security");
@@ -239,17 +243,17 @@ class V1ComplianceResultResourceTest {
 
 		// A device in several groups is counted once per group (and once with no group)
 		JsonNode byGroup = this.get("/compliance-results/stats?groupBy=group");
-		Assertions.assertEquals(5, byGroup.get("count").asLong());
+		Assertions.assertEquals(5, longOf(byGroup.get("count")));
 		Assertions.assertEquals(4, stream(byGroup.get("results")).filter(r -> r.get("group").isObject()
-			&& r.get("group").get("id").asLong() == this.core).mapToLong(r -> r.get("count").asLong()).sum());
+			&& longOf(r.get("group").get("id")) == this.core).mapToLong(r -> longOf(r.get("count"))).sum());
 		Assertions.assertEquals(2, stream(byGroup.get("results")).filter(r -> r.get("group").isObject()
-			&& r.get("group").get("id").asLong() == this.edge).mapToLong(r -> r.get("count").asLong()).sum());
+			&& longOf(r.get("group").get("id")) == this.edge).mapToLong(r -> longOf(r.get("count"))).sum());
 		Assertions.assertEquals(1, stream(byGroup.get("results")).filter(r -> r.get("group").isNull())
-			.mapToLong(r -> r.get("count").asLong()).sum());
+			.mapToLong(r -> longOf(r.get("count"))).sum());
 
 		JsonNode byDomain = this.get("/compliance-results/stats?groupBy=domain");
 		Assertions.assertEquals(4, stream(byDomain.get("results")).filter(r -> r.get("domain").isObject()
-			&& r.get("domain").get("id").asLong() == this.paris.id()).mapToLong(r -> r.get("count").asLong()).sum());
+			&& longOf(r.get("domain").get("id")) == this.paris.id()).mapToLong(r -> longOf(r.get("count"))).sum());
 		Assertions.assertTrue(byDomain.get("results").get(0).get("domain").has("display"));
 	}
 
@@ -257,7 +261,7 @@ class V1ComplianceResultResourceTest {
 	@DisplayName("Stats: time buckets on the check date")
 	void statsByTime() throws Exception {
 		JsonNode byDay = this.get("/compliance-results/stats?interval=day&from=2026-10-01T00:00:00Z&to=2026-10-05T00:00:00Z");
-		Assertions.assertEquals("checkDate", byDay.get("on").asText());
+		Assertions.assertEquals("checkDate", textOf(byDay.get("on")));
 		Assertions.assertEquals(4, byDay.get("results").size());
 		Assertions.assertEquals(List.of(2L, 1L, 2L, 0L), byDay.get("results").findValues("count").stream().map(JsonNode::asLong).toList());
 
@@ -270,16 +274,16 @@ class V1ComplianceResultResourceTest {
 	void formerReports() throws Exception {
 		// group-config-compliance-stats: devices by group and compliance
 		JsonNode byGroup = this.get("/devices/stats?groupBy=group,compliant&group=" + this.core);
-		Assertions.assertEquals(2, byGroup.get("count").asLong());
-		Assertions.assertEquals(2, stream(byGroup.get("results")).filter(r -> r.get("group").get("id").asLong() == this.core)
-			.mapToLong(r -> r.get("count").asLong()).sum());
+		Assertions.assertEquals(2, longOf(byGroup.get("count")));
+		Assertions.assertEquals(2, stream(byGroup.get("results")).filter(r -> longOf(r.get("group").get("id")) == this.core)
+			.mapToLong(r -> longOf(r.get("count"))).sum());
 		// group-config-non-compliant-devices: the non conforming results of the devices of a group
 		JsonNode nonCompliant = this.get("/compliance-results?group=" + this.core + "&result=NONCONFORMING");
 		Assertions.assertEquals(List.of(this.router1.id(), this.router2.id()),
-			nonCompliant.get("results").findValues("device").stream().map(d -> d.get("id").asLong()).toList());
+			nonCompliant.get("results").findValues("device").stream().map(d -> longOf(d.get("id"))).toList());
 		// config-compliance-device-statuses: the results of the devices of a domain, by policy and result
 		JsonNode statuses = this.get("/compliance-results/stats?groupBy=policy,result&domain=" + this.paris.id());
-		Assertions.assertEquals(4, statuses.get("count").asLong());
+		Assertions.assertEquals(4, longOf(statuses.get("count")));
 	}
 
 	@Test
@@ -305,17 +309,17 @@ class V1ComplianceResultResourceTest {
 			}
 		}
 		TestCompliance.checkResults(results.toArray(CheckResult[]::new));
-		int total = this.get("/compliance-results?count=true").get("count").asInt();
+		int total = intOf(this.get("/compliance-results?count=true").get("count"));
 		for (String sort : List.of("result", "-checkDate", "rule", "-policyName")) {
 			Set<String> seen = new java.util.HashSet<>();
 			String next = "/compliance-results?sort=%s&limit=3".formatted(sort);
 			while (next != null) {
 				JsonNode page = this.get(next);
 				for (JsonNode result : page.get("results")) {
-					String key = result.get("device").get("id").asText() + "/" + result.get("rule").get("id").asText();
+					String key = longOf(result.get("device").get("id")) + "/" + longOf(result.get("rule").get("id"));
 					Assertions.assertTrue(seen.add(key), "sort=" + sort + ": " + key + " listed twice");
 				}
-				next = page.get("next").isNull() ? null : V1Client.path(page.get("next").asText());
+				next = page.get("next").isNull() ? null : V1Client.path(textOf(page.get("next")));
 			}
 			Assertions.assertEquals(total, seen.size(), "sort=" + sort + ": every result is listed");
 		}

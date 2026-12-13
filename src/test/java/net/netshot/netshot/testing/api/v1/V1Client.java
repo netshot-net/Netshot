@@ -28,17 +28,26 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 
 import net.netshot.netshot.testing.TestServer;
 
 /**
  * A plain HTTP client of the v1 API for the tests: any method, headers and body, with the raw answer.
+ * The JSON bodies are trees (built with {@link V1Json}), written and read by a plain Jackson mapper of the
+ * tests (not the mappers of the server); the XML bodies are written with {@link V1Xml}; a raw body (malformed
+ * JSON...) goes through {@link #send(String, String, String, String...)}.
  */
 public final class V1Client {
 
-	private static final ObjectMapper JSON = new ObjectMapper();
+	/** The JSON mapper of the tests, rejecting duplicate keys in the answers. */
+	private static final ObjectMapper JSON = JsonMapper.builder()
+		.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+		.build();
 
 	/** The requests sent by all the clients ("METHOD /path", without the query), checked by {@link V1EndpointsExtension}. */
 	private static final List<String> REQUESTS = new ArrayList<>();
@@ -68,6 +77,15 @@ public final class V1Client {
 			catch (IOException e) {
 				throw new IllegalStateException("Not JSON: " + this.body, e);
 			}
+		}
+
+		/**
+		 * Reads the YAML body, with {@link V1Yaml}.
+		 *
+		 * @return the body as a JSON tree
+		 */
+		public JsonNode yaml() {
+			return V1Yaml.read(this.body);
 		}
 
 		/**
@@ -115,7 +133,7 @@ public final class V1Client {
 	 *
 	 * @param method the HTTP method
 	 * @param path the path under {@code /api/v1}, with the query
-	 * @param body the body (JSON unless a Content-Type is given), or null
+	 * @param body the raw body (JSON unless a Content-Type is given: malformed JSON, XML...), or null
 	 * @param headers the headers (name, value, name, value...)
 	 * @return the answer
 	 * @throws IOException on transport error
@@ -144,6 +162,21 @@ public final class V1Client {
 	}
 
 	/**
+	 * Sends a JSON body (Content-Type {@code application/json}, unless given in the headers).
+	 *
+	 * @param method the HTTP method
+	 * @param path the path under {@code /api/v1}, with the query
+	 * @param body the body, or null for no body
+	 * @param headers the headers (name, value, name, value...)
+	 * @return the answer
+	 * @throws IOException on transport error
+	 * @throws InterruptedException if interrupted
+	 */
+	public Answer send(String method, String path, JsonNode body, String... headers) throws IOException, InterruptedException {
+		return this.send(method, path, write(body), headers);
+	}
+
+	/**
 	 * Sends a GET.
 	 *
 	 * @param path the path and query
@@ -153,35 +186,35 @@ public final class V1Client {
 	 * @throws InterruptedException if interrupted
 	 */
 	public Answer get(String path, String... headers) throws IOException, InterruptedException {
-		return this.send("GET", path, null, headers);
+		return this.send("GET", path, (String) null, headers);
 	}
 
 	/**
 	 * Sends a POST of a JSON body.
 	 *
 	 * @param path the path
-	 * @param body the body
+	 * @param body the body, or null for no body
 	 * @param headers the headers
 	 * @return the answer
 	 * @throws IOException on transport error
 	 * @throws InterruptedException if interrupted
 	 */
-	public Answer post(String path, String body, String... headers) throws IOException, InterruptedException {
-		return this.send("POST", path, body, headers);
+	public Answer post(String path, JsonNode body, String... headers) throws IOException, InterruptedException {
+		return this.send("POST", path, write(body), headers);
 	}
 
 	/**
 	 * Sends a PUT of a JSON body.
 	 *
 	 * @param path the path
-	 * @param body the body
+	 * @param body the body, or null for no body
 	 * @param headers the headers
 	 * @return the answer
 	 * @throws IOException on transport error
 	 * @throws InterruptedException if interrupted
 	 */
-	public Answer put(String path, String body, String... headers) throws IOException, InterruptedException {
-		return this.send("PUT", path, body, headers);
+	public Answer put(String path, JsonNode body, String... headers) throws IOException, InterruptedException {
+		return this.send("PUT", path, write(body), headers);
 	}
 
 	/**
@@ -194,12 +227,51 @@ public final class V1Client {
 	 * @throws IOException on transport error
 	 * @throws InterruptedException if interrupted
 	 */
-	public Answer patch(String path, String body, String... headers) throws IOException, InterruptedException {
+	public Answer patch(String path, JsonNode body, String... headers) throws IOException, InterruptedException {
 		String[] all = new String[headers.length + 2];
 		all[0] = "Content-Type";
 		all[1] = "application/merge-patch+json";
 		System.arraycopy(headers, 0, all, 2, headers.length);
-		return this.send("PATCH", path, body, all);
+		return this.send("PATCH", path, write(body), all);
+	}
+
+	/**
+	 * Sends an XML body, written by {@link V1Xml#write(String, JsonNode)}.
+	 *
+	 * @param method the HTTP method
+	 * @param path the path
+	 * @param rootName the name of the root element
+	 * @param body the body, a JSON object
+	 * @param headers the headers
+	 * @return the answer
+	 * @throws IOException on transport error
+	 * @throws InterruptedException if interrupted
+	 */
+	public Answer sendXml(String method, String path, String rootName, JsonNode body, String... headers)
+		throws IOException, InterruptedException {
+		String[] all = new String[headers.length + 2];
+		all[0] = "Content-Type";
+		all[1] = "application/xml";
+		System.arraycopy(headers, 0, all, 2, headers.length);
+		return this.send(method, path, V1Xml.write(rootName, body), all);
+	}
+
+	/**
+	 * Writes a JSON tree.
+	 *
+	 * @param body the tree, or null
+	 * @return the JSON text, or null (no body) for null
+	 */
+	private static String write(JsonNode body) {
+		if (body == null) {
+			return null;
+		}
+		try {
+			return JSON.writeValueAsString(body);
+		}
+		catch (JsonProcessingException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/**
@@ -212,7 +284,7 @@ public final class V1Client {
 	 * @throws InterruptedException if interrupted
 	 */
 	public Answer delete(String path, String... headers) throws IOException, InterruptedException {
-		return this.send("DELETE", path, null, headers);
+		return this.send("DELETE", path, (String) null, headers);
 	}
 
 	/**

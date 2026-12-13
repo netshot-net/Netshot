@@ -18,8 +18,15 @@
  */
 package net.netshot.netshot.api.rest.v1.vault;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -30,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
@@ -69,16 +77,18 @@ class V1VaultInstanceResourceTest {
 		});
 	}
 
-	private static String appRole(String name, String extra) {
-		return ("{\"name\": \"%s\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://127.0.0.1:1\", \"authMethod\": \"APPROLE\", "
-			+ "\"appRoleId\": \"role\", \"appRoleSecretId\": \"%s\"%s}").formatted(name, SECRET_ID, extra == null ? "" : ", " + extra);
+	private static ObjectNode appRole(String name, Object... extra) {
+		ObjectNode body = object("name", name, "type", "HASHICORP_KV2", "baseUrl", "http://127.0.0.1:1", "authMethod", "APPROLE",
+			"appRoleId", "role", "appRoleSecretId", SECRET_ID);
+		body.setAll(object(extra));
+		return body;
 	}
 
-	private long create(String body) throws Exception {
+	private long create(JsonNode body) throws Exception {
 		Answer answer = this.admin.post("/vault-instances", body);
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		this.assertNoSecret(answer);
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	private void assertNoSecret(Answer answer) {
@@ -98,88 +108,152 @@ class V1VaultInstanceResourceTest {
 
 	private static List<String> values(JsonNode list, String property) {
 		List<String> values = new ArrayList<>();
-		list.get("results").forEach(item -> values.add(item.get(property).asText()));
+		list.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
 	@Test
 	@DisplayName("Create: 201, defaults, flags, no secret in the response")
 	void create() throws Exception {
-		Answer answer = this.admin.post("/vault-instances", appRole("Vault 1", "\"namespace\": \"team\""));
+		Answer answer = this.admin.post("/vault-instances", appRole("Vault 1", "namespace", "team"));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		this.assertNoSecret(answer);
 		JsonNode vault = answer.json();
-		long id = vault.get("id").asLong();
+		long id = longOf(vault.get("id"));
 		Assertions.assertEquals("/api/v1/vault-instances/" + id, answer.header("Location"));
 		Assertions.assertEquals("\"0\"", answer.header("ETag"));
-		Assertions.assertEquals("HASHICORP_KV2", vault.get("type").asText());
-		Assertions.assertEquals("SYSTEM_TRUSTSTORE", vault.get("httpsCaTrustMode").asText());
-		Assertions.assertEquals("secret", vault.get("kvMountPath").asText());
-		Assertions.assertEquals("approle", vault.get("appRoleMountPath").asText());
-		Assertions.assertEquals("team", vault.get("namespace").asText());
-		Assertions.assertTrue(vault.get("hasAppRoleSecretId").asBoolean());
-		Assertions.assertFalse(vault.get("hasJwtClientSecret").asBoolean());
+		Assertions.assertEquals("HASHICORP_KV2", textOf(vault.get("type")));
+		Assertions.assertEquals("SYSTEM_TRUSTSTORE", textOf(vault.get("httpsCaTrustMode")));
+		Assertions.assertEquals("secret", textOf(vault.get("kvMountPath")));
+		Assertions.assertEquals("approle", textOf(vault.get("appRoleMountPath")));
+		Assertions.assertEquals("team", textOf(vault.get("namespace")));
+		Assertions.assertTrue(boolOf(vault.get("hasAppRoleSecretId")));
+		Assertions.assertFalse(boolOf(vault.get("hasJwtClientSecret")));
 		Assertions.assertFalse(vault.has("appRoleSecretId"));
 		Assertions.assertFalse(vault.has("jwtClientSecret"));
 		Assertions.assertEquals(Secret.local(SECRET_ID), stored(id).appRoleSecretId());
 
-		Answer duplicate = this.admin.post("/vault-instances", appRole("Vault 1", null));
+		Answer duplicate = this.admin.post("/vault-instances", appRole("Vault 1"));
 		Assertions.assertEquals(409, duplicate.status(), duplicate.toString());
-		Assertions.assertEquals("NETSHOT_DUPLICATE_VAULT_INSTANCE", duplicate.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DUPLICATE_VAULT_INSTANCE", textOf(duplicate.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("Create: the properties the authentication method needs are required")
 	void createValidation() throws Exception {
-		String[] invalid = {
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\"}|appRoleSecretId",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleSecretId\": \"s\"}|appRoleId",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"JWT\", \"jwtIdpTokenEndpoint\": \"http://i\", "
-				+ "\"jwtClientId\": \"c\", \"jwtVaultRole\": \"r\"}|jwtClientSecret",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"JWT\", \"jwtClientId\": \"c\", "
-				+ "\"jwtClientSecret\": \"s\", \"jwtVaultRole\": \"r\"}|jwtIdpTokenEndpoint",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"ftp://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
-				+ "\"appRoleSecretId\": \"s\"}|baseUrl",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
-				+ "\"appRoleSecretId\": \"s\", \"httpsCaTrustMode\": \"CUSTOM_CA\"}|httpsCustomCaCertificate",
-			"{\"name\": \"A\", \"type\": \"OTHER\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\"}|type",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\"}|authMethod",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"authMethod\": \"APPROLE\"}|baseUrl",
-			"{\"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\"}|name",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"color\": 1}|color",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"NONE\"}|authMethod",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
-				+ "\"appRoleSecretId\": \"s\", \"kvMountPath\": \"secret/../sys\"}|kvMountPath",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\", "
-				+ "\"appRoleSecretId\": \"s\", \"appRoleMountPath\": \"approle?x\"}|appRoleMountPath",
-			"{\"name\": \"A\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://v\", \"authMethod\": \"JWT\", \"jwtIdpTokenEndpoint\": \"http://i\", "
-				+ "\"jwtClientId\": \"c\", \"jwtClientSecret\": \"s\", \"jwtVaultRole\": \"r\", \"jwtMountPath\": \"\"}|jwtMountPath",
-		};
-		for (String test : invalid) {
-			String[] parts = test.split("\\|");
-			Answer answer = this.admin.post("/vault-instances", parts[0]);
+		List<Map.Entry<String, ObjectNode>> invalid = List.of(
+			Map.entry("appRoleSecretId", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "APPROLE",
+				"appRoleId", "r")),
+			Map.entry("appRoleId", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "APPROLE",
+				"appRoleSecretId", "s")),
+			Map.entry("jwtClientSecret", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "JWT",
+				"jwtIdpTokenEndpoint", "http://i",
+				"jwtClientId", "c",
+				"jwtVaultRole", "r")),
+			Map.entry("jwtIdpTokenEndpoint", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "JWT",
+				"jwtClientId", "c",
+				"jwtClientSecret", "s",
+				"jwtVaultRole", "r")),
+			Map.entry("baseUrl", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "ftp://v",
+				"authMethod", "APPROLE",
+				"appRoleId", "r",
+				"appRoleSecretId", "s")),
+			Map.entry("httpsCustomCaCertificate", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "APPROLE",
+				"appRoleId", "r",
+				"appRoleSecretId", "s",
+				"httpsCaTrustMode", "CUSTOM_CA")),
+			Map.entry("type", object("name", "A", "type", "OTHER", "baseUrl", "http://v", "authMethod", "APPROLE")),
+			Map.entry("authMethod", object("name", "A", "type", "HASHICORP_KV2", "baseUrl", "http://v")),
+			Map.entry("baseUrl", object("name", "A", "type", "HASHICORP_KV2", "authMethod", "APPROLE")),
+			Map.entry("name", object("type", "HASHICORP_KV2", "baseUrl", "http://v", "authMethod", "APPROLE")),
+			Map.entry("color", object("name", "A", "type", "HASHICORP_KV2", "baseUrl", "http://v", "authMethod", "APPROLE", "color", 1)),
+			Map.entry("authMethod", object("name", "A", "type", "HASHICORP_KV2", "baseUrl", "http://v", "authMethod", "NONE")),
+			Map.entry("kvMountPath", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "APPROLE",
+				"appRoleId", "r",
+				"appRoleSecretId", "s",
+				"kvMountPath", "secret/../sys")),
+			Map.entry("appRoleMountPath", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "APPROLE",
+				"appRoleId", "r",
+				"appRoleSecretId", "s",
+				"appRoleMountPath", "approle?x")),
+			Map.entry("jwtMountPath", object(
+				"name", "A",
+				"type", "HASHICORP_KV2",
+				"baseUrl", "http://v",
+				"authMethod", "JWT",
+				"jwtIdpTokenEndpoint", "http://i",
+				"jwtClientId", "c",
+				"jwtClientSecret", "s",
+				"jwtVaultRole", "r",
+				"jwtMountPath", "")));
+		for (Map.Entry<String, ObjectNode> test : invalid) {
+			Answer answer = this.admin.post("/vault-instances", test.getValue());
 			Assertions.assertEquals(400, answer.status(), test + " -> " + answer);
-			Assertions.assertEquals(parts[1], answer.json().get("errors").get(0).get("field").asText(), test + " -> " + answer);
+			Assertions.assertEquals(test.getKey(), textOf(answer.json().get("errors").get(0).get("field")), test + " -> " + answer);
 		}
 		Assertions.assertEquals(0, this.admin.get("/vault-instances").json().get("results").size());
 
-		Answer jwt = this.admin.post("/vault-instances", ("{\"name\": \"JWT\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"https://vault:8200\", "
-			+ "\"authMethod\": \"JWT\", \"jwtIdpTokenEndpoint\": \"https://idp/token\", \"jwtClientId\": \"c\", "
-			+ "\"jwtClientSecret\": \"%s\", \"jwtVaultRole\": \"r\", \"jwtScope\": \"vault\"}").formatted(CLIENT_SECRET));
+		Answer jwt = this.admin.post("/vault-instances", object(
+			"name", "JWT",
+			"type", "HASHICORP_KV2",
+			"baseUrl", "https://vault:8200",
+			"authMethod", "JWT",
+			"jwtIdpTokenEndpoint", "https://idp/token",
+			"jwtClientId", "c",
+			"jwtClientSecret", CLIENT_SECRET,
+			"jwtVaultRole", "r",
+			"jwtScope", "vault"));
 		Assertions.assertEquals(201, jwt.status(), jwt.toString());
 		this.assertNoSecret(jwt);
-		Assertions.assertTrue(jwt.json().get("hasJwtClientSecret").asBoolean());
-		Assertions.assertFalse(jwt.json().get("hasAppRoleSecretId").asBoolean());
+		Assertions.assertTrue(boolOf(jwt.json().get("hasJwtClientSecret")));
+		Assertions.assertFalse(boolOf(jwt.json().get("hasAppRoleSecretId")));
 	}
 
 	@Test
 	@DisplayName("List: brief view, filters, search, sort; get and ETag")
 	void list() throws Exception {
-		long first = this.create(appRole("Alpha", null));
-		this.create(appRole("Beta", "\"namespace\": \"ns\""));
-		this.create(("{\"name\": \"Gamma\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"https://other:8200\", \"authMethod\": \"JWT\", "
-			+ "\"jwtIdpTokenEndpoint\": \"https://idp\", \"jwtClientId\": \"c\", \"jwtClientSecret\": \"%s\", \"jwtVaultRole\": \"r\"}")
-			.formatted(CLIENT_SECRET));
+		long first = this.create(appRole("Alpha"));
+		this.create(appRole("Beta", "namespace", "ns"));
+		this.create(object(
+			"name", "Gamma",
+			"type", "HASHICORP_KV2",
+			"baseUrl", "https://other:8200",
+			"authMethod", "JWT",
+			"jwtIdpTokenEndpoint", "https://idp",
+			"jwtClientId", "c",
+			"jwtClientSecret", CLIENT_SECRET,
+			"jwtVaultRole", "r"));
 
 		Answer all = this.admin.get("/vault-instances");
 		Assertions.assertEquals(200, all.status(), all.toString());
@@ -209,14 +283,14 @@ class V1VaultInstanceResourceTest {
 			"jwtScope", "nonAdminUse"), names(get.json()));
 		Answer missing = this.admin.get("/vault-instances/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
-		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", missing.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", textOf(missing.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("Non-admin use: off by default, set by an administrator; the other users only see the instances allowing it")
 	void nonAdminUse() throws Exception {
-		long hidden = this.create(appRole("Hidden", null));
-		long visible = this.create(appRole("Visible", "\"nonAdminUse\": true"));
+		long hidden = this.create(appRole("Hidden"));
+		long visible = this.create(appRole("Visible", "nonAdminUse", true));
 		Assertions.assertFalse(stored(hidden).nonAdminUse());
 		Assertions.assertTrue(stored(visible).nonAdminUse());
 		Assertions.assertEquals(List.of("Visible"), values(this.admin.get("/vault-instances?nonAdminUse=true").json(), "name"));
@@ -228,141 +302,155 @@ class V1VaultInstanceResourceTest {
 			Answer list = user.get("/vault-instances?count=true");
 			Assertions.assertEquals(200, list.status(), list.toString());
 			Assertions.assertEquals(List.of("Visible"), values(list.json(), "name"), "level " + level);
-			Assertions.assertEquals(1, list.json().get("count").asInt(), "level " + level);
+			Assertions.assertEquals(1, intOf(list.json().get("count")), "level " + level);
 			Assertions.assertEquals(List.of(), values(user.get("/vault-instances?nonAdminUse=false").json(), "name"), "level " + level);
 			Assertions.assertEquals(200, user.get("/vault-instances/" + visible).status(), "level " + level);
 			Answer get = user.get("/vault-instances/" + hidden);
 			Assertions.assertEquals(404, get.status(), "level " + level);
-			Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", get.json().get("code").asText());
+			Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", textOf(get.json().get("code")));
 		}
 
 		// PATCH keeps the setting, PUT without it turns it off
-		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + visible, "{\"namespace\": \"ns\"}").status());
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + visible, object("namespace", "ns")).status());
 		Assertions.assertTrue(stored(visible).nonAdminUse());
-		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + hidden, "{\"nonAdminUse\": true}").status());
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + hidden, object("nonAdminUse", true)).status());
 		Assertions.assertTrue(stored(hidden).nonAdminUse());
-		Assertions.assertEquals(200, this.admin.put("/vault-instances/" + visible, appRole("Visible", null)).status());
+		Assertions.assertEquals(200, this.admin.put("/vault-instances/" + visible, appRole("Visible")).status());
 		Assertions.assertFalse(stored(visible).nonAdminUse());
 	}
 
 	@Test
 	@DisplayName("PUT without the secrets keeps them, null clears them (refused if needed)")
 	void replace() throws Exception {
-		long id = this.create(appRole("Main", null));
-		String withoutSecret = "{\"name\": \"Renamed\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://127.0.0.1:1\", "
-			+ "\"authMethod\": \"APPROLE\", \"appRoleId\": \"role2\"}";
+		long id = this.create(appRole("Main"));
+		ObjectNode withoutSecret = object(
+			"name", "Renamed",
+			"type", "HASHICORP_KV2",
+			"baseUrl", "http://127.0.0.1:1",
+			"authMethod", "APPROLE",
+			"appRoleId", "role2");
 		Answer replaced = this.admin.put("/vault-instances/" + id, withoutSecret, "If-Match", "\"0\"");
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		this.assertNoSecret(replaced);
-		Assertions.assertEquals("Renamed", replaced.json().get("name").asText());
-		Assertions.assertEquals(1, replaced.json().get("version").asInt());
+		Assertions.assertEquals("Renamed", textOf(replaced.json().get("name")));
+		Assertions.assertEquals(1, intOf(replaced.json().get("version")));
 		Assertions.assertEquals("\"1\"", replaced.header("ETag"));
 		Assertions.assertEquals("role2", stored(id).appRoleId());
 		Assertions.assertEquals(Secret.local(SECRET_ID), stored(id).appRoleSecretId());
 
 		// A new value replaces the stored one
-		Assertions.assertEquals(200, this.admin.put("/vault-instances/" + id, withoutSecret.replace("\"appRoleId\"",
-			"\"appRoleSecretId\": \"new-id\", \"appRoleId\"")).status());
+		Assertions.assertEquals(200, this.admin.put("/vault-instances/" + id, withoutSecret.deepCopy().put("appRoleSecretId", "new-id")).status());
 		Assertions.assertEquals(Secret.local("new-id"), stored(id).appRoleSecretId());
 
 		// null clears, which APPROLE refuses
-		Answer cleared = this.admin.put("/vault-instances/" + id, withoutSecret.replace("\"appRoleId\"", "\"appRoleSecretId\": null, \"appRoleId\""));
+		Answer cleared = this.admin.put("/vault-instances/" + id, withoutSecret.deepCopy().putNull("appRoleSecretId"));
 		Assertions.assertEquals(400, cleared.status(), cleared.toString());
-		Assertions.assertEquals("appRoleSecretId", cleared.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("appRoleSecretId", textOf(cleared.json().get("errors").get(0).get("field")));
 		Assertions.assertEquals(Secret.local("new-id"), stored(id).appRoleSecretId());
 
 		// Switching to JWT: the AppRole secret is cleared with null, the JWT ones are required
-		String jwt = "{\"name\": \"Renamed\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://127.0.0.1:1\", \"authMethod\": \"JWT\", "
-			+ "\"appRoleSecretId\": null, \"jwtIdpTokenEndpoint\": \"http://idp\", \"jwtClientId\": \"c\", \"jwtVaultRole\": \"r\"%s}";
-		Assertions.assertEquals(400, this.admin.put("/vault-instances/" + id, jwt.formatted("")).status());
-		Answer switched = this.admin.put("/vault-instances/" + id, jwt.formatted(", \"jwtClientSecret\": \"" + CLIENT_SECRET + "\""));
+		ObjectNode jwt = object(
+			"name", "Renamed",
+			"type", "HASHICORP_KV2",
+			"baseUrl", "http://127.0.0.1:1",
+			"authMethod", "JWT",
+			"appRoleSecretId", null,
+			"jwtIdpTokenEndpoint", "http://idp",
+			"jwtClientId", "c",
+			"jwtVaultRole", "r");
+		Assertions.assertEquals(400, this.admin.put("/vault-instances/" + id, jwt).status());
+		Answer switched = this.admin.put("/vault-instances/" + id, jwt.deepCopy().put("jwtClientSecret", CLIENT_SECRET));
 		Assertions.assertEquals(200, switched.status(), switched.toString());
 		this.assertNoSecret(switched);
-		Assertions.assertTrue(switched.json().get("hasJwtClientSecret").asBoolean());
-		Assertions.assertFalse(switched.json().get("hasAppRoleSecretId").asBoolean());
+		Assertions.assertTrue(boolOf(switched.json().get("hasJwtClientSecret")));
+		Assertions.assertFalse(boolOf(switched.json().get("hasAppRoleSecretId")));
 		Assertions.assertNull(stored(id).appRoleSecretId());
 		Assertions.assertEquals(Secret.local(CLIENT_SECRET), stored(id).jwtClientSecret());
 
 		Answer stale = this.admin.put("/vault-instances/" + id, withoutSecret, "If-Match", "\"0\"");
 		Assertions.assertEquals(412, stale.status(), stale.toString());
-		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", stale.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VERSION_MISMATCH", textOf(stale.json().get("code")));
 		Assertions.assertEquals(404, this.admin.put("/vault-instances/" + TestServer.UNKNOWN_ID, withoutSecret).status());
 	}
 
 	@Test
 	@DisplayName("PATCH merges the given properties and keeps the secrets")
 	void patch() throws Exception {
-		long id = this.create(appRole("Main", null));
-		Answer patched = this.admin.patch("/vault-instances/" + id, "{\"namespace\": \"ns\", \"kvMountPath\": \"kv\"}");
+		long id = this.create(appRole("Main"));
+		Answer patched = this.admin.patch("/vault-instances/" + id, object("namespace", "ns", "kvMountPath", "kv"));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		this.assertNoSecret(patched);
-		Assertions.assertEquals("ns", patched.json().get("namespace").asText());
-		Assertions.assertEquals("kv", patched.json().get("kvMountPath").asText());
-		Assertions.assertEquals("role", patched.json().get("appRoleId").asText());
+		Assertions.assertEquals("ns", textOf(patched.json().get("namespace")));
+		Assertions.assertEquals("kv", textOf(patched.json().get("kvMountPath")));
+		Assertions.assertEquals("role", textOf(patched.json().get("appRoleId")));
 		Assertions.assertEquals(Secret.local(SECRET_ID), stored(id).appRoleSecretId());
 
-		Answer secret = this.admin.patch("/vault-instances/" + id, "{\"appRoleSecretId\": \"patched-id\"}");
+		Answer secret = this.admin.patch("/vault-instances/" + id, object("appRoleSecretId", "patched-id"));
 		Assertions.assertEquals(200, secret.status(), secret.toString());
 		Assertions.assertEquals(Secret.local("patched-id"), stored(id).appRoleSecretId());
-		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, "{\"appRoleSecretId\": null}").status());
+		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, object("appRoleSecretId", null)).status());
 		Assertions.assertEquals(Secret.local("patched-id"), stored(id).appRoleSecretId());
-		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + id, "{\"namespace\": null}").status());
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + id, object("namespace", null)).status());
 		Assertions.assertNull(stored(id).namespace());
 
-		Assertions.assertEquals(412, this.admin.patch("/vault-instances/" + id, "{\"name\": \"X\"}", "If-Match", "\"0\"").status());
-		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, "{\"color\": \"red\"}").status());
-		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, "{\"type\": \"OTHER\"}").status());
-		Assertions.assertEquals(404, this.admin.patch("/vault-instances/" + TestServer.UNKNOWN_ID, "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(412, this.admin.patch("/vault-instances/" + id, object("name", "X"), "If-Match", "\"0\"").status());
+		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, object("color", "red")).status());
+		Assertions.assertEquals(400, this.admin.patch("/vault-instances/" + id, object("type", "OTHER")).status());
+		Assertions.assertEquals(404, this.admin.patch("/vault-instances/" + TestServer.UNKNOWN_ID, object("name", "X")).status());
 	}
 
 	@Test
 	@DisplayName("DELETE: 204, If-Match, 404")
 	void delete() throws Exception {
-		long id = this.create(appRole("Main", null));
+		long id = this.create(appRole("Main"));
 		Assertions.assertEquals(412, this.admin.delete("/vault-instances/" + id, "If-Match", "\"4\"").status());
 		Assertions.assertEquals(204, this.admin.delete("/vault-instances/" + id, "If-Match", "\"0\"").status());
 		Answer again = this.admin.delete("/vault-instances/" + id);
 		Assertions.assertEquals(404, again.status());
-		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", again.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_VAULT_INSTANCE_NOT_FOUND", textOf(again.json().get("code")));
 	}
 
 	@Test
 	@DisplayName("Connection tests answer 200 with the outcome")
 	void tests() throws Exception {
-		long id = this.create(appRole("Main", null));
+		long id = this.create(appRole("Main"));
 		// Nothing listens on the port: the login fails, which is an outcome
 		Answer saved = this.admin.post("/vault-instances/" + id + "/test", null);
 		Assertions.assertEquals(200, saved.status(), saved.toString());
-		Assertions.assertFalse(saved.json().get("success").asBoolean());
-		Assertions.assertFalse(saved.json().get("message").asText().isBlank());
+		Assertions.assertFalse(boolOf(saved.json().get("success")));
+		Assertions.assertFalse(textOf(saved.json().get("message")).isBlank());
 		this.assertNoSecret(saved);
 
-		Answer unsaved = this.admin.post("/vault-instances/test", appRole("Not saved", null));
+		Answer unsaved = this.admin.post("/vault-instances/test", appRole("Not saved"));
 		Assertions.assertEquals(200, unsaved.status(), unsaved.toString());
-		Assertions.assertFalse(unsaved.json().get("success").asBoolean());
+		Assertions.assertFalse(boolOf(unsaved.json().get("success")));
 		this.assertNoSecret(unsaved);
 		Assertions.assertEquals(1, this.admin.get("/vault-instances").json().get("results").size());
 
 		// An invalid request is an error, a missing instance is a 404
-		Assertions.assertEquals(400, this.admin.post("/vault-instances/test", "{\"name\": \"x\"}").status());
-		Assertions.assertEquals(400, this.admin.post("/vault-instances/test", "{\"name\": \"x\", \"type\": \"HASHICORP_KV2\", "
-			+ "\"baseUrl\": \"http://v\", \"authMethod\": \"APPROLE\", \"appRoleId\": \"r\"}").status());
+		Assertions.assertEquals(400, this.admin.post("/vault-instances/test", object("name", "x")).status());
+		Assertions.assertEquals(400, this.admin.post("/vault-instances/test", object(
+			"name", "x",
+			"type", "HASHICORP_KV2",
+			"baseUrl", "http://v",
+			"authMethod", "APPROLE",
+			"appRoleId", "r")).status());
 		Assertions.assertEquals(404, this.admin.post("/vault-instances/" + TestServer.UNKNOWN_ID + "/test", null).status());
 	}
 
 	@Test
 	@DisplayName("Authentication and permissions")
 	void permissions() throws Exception {
-		long id = this.create(appRole("Main", "\"nonAdminUse\": true"));
+		long id = this.create(appRole("Main", "nonAdminUse", true));
 		Assertions.assertEquals(401, new V1Client(this.server, null).get("/vault-instances").status());
 		V1Client readOnly = new V1Client(this.server, UiUser.LEVEL_READONLY);
 		Assertions.assertEquals(200, readOnly.get("/vault-instances").status());
 		Assertions.assertEquals(200, readOnly.get("/vault-instances/" + id).status());
-		Assertions.assertEquals(403, readOnly.post("/vault-instances", appRole("Other", null)).status());
-		Assertions.assertEquals(403, readOnly.put("/vault-instances/" + id, appRole("Other", null)).status());
-		Assertions.assertEquals(403, readOnly.patch("/vault-instances/" + id, "{\"name\": \"Other\"}").status());
+		Assertions.assertEquals(403, readOnly.post("/vault-instances", appRole("Other")).status());
+		Assertions.assertEquals(403, readOnly.put("/vault-instances/" + id, appRole("Other")).status());
+		Assertions.assertEquals(403, readOnly.patch("/vault-instances/" + id, object("name", "Other")).status());
 		Assertions.assertEquals(403, readOnly.delete("/vault-instances/" + id).status());
 		Assertions.assertEquals(403, readOnly.post("/vault-instances/" + id + "/test", null).status());
-		Assertions.assertEquals(403, readOnly.post("/vault-instances/test", appRole("Other", null)).status());
+		Assertions.assertEquals(403, readOnly.post("/vault-instances/test", appRole("Other")).status());
 	}
 }

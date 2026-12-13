@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.device;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +96,7 @@ class V1DeviceResourceTest {
 
 	private static List<String> names(JsonNode page) {
 		List<String> names = new ArrayList<>();
-		page.get("results").forEach(d -> names.add(d.get("name").asText()));
+		page.get("results").forEach(d -> names.add(textOf(d.get("name"))));
 		return names;
 	}
 
@@ -144,8 +148,8 @@ class V1DeviceResourceTest {
 		TestDevices.setSnapshotDate(this.router2.id(), false, Instant.parse("2026-04-10T10:00:00Z"));
 
 		JsonNode device = this.admin.get("/devices/" + this.router2.id()).json();
-		Assertions.assertEquals(Instant.parse("2026-03-10T10:00:00Z"), Instant.parse(device.get("lastSnapshotSuccessDate").asText()));
-		Assertions.assertEquals(Instant.parse("2026-04-10T10:00:00Z"), Instant.parse(device.get("lastSnapshotFailureDate").asText()));
+		Assertions.assertEquals(Instant.parse("2026-03-10T10:00:00Z"), Instant.parse(textOf(device.get("lastSnapshotSuccessDate"))));
+		Assertions.assertEquals(Instant.parse("2026-04-10T10:00:00Z"), Instant.parse(textOf(device.get("lastSnapshotFailureDate"))));
 		Assertions.assertTrue(this.admin.get("/devices/" + this.router1.id()).json().get("lastSnapshotFailureDate").isNull());
 
 		Assertions.assertEquals(List.of("router00001"), this.list("?status=INPRODUCTION&lastSnapshotSuccessDate__lt=2026-02-01T00:00:00Z"));
@@ -168,23 +172,23 @@ class V1DeviceResourceTest {
 	void listQuery() throws Exception {
 		Assertions.assertEquals(List.of("router00002"), this.list("?query=%5BFamily%5D%20is%20%22Cisco%20ISR%22"));
 		Answer formatted = this.admin.get("/devices?query=%5BFamily%5D%20%20%20IS%20%22Cisco%20ISR%22&fields=name");
-		Assertions.assertEquals("[Family] is \"Cisco ISR\"", formatted.json().get("query").asText(), formatted.toString());
+		Assertions.assertEquals("[Family] is \"Cisco ISR\"", textOf(formatted.json().get("query")), formatted.toString());
 		Assertions.assertFalse(this.admin.get("/devices").json().has("query"), "no query without search query");
 		Answer full = this.admin.get("/devices?query=%5BFamily%5D%20is%20%22Cisco%20ISR%22&view=full");
-		Assertions.assertEquals("[Family] is \"Cisco ISR\"", full.json().get("query").asText(), full.toString());
+		Assertions.assertEquals("[Family] is \"Cisco ISR\"", textOf(full.json().get("query")), full.toString());
 		Assertions.assertEquals(List.of("router00001"),
 			this.list("?query=%5BLocation%5D%20contains%20%22Paris%22&tag=edge"));
 		Answer invalid = this.admin.get("/devices?query=%5BNothing%5D%20is%201");
 		Assertions.assertEquals(400, invalid.status(), invalid.toString());
-		Assertions.assertEquals("NETSHOT_INVALID_SEARCH_STRING", invalid.json().get("code").asText());
-		Assertions.assertEquals("query", invalid.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("NETSHOT_INVALID_SEARCH_STRING", textOf(invalid.json().get("code")));
+		Assertions.assertEquals("query", textOf(invalid.json().get("errors").get(0).get("field")));
 	}
 
 	@Test
 	@DisplayName("List: full view, fields, light query only when enough")
 	void listViews() throws Exception {
 		JsonNode full = this.admin.get("/devices?view=full&name=router00001").json().get("results").get(0);
-		Assertions.assertEquals("Paris 1", full.get("location").asText());
+		Assertions.assertEquals("Paris 1", textOf(full.get("location")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), keys(full.get("mgmtDomain")));
 		Assertions.assertEquals(3, full.get("attributes").size());
 		Assertions.assertTrue(full.get("ownerGroups").get(0).has("folder"));
@@ -192,13 +196,13 @@ class V1DeviceResourceTest {
 
 		JsonNode light = this.admin.get("/devices?fields=name,family,driverDescription&name=router00002").json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "name", "family", "driverDescription"), keys(light));
-		Assertions.assertEquals("Cisco ISR", light.get("family").asText());
+		Assertions.assertEquals("Cisco ISR", textOf(light.get("family")));
 
 		JsonNode located = this.admin.get("/devices?fields=name,location,mgmtDomain.description&name=router00003").json()
 			.get("results").get(0);
-		Assertions.assertEquals("Lyon", located.get("location").asText());
+		Assertions.assertEquals("Lyon", textOf(located.get("location")));
 		Assertions.assertEquals(Set.of("id", "description"), keys(located.get("mgmtDomain")));
-		Assertions.assertEquals("Lyon DC", located.get("mgmtDomain").get("description").asText());
+		Assertions.assertEquals("Lyon DC", textOf(located.get("mgmtDomain").get("description")));
 
 		// The collections of a device are loaded when selected
 		JsonNode parts = this.admin.get("/devices?fields=name,tags,attributes,ownerGroups&name=router00001").json()
@@ -206,13 +210,13 @@ class V1DeviceResourceTest {
 		Assertions.assertEquals(Set.of("id", "name", "tags", "attributes", "ownerGroups"), keys(parts));
 		Assertions.assertEquals(2, parts.get("tags").size());
 		Assertions.assertEquals(3, parts.get("attributes").size());
-		Assertions.assertEquals(this.core.id(), parts.get("ownerGroups").get(0).get("id").asLong());
+		Assertions.assertEquals(this.core.id(), longOf(parts.get("ownerGroups").get(0).get("id")));
 		JsonNode accesses = this.admin.get("/devices?fields=accesses&name=router00001").json().get("results").get(0);
-		Assertions.assertEquals("SSH", accesses.get("accesses").get(0).get("specificCredentialSet").get("type").asText());
+		Assertions.assertEquals("SSH", textOf(accesses.get("accesses").get(0).get("specificCredentialSet").get("type")));
 
 		// An expanded reference is written even when the view or the fields don't include it
 		JsonNode brief = this.admin.get("/devices?expand=mgmtDomain&name=router00001").json().get("results").get(0);
-		Assertions.assertEquals("Paris DC", brief.get("mgmtDomain").get("description").asText());
+		Assertions.assertEquals("Paris DC", textOf(brief.get("mgmtDomain").get("description")));
 		Assertions.assertTrue(brief.get("mgmtDomain").has("changeDate"), "full view of the domain");
 		Assertions.assertFalse(brief.has("location"), "brief view of the device");
 		JsonNode named = this.admin.get("/devices?fields=name&expand=mgmtDomain&name=router00001").json().get("results").get(0);
@@ -227,20 +231,20 @@ class V1DeviceResourceTest {
 		Assertions.assertEquals(200, answer.status(), answer.toString());
 		Assertions.assertNotNull(answer.header("ETag"));
 		JsonNode device = answer.json();
-		Assertions.assertEquals("router00001", device.get("name").asText());
-		Assertions.assertEquals("/api/v1/devices/" + this.router1.id(), device.get("url").asText());
+		Assertions.assertEquals("router00001", textOf(device.get("name")));
+		Assertions.assertEquals("/api/v1/devices/" + this.router1.id(), textOf(device.get("url")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), keys(device.get("mgmtDomain")));
-		Assertions.assertEquals(List.of("core", "edge"), List.of(device.get("tags").get(0).asText(), device.get("tags").get(1).asText()));
-		Assertions.assertEquals("TEXT", device.get("attributes").get(1).get("type").asText());
-		Assertions.assertEquals("0x1202", device.get("attributes").get(1).get("value").asText());
+		Assertions.assertEquals(List.of("core", "edge"), List.of(textOf(device.get("tags").get(0)), textOf(device.get("tags").get(1))));
+		Assertions.assertEquals("TEXT", textOf(device.get("attributes").get(1).get("type")));
+		Assertions.assertEquals("0x1202", textOf(device.get("attributes").get(1).get("value")));
 		JsonNode access = device.get("accesses").get(0);
-		Assertions.assertEquals("SSH", access.get("specificCredentialSet").get("type").asText());
-		Assertions.assertEquals("user", access.get("specificCredentialSet").get("username").asText());
+		Assertions.assertEquals("SSH", textOf(access.get("specificCredentialSet").get("type")));
+		Assertions.assertEquals("user", textOf(access.get("specificCredentialSet").get("username")));
 		Assertions.assertFalse(access.toString().contains("\"pass\""), "secret written: " + access);
-		Assertions.assertTrue(access.get("specificCredentialSet").get("hasPassword").asBoolean());
+		Assertions.assertTrue(boolOf(access.get("specificCredentialSet").get("hasPassword")));
 
 		JsonNode expanded = this.admin.get("/devices/" + this.router1.id() + "?expand=mgmtDomain,ownerGroups").json();
-		Assertions.assertEquals("Paris DC", expanded.get("mgmtDomain").get("description").asText());
+		Assertions.assertEquals("Paris DC", textOf(expanded.get("mgmtDomain").get("description")));
 		Assertions.assertTrue(expanded.get("ownerGroups").get(0).has("hiddenFromReports"));
 
 		JsonNode omitted = this.admin.get("/devices/" + this.router1.id() + "?omit=attributes,accesses,options").json();
@@ -251,7 +255,7 @@ class V1DeviceResourceTest {
 		Assertions.assertEquals(400, this.admin.get("/devices/" + this.router1.id() + "?omit=mgmtDomain&expand=mgmtDomain").status());
 		Answer missing = this.admin.get("/devices/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
-		Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", missing.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", textOf(missing.json().get("code")));
 	}
 
 	@Test

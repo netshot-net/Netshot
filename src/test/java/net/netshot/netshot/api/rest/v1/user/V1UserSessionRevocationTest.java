@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.api.rest.v1.user;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -111,9 +114,8 @@ class V1UserSessionRevocationTest {
 		return TestWiring.get().core().transactions().write(dsl -> new UserRepository().add(dsl, stored));
 	}
 
-	private static String credentials(String username, String password) {
-		return """
-			{"username": "%s", "password": "%s"}""".formatted(username, password);
+	private static ObjectNode credentials(String username, String password) {
+		return object("username", username, "password", password);
 	}
 
 	/**
@@ -124,10 +126,12 @@ class V1UserSessionRevocationTest {
 	 * @param level the level
 	 * @return the JSON object
 	 */
-	private static String localUser(String username, String password, int level) {
-		return """
-			{"username": "%s", "local": true, "level": %d%s}"""
-			.formatted(username, level, password == null ? "" : ", \"password\": \"" + password + "\"");
+	private static ObjectNode localUser(String username, String password, int level) {
+		ObjectNode user = object("username", username, "local", true, "level", level);
+		if (password != null) {
+			user.put("password", password);
+		}
+		return user;
 	}
 
 	/**
@@ -218,7 +222,7 @@ class V1UserSessionRevocationTest {
 			// Removed without the API: the session survives, as the one of a remote user unknown to the database
 			TestWiring.get().core().transactions().run(dsl -> new UserRepository().remove(dsl, userId));
 			Assertions.assertEquals(200, status("/auth/me", cookie));
-			Answer created = admin.post("/users", "{\"username\": \"" + USERNAME + "\", \"local\": false, \"level\": 0}");
+			Answer created = admin.post("/users", object("username", USERNAME, "local", false, "level", 0));
 			Assertions.assertEquals(201, created.status(), created.toString());
 			assertEnded(cookie);
 		}
@@ -238,7 +242,7 @@ class V1UserSessionRevocationTest {
 			String current = logIn(USERNAME, PASSWORD);
 			String other = logIn(USERNAME, PASSWORD);
 			Answer changed = anonymous.send("PATCH", "/auth/me",
-				"{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"Changedpassword3\"}", "Cookie", current);
+				object("currentPassword", PASSWORD, "newPassword", "Changedpassword3"), "Cookie", current);
 			Assertions.assertEquals(200, changed.status(), changed.toString());
 			Assertions.assertEquals(200, status("/auth/me", current), "The session changing the password ended");
 			assertEnded(other);
@@ -256,7 +260,7 @@ class V1UserSessionRevocationTest {
 				users.save(dsl, users.find(dsl, userId).withLastPasswordChangeDate(Instant.now().minus(365, ChronoUnit.DAYS)));
 			});
 			Answer renewed = anonymous.post("/auth/session",
-				"{\"username\": \"" + USERNAME + "\", \"password\": \"" + PASSWORD + "\", \"newPassword\": \"Renewedpassword4\"}");
+				object("username", USERNAME, "password", PASSWORD, "newPassword", "Renewedpassword4"));
 			Assertions.assertEquals(201, renewed.status(), renewed.toString());
 			Assertions.assertEquals(200, status("/auth/me", sessionCookie(renewed)));
 			assertEnded(other);
@@ -293,7 +297,7 @@ class V1UserSessionRevocationTest {
 			Assertions.assertEquals(204, admin.delete("/users/" + userId).status());
 			Set<String> usernames = new HashSet<>();
 			peer.await("UserSessionsRevoked", m -> {
-				m.path("usernames").forEach(name -> usernames.add(name.asText()));
+				m.path("usernames").forEach(name -> usernames.add(textOf(name)));
 				return usernames.containsAll(Set.of("other", "other2", USERNAME));
 			});
 		}

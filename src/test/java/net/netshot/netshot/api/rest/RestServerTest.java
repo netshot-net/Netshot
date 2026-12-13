@@ -68,8 +68,8 @@ class RestServerTest {
 				Thread.sleep(20);
 			}
 			Assertions.assertEquals(2L, server.stats().get("requests"));
-			Assertions.assertEquals(2L, server.stats().get("4xx"));
-			Assertions.assertEquals(0L, server.stats().get("2xx"));
+			Assertions.assertEquals(2L, server.stats().get("status4xx"));
+			Assertions.assertEquals(0L, server.stats().get("status2xx"));
 			Assertions.assertEquals(0, server.stats().get("sessions"));
 		}
 		finally {

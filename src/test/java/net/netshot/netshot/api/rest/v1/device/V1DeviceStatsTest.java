@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.device;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.scalarText;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,10 +99,10 @@ class V1DeviceStatsTest {
 			StringBuilder text = new StringBuilder();
 			for (String property : properties) {
 				JsonNode value = row.get(property);
-				text.append(value == null || value.isNull() ? "null" : value.isObject() ? value.get("display").asText() : value.asText())
+				text.append(value == null || value.isNull() ? "null" : value.isObject() ? textOf(value.get("display")) : scalarText(value))
 					.append(':');
 			}
-			rows.add(text.append(row.get("count").asLong()).toString());
+			rows.add(text.append(longOf(row.get("count"))).toString());
 		}
 		return rows;
 	}
@@ -107,14 +111,14 @@ class V1DeviceStatsTest {
 	@DisplayName("Counts by field values, with the filters of the list")
 	void byValues() throws Exception {
 		JsonNode all = this.stats("");
-		Assertions.assertEquals(3, all.get("count").asLong());
+		Assertions.assertEquals(3, longOf(all.get("count")));
 		Assertions.assertEquals(List.of("3"), rows(all));
 
 		Assertions.assertEquals(List.of("INPRODUCTION:2", "DISABLED:1"), rows(this.stats("?groupBy=status"), "status"));
 		JsonNode byDomain = this.stats("?groupBy=mgmtDomain");
 		Assertions.assertEquals(List.of("Paris:2", "Lyon:1"), rows(byDomain, "mgmtDomain"));
 		JsonNode domain = byDomain.get("results").get(0).get("mgmtDomain");
-		Assertions.assertEquals("/api/v1/domains/" + this.paris.id(), domain.get("url").asText());
+		Assertions.assertEquals("/api/v1/domains/" + this.paris.id(), textOf(domain.get("url")));
 
 		Assertions.assertEquals(Set.of("core:2", "edge:1", "null:1"), Set.copyOf(rows(this.stats("?groupBy=tag"), "tag")));
 		Assertions.assertEquals(List.of("Core:2", "null:1"), rows(this.stats("?groupBy=group"), "group"));
@@ -124,7 +128,7 @@ class V1DeviceStatsTest {
 
 		// The filters and the search query of the list apply
 		JsonNode filtered = this.stats("?status=INPRODUCTION&groupBy=tag");
-		Assertions.assertEquals(2, filtered.get("count").asLong());
+		Assertions.assertEquals(2, longOf(filtered.get("count")));
 		Assertions.assertEquals(Set.of("core:2", "edge:1"), Set.copyOf(rows(filtered, "tag")));
 		Assertions.assertEquals(List.of("Paris:2"), rows(this.stats("?group=" + this.core.id() + "&groupBy=mgmtDomain"), "mgmtDomain"));
 		Assertions.assertEquals(List.of("Lyon:1"),
@@ -135,8 +139,8 @@ class V1DeviceStatsTest {
 	@DisplayName("Counts by time bucket, aligned in the time zone, empty buckets included")
 	void byTime() throws Exception {
 		JsonNode utc = this.stats("?interval=day&on=changeDate&from=2026-01-10&to=2026-01-13");
-		Assertions.assertEquals("day", utc.get("interval").asText());
-		Assertions.assertEquals("UTC", utc.get("timeZone").asText());
+		Assertions.assertEquals("day", textOf(utc.get("interval")));
+		Assertions.assertEquals("UTC", textOf(utc.get("timeZone")));
 		Assertions.assertEquals(List.of("2026-01-10T00:00:00.000Z:2", "2026-01-11T00:00:00.000Z:0", "2026-01-12T00:00:00.000Z:1"),
 			rows(utc, "start"));
 
@@ -159,7 +163,7 @@ class V1DeviceStatsTest {
 	void daylightSavingEnd() throws Exception {
 		// 2026-10-25 in Paris: 03:00 CEST becomes 02:00 CET at 01:00 UTC, so 02:30 local time happens twice
 		List<Long> ids = new ArrayList<>();
-		this.reader.get("/devices?fields=id").json().get("results").forEach(d -> ids.add(d.get("id").asLong()));
+		this.reader.get("/devices?fields=id").json().get("results").forEach(d -> ids.add(longOf(d.get("id"))));
 		TestDevices.setChangeDate(ids.get(0), Instant.parse("2026-10-25T00:30:00Z"));
 		TestDevices.setChangeDate(ids.get(1), Instant.parse("2026-10-25T01:30:00Z"));
 		TestDevices.setChangeDate(ids.get(2), Instant.parse("2026-10-25T02:10:00Z"));

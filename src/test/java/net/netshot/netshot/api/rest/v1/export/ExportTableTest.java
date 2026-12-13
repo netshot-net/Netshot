@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.api.rest.v1.export;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -66,16 +68,16 @@ class ExportTableTest {
 		Assertions.assertEquals(List.of("id", "name", "domain", "owner.id", "owner.name", "tags", "numbers", "options", "empty",
 			"none", "flag", "extra"), table.columns());
 		List<JsonNode> first = table.rows().get(0);
-		Assertions.assertEquals("Paris", first.get(2).asText());
-		Assertions.assertEquals("core;edge", first.get(5).asText());
-		Assertions.assertEquals("1;2", first.get(6).asText());
-		Assertions.assertEquals("{\"k\":\"v\"}", first.get(7).asText());
+		Assertions.assertEquals("Paris", textOf(first.get(2)));
+		Assertions.assertEquals("core;edge", textOf(first.get(5)));
+		Assertions.assertEquals("1;2", textOf(first.get(6)));
+		Assertions.assertEquals("{\"k\":\"v\"}", textOf(first.get(7)));
 		Assertions.assertNull(first.get(8));
 		Assertions.assertTrue(first.get(10).isBoolean());
 		List<JsonNode> second = table.rows().get(1);
 		Assertions.assertEquals(12, second.size());
 		Assertions.assertNull(second.get(2));
-		Assertions.assertEquals("x", second.get(11).asText());
+		Assertions.assertEquals("x", textOf(second.get(11)));
 	}
 
 	@Test

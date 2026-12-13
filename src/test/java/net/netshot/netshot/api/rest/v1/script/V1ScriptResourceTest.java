@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.script;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.testing.ApiTest;
@@ -57,7 +62,7 @@ import net.netshot.netshot.testing.api.v1.V1Endpoints;
 @ResourceLock("DB")
 class V1ScriptResourceTest {
 
-	private static final String CODE = "function run(cli, device) {\\n  cli.command('show clock');\\n}";
+	private static final String CODE = "function run(cli, device) {\n  cli.command('show clock');\n}";
 
 	private V1Client admin;
 	private V1Client reader;
@@ -73,13 +78,13 @@ class V1ScriptResourceTest {
 		this.reader = new V1Client(server, UiUser.LEVEL_READONLY);
 		JsonNode page = this.admin.get("/scripts?limit=1000").json();
 		for (JsonNode item : page.get("results")) {
-			Assertions.assertEquals(204, this.admin.delete("/scripts/" + item.get("id").asLong()).status());
+			Assertions.assertEquals(204, this.admin.delete("/scripts/" + longOf(item.get("id"))).status());
 		}
 	}
 
 	private static List<String> values(JsonNode page, String property) {
 		List<String> values = new ArrayList<>();
-		page.get("results").forEach(item -> values.add(item.get(property).asText()));
+		page.get("results").forEach(item -> values.add(textOf(item.get(property))));
 		return values;
 	}
 
@@ -89,8 +94,8 @@ class V1ScriptResourceTest {
 		return keys;
 	}
 
-	private static String body(String name, String folder, String code) {
-		return "{\"name\": \"%s\", \"folder\": \"%s\", \"deviceDriver\": \"CiscoIOS12\", \"script\": \"%s\"}".formatted(name, folder, code);
+	private static ObjectNode body(String name, String folder, String code) {
+		return object("name", name, "folder", folder, "deviceDriver", "CiscoIOS12", "script", code);
 	}
 
 	@Test
@@ -99,14 +104,14 @@ class V1ScriptResourceTest {
 		Answer created = this.admin.post("/scripts", body("Clock", "Basics", CODE));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		JsonNode script = created.json();
-		long id = script.get("id").asLong();
+		long id = longOf(script.get("id"));
 		Assertions.assertEquals("/api/v1/scripts/" + id, created.header("Location"));
-		Assertions.assertEquals("Clock", script.get("name").asText());
-		Assertions.assertEquals("Basics", script.get("folder").asText());
-		Assertions.assertEquals("Cisco IOS and IOS-XE", script.get("deviceDriverDescription").asText());
-		Assertions.assertFalse(script.get("author").asText().isEmpty());
+		Assertions.assertEquals("Clock", textOf(script.get("name")));
+		Assertions.assertEquals("Basics", textOf(script.get("folder")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(script.get("deviceDriverDescription")));
+		Assertions.assertFalse(textOf(script.get("author")).isEmpty());
 		Assertions.assertTrue(script.get("userInputDefinitions").isObject());
-		Assertions.assertTrue(script.get("script").asText().contains("show clock"));
+		Assertions.assertTrue(textOf(script.get("script")).contains("show clock"));
 		Assertions.assertEquals(201, this.admin.post("/scripts", body("Other", "", CODE)).status());
 
 		Assertions.assertEquals(script.get("name"), this.admin.get("/scripts/" + id).json().get("name"));
@@ -135,31 +140,31 @@ class V1ScriptResourceTest {
 	@DisplayName("Replace and update: validated, the author kept, the version incremented, If-Match, 404, 409")
 	void change() throws Exception {
 		JsonNode created = this.admin.post("/scripts", body("Clock", "Basics", CODE)).json();
-		long id = created.get("id").asLong();
-		long version = created.get("version").asLong();
+		long id = longOf(created.get("id"));
+		long version = longOf(created.get("version"));
 		this.admin.post("/scripts", body("Other", "", CODE));
 
 		Answer replaced = this.admin.put("/scripts/" + id, body("Clock 2", "Advanced", CODE.replace("show clock", "show version")));
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		JsonNode script = replaced.json();
-		Assertions.assertEquals("Clock 2", script.get("name").asText());
-		Assertions.assertEquals("Advanced", script.get("folder").asText());
-		Assertions.assertTrue(script.get("script").asText().contains("show version"));
+		Assertions.assertEquals("Clock 2", textOf(script.get("name")));
+		Assertions.assertEquals("Advanced", textOf(script.get("folder")));
+		Assertions.assertTrue(textOf(script.get("script")).contains("show version"));
 		Assertions.assertEquals(created.get("author"), script.get("author"));
 		Assertions.assertTrue(script.get("userInputDefinitions").isObject());
-		Assertions.assertEquals(version + 1, script.get("version").asLong());
+		Assertions.assertEquals(version + 1, longOf(script.get("version")));
 		Assertions.assertEquals("\"" + (version + 1) + "\"", replaced.header("ETag"));
 
-		Answer patched = this.admin.patch("/scripts/" + id, "{\"folder\": \"Basics\"}", "If-Match", replaced.header("ETag"));
+		Answer patched = this.admin.patch("/scripts/" + id, object("folder", "Basics"), "If-Match", replaced.header("ETag"));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
-		Assertions.assertEquals("Clock 2", patched.json().get("name").asText());
-		Assertions.assertEquals("Basics", patched.json().get("folder").asText());
-		Assertions.assertEquals(412, this.admin.patch("/scripts/" + id, "{\"folder\": \"X\"}", "If-Match", replaced.header("ETag")).status());
+		Assertions.assertEquals("Clock 2", textOf(patched.json().get("name")));
+		Assertions.assertEquals("Basics", textOf(patched.json().get("folder")));
+		Assertions.assertEquals(412, this.admin.patch("/scripts/" + id, object("folder", "X"), "If-Match", replaced.header("ETag")).status());
 
-		Assertions.assertEquals(400, this.admin.patch("/scripts/" + id, "{\"script\": \"function run( {\"}").status());
-		Assertions.assertEquals(409, this.admin.patch("/scripts/" + id, "{\"name\": \"Other\", \"folder\": \"\"}").status());
+		Assertions.assertEquals(400, this.admin.patch("/scripts/" + id, object("script", "function run( {")).status());
+		Assertions.assertEquals(409, this.admin.patch("/scripts/" + id, object("name", "Other", "folder", "")).status());
 		Assertions.assertEquals(404, this.admin.put("/scripts/" + TestServer.UNKNOWN_ID, body("X", "", CODE)).status());
-		Assertions.assertEquals("Basics", this.admin.get("/scripts/" + id).json().get("folder").asText());
+		Assertions.assertEquals("Basics", textOf(this.admin.get("/scripts/" + id).json().get("folder")));
 	}
 
 	@Test
@@ -167,15 +172,17 @@ class V1ScriptResourceTest {
 	void validation() throws Exception {
 		Answer valid = this.admin.post("/scripts/validation", body("Checked", "", CODE));
 		Assertions.assertEquals(200, valid.status(), valid.toString());
-		Assertions.assertEquals(0, valid.json().get("id").asLong());
+		Assertions.assertEquals(0, longOf(valid.json().get("id")));
 		Assertions.assertTrue(valid.json().get("userInputDefinitions").isObject());
 		Assertions.assertEquals(0, this.admin.get("/scripts").json().get("results").size());
 
 		Assertions.assertEquals(400, this.admin.post("/scripts/validation", body("Bad", "", "function run( {")).status());
 		Assertions.assertEquals(400, this.admin.post("/scripts/validation", body(" ", "", CODE)).status());
-		Assertions.assertEquals(400, this.admin.post("/scripts/validation", """
-			{"name": "X", "deviceDriver": "NoSuchDriver", "script": "x"}""").status());
-		Assertions.assertEquals(400, this.admin.post("/scripts/validation", "{\"name\": \"X\"}").status());
+		Assertions.assertEquals(400, this.admin.post("/scripts/validation", object(
+			"name", "X",
+			"deviceDriver", "NoSuchDriver",
+			"script", "x")).status());
+		Assertions.assertEquals(400, this.admin.post("/scripts/validation", object("name", "X")).status());
 		Assertions.assertEquals(400, this.admin.post("/scripts", body("Bad", "", "function run( {")).status());
 		Assertions.assertEquals(0, this.admin.get("/scripts").json().get("results").size());
 	}

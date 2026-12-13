@@ -18,6 +18,12 @@
  */
 package net.netshot.netshot.api.rest.v1.user;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.aaa.user.UiUser;
@@ -76,26 +83,22 @@ class V1UserResourceTest {
 		TestConfig.init(this.originalConfig);
 	}
 
-	private static String localUser(String username, String password, int level) {
-		return """
-			{"username": "%s", "local": true, "level": %d, "password": %s}"""
-			.formatted(username, level, password == null ? "null" : "\"" + password + "\"");
+	private static ObjectNode localUser(String username, String password, int level) {
+		return object("username", username, "local", true, "level", level, "password", password);
 	}
 
-	private static String remoteUser(String username, int level) {
-		return """
-			{"username": "%s", "local": false, "level": %d}""".formatted(username, level);
+	private static ObjectNode remoteUser(String username, int level) {
+		return object("username", username, "local", false, "level", level);
 	}
 
-	private long create(String body) throws IOException, InterruptedException {
+	private long create(JsonNode body) throws IOException, InterruptedException {
 		Answer answer = this.admin.post("/users", body);
 		Assertions.assertEquals(201, answer.status(), answer.toString());
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	private boolean canLogIn(String username, String password) throws IOException, InterruptedException {
-		Answer answer = this.anonymous.post("/auth/session", """
-			{"username": "%s", "password": "%s"}""".formatted(username, password));
+		Answer answer = this.anonymous.post("/auth/session", object("username", username, "password", password));
 		return answer.status() == 201;
 	}
 
@@ -122,15 +125,15 @@ class V1UserResourceTest {
 		Answer answer = this.admin.post("/users", localUser("alice", "Alicepassword1", UiUser.LEVEL_READWRITE));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
 		JsonNode user = answer.json();
-		long id = user.get("id").asLong();
+		long id = longOf(user.get("id"));
 		Assertions.assertEquals("/api/v1/users/" + id, answer.header("Location"));
-		Assertions.assertEquals("\"" + user.get("version").asLong() + "\"", answer.header("ETag"));
+		Assertions.assertEquals("\"" + longOf(user.get("version")) + "\"", answer.header("ETag"));
 		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "username", "local", "level", "role", "hasPassword",
 			"lastPasswordChangeDate"), names(user));
-		Assertions.assertEquals("alice", user.get("display").asText());
-		Assertions.assertTrue(user.get("local").asBoolean());
-		Assertions.assertTrue(user.get("hasPassword").asBoolean());
-		Assertions.assertEquals("read-write", user.get("role").asText());
+		Assertions.assertEquals("alice", textOf(user.get("display")));
+		Assertions.assertTrue(boolOf(user.get("local")));
+		Assertions.assertTrue(boolOf(user.get("hasPassword")));
+		Assertions.assertEquals("read-write", textOf(user.get("role")));
 		assertNoSecret(answer, "Alicepassword1");
 
 		Assertions.assertTrue(this.canLogIn("alice", "Alicepassword1"));
@@ -143,31 +146,31 @@ class V1UserResourceTest {
 	void createRemote() throws Exception {
 		Answer answer = this.admin.post("/users", remoteUser("bob", UiUser.LEVEL_READONLY));
 		Assertions.assertEquals(201, answer.status(), answer.toString());
-		Assertions.assertFalse(answer.json().get("local").asBoolean());
-		Assertions.assertFalse(answer.json().get("hasPassword").asBoolean());
+		Assertions.assertFalse(boolOf(answer.json().get("local")));
+		Assertions.assertFalse(boolOf(answer.json().get("hasPassword")));
 		Assertions.assertTrue(answer.json().get("lastPasswordChangeDate").isNull());
 		// A password given for a remote user is ignored
 		Answer ignored = this.admin.post("/users",
-			"{\"username\": \"carol\", \"local\": false, \"level\": 10, \"password\": \"Ignoredpassword1\"}");
+			object("username", "carol", "local", false, "level", 10, "password", "Ignoredpassword1"));
 		Assertions.assertEquals(201, ignored.status(), ignored.toString());
-		Assertions.assertFalse(ignored.json().get("hasPassword").asBoolean());
+		Assertions.assertFalse(boolOf(ignored.json().get("hasPassword")));
 		Assertions.assertFalse(this.canLogIn("carol", "Ignoredpassword1"));
 	}
 
 	@Test
 	@DisplayName("Invalid users are refused with problem details")
 	void invalidUsers() throws Exception {
-		Answer missing = this.admin.post("/users", "{\"local\": false, \"level\": 10}");
+		Answer missing = this.admin.post("/users", object("local", false, "level", 10));
 		Assertions.assertEquals(400, missing.status(), missing.toString());
-		Assertions.assertEquals("username", missing.json().get("errors").get(0).get("field").asText());
-		Assertions.assertEquals(400, this.admin.post("/users", "{\"username\": \"a\", \"level\": 10}").status());
-		Assertions.assertEquals(400, this.admin.post("/users", "{\"username\": \"a\", \"local\": false}").status());
-		Assertions.assertEquals(400, this.admin.post("/users", "{\"username\": \"a\", \"local\": false, \"level\": 10, \"x\": 1}").status());
+		Assertions.assertEquals("username", textOf(missing.json().get("errors").get(0).get("field")));
+		Assertions.assertEquals(400, this.admin.post("/users", object("username", "a", "level", 10)).status());
+		Assertions.assertEquals(400, this.admin.post("/users", object("username", "a", "local", false)).status());
+		Assertions.assertEquals(400, this.admin.post("/users", object("username", "a", "local", false, "level", 10, "x", 1)).status());
 		Assertions.assertEquals(400, this.admin.post("/users", remoteUser("   ", 10)).status());
 
-		Answer noPassword = this.admin.post("/users", "{\"username\": \"a\", \"local\": true, \"level\": 10}");
+		Answer noPassword = this.admin.post("/users", object("username", "a", "local", true, "level", 10));
 		Assertions.assertEquals(400, noPassword.status(), noPassword.toString());
-		Assertions.assertEquals("NETSHOT_INVALID_PASSWORD", noPassword.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_INVALID_PASSWORD", textOf(noPassword.json().get("code")));
 		Assertions.assertEquals(400, this.admin.post("/users", localUser("a", null, 10)).status());
 
 		Properties config = TestConfig.properties();
@@ -180,12 +183,20 @@ class V1UserResourceTest {
 		this.create(remoteUser("dup", 10));
 		Answer duplicate = this.admin.post("/users", remoteUser("dup", 50));
 		Assertions.assertEquals(409, duplicate.status(), duplicate.toString());
-		Assertions.assertEquals("urn:netshot:error:duplicate-user", duplicate.json().get("type").asText());
+		Assertions.assertEquals("urn:netshot:error:duplicate-user", textOf(duplicate.json().get("type")));
 
 		// A representation read can be sent back: the read-only properties are ignored
 		Answer roundTrip = this.admin.post("/users",
-			"{\"id\": 9, \"url\": \"x\", \"display\": \"x\", \"role\": \"admin\", \"hasPassword\": false, \"lastPasswordChangeDate\": null,"
-				+ " \"username\": \"round\", \"local\": false, \"level\": 10}");
+			object(
+			"id", 9,
+			"url", "x",
+			"display", "x",
+			"role", "admin",
+			"hasPassword", false,
+			"lastPasswordChangeDate", null,
+			"username", "round",
+			"local", false,
+			"level", 10));
 		Assertions.assertEquals(201, roundTrip.status(), roundTrip.toString());
 	}
 
@@ -201,7 +212,7 @@ class V1UserResourceTest {
 		JsonNode page = all.json();
 		Assertions.assertEquals(3, page.get("results").size());
 		List<String> names = new ArrayList<>();
-		page.get("results").forEach(u -> names.add(u.get("username").asText()));
+		page.get("results").forEach(u -> names.add(textOf(u.get("username"))));
 		Assertions.assertEquals(List.of("zoe", "adam", "adele"), names, "without sort: by ID");
 		Assertions.assertEquals(Set.of("id", "url", "display", "username", "local", "level"), names(page.get("results").get(0)));
 		assertNoSecret(all, "Zoepassword123");
@@ -209,7 +220,7 @@ class V1UserResourceTest {
 		Assertions.assertEquals(2, this.admin.get("/users?local=false").json().get("results").size());
 		Assertions.assertEquals(1, this.admin.get("/users?level__gte=1000").json().get("results").size());
 		Assertions.assertEquals(2, this.admin.get("/users?q=ad").json().get("results").size());
-		Assertions.assertEquals("zoe", this.admin.get("/users?sort=-username&limit=1").json().get("results").get(0).get("username").asText());
+		Assertions.assertEquals("zoe", textOf(this.admin.get("/users?sort=-username&limit=1").json().get("results").get(0).get("username")));
 		Assertions.assertEquals(400, this.admin.get("/users?color=red").status());
 		Assertions.assertEquals(400, this.admin.get("/users?sort=hashedPassword").status());
 		Assertions.assertEquals(400, this.admin.get("/users?hashedPassword=x").status());
@@ -221,10 +232,10 @@ class V1UserResourceTest {
 		long id = this.create(remoteUser("dave", UiUser.LEVEL_OPERATOR));
 		Answer answer = this.admin.get("/users/" + id);
 		Assertions.assertEquals(200, answer.status(), answer.toString());
-		Assertions.assertEquals("operator", answer.json().get("role").asText());
+		Assertions.assertEquals("operator", textOf(answer.json().get("role")));
 		Answer unknown = this.admin.get("/users/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, unknown.status(), unknown.toString());
-		Assertions.assertEquals("NETSHOT_USER_NOT_FOUND", unknown.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_USER_NOT_FOUND", textOf(unknown.json().get("code")));
 	}
 
 	@Test
@@ -232,11 +243,11 @@ class V1UserResourceTest {
 	void replace() throws Exception {
 		long id = this.create(localUser("erin", "Erinpassword123", UiUser.LEVEL_READONLY));
 
-		Answer unchanged = this.admin.put("/users/" + id, "{\"username\": \"erin2\", \"local\": true, \"level\": 100}");
+		Answer unchanged = this.admin.put("/users/" + id, object("username", "erin2", "local", true, "level", 100));
 		Assertions.assertEquals(200, unchanged.status(), unchanged.toString());
-		Assertions.assertEquals("erin2", unchanged.json().get("username").asText());
-		Assertions.assertEquals(100, unchanged.json().get("level").asInt());
-		Assertions.assertTrue(unchanged.json().get("hasPassword").asBoolean());
+		Assertions.assertEquals("erin2", textOf(unchanged.json().get("username")));
+		Assertions.assertEquals(100, intOf(unchanged.json().get("level")));
+		Assertions.assertTrue(boolOf(unchanged.json().get("hasPassword")));
 		Assertions.assertTrue(this.canLogIn("erin2", "Erinpassword123"));
 
 		Answer changed = this.admin.put("/users/" + id, localUser("erin2", "Erinnewpassword12", 100));
@@ -247,41 +258,41 @@ class V1UserResourceTest {
 
 		Answer cleared = this.admin.put("/users/" + id, localUser("erin2", null, 100));
 		Assertions.assertEquals(400, cleared.status(), cleared.toString());
-		Assertions.assertEquals("password", cleared.json().get("errors").get(0).get("field").asText());
+		Assertions.assertEquals("password", textOf(cleared.json().get("errors").get(0).get("field")));
 
 		Answer remote = this.admin.put("/users/" + id, remoteUser("erin2", 100));
 		Assertions.assertEquals(200, remote.status(), remote.toString());
-		Assertions.assertFalse(remote.json().get("hasPassword").asBoolean());
+		Assertions.assertFalse(boolOf(remote.json().get("hasPassword")));
 		Assertions.assertFalse(this.canLogIn("erin2", "Erinnewpassword12"));
 
-		Answer noPassword = this.admin.put("/users/" + id, "{\"username\": \"erin2\", \"local\": true, \"level\": 100}");
+		Answer noPassword = this.admin.put("/users/" + id, object("username", "erin2", "local", true, "level", 100));
 		Assertions.assertEquals(400, noPassword.status(), noPassword.toString());
 		Assertions.assertEquals(200, this.admin.put("/users/" + id, localUser("erin2", "Erinthirdpassword1", 100)).status());
 
 		Assertions.assertEquals(404, this.admin.put("/users/" + TestServer.UNKNOWN_ID, remoteUser("x", 10)).status());
-		Assertions.assertEquals(400, this.admin.put("/users/" + id, "{\"username\": \"x\"}").status());
+		Assertions.assertEquals(400, this.admin.put("/users/" + id, object("username", "x")).status());
 	}
 
 	@Test
 	@DisplayName("Update with a merge patch")
 	void patch() throws Exception {
 		long id = this.create(localUser("frank", "Frankpassword123", UiUser.LEVEL_READONLY));
-		Answer level = this.admin.patch("/users/" + id, "{\"level\": 500}");
+		Answer level = this.admin.patch("/users/" + id, object("level", 500));
 		Assertions.assertEquals(200, level.status(), level.toString());
-		Assertions.assertEquals(500, level.json().get("level").asInt());
-		Assertions.assertEquals("frank", level.json().get("username").asText());
+		Assertions.assertEquals(500, intOf(level.json().get("level")));
+		Assertions.assertEquals("frank", textOf(level.json().get("username")));
 		Assertions.assertTrue(this.canLogIn("frank", "Frankpassword123"), "A patch not touching the password keeps it");
 
-		Answer password = this.admin.patch("/users/" + id, "{\"password\": \"Franknewpassword12\"}");
+		Answer password = this.admin.patch("/users/" + id, object("password", "Franknewpassword12"));
 		Assertions.assertEquals(200, password.status(), password.toString());
 		Assertions.assertTrue(this.canLogIn("frank", "Franknewpassword12"));
 		Assertions.assertFalse(this.canLogIn("frank", "Frankpassword123"));
 
-		Answer cleared = this.admin.patch("/users/" + id, "{\"password\": null}");
+		Answer cleared = this.admin.patch("/users/" + id, object("password", null));
 		Assertions.assertEquals(400, cleared.status(), cleared.toString());
 		Assertions.assertTrue(this.canLogIn("frank", "Franknewpassword12"));
 
-		Assertions.assertEquals(404, this.admin.patch("/users/" + TestServer.UNKNOWN_ID, "{\"level\": 10}").status());
+		Assertions.assertEquals(404, this.admin.patch("/users/" + TestServer.UNKNOWN_ID, object("level", 10)).status());
 	}
 
 	@Test
@@ -292,7 +303,7 @@ class V1UserResourceTest {
 		Assertions.assertEquals(404, this.admin.get("/users/" + id).status());
 		Answer again = this.admin.delete("/users/" + id);
 		Assertions.assertEquals(404, again.status(), again.toString());
-		Assertions.assertEquals("NETSHOT_USER_NOT_FOUND", again.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_USER_NOT_FOUND", textOf(again.json().get("code")));
 	}
 
 	@Test
@@ -300,16 +311,15 @@ class V1UserResourceTest {
 	void noSelfEdition() throws Exception {
 		UiUser root = UiUser.withPassword("rooty", true, UiUser.LEVEL_ADMIN, "Rootypassword123");
 		long id = TestWiring.get().core().transactions().write(dsl -> new UserRepository().add(dsl, root));
-		Answer login = this.anonymous.post("/auth/session", """
-			{"username": "rooty", "password": "Rootypassword123"}""");
+		Answer login = this.anonymous.post("/auth/session", object("username", "rooty", "password", "Rootypassword123"));
 		Assertions.assertEquals(201, login.status(), login.toString());
 		String cookie = login.headers().allValues("Set-Cookie").stream().filter(c -> c.startsWith("NetshotSessionID="))
 			.map(c -> c.substring(0, c.indexOf(';'))).findFirst().orElseThrow();
 
 		Answer edit = this.anonymous.put("/users/" + id, localUser("rooty", "Whateverpassword12", 10), "Cookie", cookie);
 		Assertions.assertEquals(403, edit.status(), edit.toString());
-		Assertions.assertEquals("NETSHOT_LOCKED_USER", edit.json().get("code").asText());
-		Assertions.assertEquals(403, this.anonymous.patch("/users/" + id, "{\"level\": 10}", "Cookie", cookie).status());
+		Assertions.assertEquals("NETSHOT_LOCKED_USER", textOf(edit.json().get("code")));
+		Assertions.assertEquals(403, this.anonymous.patch("/users/" + id, object("level", 10), "Cookie", cookie).status());
 		Assertions.assertEquals(403, this.anonymous.delete("/users/" + id, "Cookie", cookie).status());
 		// But it can administer the others
 		Assertions.assertEquals(200, this.anonymous.get("/users", "Cookie", cookie).status());

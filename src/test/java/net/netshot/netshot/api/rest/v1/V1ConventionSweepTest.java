@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +44,8 @@ import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestServer;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
+import net.netshot.netshot.testing.api.v1.V1Xml;
+import net.netshot.netshot.testing.api.v1.V1Yaml;
 import net.netshot.netshot.testing.api.v1.V1Resources;
 import net.netshot.netshot.testing.api.v1.V1Resources.Endpoint;
 
@@ -65,6 +71,10 @@ class V1ConventionSweepTest {
 	/** The endpoints which don't answer 404 for an unknown object, and why. */
 	private static final Map<String, String> NOT_404 = Map.of();
 
+	/** The lists whose XML and YAML forms aren't compared with their JSON form, and why. */
+	private static final Map<String, String> FORMATS_NOT_COMPARED = Map.of(
+		"/system/services", "live counters, which change between two requests (V1SystemResourceTest checks its XML)");
+
 	private static final String PROBLEM = "application/problem+json";
 
 	private TestServer server;
@@ -81,7 +91,7 @@ class V1ConventionSweepTest {
 	// Sends a request the endpoint accepts (its media types), so that the answer is about the conventions checked
 	private static Answer send(V1Client client, Endpoint endpoint, String path) throws Exception {
 		boolean body = !"GET".equals(endpoint.httpMethod()) && !"DELETE".equals(endpoint.httpMethod());
-		return client.send(endpoint.httpMethod(), path, body ? "{}" : null, "Accept", endpoint.accept() + ", " + PROBLEM,
+		return client.send(endpoint.httpMethod(), path, body ? object() : null, "Accept", endpoint.accept() + ", " + PROBLEM,
 			"Content-Type", body ? endpoint.contentType() : null);
 	}
 
@@ -157,10 +167,10 @@ class V1ConventionSweepTest {
 
 				Answer unknown = this.admin.get(path + "?zzzUnknown=1");
 				assertProblem(unknown, 400, path + "?zzzUnknown=1");
-				Assertions.assertEquals("zzzUnknown", unknown.json().get("errors").get(0).get("field").asText(), path);
+				Assertions.assertEquals("zzzUnknown", textOf(unknown.json().get("errors").get(0).get("field")), path);
 				if (endpoint.isUnpaged()) {
 					// A single page, as documented: no paging, sort or search
-					Assertions.assertEquals(0, json.get("limit").asInt(), path + ": a single page (limit 0: all the items)");
+					Assertions.assertEquals(0, intOf(json.get("limit")), path + ": a single page (limit 0: all the items)");
 					for (String query : List.of("limit=0", "cursor=x", "sort=id", "q=x", "count=false", "count=true")) {
 						assertProblem(this.admin.get(path + "?" + query), 400, path + "?" + query);
 					}
@@ -168,12 +178,12 @@ class V1ConventionSweepTest {
 				else {
 					Answer all = this.admin.get(path + "?limit=0&count=false");
 					Assertions.assertEquals(200, all.status(), path + "?limit=0 -> " + all);
-					Assertions.assertEquals(0, all.json().get("limit").asInt(), path + "?limit=0");
+					Assertions.assertEquals(0, intOf(all.json().get("limit")), path + "?limit=0");
 					Assertions.assertTrue(all.json().get("next").isNull(), path + "?limit=0");
 					Assertions.assertFalse(json.has("count"), path + ": not counted by default");
 					Assertions.assertFalse(all.json().has("count"), path + "?count=false");
 					Answer counted = this.admin.get(path + "?limit=0&count=true");
-					Assertions.assertEquals(counted.json().get("results").size(), counted.json().get("count").asInt(), path + "?count=true");
+					Assertions.assertEquals(counted.json().get("results").size(), intOf(counted.json().get("count")), path + "?count=true");
 				}
 				for (String query : List.of("limit=-1", "offset=1", "cursor=zzz", "sort=zzzUnknown", "fields=zzzUnknown", "view=zzz", "count=maybe")) {
 					assertProblem(this.admin.get(path + "?" + query), 400, path + "?" + query);
@@ -181,10 +191,12 @@ class V1ConventionSweepTest {
 
 				Answer xml = this.admin.get(path, "Accept", "application/xml");
 				Assertions.assertEquals(200, xml.status(), path + " (XML) -> " + xml);
-				Assertions.assertTrue(xml.body().startsWith("<list>"), path + " (XML): " + xml.body());
 				Answer yaml = this.admin.get(path, "Accept", "application/yaml");
 				Assertions.assertEquals(200, yaml.status(), path + " (YAML) -> " + yaml);
-				Assertions.assertTrue(yaml.body().contains("results:"), path + " (YAML): " + yaml.body());
+				if (!FORMATS_NOT_COMPARED.containsKey(path)) {
+					V1Xml.assertMatches(json, xml.body(), "list");
+					V1Yaml.assertMatches(json, yaml.body());
+				}
 				Answer csv = this.admin.get(path, "Accept", "text/csv");
 				Assertions.assertEquals(200, csv.status(), path + " (CSV) -> " + csv);
 				Assertions.assertTrue(csv.header("Content-Type").startsWith("text/csv"), path + " (CSV)");
@@ -220,10 +232,10 @@ class V1ConventionSweepTest {
 			return false;
 		}
 		JsonNode errors = answer.json().get("errors");
-		if (errors == null || errors.isEmpty() || !parameter.equals(errors.get(0).get("field").asText())) {
+		if (errors == null || errors.isEmpty() || !parameter.equals(textOf(errors.get(0).get("field")))) {
 			return false;
 		}
-		String message = errors.get(0).get("message").asText();
+		String message = textOf(errors.get(0).get("message"));
 		return message.startsWith("Unknown parameter") || message.startsWith("Unknown filter parameter")
 			|| message.endsWith("doesn't apply to statistics");
 	}
@@ -247,11 +259,11 @@ class V1ConventionSweepTest {
 		if (schema.has("items")) {
 			schema = schema.get("items");
 		}
-		String description = schema.path("description").asText();
+		String description = schema.has("description") ? textOf(schema.get("description")) : "";
 		if (schema.has("enum")) {
-			return schema.get("enum").get(0).asText();
+			return textOf(schema.get("enum").get(0));
 		}
-		return switch (schema.path("type").asText()) {
+		return switch (textOf(schema.path("type"))) {
 			case "boolean" -> "true";
 			case "integer" -> "1";
 			default -> description.startsWith("IP subnet") ? "10.0.0.0/8"
@@ -269,11 +281,11 @@ class V1ConventionSweepTest {
 				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
 				int filters = 0;
 				for (JsonNode parameter : paths.get(endpoint.template()).get("get").get("parameters")) {
-					if (!parameter.path("description").asText().startsWith("Filter: ")) {
+					if (!textOf(parameter.path("description")).startsWith("Filter: ")) {
 						continue;
 					}
 					filters++;
-					String query = parameter.get("name").asText() + "=" + sampleValue(parameter);
+					String query = textOf(parameter.get("name")) + "=" + sampleValue(parameter);
 					// (an unknown object is reported once the parameters are read)
 					Answer answer = send(this.admin, endpoint, path + "?" + query);
 					Assertions.assertNotEquals(400, answer.status(), endpoint.key() + "?" + query + " -> " + answer);
@@ -291,7 +303,7 @@ class V1ConventionSweepTest {
 				JsonNode operation = paths.get(endpoint.template()).get("get");
 				Set<String> documented = new TreeSet<>();
 				if (operation.has("parameters")) {
-					operation.get("parameters").forEach(p -> documented.add(p.get("name").asText()));
+					operation.get("parameters").forEach(p -> documented.add(textOf(p.get("name"))));
 				}
 				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
 				for (String parameter : COMMON_PARAMETERS) {

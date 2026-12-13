@@ -18,6 +18,11 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -79,17 +84,20 @@ class V1SoftwareRuleResourceTest {
 	}
 
 	private long create(String level, String version, Integer priority) throws Exception {
-		Answer answer = this.admin.post("/compliance/software-rules", """
-			{"level": "%s", "softwareVersion": "%s"%s}""".formatted(level, version, priority == null ? "" : ", \"priority\": " + priority));
+		ObjectNode body = object("level", level, "softwareVersion", version);
+		if (priority != null) {
+			body.put("priority", priority);
+		}
+		Answer answer = this.admin.post("/compliance/software-rules", body);
 		Assertions.assertEquals(201, answer.status(), answer.toString());
-		return answer.json().get("id").asLong();
+		return longOf(answer.json().get("id"));
 	}
 
 	// The versions of the rules, in their order
 	private List<String> versions() throws Exception {
 		List<String> versions = new ArrayList<>();
 		this.reader.get("/compliance/software-rules?view=full").json().get("results")
-			.forEach(rule -> versions.add(rule.get("softwareVersion").asText() + ":" + rule.get("priority").asInt()));
+			.forEach(rule -> versions.add(textOf(rule.get("softwareVersion")) + ":" + intOf(rule.get("priority"))));
 		return versions;
 	}
 
@@ -104,8 +112,12 @@ class V1SoftwareRuleResourceTest {
 	void list() throws Exception {
 		this.create("GOLD", "1", null);
 		this.create("SILVER", "2", null);
-		Answer withGroup = this.admin.post("/compliance/software-rules", """
-			{"level": "BRONZE", "softwareVersion": "3", "group": %d, "driver": "CiscoIOS12", "familyRegExp": true}""".formatted(this.core.id()));
+		Answer withGroup = this.admin.post("/compliance/software-rules", object(
+			"level", "BRONZE",
+			"softwareVersion", "3",
+			"group", this.core.id(),
+			"driver", "CiscoIOS12",
+			"familyRegExp", true));
 		Assertions.assertEquals(201, withGroup.status(), withGroup.toString());
 
 		JsonNode page = this.reader.get("/compliance/software-rules").json();
@@ -113,9 +125,9 @@ class V1SoftwareRuleResourceTest {
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "url", "display", "priority", "level", "group", "driver", "family", "familyRegExp",
 			"softwareVersion", "softwareVersionRegExp", "partNumber", "partNumberRegExp"), keys(first));
-		Assertions.assertEquals(1, first.get("priority").asInt());
-		Assertions.assertEquals(3, page.get("results").get(2).get("priority").asInt());
-		Assertions.assertEquals(this.core.id(), page.get("results").get(2).get("group").get("id").asLong());
+		Assertions.assertEquals(1, intOf(first.get("priority")));
+		Assertions.assertEquals(3, intOf(page.get("results").get(2).get("priority")));
+		Assertions.assertEquals(this.core.id(), longOf(page.get("results").get(2).get("group").get("id")));
 		Assertions.assertEquals(List.of("1:1", "2:2", "3:3"), this.versions());
 
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?level=SILVER").json().get("results").size());
@@ -123,8 +135,7 @@ class V1SoftwareRuleResourceTest {
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?driver=CiscoIOS12").json().get("results").size());
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?priority=2").json().get("results").size());
 		Assertions.assertEquals(2, this.reader.get("/compliance/software-rules?priority__gt=1").json().get("results").size());
-		Assertions.assertEquals(3, this.reader.get("/compliance/software-rules?sort=-priority").json().get("results").get(0).get("priority")
-			.asInt());
+		Assertions.assertEquals(3, intOf(this.reader.get("/compliance/software-rules?sort=-priority").json().get("results").get(0).get("priority")));
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?q=2").json().get("results").size());
 		Assertions.assertEquals(400, this.reader.get("/compliance/software-rules?level=PLATINUM").status());
 	}
@@ -142,30 +153,30 @@ class V1SoftwareRuleResourceTest {
 		this.create("GOLD", "e", 99);
 		Assertions.assertEquals(List.of("a:1", "d:2", "b:3", "c:4", "e:5"), this.versions());
 
-		Answer moved = this.admin.patch("/compliance/software-rules/" + c, "{\"priority\": 1}");
+		Answer moved = this.admin.patch("/compliance/software-rules/" + c, object("priority", 1));
 		Assertions.assertEquals(200, moved.status(), moved.toString());
-		Assertions.assertEquals(1, moved.json().get("priority").asInt());
+		Assertions.assertEquals(1, intOf(moved.json().get("priority")));
 		Assertions.assertEquals(List.of("c:1", "a:2", "d:3", "b:4", "e:5"), this.versions());
 
 		JsonNode read = this.admin.get("/compliance/software-rules/" + a).json();
 		((ObjectNode) read).put("priority", 4);
 		((ObjectNode) read).put("softwareVersion", "a2");
-		Answer replaced = this.admin.put("/compliance/software-rules/" + a, read.toString());
+		Answer replaced = this.admin.put("/compliance/software-rules/" + a, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertEquals(List.of("c:1", "d:2", "b:3", "a2:4", "e:5"), this.versions());
 
 		// Without priority, a rule keeps its position
-		Answer kept = this.admin.put("/compliance/software-rules/" + b, "{\"level\": \"SILVER\", \"softwareVersion\": \"b2\"}");
-		Assertions.assertEquals(3, kept.json().get("priority").asInt());
-		Assertions.assertEquals("SILVER", kept.json().get("level").asText());
-		Assertions.assertEquals(3, this.admin.patch("/compliance/software-rules/" + b, "{\"softwareVersion\": \"b3\"}").json().get("priority").asInt());
+		Answer kept = this.admin.put("/compliance/software-rules/" + b, object("level", "SILVER", "softwareVersion", "b2"));
+		Assertions.assertEquals(3, intOf(kept.json().get("priority")));
+		Assertions.assertEquals("SILVER", textOf(kept.json().get("level")));
+		Assertions.assertEquals(3, intOf(this.admin.patch("/compliance/software-rules/" + b, object("softwareVersion", "b3")).json().get("priority")));
 
 		// A deleted rule leaves no gap
 		Assertions.assertEquals(204, this.admin.delete("/compliance/software-rules/" + c).status());
 		Assertions.assertEquals(List.of("d:1", "b3:2", "a2:3", "e:4"), this.versions());
 
-		Assertions.assertEquals(400, this.admin.patch("/compliance/software-rules/" + a, "{\"priority\": 0}").status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", "{\"level\": \"GOLD\", \"priority\": -1}").status());
+		Assertions.assertEquals(400, this.admin.patch("/compliance/software-rules/" + a, object("priority", 0)).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "priority", -1)).status());
 	}
 
 	@Test
@@ -175,19 +186,19 @@ class V1SoftwareRuleResourceTest {
 		Answer one = this.reader.get("/compliance/software-rules/" + id + "?expand=group");
 		Assertions.assertEquals(200, one.status());
 		Assertions.assertTrue(one.json().get("group").isNull() || !one.json().has("group"));
-		Assertions.assertEquals("", one.json().get("family").asText());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", "{\"softwareVersion\": \"1\"}").status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", "{\"level\": \"GOLD\", \"group\": %d}".formatted(TestServer.UNKNOWN_ID))
+		Assertions.assertEquals("", textOf(one.json().get("family")));
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("softwareVersion", "1")).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "group", TestServer.UNKNOWN_ID))
 			.status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", "{\"level\": \"GOLD\", \"driver\": \"NoSuchDriver\"}").status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", "{\"level\": \"NOPE\"}").status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "driver", "NoSuchDriver")).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "NOPE")).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/software-rules/" + TestServer.UNKNOWN_ID).status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/software-rules/" + TestServer.UNKNOWN_ID, "{\"level\": \"GOLD\"}").status());
-		Assertions.assertEquals(404, this.admin.patch("/compliance/software-rules/" + TestServer.UNKNOWN_ID, "{\"softwareVersion\": \"1\"}").status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/software-rules/" + TestServer.UNKNOWN_ID, object("level", "GOLD")).status());
+		Assertions.assertEquals(404, this.admin.patch("/compliance/software-rules/" + TestServer.UNKNOWN_ID, object("softwareVersion", "1")).status());
 		Assertions.assertEquals(404, this.admin.delete("/compliance/software-rules/" + TestServer.UNKNOWN_ID).status());
-		Assertions.assertEquals(403, this.reader.post("/compliance/software-rules", "{\"level\": \"GOLD\"}").status());
-		Assertions.assertEquals(403, this.reader.put("/compliance/software-rules/" + id, "{\"level\": \"GOLD\"}").status());
-		Assertions.assertEquals(403, this.reader.patch("/compliance/software-rules/" + id, "{}").status());
+		Assertions.assertEquals(403, this.reader.post("/compliance/software-rules", object("level", "GOLD")).status());
+		Assertions.assertEquals(403, this.reader.put("/compliance/software-rules/" + id, object("level", "GOLD")).status());
+		Assertions.assertEquals(403, this.reader.patch("/compliance/software-rules/" + id, object()).status());
 		Assertions.assertEquals(403, this.reader.delete("/compliance/software-rules/" + id).status());
 	}
 }

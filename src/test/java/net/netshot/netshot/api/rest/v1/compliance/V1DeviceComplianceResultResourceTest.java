@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,7 +102,7 @@ class V1DeviceComplianceResultResourceTest {
 
 	private static List<String> ruleNames(JsonNode page) {
 		List<String> names = new ArrayList<>();
-		page.get("results").forEach(item -> names.add(item.get("rule").get("name").asText()));
+		page.get("results").forEach(item -> names.add(textOf(item.get("rule").get("name"))));
 		return names;
 	}
 
@@ -116,25 +120,25 @@ class V1DeviceComplianceResultResourceTest {
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(Set.of("No telnet", "Banner"), Set.copyOf(ruleNames(page)));
 
-		JsonNode telnetResult = page.get("results").get(0).get("rule").get("name").asText().equals("No telnet")
+		JsonNode telnetResult = textOf(page.get("results").get(0).get("rule").get("name")).equals("No telnet")
 			? page.get("results").get(0) : page.get("results").get(1);
 		Assertions.assertEquals(Set.of("device", "rule", "policy", "result", "checkDate"), keys(telnetResult));
-		Assertions.assertEquals(this.router1.id(), telnetResult.get("device").get("id").asLong());
-		Assertions.assertEquals("NONCONFORMING", telnetResult.get("result").asText());
-		Assertions.assertEquals(this.telnet.id(), telnetResult.get("rule").get("id").asLong());
-		Assertions.assertEquals("TEXT", telnetResult.get("rule").get("type").asText());
-		Assertions.assertEquals("Security", telnetResult.get("policy").get("name").asText());
+		Assertions.assertEquals(this.router1.id(), longOf(telnetResult.get("device").get("id")));
+		Assertions.assertEquals("NONCONFORMING", textOf(telnetResult.get("result")));
+		Assertions.assertEquals(this.telnet.id(), longOf(telnetResult.get("rule").get("id")));
+		Assertions.assertEquals("TEXT", textOf(telnetResult.get("rule").get("type")));
+		Assertions.assertEquals("Security", textOf(telnetResult.get("policy").get("name")));
 
 		JsonNode full = this.reader.get(path + "?view=full&rule=" + this.banner.id()).json().get("results").get(0);
 		Assertions.assertTrue(full.get("result").isNull());
-		Assertions.assertEquals("2040-01-01T00:00:00.000Z", full.get("exemptionExpirationDate").asText());
+		Assertions.assertEquals("2040-01-01T00:00:00.000Z", textOf(full.get("exemptionExpirationDate")));
 
 		Assertions.assertEquals(List.of("No telnet"), ruleNames(this.reader.get(path + "?result=NONCONFORMING").json()));
 		Assertions.assertEquals(List.of("Banner"), ruleNames(this.reader.get(path + "?policyName=Hygiene").json()));
 		Assertions.assertEquals(List.of("No telnet"), ruleNames(this.reader.get(path + "?q=telnet").json()));
 		Assertions.assertEquals(List.of("Banner", "No telnet"), ruleNames(this.reader.get(path + "?sort=ruleName").json()));
 		Assertions.assertEquals(1, this.reader.get(path + "?limit=1").json().get("results").size());
-		Assertions.assertEquals(2, this.reader.get(path + "?limit=1&count=true").json().get("count").asInt());
+		Assertions.assertEquals(2, intOf(this.reader.get(path + "?limit=1&count=true").json().get("count")));
 		Assertions.assertEquals(400, this.reader.get(path + "?result=NOPE").status());
 		JsonNode expanded = this.reader.get(path + "?expand=rule&rule=" + this.telnet.id()).json().get("results").get(0);
 		Assertions.assertTrue(expanded.get("rule").has("regExp"));

@@ -19,6 +19,10 @@
 package net.netshot.netshot.api.rest.v1.device;
 
 import static net.netshot.netshot.platform.database.schema.Tables.MODULE;
+import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.intOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.scalarText;
+import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +91,7 @@ class V1DeviceInventoryResourceTest {
 
 	private static List<String> values(JsonNode page, String property) {
 		List<String> values = new ArrayList<>();
-		page.get("results").forEach(item -> values.add(item.get(property).asText()));
+		page.get("results").forEach(item -> values.add(scalarText(item.get(property))));
 		return values;
 	}
 
@@ -111,22 +115,22 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals(List.of("GigabitEthernet0/0", "GigabitEthernet0/1"), values(page, "name"));
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "display", "name", "description", "enabled"), keys(first));
-		Assertions.assertEquals("GigabitEthernet0/0", first.get("display").asText());
-		Assertions.assertTrue(first.get("enabled").asBoolean());
+		Assertions.assertEquals("GigabitEthernet0/0", textOf(first.get("display")));
+		Assertions.assertTrue(boolOf(first.get("enabled")));
 
 		JsonNode full = this.reader.get("/devices/%d/interfaces?view=full&limit=1".formatted(this.router1.id())).json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "display", "name", "description", "enabled", "level3", "vrf", "virtualDevice",
 			"macAddress", "ipAddresses"), keys(full));
-		Assertions.assertEquals("VRF1", full.get("vrf").asText());
-		Assertions.assertTrue(full.get("level3").asBoolean());
+		Assertions.assertEquals("VRF1", textOf(full.get("vrf")));
+		Assertions.assertTrue(boolOf(full.get("level3")));
 		Assertions.assertEquals(2, full.get("ipAddresses").size());
 		JsonNode ip4 = full.get("ipAddresses").get(0);
-		Assertions.assertEquals("10.0.1.1", ip4.get("ip").asText());
-		Assertions.assertEquals(25, ip4.get("prefixLength").asInt());
-		Assertions.assertEquals(4, ip4.get("version").asInt());
-		Assertions.assertEquals("PRIMARY", ip4.get("usage").asText());
-		Assertions.assertEquals(6, full.get("ipAddresses").get(1).get("version").asInt());
-		Assertions.assertEquals("2016:1:1:1:0:0:0:1", full.get("ipAddresses").get(1).get("ip").asText());
+		Assertions.assertEquals("10.0.1.1", textOf(ip4.get("ip")));
+		Assertions.assertEquals(25, intOf(ip4.get("prefixLength")));
+		Assertions.assertEquals(4, intOf(ip4.get("version")));
+		Assertions.assertEquals("PRIMARY", textOf(ip4.get("usage")));
+		Assertions.assertEquals(6, intOf(full.get("ipAddresses").get(1).get("version")));
+		Assertions.assertEquals("2016:1:1:1:0:0:0:1", textOf(full.get("ipAddresses").get(1).get("ip")));
 
 		JsonNode fields = this.reader.get("/devices/%d/interfaces?fields=macAddress".formatted(this.router1.id())).json();
 		Assertions.assertEquals(Set.of("id", "macAddress"), keys(fields.get("results").get(0)));
@@ -150,7 +154,7 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/devices/%d/interfaces?bogus=1".formatted(this.router1.id())).status());
 
 		JsonNode page = this.reader.get("/devices/%d/interfaces?limit=1&count=true".formatted(this.router1.id())).json();
-		Assertions.assertEquals(2, page.get("count").asInt());
+		Assertions.assertEquals(2, intOf(page.get("count")));
 		Assertions.assertEquals(1, page.get("results").size());
 		Assertions.assertFalse(page.get("next").isNull());
 		// Each device has its own interfaces
@@ -163,7 +167,7 @@ class V1DeviceInventoryResourceTest {
 	void interfaceUnknownDevice() throws Exception {
 		Answer answer = this.reader.get("/devices/%d/interfaces".formatted(TestServer.UNKNOWN_ID));
 		Assertions.assertEquals(404, answer.status(), answer.toString());
-		Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", answer.json().get("code").asText());
+		Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", textOf(answer.json().get("code")));
 	}
 
 	@Test
@@ -175,14 +179,14 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals(List.of("chassis", "slot"), values(page, "slot"));
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "display", "slot", "partNumber", "serialNumber"), keys(first));
-		Assertions.assertEquals("chassis (TESTCHASSIS)", first.get("display").asText());
-		Assertions.assertEquals("16161616TEST16", first.get("serialNumber").asText());
+		Assertions.assertEquals("chassis (TESTCHASSIS)", textOf(first.get("display")));
+		Assertions.assertEquals("16161616TEST16", textOf(first.get("serialNumber")));
 
 		JsonNode full = this.reader.get("/devices/%d/modules?view=full&slot=slot&removed=true".formatted(this.router1.id())).json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "display", "slot", "partNumber", "serialNumber", "firstSeenDate", "lastSeenDate", "removed"),
 			keys(full));
-		Assertions.assertTrue(full.get("removed").asBoolean());
-		Assertions.assertTrue(full.get("firstSeenDate").asText().endsWith("Z"), full.toString());
+		Assertions.assertTrue(boolOf(full.get("removed")));
+		Assertions.assertTrue(textOf(full.get("firstSeenDate")).endsWith("Z"), full.toString());
 
 		Assertions.assertEquals(List.of("chassis"), this.modules(this.router1, "?removed=false", "slot"));
 		Assertions.assertEquals(List.of("chassis", "slot"), this.modules(this.router1, "?removed=true", "slot"));

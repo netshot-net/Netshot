@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1;
 
+import static net.netshot.netshot.testing.api.v1.V1Json.array;
+import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
+import static net.netshot.netshot.testing.api.v1.V1Json.object;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +40,7 @@ import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
 import jakarta.ws.rs.core.MediaType;
@@ -130,36 +135,58 @@ class V1VersioningSweepTest {
 			Domain domain = TestDevices.addDomain(unique("Versions"), "Versions");
 			return "/devices/" + TestDevices.addFakeCiscoIos(domain, (int) (System.nanoTime() % 200)).id();
 		});
-		samples.put("/groups/{id}", admin -> created(admin.post("/groups", """
-			{"name": "%s", "type": "STATIC"}""".formatted(unique("Group")))));
-		samples.put("/domains/{id}", admin -> created(admin.post("/domains", """
-			{"name": "%s", "description": "Versions", "server4Address": "10.254.0.1"}""".formatted(unique("Domain")))));
-		samples.put("/credential-sets/{id}", admin -> created(admin.post("/credential-sets", """
-			{"name": "%s", "type": "SSH", "username": "admin", "password": "secret"}""".formatted(unique("Credentials")))));
-		samples.put("/vault-instances/{id}", admin -> created(admin.post("/vault-instances", """
-			{"name": "%s", "type": "HASHICORP_KV2", "baseUrl": "http://127.0.0.1:1", "authMethod": "APPROLE",
-			"appRoleId": "role", "appRoleSecretId": "secret"}""".formatted(unique("Vault")))));
-		samples.put("/diagnostics/{id}", admin -> created(admin.post("/diagnostics", """
-			{"name": "%s", "type": "SIMPLE", "resultType": "TEXT", "cliMode": "enable", "command": "show version",
-			"deviceDriver": "CiscoIOS12"}""".formatted(unique("Diagnostic")))));
-		samples.put("/scripts/{id}", admin -> created(admin.post("/scripts", """
-			{"name": "%s", "deviceDriver": "CiscoIOS12", "script": "function run(cli, device) {\\n  cli.command('show clock');\\n}"}"""
-			.formatted(unique("Script")))));
-		samples.put("/hooks/{id}", admin -> created(admin.post("/hooks", """
-			{"type": "WEB", "name": "%s", "action": "POST_JSON", "targetUrl": "https://example.com/hook"}""".formatted(unique("Hook")))));
-		samples.put("/users/{id}", admin -> created(admin.post("/users", """
-			{"username": "%s", "local": true, "level": 10, "password": "Versionpassword1"}""".formatted(unique("user")))));
-		samples.put("/compliance/policies/{id}", admin -> created(admin.post("/compliance/policies", """
-			{"name": "%s"}""".formatted(unique("Policy")))));
+		samples.put("/groups/{id}", admin -> created(admin.post("/groups", object("name", unique("Group"), "type", "STATIC"))));
+		samples.put("/domains/{id}", admin -> created(admin.post("/domains", object(
+			"name", unique("Domain"),
+			"description", "Versions",
+			"server4Address", "10.254.0.1"))));
+		samples.put("/credential-sets/{id}", admin -> created(admin.post("/credential-sets", object(
+			"name", unique("Credentials"),
+			"type", "SSH",
+			"username", "admin",
+			"password", "secret"))));
+		samples.put("/vault-instances/{id}", admin -> created(admin.post("/vault-instances", object(
+			"name", unique("Vault"),
+			"type", "HASHICORP_KV2",
+			"baseUrl", "http://127.0.0.1:1",
+			"authMethod", "APPROLE",
+			"appRoleId", "role",
+			"appRoleSecretId", "secret"))));
+		samples.put("/diagnostics/{id}", admin -> created(admin.post("/diagnostics", object(
+			"name", unique("Diagnostic"),
+			"type", "SIMPLE",
+			"resultType", "TEXT",
+			"cliMode", "enable",
+			"command", "show version",
+			"deviceDriver", "CiscoIOS12"))));
+		samples.put("/scripts/{id}", admin -> created(admin.post("/scripts", object(
+			"name", unique("Script"),
+			"deviceDriver", "CiscoIOS12",
+			"script", "function run(cli, device) {\n  cli.command('show clock');\n}"))));
+		samples.put("/hooks/{id}", admin -> created(admin.post("/hooks", object(
+			"type", "WEB",
+			"name", unique("Hook"),
+			"action", "POST_JSON",
+			"targetUrl", "https://example.com/hook"))));
+		samples.put("/users/{id}", admin -> created(admin.post("/users", object(
+			"username", unique("user"),
+			"local", true,
+			"level", 10,
+			"password", "Versionpassword1"))));
+		samples.put("/compliance/policies/{id}", admin -> created(admin.post("/compliance/policies", object("name", unique("Policy")))));
 		samples.put("/compliance/rules/{id}", admin -> {
-			String policy = created(admin.post("/compliance/policies", "{\"name\": \"%s\"}".formatted(unique("Policy"))));
-			return created(admin.post("/compliance/rules", """
-				{"type": "JAVASCRIPT", "name": "%s", "policy": %s}""".formatted(unique("Rule"), policy.replaceFirst("^.*/", ""))));
+			String policy = created(admin.post("/compliance/policies", object("name", unique("Policy"))));
+			return created(admin.post("/compliance/rules", object(
+				"type", "JAVASCRIPT",
+				"name", unique("Rule"),
+				"policy", Long.parseLong(policy.replaceFirst("^.*/", "")))));
 		});
-		samples.put("/compliance/software-rules/{id}", admin -> created(admin.post("/compliance/software-rules", """
-			{"level": "GOLD", "softwareVersion": "15.2"}""")));
-		samples.put("/compliance/hardware-rules/{id}", admin -> created(admin.post("/compliance/hardware-rules", """
-			{"partNumber": "WS-C3750", "endOfLife": "2035-01-01T00:00:00Z"}""")));
+		samples.put("/compliance/software-rules/{id}", admin -> created(admin.post("/compliance/software-rules", object(
+			"level", "GOLD",
+			"softwareVersion", "15.2"))));
+		samples.put("/compliance/hardware-rules/{id}", admin -> created(admin.post("/compliance/hardware-rules", object(
+			"partNumber", "WS-C3750",
+			"endOfLife", "2035-01-01T00:00:00Z"))));
 		return samples;
 	}
 
@@ -193,16 +220,16 @@ class V1VersioningSweepTest {
 			String path = sample.getValue().create(this.admin);
 			Answer got = this.admin.get(path);
 			Assertions.assertEquals(200, got.status(), got.toString());
-			long version = got.json().get("version").asLong();
+			long version = longOf(got.json().get("version"));
 			Assertions.assertEquals(etag(version), got.header("ETag"), "ETag of " + path);
 			Assertions.assertTrue(got.json().hasNonNull("changeDate"), "changeDate of " + path);
 
-			assertMismatch(this.admin.patch(path, "{}", "If-Match", etag(version + 1000)), "PATCH with a stale If-Match");
-			Answer patched = this.admin.patch(path, "{}");
+			assertMismatch(this.admin.patch(path, object(), "If-Match", etag(version + 1000)), "PATCH with a stale If-Match");
+			Answer patched = this.admin.patch(path, object());
 			Assertions.assertEquals(200, patched.status(), patched.toString());
 			JsonNode object = patched.json();
-			Assertions.assertEquals(etag(object.get("version").asLong()), patched.header("ETag"), "ETag of the PATCH answer");
-			Answer patchedAgain = this.admin.patch(path, "{}", "If-Match", patched.header("ETag"));
+			Assertions.assertEquals(etag(longOf(object.get("version"))), patched.header("ETag"), "ETag of the PATCH answer");
+			Answer patchedAgain = this.admin.patch(path, object(), "If-Match", patched.header("ETag"));
 			Assertions.assertEquals(200, patchedAgain.status(), "PATCH with the current If-Match -> " + patchedAgain);
 
 			assertMismatch(this.admin.delete(path, "If-Match", etag(version + 1000)), "DELETE with a stale If-Match");
@@ -313,7 +340,7 @@ class V1VersioningSweepTest {
 			String path = samples().get(entry.getKey()).create(this.admin);
 			long id = Long.parseLong(path.replaceFirst("^.*/", ""));
 			String table = tables().get(entry.getKey());
-			long before = this.admin.get(path).json().get("version").asLong();
+			long before = longOf(this.admin.get(path).json().get("version"));
 			AtomicReference<Thread> concurrent = new AtomicReference<>();
 			entry.getValue().run(TestWiring.get(), id, change -> current -> {
 				// Another transaction tries to change the object while it is being changed
@@ -332,7 +359,7 @@ class V1VersioningSweepTest {
 			});
 			concurrent.get().join(10000);
 			Assertions.assertFalse(concurrent.get().isAlive(), "The concurrent change runs once the change is done");
-			long after = this.admin.get(path).json().get("version").asLong();
+			long after = longOf(this.admin.get(path).json().get("version"));
 			Assertions.assertTrue(after > before, "Both changes are kept (version %d, then %d)".formatted(before, after));
 			Assertions.assertEquals(204, this.admin.delete(path).status());
 		}));
@@ -344,12 +371,12 @@ class V1VersioningSweepTest {
 		String rule = samples().get("/compliance/rules/{id}").create(this.admin);
 		Domain domain = TestDevices.addDomain(unique("Exemptions"), "Exemptions");
 		long deviceId = TestDevices.addFakeCiscoIos(domain, 201).id();
-		String body = "{\"exemptions\": [{\"device\": %d, \"expirationDate\": \"2030-01-01T00:00:00Z\"}]}".formatted(deviceId);
-		long version = this.admin.get(rule).json().get("version").asLong();
+		ObjectNode body = object("exemptions", array(object("device", deviceId, "expirationDate", "2030-01-01T00:00:00Z")));
+		long version = longOf(this.admin.get(rule).json().get("version"));
 		assertMismatch(this.admin.put(rule + "/exemptions", body, "If-Match", etag(version + 1000)), "stale If-Match");
 		Answer replaced = this.admin.put(rule + "/exemptions", body, "If-Match", etag(version));
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertEquals(version + 1, this.admin.get(rule).json().get("version").asLong(), "version after the exemptions");
+		Assertions.assertEquals(version + 1, longOf(this.admin.get(rule).json().get("version")), "version after the exemptions");
 		Assertions.assertEquals(204, this.admin.delete("/devices/" + deviceId).status());
 		Assertions.assertEquals(204, this.admin.delete(rule).status());
 	}
