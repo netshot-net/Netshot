@@ -63,7 +63,17 @@ public class SystemMapper {
 			member.getClusteringVersion(), member.getMasterPriority(), member.getRunnerPriority(), member.getRunnerWeight(),
 			member.getAppVersion(), member.getJvmVersion(), member.getDriverHash(),
 			member.getStatus() == null ? null : member.getStatus().name(),
-			Instant.ofEpochMilli(member.getLastStatusChangeTime()), Instant.ofEpochMilli(member.getLastSeenTime()));
+			toInstant(member.getLastStatusChangeTime()), toInstant(member.getLastSeenTime()));
+	}
+
+	/**
+	 * Converts a cluster member time, where 0 means never (the local member is never seen).
+	 *
+	 * @param epochMillis the time in epoch milliseconds, 0 if not set
+	 * @return the instant, null if not set
+	 */
+	private static Instant toInstant(long epochMillis) {
+		return epochMillis == 0L ? null : Instant.ofEpochMilli(epochMillis);
 	}
 
 	/**
