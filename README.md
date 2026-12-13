@@ -54,6 +54,8 @@ Once the stack is up, open the web interface at https://localhost:8443/ (self-si
 
 The `router1` and `router2` simulated devices can be added to the running Netshot instance using their Compose hostname (`router1` / `router2`) and credentials `admin` / `admin`.
 
+In the dev stack, the Netshot image is rebuilt (`--build`) only for backend changes: its jar doesn't embed the web UI (served by Vite from the `webui` container), and the device drivers are read from the working tree (`src/main/resources/drivers`, mounted as the user drivers folder), so a driver change only needs a *Reload drivers* from the admin page.
+
 ## Contact
 
 contact@netshot.net

@@ -5,6 +5,9 @@ ARG GRAALVM_VERSION=25.0.5.1
 ARG GRAALPY_VERSION=25.0.3
 ARG NODE_VERSION=26
 ARG DEBIAN_VERSION=13
+# Stage providing the WebUI production build (/build/webui/dist) to the jar: webui-builder, or
+# webui-none (empty) for the dev stack, whose WebUI is served by Vite (no rebuild of the jar on a WebUI change)
+ARG WEBUI_STAGE=webui-builder
 
 FROM node:${NODE_VERSION}-alpine AS webui-builder
 WORKDIR /build/webui
@@ -12,6 +15,11 @@ COPY src/main/resources/webui/package.json src/main/resources/webui/package-lock
 RUN npm ci
 COPY src/main/resources/webui ./
 RUN npm run build
+
+FROM debian:${DEBIAN_VERSION} AS webui-none
+RUN mkdir -p /build/webui/dist
+
+FROM ${WEBUI_STAGE} AS webui
 
 FROM debian:${DEBIAN_VERSION} AS debian-graalvm
 ARG GRAALVM_VERSION
@@ -25,8 +33,6 @@ RUN wget --quiet https://gds.oracle.com/download/graal/${GRAALVM_VERSION%%.*}/ar
 
 FROM debian-graalvm AS debian-graalvm-graalpy
 ARG GRAALPY_VERSION
-COPY pom.xml mvnw /build/
-COPY .mvn /build/.mvn
 WORKDIR /build
 RUN wget --quiet https://github.com/oracle/graalpython/releases/download/graal-${GRAALPY_VERSION}/graalpy-community-${GRAALPY_VERSION}-linux-amd64.tar.gz && \
     tar xzf graalpy-community-${GRAALPY_VERSION}-linux-amd64.tar.gz && \
@@ -35,9 +41,19 @@ RUN wget --quiet https://github.com/oracle/graalpython/releases/download/graal-$
 
 FROM debian-graalvm-graalpy AS builder
 WORKDIR /build
-RUN ./mvnw dependency:resolve dependency:resolve-plugins -B
-COPY . /build
-COPY --from=webui-builder /build/webui/dist /build/src/main/resources/webui/dist
+COPY pom.xml mvnw /build/
+COPY .mvn /build/.mvn
+# Runs the packaging on the POM alone, to also download the dependencies of the plugins
+# (which dependency:resolve-plugins doesn't), in a layer which only changes with pom.xml
+RUN ./mvnw dependency:resolve dependency:resolve-plugins -B && \
+    ./mvnw package -B -q -Dmaven.test.skip && \
+    rm -rf target
+# Without the WebUI and docs sources, not to rebuild the jar when they change (the WebUI comes
+# from the webui stage), except the two files the tests read (OpenAPI snapshot, configuration reference)
+COPY --exclude=src/main/resources/webui --exclude=docs . /build
+COPY src/main/resources/webui/src/api/openapi.json /build/src/main/resources/webui/src/api/
+COPY docs/content/configuration-reference.md /build/docs/content/
+COPY --from=webui /build/webui/dist /build/src/main/resources/webui/dist
 # Declared here, so that a new version doesn't invalidate the cached layers above
 ARG NETSHOT_VERSION
 RUN sed -i -r "s/VERSION = \".*\";/VERSION = \"$NETSHOT_VERSION\";/g" \

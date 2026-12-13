@@ -1,1 +1,14 @@
+# Keeps the build context (and the cache key of `COPY . /build`) to the files the build and its
+# checks use: anything else here would rebuild the image when it changes (e.g. the Vite cache
+# written into node_modules by the dev stack's webui container)
 target/
+.git/
+**/node_modules/
+src/main/resources/webui/dist/
+docs/.venv/
+site/
+.cache/
+.claude/
+.vscode/
+*.log
+/netshot.conf

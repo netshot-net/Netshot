@@ -9,8 +9,11 @@ services:
     extends:
       file: dist/compose.yaml
       service: netshot
+    # The image built for the netshot service (compose.dev.yaml)
+    image: netshot-dev/netshot:latest
     pull_policy: never
-    build: .
+    volumes:
+      - "./src/main/resources/drivers:/usr/local/netshot/drivers:ro"
     networks:
       - devices
     environment:
