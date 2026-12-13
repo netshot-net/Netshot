@@ -5,8 +5,18 @@ services:
     extends:
       file: dist/compose.yaml
       service: netshot
+    # Own image name, not to overwrite the local copy of the released image (dist/compose.yaml)
+    image: netshot-dev/netshot:latest
     pull_policy: never
-    build: .
+    build:
+      context: .
+      args:
+        # The WebUI is served by the webui service (Vite), not by the jar
+        WEBUI_STAGE: webui-none
+    volumes:
+      # The drivers of the working tree replace the embedded ones: edit, then reload the drivers
+      # (Admin > Drivers), with no rebuild
+      - "./src/main/resources/drivers:/usr/local/netshot/drivers:ro"
     networks:
       - devices
 
