@@ -43,21 +43,21 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.PaginationParams;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
 import net.netshot.netshot.api.rest.v0.V0Errors;
 import net.netshot.netshot.api.rest.v0.V0Lists;
 import net.netshot.netshot.api.rest.v0.task.TaskDto;
 import net.netshot.netshot.api.rest.v0.task.TaskMapper;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.device.DeviceService;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.device.DeviceService;
+import net.netshot.netshot.feature.inventory.search.SearchService;
+import net.netshot.netshot.feature.task.DeviceCreationService;
+import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.Lookup;
-import net.netshot.netshot.task.DeviceCreationService;
-import net.netshot.netshot.task.Task;
 
 /**
  * The REST resource of the devices: list, read, add, edit and delete.

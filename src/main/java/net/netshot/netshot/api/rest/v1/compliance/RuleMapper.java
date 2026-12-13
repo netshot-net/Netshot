@@ -28,11 +28,11 @@ import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
-import net.netshot.netshot.compliance.JavaScriptRule;
-import net.netshot.netshot.compliance.PythonRule;
-import net.netshot.netshot.compliance.Rule;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.compliance.TextRule;
+import net.netshot.netshot.feature.compliance.JavaScriptRule;
+import net.netshot.netshot.feature.compliance.PythonRule;
+import net.netshot.netshot.feature.compliance.Rule;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.compliance.TextRule;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

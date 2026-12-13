@@ -21,7 +21,7 @@ package net.netshot.netshot.api.rest.v0.script;
 import java.util.List;
 
 
-import net.netshot.netshot.driver.DriverValueType;
+import net.netshot.netshot.feature.driver.DriverValueType;
 
 /**
  * The declaration of a user input of a command script.

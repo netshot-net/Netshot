@@ -25,15 +25,15 @@ import java.util.Map;
 
 import org.jooq.DSLContext;
 
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.inventory.group.GroupRepository;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.type.CheckGroupSoftwareTask;
-import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
-import net.netshot.netshot.task.type.GroupBasedTask;
-import net.netshot.netshot.task.type.RunDeviceGroupScriptTask;
-import net.netshot.netshot.task.type.RunGroupDiagnosticsTask;
-import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.GroupRepository;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.CheckGroupSoftwareTask;
+import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
+import net.netshot.netshot.feature.task.type.GroupBasedTask;
+import net.netshot.netshot.feature.task.type.RunDeviceGroupScriptTask;
+import net.netshot.netshot.feature.task.type.RunGroupDiagnosticsTask;
+import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.contract.ContractSeed;

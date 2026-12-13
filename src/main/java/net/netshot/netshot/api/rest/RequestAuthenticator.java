@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.HttpHeaders;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * A method of authentication of the REST requests (API token, JWT access token, session), tried in turn by the

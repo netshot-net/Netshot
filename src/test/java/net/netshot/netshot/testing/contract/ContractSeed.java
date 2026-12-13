@@ -39,74 +39,74 @@ import java.util.Set;
 import org.jooq.DSLContext;
 
 
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.ApiTokenRepository;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.UserDefinition;
-import net.netshot.netshot.aaa.user.UserService;
-import net.netshot.netshot.compliance.HardwareRule;
-import net.netshot.netshot.compliance.HardwareRuleService;
-import net.netshot.netshot.compliance.JavaScriptRule;
-import net.netshot.netshot.compliance.PolicyDefinition;
-import net.netshot.netshot.compliance.PolicyService;
-import net.netshot.netshot.compliance.PythonRule;
-import net.netshot.netshot.compliance.RuleRepository;
-import net.netshot.netshot.compliance.RuleService.Replacement;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.compliance.SoftwareRule;
-import net.netshot.netshot.compliance.SoftwareRuleService;
-import net.netshot.netshot.compliance.TextRule;
-import net.netshot.netshot.credentials.CredentialSetDefinition.Kind;
-import net.netshot.netshot.credentials.CredentialSetDefinition;
-import net.netshot.netshot.credentials.CredentialSetRepository;
-import net.netshot.netshot.credentials.CredentialSetService;
-import net.netshot.netshot.credentials.DeviceCredentialSet;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.AuthProtocol;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.PrivProtocol;
-import net.netshot.netshot.credentials.DeviceSshAccount;
-import net.netshot.netshot.diagnostic.Diagnostic;
-import net.netshot.netshot.diagnostic.DiagnosticDefinition;
-import net.netshot.netshot.diagnostic.DiagnosticRepository;
-import net.netshot.netshot.diagnostic.DiagnosticService;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.domain.DomainDefinition;
-import net.netshot.netshot.domain.DomainRepository;
-import net.netshot.netshot.domain.DomainService;
-import net.netshot.netshot.hook.HookService;
-import net.netshot.netshot.hook.HookTrigger.TriggerType;
-import net.netshot.netshot.hook.HookTrigger;
-import net.netshot.netshot.hook.WebHook.Action;
-import net.netshot.netshot.hook.WebHook;
-import net.netshot.netshot.inventory.compliance.CheckResult.ResultOption;
-import net.netshot.netshot.inventory.compliance.CheckResult;
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.config.Config;
-import net.netshot.netshot.inventory.config.ConfigRepository;
-import net.netshot.netshot.inventory.config.attribute.ConfigAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryFileAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigLongTextAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigNumericAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigTextAttribute;
-import net.netshot.netshot.inventory.device.Device.NetworkClass;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.device.DeviceAccess;
-import net.netshot.netshot.inventory.device.DeviceRepository;
-import net.netshot.netshot.inventory.device.Module;
-import net.netshot.netshot.inventory.device.NetworkInterface;
-import net.netshot.netshot.inventory.device.attribute.DeviceAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceBinaryAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceLongTextAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceNumericAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceTextAttribute;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticBinaryResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticLongTextResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticNumericResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticResultRepository;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticTextResult;
-import net.netshot.netshot.inventory.group.GroupDefinition;
-import net.netshot.netshot.inventory.group.GroupRepository;
-import net.netshot.netshot.inventory.group.GroupService;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.ApiTokenRepository;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UserDefinition;
+import net.netshot.netshot.feature.aaa.user.UserService;
+import net.netshot.netshot.feature.compliance.HardwareRule;
+import net.netshot.netshot.feature.compliance.HardwareRuleService;
+import net.netshot.netshot.feature.compliance.JavaScriptRule;
+import net.netshot.netshot.feature.compliance.PolicyDefinition;
+import net.netshot.netshot.feature.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.PythonRule;
+import net.netshot.netshot.feature.compliance.RuleRepository;
+import net.netshot.netshot.feature.compliance.RuleService.Replacement;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.compliance.SoftwareRule;
+import net.netshot.netshot.feature.compliance.SoftwareRuleService;
+import net.netshot.netshot.feature.compliance.TextRule;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition.Kind;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
+import net.netshot.netshot.feature.credentials.CredentialSetRepository;
+import net.netshot.netshot.feature.credentials.CredentialSetService;
+import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSshAccount;
+import net.netshot.netshot.feature.diagnostic.Diagnostic;
+import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
+import net.netshot.netshot.feature.diagnostic.DiagnosticRepository;
+import net.netshot.netshot.feature.diagnostic.DiagnosticService;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.domain.DomainDefinition;
+import net.netshot.netshot.feature.domain.DomainRepository;
+import net.netshot.netshot.feature.domain.DomainService;
+import net.netshot.netshot.feature.hook.HookService;
+import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
+import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.WebHook.Action;
+import net.netshot.netshot.feature.hook.WebHook;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult.ResultOption;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.config.Config;
+import net.netshot.netshot.feature.inventory.config.ConfigRepository;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigLongTextAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigNumericAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigTextAttribute;
+import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.DeviceAccess;
+import net.netshot.netshot.feature.inventory.device.DeviceRepository;
+import net.netshot.netshot.feature.inventory.device.Module;
+import net.netshot.netshot.feature.inventory.device.NetworkInterface;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceBinaryAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceLongTextAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticBinaryResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticLongTextResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticNumericResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResultRepository;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticTextResult;
+import net.netshot.netshot.feature.inventory.group.GroupDefinition;
+import net.netshot.netshot.feature.inventory.group.GroupRepository;
+import net.netshot.netshot.feature.inventory.group.GroupService;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.platform.net.Network4Address;
@@ -117,26 +117,26 @@ import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.type.CheckComplianceTask;
-import net.netshot.netshot.task.type.CheckGroupComplianceTask;
-import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
-import net.netshot.netshot.task.type.GroupBasedTask;
-import net.netshot.netshot.task.type.PurgeDatabaseTask;
-import net.netshot.netshot.task.type.RunDeviceScriptTask;
-import net.netshot.netshot.task.type.RunDiagnosticsTask;
-import net.netshot.netshot.task.type.ScanSubnetsTask;
-import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
-import net.netshot.netshot.task.type.TakeSnapshotTask;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.CheckComplianceTask;
+import net.netshot.netshot.feature.task.type.CheckGroupComplianceTask;
+import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
+import net.netshot.netshot.feature.task.type.GroupBasedTask;
+import net.netshot.netshot.feature.task.type.PurgeDatabaseTask;
+import net.netshot.netshot.feature.task.type.RunDeviceScriptTask;
+import net.netshot.netshot.feature.task.type.RunDiagnosticsTask;
+import net.netshot.netshot.feature.task.type.ScanSubnetsTask;
+import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
+import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestWiring;
-import net.netshot.netshot.userscript.ScriptDefinition;
-import net.netshot.netshot.userscript.ScriptService;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
-import net.netshot.netshot.vault.SecretChange;
-import net.netshot.netshot.vault.VaultInstanceChange;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
-import net.netshot.netshot.vault.VaultInstanceService;
+import net.netshot.netshot.feature.userscript.ScriptDefinition;
+import net.netshot.netshot.feature.userscript.ScriptService;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
+import net.netshot.netshot.feature.vault.SecretChange;
+import net.netshot.netshot.feature.vault.VaultInstanceChange;
+import net.netshot.netshot.feature.vault.VaultInstanceDefinition;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.testing.TestConfig;
 
 /**
@@ -463,7 +463,7 @@ public final class ContractSeed {
 		List<Config> configs = TestWiring.get().core().transactions().read(dsl -> new ConfigRepository().findAll(dsl,
 			new ListQuery(List.of(new Criterion("device", Lookup.EXACT, List.of(deviceId))), null, List.of(), Page.ALL, false), true));
 		for (Config config : configs) {
-			for (net.netshot.netshot.inventory.config.attribute.ConfigAttribute attribute : config.attributes()) {
+			for (net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute attribute : config.attributes()) {
 				if (attribute instanceof ConfigBinaryFileAttribute file) {
 					try {
 						Files.writeString(folder.resolve(file.uid() + ".data"), "binary content of " + file.originalName());
@@ -602,19 +602,19 @@ public final class ContractSeed {
 			Diagnostic longText = new DiagnosticRepository().find(dsl, this.id("diag.js.longtext"));
 			Diagnostic numeric = new DiagnosticRepository().find(dsl, this.id("diag.python.numeric"));
 			Diagnostic binary = new DiagnosticRepository().find(dsl, this.id("diag.simple.binary"));
-			List<net.netshot.netshot.inventory.diagnostic.DiagnosticResult> results1 = List.of(
+			List<net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult> results1 = List.of(
 				DiagnosticTextResult.of(text1.id(), text1.name(), "Reload Command"),
 				DiagnosticLongTextResult.of(longText.id(), longText.name(), "Long diagnostic\nresult\n" + "y".repeat(200)),
 				DiagnosticNumericResult.of(numeric.id(), numeric.name(), 42.5),
 				DiagnosticBinaryResult.of(binary.id(), binary.name(), true));
-			List<net.netshot.netshot.inventory.diagnostic.DiagnosticResult> results2 = List.of(
+			List<net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult> results2 = List.of(
 				DiagnosticTextResult.of(text1.id(), text1.name(), "Power failure"),
 				DiagnosticBinaryResult.of(binary.id(), binary.name(), false));
 			long date = D2021;
 			DiagnosticResultRepository resultRepository = new DiagnosticResultRepository();
 			for (Device device : List.of(router1, router2)) {
-				List<net.netshot.netshot.inventory.diagnostic.DiagnosticResult> dated = new ArrayList<>();
-				for (net.netshot.netshot.inventory.diagnostic.DiagnosticResult result : device == router1 ? results1 : results2) {
+				List<net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult> dated = new ArrayList<>();
+				for (net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult result : device == router1 ? results1 : results2) {
 					dated.add(result.withDates(Instant.ofEpochMilli(date), Instant.ofEpochMilli(date + 500)));
 					date += 1000;
 				}
@@ -644,7 +644,7 @@ public final class ContractSeed {
 			Device router1 = deviceRepository.find(dsl, this.id("device.router1"));
 			Device router2 = deviceRepository.find(dsl, this.id("device.router2"));
 			long paris = this.id("domain.paris");
-			net.netshot.netshot.inventory.group.DeviceGroup group = new GroupRepository().find(dsl, this.id("group.static"));
+			net.netshot.netshot.feature.inventory.group.DeviceGroup group = new GroupRepository().find(dsl, this.id("group.static"));
 
 			Task snapshot = this.taskData(dsl, TakeSnapshotTask.of(router1, "Daily snapshot", "tester", true, false, false)
 				.toBuilder().debugEnabled(true).build(), Task.Status.SUCCESS, D2021, "Snapshot done\nConfig 1 saved");

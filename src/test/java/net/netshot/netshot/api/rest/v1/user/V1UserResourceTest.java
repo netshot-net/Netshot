@@ -35,8 +35,8 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import net.netshot.netshot.testing.TestConfig;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.UserRepository;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UserRepository;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestServer;
 import net.netshot.netshot.testing.TestWiring;

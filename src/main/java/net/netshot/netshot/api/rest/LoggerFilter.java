@@ -32,8 +32,8 @@ import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.auth.Tacacs;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.auth.Tacacs;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * Filter to log requests.

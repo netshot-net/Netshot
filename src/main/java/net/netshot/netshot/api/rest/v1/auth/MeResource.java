@@ -32,13 +32,13 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.User;
-import net.netshot.netshot.aaa.user.UserService;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.UserService;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 

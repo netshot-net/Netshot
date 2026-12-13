@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.diagnostic.DiagnosticService;
+import net.netshot.netshot.feature.diagnostic.DiagnosticService;
 
 /**
  * The diagnostics: the use cases of the definitions of the diagnostics (run on the devices by the tasks).

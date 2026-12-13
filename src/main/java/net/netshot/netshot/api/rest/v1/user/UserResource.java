@@ -41,10 +41,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.User;
-import net.netshot.netshot.aaa.user.UserDefinition;
-import net.netshot.netshot.aaa.user.UserService;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -55,6 +51,10 @@ import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.UserDefinition;
+import net.netshot.netshot.feature.aaa.user.UserService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

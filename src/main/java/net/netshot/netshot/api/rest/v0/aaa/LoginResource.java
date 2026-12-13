@@ -44,14 +44,14 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.auth.LoginService;
-import net.netshot.netshot.aaa.auth.Oidc;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.User;
-import net.netshot.netshot.aaa.user.UserService;
 import net.netshot.netshot.api.rest.ClientAddress;
 import net.netshot.netshot.api.rest.SessionAuthenticator;
 import net.netshot.netshot.api.rest.v0.NetshotAuthenticationRequiredException;
+import net.netshot.netshot.feature.aaa.auth.LoginService;
+import net.netshot.netshot.feature.aaa.auth.Oidc;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.UserService;
 
 /**
  * The REST resource of the current user: log in, log out, read the current user and change its

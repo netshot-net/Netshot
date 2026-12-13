@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v0.device;
 
 import java.util.List;
 
-import net.netshot.netshot.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
 
 /**
  * The result of a device search.

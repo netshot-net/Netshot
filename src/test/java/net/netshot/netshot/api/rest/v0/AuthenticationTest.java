@@ -36,12 +36,12 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 
 import jakarta.ws.rs.core.Response;
 import net.netshot.netshot.testing.TestConfig;
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.ApiTokenRepository;
-import net.netshot.netshot.aaa.user.PasswordPolicy.PasswordPolicyException;
-import net.netshot.netshot.aaa.user.PasswordPolicy;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.UserRepository;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.ApiTokenRepository;
+import net.netshot.netshot.feature.aaa.user.PasswordPolicy.PasswordPolicyException;
+import net.netshot.netshot.feature.aaa.user.PasswordPolicy;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UserRepository;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.testing.TestWiring;
 import org.junit.jupiter.api.AfterEach;

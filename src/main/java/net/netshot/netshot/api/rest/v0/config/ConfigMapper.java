@@ -27,15 +27,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import net.netshot.netshot.inventory.config.Config;
-import net.netshot.netshot.inventory.config.ConfigDelta;
-import net.netshot.netshot.inventory.config.ConfigDiff;
-import net.netshot.netshot.inventory.config.attribute.ConfigAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryFileAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigLongTextAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigNumericAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigTextAttribute;
+import net.netshot.netshot.feature.inventory.config.Config;
+import net.netshot.netshot.feature.inventory.config.ConfigDelta;
+import net.netshot.netshot.feature.inventory.config.ConfigDiff;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigLongTextAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigNumericAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigTextAttribute;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.Lookup;
 

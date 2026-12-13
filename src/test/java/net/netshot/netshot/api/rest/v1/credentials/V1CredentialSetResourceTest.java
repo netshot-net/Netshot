@@ -31,11 +31,11 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community;
-import net.netshot.netshot.credentials.DeviceSshAccount;
-import net.netshot.netshot.credentials.DeviceSshKeyAccount;
-import net.netshot.netshot.credentials.DeviceSnmpv2cCommunity;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
+import net.netshot.netshot.feature.credentials.DeviceSshAccount;
+import net.netshot.netshot.feature.credentials.DeviceSshKeyAccount;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv2cCommunity;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.secret.VaultSecret;

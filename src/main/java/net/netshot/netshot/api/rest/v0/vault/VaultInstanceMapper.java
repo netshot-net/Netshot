@@ -22,10 +22,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.netshot.netshot.platform.secret.LocalSecret;
-import net.netshot.netshot.vault.SecretChange;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
-import net.netshot.netshot.vault.VaultInstance;
+import net.netshot.netshot.feature.vault.SecretChange;
+import net.netshot.netshot.feature.vault.VaultInstanceDefinition;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
+import net.netshot.netshot.feature.vault.VaultInstance;
 
 /**
  * Maps the Vault instances between the entities and their REST representation.

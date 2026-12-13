@@ -21,10 +21,10 @@ package net.netshot.netshot.boot;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.netshot.netshot.access.collector.SshServer;
 import net.netshot.netshot.api.rest.RestServer;
-import net.netshot.netshot.cluster.ClusterManager;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.access.collector.SshServer;
+import net.netshot.netshot.feature.cluster.ClusterManager;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.lifecycle.Service;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;

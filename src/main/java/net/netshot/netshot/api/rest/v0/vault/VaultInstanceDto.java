@@ -24,8 +24,8 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 import net.netshot.netshot.api.rest.v0.HideSecretSerializer;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
 
 /**
  * The representation of a Vault instance, according to its kind (the {@code type} property).

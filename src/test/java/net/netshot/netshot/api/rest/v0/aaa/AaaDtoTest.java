@@ -30,9 +30,9 @@ import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.UserDefinition;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UserDefinition;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.testing.contract.DtoContract;
 

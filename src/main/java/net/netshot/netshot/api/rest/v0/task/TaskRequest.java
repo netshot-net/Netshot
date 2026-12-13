@@ -28,7 +28,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import lombok.Getter;
 import lombok.Setter;
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * The request to create a task (any type, see {@code type}) or to edit one (only {@code cancelled} is used).

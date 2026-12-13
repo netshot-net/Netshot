@@ -29,10 +29,10 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
-import net.netshot.netshot.cluster.ClusterMember;
-import net.netshot.netshot.cluster.ClusterMember.MastershipStatus;
-import net.netshot.netshot.cluster.ClusterService.MasterStatus;
-import net.netshot.netshot.system.ServerInfo;
+import net.netshot.netshot.feature.cluster.ClusterMember;
+import net.netshot.netshot.feature.cluster.ClusterMember.MastershipStatus;
+import net.netshot.netshot.feature.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.system.ServerInfo;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.testing.contract.DtoContract;
 

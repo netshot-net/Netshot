@@ -30,19 +30,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import net.netshot.netshot.aaa.auth.Radius;
-import net.netshot.netshot.aaa.auth.Tacacs;
-import net.netshot.netshot.aaa.user.PasswordPolicy;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.access.Ssh;
-import net.netshot.netshot.access.Telnet;
-import net.netshot.netshot.access.collector.Collector;
-import net.netshot.netshot.devicescript.helper.PythonFileSystem;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryFileAttribute;
+import net.netshot.netshot.feature.aaa.auth.Radius;
+import net.netshot.netshot.feature.aaa.auth.Tacacs;
+import net.netshot.netshot.feature.aaa.user.PasswordPolicy;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.access.Ssh;
+import net.netshot.netshot.feature.access.Telnet;
+import net.netshot.netshot.feature.access.collector.Collector;
+import net.netshot.netshot.feature.devicescript.helper.PythonFileSystem;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.UnitTest;
-import net.netshot.netshot.vault.VaultManager;
+import net.netshot.netshot.feature.vault.VaultManager;
 import net.netshot.netshot.testing.TestConfig;
 
 /**

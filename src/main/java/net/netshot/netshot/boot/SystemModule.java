@@ -18,9 +18,9 @@
  */
 package net.netshot.netshot.boot;
 
+import net.netshot.netshot.feature.system.ServerInfoService;
+import net.netshot.netshot.feature.system.ServiceHealthService;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
-import net.netshot.netshot.system.ServerInfoService;
-import net.netshot.netshot.system.ServiceHealthService;
 
 /**
  * The system: the server information and the health of the services.

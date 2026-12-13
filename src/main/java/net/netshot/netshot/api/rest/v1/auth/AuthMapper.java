@@ -22,11 +22,11 @@ import java.time.Instant;
 
 import jakarta.inject.Inject;
 
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * Maps the principals and the sessions to their v1 representation.

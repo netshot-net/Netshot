@@ -27,7 +27,7 @@ import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * A task.

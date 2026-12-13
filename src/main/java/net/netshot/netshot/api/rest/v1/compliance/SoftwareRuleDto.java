@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 
 /**
  * A software compliance rule: the devices matching it get its conformance level. The rules are checked in order, the

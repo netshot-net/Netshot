@@ -23,9 +23,9 @@ import java.util.Date;
 import java.util.List;
 
 import net.netshot.netshot.api.rest.v0.group.GroupMapper;
-import net.netshot.netshot.compliance.HardwareRule;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.compliance.HardwareRule;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 
 /**
  * Maps the hardware compliance rules between the entities and their REST representation. All

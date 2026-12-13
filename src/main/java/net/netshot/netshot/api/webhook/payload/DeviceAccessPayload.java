@@ -21,7 +21,7 @@ package net.netshot.netshot.api.webhook.payload;
 import java.util.Date;
 
 
-import net.netshot.netshot.inventory.device.DeviceAccess.SshHostKeyVerification;
+import net.netshot.netshot.feature.inventory.device.DeviceAccess.SshHostKeyVerification;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**

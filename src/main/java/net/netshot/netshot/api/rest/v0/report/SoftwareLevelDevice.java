@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v0.report;
 
-import net.netshot.netshot.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
 
 /**
  * A device with its software version, listed by software compliance level.

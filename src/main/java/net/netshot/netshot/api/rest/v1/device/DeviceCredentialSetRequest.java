@@ -26,8 +26,8 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.Secret;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetDto;
 import net.netshot.netshot.api.rest.v1.credentials.VaultSecretRequest;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.AuthProtocol;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.PrivProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
 /**
  * The credential set specific to one access of a device: like a global credential set, but with no name and no domain.

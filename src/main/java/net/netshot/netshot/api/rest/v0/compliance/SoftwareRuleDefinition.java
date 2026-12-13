@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v0.compliance;
 
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 
 /**
  * The properties of a software rule to create, or to replace on an existing rule.

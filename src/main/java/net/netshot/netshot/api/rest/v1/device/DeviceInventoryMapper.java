@@ -26,15 +26,15 @@ import java.util.Map;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.V1Component;
-import net.netshot.netshot.driver.AttributeDefinition;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.OptionDefinition;
-import net.netshot.netshot.inventory.device.DeviceFamilyCount;
-import net.netshot.netshot.inventory.device.DeviceTagCount;
-import net.netshot.netshot.inventory.device.Module;
-import net.netshot.netshot.inventory.device.NetworkInterface;
-import net.netshot.netshot.inventory.device.PartNumberCount;
-import net.netshot.netshot.inventory.device.SoftwareVersionCount;
+import net.netshot.netshot.feature.driver.AttributeDefinition;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.OptionDefinition;
+import net.netshot.netshot.feature.inventory.device.DeviceFamilyCount;
+import net.netshot.netshot.feature.inventory.device.DeviceTagCount;
+import net.netshot.netshot.feature.inventory.device.Module;
+import net.netshot.netshot.feature.inventory.device.NetworkInterface;
+import net.netshot.netshot.feature.inventory.device.PartNumberCount;
+import net.netshot.netshot.feature.inventory.device.SoftwareVersionCount;
 import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**

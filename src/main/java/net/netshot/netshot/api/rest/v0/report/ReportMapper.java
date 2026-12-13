@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.netshot.netshot.api.rest.v0.device.DeviceMapper;
-import net.netshot.netshot.report.GroupConfigComplianceStat;
-import net.netshot.netshot.report.PolicyRuleDevice;
+import net.netshot.netshot.feature.report.GroupConfigComplianceStat;
+import net.netshot.netshot.feature.report.PolicyRuleDevice;
 
 /**
  * Maps the results of the report use cases to their DTOs.

@@ -19,7 +19,7 @@
 package net.netshot.netshot.api.rest.v1.compliance;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 
 /**
  * The outcome of a test of a rule against a device.

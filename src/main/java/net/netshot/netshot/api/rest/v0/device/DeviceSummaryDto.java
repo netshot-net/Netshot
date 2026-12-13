@@ -19,8 +19,8 @@
 package net.netshot.netshot.api.rest.v0.device;
 
 
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The summary representation of a device, as listed by the device list.

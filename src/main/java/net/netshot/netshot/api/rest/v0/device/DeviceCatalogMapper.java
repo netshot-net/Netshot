@@ -23,12 +23,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.netshot.netshot.driver.AttributeDefinition;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.OptionDefinition;
-import net.netshot.netshot.inventory.device.DeviceTagCount;
-import net.netshot.netshot.inventory.device.Module;
-import net.netshot.netshot.inventory.device.NetworkInterface;
+import net.netshot.netshot.feature.driver.AttributeDefinition;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.OptionDefinition;
+import net.netshot.netshot.feature.inventory.device.DeviceTagCount;
+import net.netshot.netshot.feature.inventory.device.Module;
+import net.netshot.netshot.feature.inventory.device.NetworkInterface;
 import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**

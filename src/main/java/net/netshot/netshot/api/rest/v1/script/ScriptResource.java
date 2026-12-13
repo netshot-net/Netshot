@@ -42,7 +42,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -52,11 +52,11 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.platform.query.ListQuery;
-import net.netshot.netshot.userscript.DeviceJsScript;
-import net.netshot.netshot.userscript.ScriptDefinition;
-import net.netshot.netshot.userscript.ScriptService;
+import net.netshot.netshot.feature.userscript.DeviceJsScript;
+import net.netshot.netshot.feature.userscript.ScriptDefinition;
+import net.netshot.netshot.feature.userscript.ScriptService;
 
 /**
  * The command scripts (v1): list, read, create, validate and delete. A script can't be edited (as in v0): it is

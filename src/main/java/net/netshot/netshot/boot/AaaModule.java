@@ -18,17 +18,17 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.aaa.auth.ConfiguredRemoteAuthenticator;
-import net.netshot.netshot.aaa.auth.LoginService;
-import net.netshot.netshot.aaa.auth.Oidc;
-import net.netshot.netshot.aaa.auth.OidcDiscovery;
-import net.netshot.netshot.aaa.auth.Radius;
-import net.netshot.netshot.aaa.auth.Tacacs;
-import net.netshot.netshot.aaa.user.ApiTokenService;
-import net.netshot.netshot.aaa.user.SessionRevoker;
-import net.netshot.netshot.aaa.user.UserService;
-import net.netshot.netshot.aaa.user.UserSessions;
-import net.netshot.netshot.cluster.ClusterLink;
+import net.netshot.netshot.feature.aaa.auth.ConfiguredRemoteAuthenticator;
+import net.netshot.netshot.feature.aaa.auth.LoginService;
+import net.netshot.netshot.feature.aaa.auth.Oidc;
+import net.netshot.netshot.feature.aaa.auth.OidcDiscovery;
+import net.netshot.netshot.feature.aaa.auth.Radius;
+import net.netshot.netshot.feature.aaa.auth.Tacacs;
+import net.netshot.netshot.feature.aaa.user.ApiTokenService;
+import net.netshot.netshot.feature.aaa.user.SessionRevoker;
+import net.netshot.netshot.feature.aaa.user.UserService;
+import net.netshot.netshot.feature.aaa.user.UserSessions;
+import net.netshot.netshot.feature.cluster.ClusterLink;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.database.Transactions;
 

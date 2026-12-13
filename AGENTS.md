@@ -13,7 +13,7 @@ responsible for.
 
 ## Repo layout
 
-- `src/main/java/net/netshot/netshot/` — core server (Java)
+- `src/main/java/net/netshot/netshot/` — core server (Java): the features under `feature/` (`feature.inventory`, `feature.task`...; the docs name them by their short names), and the layers `platform`, `api`, `boot`, `tools` at the top level (`ArchitectureTest` rejects any other top-level package)
 - `src/test/java/net/netshot/netshot/` — core server tests (JUnit 5), in the package of the code they test; shared helpers (test kind annotations, fakes, API client, contract helpers) in `testing` (see "Test layout" in [docs/content/extending/backend-architecture.md](docs/content/extending/backend-architecture.md))
 - `src/main/resources/drivers/` — device drivers (JavaScript, one file per platform)
 - `src/main/resources/webui/` — React + TypeScript web UI (own `package.json`)

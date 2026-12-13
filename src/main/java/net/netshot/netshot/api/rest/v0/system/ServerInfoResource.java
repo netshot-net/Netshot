@@ -28,8 +28,8 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
-import net.netshot.netshot.system.ServerInfoService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.system.ServerInfoService;
 
 /**
  * The REST resource of the general server information. The class is mounted on {@code /} with

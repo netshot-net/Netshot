@@ -24,7 +24,7 @@ import java.util.Map;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import jakarta.ws.rs.core.UriBuilder;
-import net.netshot.netshot.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UiUser;
 
 /**
  * The REST server of an {@link ApiTest} or {@link ContractTest} class, which the test methods (including

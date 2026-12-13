@@ -36,25 +36,25 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import net.netshot.netshot.api.rest.v0.script.ScriptMapper;
 import net.netshot.netshot.api.rest.v0.script.ScriptRequest;
-import net.netshot.netshot.devicescript.UserDeviceScript.UserInputDefinition;
-import net.netshot.netshot.diagnostic.Diagnostic;
-import net.netshot.netshot.diagnostic.JavaScriptDiagnostic;
-import net.netshot.netshot.diagnostic.PythonDiagnostic;
-import net.netshot.netshot.diagnostic.SimpleDiagnostic;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeType;
-import net.netshot.netshot.driver.DriverValueType;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticBinaryResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticLongTextResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticNumericResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticTextResult;
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.inventory.group.DynamicDeviceGroup;
-import net.netshot.netshot.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.feature.devicescript.UserDeviceScript.UserInputDefinition;
+import net.netshot.netshot.feature.diagnostic.Diagnostic;
+import net.netshot.netshot.feature.diagnostic.JavaScriptDiagnostic;
+import net.netshot.netshot.feature.diagnostic.PythonDiagnostic;
+import net.netshot.netshot.feature.diagnostic.SimpleDiagnostic;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
+import net.netshot.netshot.feature.driver.DriverValueType;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticBinaryResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticLongTextResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticNumericResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticTextResult;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
+import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.feature.userscript.DeviceJsScript;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.contract.DtoContract;
-import net.netshot.netshot.userscript.DeviceJsScript;
 
 /**
  * Checks that the diagnostic, diagnostic result and script DTOs are a faithful replacement of

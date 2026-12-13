@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskOverview;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.TaskOverview;
 
 /**
  * The number of tasks by status, and the number of threads executing them.

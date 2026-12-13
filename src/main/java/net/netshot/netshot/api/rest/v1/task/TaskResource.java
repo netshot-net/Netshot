@@ -39,7 +39,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -51,16 +50,17 @@ import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
-import net.netshot.netshot.inventory.group.GroupService;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.feature.inventory.search.SearchService;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.TaskService;
+import net.netshot.netshot.feature.task.TaskSummary;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.StatsRow;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskService;
-import net.netshot.netshot.task.TaskSummary;
 
 /**
  * The tasks (v1): list, read, cancel, debug log.

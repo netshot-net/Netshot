@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.Set;
 
 
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookTrigger;
-import net.netshot.netshot.hook.WebHook;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.WebHook;
 
 /**
  * Maps the hooks between the entities and their REST representation.

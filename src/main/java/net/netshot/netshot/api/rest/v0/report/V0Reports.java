@@ -33,17 +33,19 @@ import java.util.TimeZone;
 import java.util.stream.Collectors;
 
 import net.netshot.netshot.api.rest.v0.V0Lists;
-import net.netshot.netshot.compliance.DeviceCheckResult;
-import net.netshot.netshot.compliance.PolicyService;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.inventory.compliance.CheckResult.ResultOption;
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.config.ConfigService;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.device.DeviceSummary;
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.inventory.group.GroupService;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.compliance.DeviceCheckResult;
+import net.netshot.netshot.feature.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult.ResultOption;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.config.ConfigService;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.feature.inventory.search.SearchService;
+import net.netshot.netshot.feature.report.GroupConfigComplianceStat;
+import net.netshot.netshot.feature.report.PolicyRuleDevice;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
@@ -53,8 +55,6 @@ import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
 import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
-import net.netshot.netshot.report.GroupConfigComplianceStat;
-import net.netshot.netshot.report.PolicyRuleDevice;
 
 /**
  * The reports of the v0 API, computed with the list and statistics use cases of the v1 API. As the v0 reports always

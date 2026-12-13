@@ -23,11 +23,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.netshot.netshot.devicescript.UserDeviceScript.UserInputDefinition;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.userscript.DeviceJsScript;
-import net.netshot.netshot.userscript.ScriptDefinition;
+import net.netshot.netshot.feature.devicescript.UserDeviceScript.UserInputDefinition;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.userscript.DeviceJsScript;
+import net.netshot.netshot.feature.userscript.ScriptDefinition;
 
 /**
  * Maps the command scripts between the entities and their REST representation. All the methods

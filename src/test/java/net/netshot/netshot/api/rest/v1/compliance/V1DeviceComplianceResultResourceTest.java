@@ -34,14 +34,14 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.compliance.JavaScriptRule;
-import net.netshot.netshot.compliance.Policy;
-import net.netshot.netshot.compliance.TextRule;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.inventory.compliance.CheckResult;
-import net.netshot.netshot.inventory.compliance.CheckResult.ResultOption;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.compliance.JavaScriptRule;
+import net.netshot.netshot.feature.compliance.Policy;
+import net.netshot.netshot.feature.compliance.TextRule;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult.ResultOption;
+import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestCompliance;

@@ -22,7 +22,7 @@ import java.util.Date;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * The light-weight representation of a task, as listed by the task lists: it does not carry

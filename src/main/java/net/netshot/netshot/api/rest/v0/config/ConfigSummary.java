@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v0.config;
 
 import java.util.Date;
 
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The few attributes of a configuration needed to list configuration changes, projected by

@@ -26,19 +26,19 @@ import java.util.Map;
 
 import net.netshot.netshot.api.rest.v0.group.DeviceGroupDto;
 import net.netshot.netshot.api.rest.v0.group.GroupMapper;
-import net.netshot.netshot.diagnostic.DiagnosticDefinition;
-import net.netshot.netshot.diagnostic.Diagnostic;
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.diagnostic.JavaScriptDiagnostic;
-import net.netshot.netshot.diagnostic.PythonDiagnostic;
-import net.netshot.netshot.diagnostic.SimpleDiagnostic;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticBinaryResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticLongTextResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticNumericResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticResult;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticTextResult;
+import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
+import net.netshot.netshot.feature.diagnostic.Diagnostic;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.diagnostic.JavaScriptDiagnostic;
+import net.netshot.netshot.feature.diagnostic.PythonDiagnostic;
+import net.netshot.netshot.feature.diagnostic.SimpleDiagnostic;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticBinaryResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticLongTextResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticNumericResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticTextResult;
 
 /**
  * Maps the diagnostics and their results between the records and their REST representation.

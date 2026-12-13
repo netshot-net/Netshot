@@ -23,10 +23,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.inventory.group.DynamicDeviceGroup;
-import net.netshot.netshot.inventory.group.GroupDefinition;
-import net.netshot.netshot.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
+import net.netshot.netshot.feature.inventory.group.GroupDefinition;
+import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
 
 /**
  * Maps the device groups between the records of the inventory and their REST representation.

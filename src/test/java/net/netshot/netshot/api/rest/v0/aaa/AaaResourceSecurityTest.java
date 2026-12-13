@@ -33,9 +33,9 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.system.ClusterResource;
 import net.netshot.netshot.api.rest.v0.system.ServerInfoResource;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.testing.UnitTest;
 
 /**

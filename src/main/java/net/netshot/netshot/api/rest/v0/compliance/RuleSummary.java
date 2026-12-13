@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v0.compliance;
 
-import net.netshot.netshot.compliance.Rule;
+import net.netshot.netshot.feature.compliance.Rule;
 
 /**
  * A compliance rule with minimal details (projection of the list of rules).

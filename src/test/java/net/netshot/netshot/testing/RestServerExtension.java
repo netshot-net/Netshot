@@ -20,8 +20,8 @@ package net.netshot.netshot.testing;
 
 import java.util.Map;
 
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.ApiTokenRepository;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.ApiTokenRepository;
 import net.netshot.netshot.platform.database.schema.Tables;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;

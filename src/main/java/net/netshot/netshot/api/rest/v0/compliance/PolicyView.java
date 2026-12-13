@@ -20,8 +20,8 @@ package net.netshot.netshot.api.rest.v0.compliance;
 
 import java.util.List;
 
-import net.netshot.netshot.compliance.Policy;
-import net.netshot.netshot.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.compliance.Policy;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
  * A policy with its target groups, as the API publishes it.

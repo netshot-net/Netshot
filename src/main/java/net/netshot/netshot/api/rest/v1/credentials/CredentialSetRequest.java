@@ -25,8 +25,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.Secret;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.AuthProtocol;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.PrivProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
 /**
  * The definition of a global credential set, to create one ({@code POST}) or replace one ({@code PUT}, and the

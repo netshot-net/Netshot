@@ -21,9 +21,9 @@ package net.netshot.netshot.api.rest.v0.system;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.netshot.netshot.cluster.ClusterMember;
-import net.netshot.netshot.cluster.ClusterService.MasterStatus;
-import net.netshot.netshot.system.ServerInfo;
+import net.netshot.netshot.feature.cluster.ClusterMember;
+import net.netshot.netshot.feature.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.system.ServerInfo;
 
 /**
  * Maps the cluster and the server information to their REST representation.

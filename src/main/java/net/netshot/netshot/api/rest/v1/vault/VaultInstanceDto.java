@@ -22,8 +22,8 @@ import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
 
 /**
  * A Vault instance (an external secret store), without its secrets.

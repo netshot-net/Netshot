@@ -23,8 +23,8 @@ import java.util.List;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * A device, as nested in the webhook payloads of the tasks (the target of a device task, or the

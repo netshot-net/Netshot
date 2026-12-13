@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * Authentication by the session (cookie) of a user logged in through the login endpoint (password, RADIUS,

@@ -31,7 +31,8 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import net.netshot.netshot.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
 import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.ApiTest;
@@ -40,7 +41,6 @@ import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
 
 /**
  * The Vault instances of the v1 API, over HTTP: the secrets are write-only (never in a response, kept when left

@@ -23,14 +23,14 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.api.webhook.payload.TaskPayload;
 import net.netshot.netshot.api.webhook.payload.TaskPayloads;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookService;
-import net.netshot.netshot.hook.HookTrigger;
-import net.netshot.netshot.hook.WebHook;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookService;
+import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.WebHook;
+import net.netshot.netshot.feature.task.TaskService;
+import net.netshot.netshot.feature.task.event.TaskFinished;
 import net.netshot.netshot.platform.event.DomainEvents;
-import net.netshot.netshot.task.TaskService;
-import net.netshot.netshot.task.event.TaskFinished;
 
 /**
  * The webhook channel: executes the post-task hooks when a task has finished.

@@ -20,11 +20,11 @@ package net.netshot.netshot.api.rest.v1.apitoken;
 
 import jakarta.inject.Inject;
 
-import net.netshot.netshot.aaa.user.ApiToken;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.auth.ApiTokenNames;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
 
 /**
  * Maps the API tokens to their v1 representation.

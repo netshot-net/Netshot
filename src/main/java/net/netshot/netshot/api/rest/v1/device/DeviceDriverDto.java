@@ -22,11 +22,11 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeLevel;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeType;
-import net.netshot.netshot.driver.DeviceDriver.DriverProtocol;
-import net.netshot.netshot.driver.DeviceDriver.LocationType;
-import net.netshot.netshot.driver.DriverValueType;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeLevel;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
+import net.netshot.netshot.feature.driver.DeviceDriver.DriverProtocol;
+import net.netshot.netshot.feature.driver.DeviceDriver.LocationType;
+import net.netshot.netshot.feature.driver.DriverValueType;
 
 /**
  * A device driver loaded by the server. It has no {@code id} nor {@code url}: the name of the

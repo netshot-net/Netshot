@@ -18,26 +18,26 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.aaa.user.ApiTokenRepository;
-import net.netshot.netshot.aaa.user.UserRepository;
-import net.netshot.netshot.compliance.HardwareRuleRepository;
-import net.netshot.netshot.compliance.PolicyRepository;
-import net.netshot.netshot.compliance.RuleRepository;
-import net.netshot.netshot.compliance.SoftwareRuleRepository;
-import net.netshot.netshot.credentials.CredentialSetRepository;
-import net.netshot.netshot.diagnostic.DiagnosticRepository;
-import net.netshot.netshot.domain.DomainRepository;
-import net.netshot.netshot.hook.HookRepository;
-import net.netshot.netshot.inventory.config.ConfigRepository;
-import net.netshot.netshot.inventory.device.DeviceInventoryRepository;
-import net.netshot.netshot.inventory.device.DeviceRepository;
-import net.netshot.netshot.inventory.diagnostic.DiagnosticResultRepository;
-import net.netshot.netshot.inventory.group.GroupRepository;
+import net.netshot.netshot.feature.aaa.user.ApiTokenRepository;
+import net.netshot.netshot.feature.aaa.user.UserRepository;
+import net.netshot.netshot.feature.compliance.HardwareRuleRepository;
+import net.netshot.netshot.feature.compliance.PolicyRepository;
+import net.netshot.netshot.feature.compliance.RuleRepository;
+import net.netshot.netshot.feature.compliance.SoftwareRuleRepository;
+import net.netshot.netshot.feature.credentials.CredentialSetRepository;
+import net.netshot.netshot.feature.diagnostic.DiagnosticRepository;
+import net.netshot.netshot.feature.domain.DomainRepository;
+import net.netshot.netshot.feature.hook.HookRepository;
+import net.netshot.netshot.feature.inventory.config.ConfigRepository;
+import net.netshot.netshot.feature.inventory.device.DeviceInventoryRepository;
+import net.netshot.netshot.feature.inventory.device.DeviceRepository;
+import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResultRepository;
+import net.netshot.netshot.feature.inventory.group.GroupRepository;
+import net.netshot.netshot.feature.report.ReportRepository;
+import net.netshot.netshot.feature.task.TaskRepository;
+import net.netshot.netshot.feature.userscript.ScriptRepository;
+import net.netshot.netshot.feature.vault.VaultInstanceRepository;
 import net.netshot.netshot.platform.database.LocalSecretConverter;
-import net.netshot.netshot.report.ReportRepository;
-import net.netshot.netshot.task.TaskRepository;
-import net.netshot.netshot.userscript.ScriptRepository;
-import net.netshot.netshot.vault.VaultInstanceRepository;
 
 /**
  * The repositories of the application, one of each (they are stateless, and shared by the features). The objects

@@ -28,22 +28,22 @@ import net.netshot.netshot.api.rest.v0.credentials.CredentialSetMapper;
 import net.netshot.netshot.api.rest.v0.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v0.group.DeviceGroupDto;
 import net.netshot.netshot.api.rest.v0.group.GroupMapper;
-import net.netshot.netshot.credentials.DeviceCredentialSet;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.driver.MissingDeviceDriverException;
-import net.netshot.netshot.inventory.device.AccessSpecificCredential;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.device.DeviceAccess;
-import net.netshot.netshot.inventory.device.DeviceChange;
-import net.netshot.netshot.inventory.device.DeviceCreation;
-import net.netshot.netshot.inventory.device.DeviceSummary;
-import net.netshot.netshot.inventory.device.Module;
-import net.netshot.netshot.inventory.device.attribute.DeviceAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceBinaryAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceLongTextAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceNumericAttribute;
-import net.netshot.netshot.inventory.device.attribute.DeviceTextAttribute;
-import net.netshot.netshot.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.MissingDeviceDriverException;
+import net.netshot.netshot.feature.inventory.device.AccessSpecificCredential;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.DeviceAccess;
+import net.netshot.netshot.feature.inventory.device.DeviceChange;
+import net.netshot.netshot.feature.inventory.device.DeviceCreation;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.device.Module;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceBinaryAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceLongTextAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttribute;
+import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
  * Maps the devices between the records (or the projections) of the inventory and their REST

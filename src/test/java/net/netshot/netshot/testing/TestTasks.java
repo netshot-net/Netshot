@@ -24,9 +24,9 @@ import static net.netshot.netshot.platform.database.schema.Tables.TASK_DEVICE_LI
 
 import java.util.List;
 
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.TaskRepository;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskRepository;
 
 /**
  * Stores and reads tasks for the tests, each call in its own transaction, through the repository.

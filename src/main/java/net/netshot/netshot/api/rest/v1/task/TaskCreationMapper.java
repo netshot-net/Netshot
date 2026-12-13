@@ -28,14 +28,14 @@ import java.util.Set;
 
 import jakarta.inject.Inject;
 
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.V1Component;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.TaskCreation;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.secret.VaultSecret;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskCreation;
 
 /**
  * Maps the requests which create a task to the command of the task service.

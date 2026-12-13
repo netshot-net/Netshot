@@ -26,8 +26,8 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 import net.netshot.netshot.api.rest.v0.domain.DomainDto;
 import net.netshot.netshot.api.rest.v0.group.DeviceGroupDto;
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The full representation of a device. In XML, the root element is {@code Device}.

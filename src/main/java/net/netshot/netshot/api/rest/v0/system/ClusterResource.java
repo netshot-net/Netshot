@@ -35,10 +35,10 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
-import net.netshot.netshot.cluster.ClusterService;
-import net.netshot.netshot.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.cluster.ClusterService;
+import net.netshot.netshot.feature.cluster.ClusterService.MasterStatus;
 
 /**
  * The REST resource of the high availability cluster: members and mastership status of the
