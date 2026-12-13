@@ -67,6 +67,8 @@ public interface Service {
 
 	/**
 	 * Gets the statistics of the service (e.g. the number of received messages), for the status.
+	 * The names (nested maps included) must be valid XML element names, starting with a letter
+	 * (e.g. {@code status2xx}, not {@code 2xx}): the v1 API writes them as elements in XML.
 	 *
 	 * @return the statistics, by name
 	 */

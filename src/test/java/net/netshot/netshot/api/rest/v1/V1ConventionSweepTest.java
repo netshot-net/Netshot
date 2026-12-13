@@ -73,8 +73,7 @@ class V1ConventionSweepTest {
 
 	/** The lists whose XML and YAML forms aren't compared with their JSON form, and why. */
 	private static final Map<String, String> FORMATS_NOT_COMPARED = Map.of(
-		"/system/services", "live counters, which change between two requests; and in XML, the keys of the stats maps (1xx...) "
-			+ "are written as element names, which can't start with a digit (known defect)");
+		"/system/services", "live counters, which change between two requests (V1SystemResourceTest checks its XML)");
 
 	private static final String PROBLEM = "application/problem+json";
 

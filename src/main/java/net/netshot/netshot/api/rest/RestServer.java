@@ -381,7 +381,7 @@ public final class RestServer implements Service {
 		Map<String, Object> stats = new LinkedHashMap<>();
 		stats.put("requests", this.requests.get());
 		for (int statusClass = 0; statusClass < this.requestsByClass.length(); statusClass++) {
-			stats.put("%dxx".formatted(statusClass + 1), this.requestsByClass.get(statusClass));
+			stats.put("status%dxx".formatted(statusClass + 1), this.requestsByClass.get(statusClass));
 		}
 		DeploymentManager currentManager = this.manager;
 		if (currentManager != null) {

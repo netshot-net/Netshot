@@ -25,12 +25,14 @@ import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.w3c.dom.Element;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -41,6 +43,7 @@ import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
+import net.netshot.netshot.testing.api.v1.V1Xml;
 import net.netshot.netshot.platform.runtime.BuildInfo;
 
 @ApiTest
@@ -55,6 +58,9 @@ import net.netshot.netshot.platform.runtime.BuildInfo;
 @ResourceLock("DB")
 class V1SystemResourceTest {
 
+	/** A valid XML element name (ASCII subset). */
+	private static final Pattern XML_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9._-]*");
+
 	private TestServer server;
 	private V1Client admin;
 	private V1Client anonymous;
@@ -64,6 +70,20 @@ class V1SystemResourceTest {
 		this.server = testServer;
 		this.admin = new V1Client(testServer, UiUser.LEVEL_ADMIN);
 		this.anonymous = new V1Client(testServer, null);
+	}
+
+	/**
+	 * Checks that the names of a stats map (nested maps included) can be written as XML elements.
+	 * @param stats the stats map
+	 * @param service the name of the service, for the message
+	 */
+	private static void assertXmlNames(JsonNode stats, String service) {
+		stats.properties().forEach(e -> {
+			Assertions.assertTrue(XML_NAME.matcher(e.getKey()).matches(), service + ": '" + e.getKey() + "' is not a valid XML element name");
+			if (e.getValue().isObject()) {
+				assertXmlNames(e.getValue(), service);
+			}
+		});
 	}
 
 	private static Set<String> names(JsonNode object) {
@@ -135,6 +155,20 @@ class V1SystemResourceTest {
 		Assertions.assertNotNull(syslog);
 		Assertions.assertEquals("NEW", textOf(syslog.get("state")));
 		Assertions.assertFalse(boolOf(syslog.get("healthy")));
+
+		for (JsonNode service : page.get("results")) {
+			assertXmlNames(service.get("stats"), textOf(service.get("name")));
+		}
+		JsonNode rest = page.get("results").get(page.get("results").size() - 1);
+		Assertions.assertEquals("rest-server", textOf(rest.get("name")));
+		Assertions.assertTrue(rest.get("stats").has("status2xx"), rest.toString());
+
+		// The counters change between two requests: only the shape of the XML form is compared
+		Answer xml = this.admin.get("/system/services", "Accept", "application/xml");
+		Assertions.assertEquals(200, xml.status(), xml.toString());
+		Element root = V1Xml.parse(xml.body()).getDocumentElement();
+		Assertions.assertEquals(page.get("results").size(), root.getElementsByTagName("results").getLength());
+		Assertions.assertEquals(1, root.getElementsByTagName("status2xx").getLength(), xml.body());
 
 		Assertions.assertEquals(403, new V1Client(this.server, UiUser.LEVEL_EXECUTEREADWRITE).get("/system/services").status());
 		Assertions.assertEquals(401, this.anonymous.get("/system/services").status());
