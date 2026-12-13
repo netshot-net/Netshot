@@ -206,7 +206,7 @@ public class CredentialSetService {
 	 * @param id the credential set ID
 	 * @param expectedVersion the version the credential set must be at, or null for any
 	 * @throws NetshotException if the credential set doesn't exist or isn't at the expected version, is specific
-	 *         to a device access or used by devices or tasks, or can't be deleted
+	 *         to a device access, or can't be deleted (the device accesses and tasks using it lose it)
 	 */
 	public void delete(long id, Long expectedVersion) {
 		try {
@@ -223,10 +223,7 @@ public class CredentialSetService {
 			});
 		}
 		catch (DataAccessException e) {
-			if (DatabaseErrors.isForeignKeyViolation(e)) {
-				throw new NetshotException(ErrorCode.NETSHOT_CREDENTIALS_IN_USE,
-					"Unable to delete the credential set, there must be devices or tasks using it.");
-			}
+			// Nothing can prevent the removal: the accesses using it lose it, the tasks using it drop it
 			log.error("Unable to delete the credentials {}", id, e);
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to delete the credential set");
 		}

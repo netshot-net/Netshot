@@ -256,7 +256,7 @@ public class DeviceService {
 	 *
 	 * @param id the device ID
 	 * @param expectedVersion the version the device must be at, or null for any
-	 * @throws NetshotException if the device doesn't exist, isn't at the expected version, other objects use it, or it can't be deleted
+	 * @throws NetshotException if the device doesn't exist, isn't at the expected version, or can't be deleted
 	 */
 	public void delete(long id, Long expectedVersion) {
 		List<Path> filesToDelete;
@@ -275,11 +275,8 @@ public class DeviceService {
 			});
 		}
 		catch (DataAccessException e) {
+			// Nothing can prevent the removal: what refers to the device is removed with it, or loses it (tasks)
 			log.error("Unable to delete the device {}.", id, e);
-			if (DatabaseErrors.isForeignKeyViolation(e)) {
-				throw new NetshotException(ErrorCode.NETSHOT_DEVICE_IN_USE,
-					"Unable to delete the device, there must be other objects using it.");
-			}
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to delete the device");
 		}
 		AAA_LOG.info("Device of ID {} has been deleted.", id);

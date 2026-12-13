@@ -447,7 +447,7 @@ class CredentialSetServiceTest {
 	}
 
 	@Test
-	@DisplayName("delete() reports a constraint violation as 'in use', and any other failure as a database error")
+	@DisplayName("delete() reports any failure, a constraint violation included (nothing can refuse the removal), as a database error")
 	void deleteFailures() {
 		DeviceSshAccount created = this.createSsh("u", "p", null);
 		CredentialSetService violating = new CredentialSetService(this.transactions, new CredentialSetRepository(TestWiring.get().core().secretConverter()) {
@@ -456,7 +456,7 @@ class CredentialSetServiceTest {
 				throw new DataAccessException("in use", new SQLException("fk", "23503"));
 			}
 		}, TestWiring.get().core().repositories().domain(), TestWiring.get().core().repositories().credentialSetAssembler());
-		assertError(ErrorCode.NETSHOT_CREDENTIALS_IN_USE, () -> violating.delete(created.id(), null));
+		assertError(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, () -> violating.delete(created.id(), null));
 		CredentialSetService failing = new CredentialSetService(this.transactions, new CredentialSetRepository(TestWiring.get().core().secretConverter()) {
 			@Override
 			public boolean remove(DSLContext dsl, long id) {
