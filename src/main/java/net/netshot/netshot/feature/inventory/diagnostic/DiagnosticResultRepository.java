@@ -34,6 +34,7 @@ import net.netshot.netshot.feature.inventory.device.DeviceRepository;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on the diagnostic results (one per device and diagnostic). The {@link DSLContext}
@@ -85,16 +86,17 @@ public class DiagnosticResultRepository {
 	 * @param query the query
 	 * @return the results of the window of the query
 	 */
-	public List<DiagnosticResult> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(DIAGNOSTIC_RESULT.TYPE, DIAGNOSTIC_RESULT.DIAGNOSTIC, DIAGNOSTIC.NAME,
+	public ListResult<DiagnosticResult> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(DIAGNOSTIC_RESULT.TYPE, DIAGNOSTIC_RESULT.DIAGNOSTIC, DIAGNOSTIC.NAME,
 					DIAGNOSTIC_RESULT.CREATION_DATE, DIAGNOSTIC_RESULT.LAST_CHECK_DATE, DIAGNOSTIC_RESULT.TEXT, DIAGNOSTIC_RESULT.NUMBER,
-					DIAGNOSTIC_RESULT.ASSUMPTION, LONG_TEXT_CONFIGURATION.TEXT)
+					DIAGNOSTIC_RESULT.ASSUMPTION, LONG_TEXT_CONFIGURATION.TEXT).select(LIST.positionFields(query))
 				.from(DIAGNOSTIC_RESULT)
 				.leftJoin(DIAGNOSTIC).on(DIAGNOSTIC.ID.eq(DIAGNOSTIC_RESULT.DIAGNOSTIC))
 				.leftJoin(LONG_TEXT_CONFIGURATION).on(LONG_TEXT_CONFIGURATION.ID.eq(DIAGNOSTIC_RESULT.LONG_TEXT))
 				.where(LIST.condition(query))
-				.orderBy(LIST.orderBy(query)))
-			.fetch(DiagnosticResultRepository::toResult);
+				.and(LIST.after(query))
+				.orderBy(LIST.orderBy(query)),
+			DiagnosticResultRepository::toResult);
 	}
 
 	/**

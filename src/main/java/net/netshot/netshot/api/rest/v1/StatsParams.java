@@ -76,7 +76,7 @@ public final class StatsParams {
 	private static final List<String> STATS_PARAMETERS = List.of(GROUP_BY, INTERVAL, ON, FROM, TO, TIME_ZONE);
 
 	/** The list parameters which don't apply to statistics. */
-	private static final Set<String> REFUSED = Set.of(ListParams.OFFSET, ListParams.LIMIT, ListParams.SORT, ListParams.COUNT,
+	private static final Set<String> REFUSED = Set.of(ListParams.CURSOR, ListParams.LIMIT, ListParams.SORT, ListParams.COUNT,
 		Selection.VIEW, Selection.FIELDS, Selection.OMIT, Selection.EXPAND);
 
 	/**

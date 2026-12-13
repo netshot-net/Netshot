@@ -151,8 +151,8 @@ public class TaskService {
 	 */
 	public ListResult<TaskSummary> listSummaries(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findSummaries(dsl, query),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findSummaries(dsl, query)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the tasks.", e);
@@ -169,8 +169,8 @@ public class TaskService {
 	 */
 	public ListResult<Task> list(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findAll(dsl, query)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the tasks.", e);

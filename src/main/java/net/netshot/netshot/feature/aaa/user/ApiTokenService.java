@@ -73,8 +73,8 @@ public class ApiTokenService {
 	 */
 	public ListResult<ApiToken> list(ListQuery query) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findAll(dsl, query)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to retrieve the API tokens.", e);

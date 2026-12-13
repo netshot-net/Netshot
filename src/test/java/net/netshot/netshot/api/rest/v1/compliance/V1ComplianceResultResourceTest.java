@@ -198,7 +198,8 @@ class V1ComplianceResultResourceTest {
 
 		JsonNode byDate = this.get("/compliance-results?sort=-checkDate");
 		Assertions.assertEquals("2026-10-03T12:00:00.000Z", byDate.get("results").get(0).get("checkDate").asText());
-		JsonNode page = this.get("/compliance-results?limit=2&offset=1&sort=checkDate&count=true");
+		JsonNode first = this.get("/compliance-results?limit=1&sort=checkDate&count=true");
+		JsonNode page = this.get(V1Client.path(first.get("next").asText()).replace("limit=1", "limit=2"));
 		Assertions.assertEquals(5, page.get("count").asInt());
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals("2026-10-01T11:00:00.000Z", page.get("results").get(0).get("checkDate").asText());
@@ -307,11 +308,14 @@ class V1ComplianceResultResourceTest {
 		int total = this.get("/compliance-results?count=true").get("count").asInt();
 		for (String sort : List.of("result", "-checkDate", "rule", "-policyName")) {
 			Set<String> seen = new java.util.HashSet<>();
-			for (int offset = 0; offset < total; offset += 3) {
-				for (JsonNode result : this.get("/compliance-results?sort=%s&offset=%d&limit=3".formatted(sort, offset)).get("results")) {
+			String next = "/compliance-results?sort=%s&limit=3".formatted(sort);
+			while (next != null) {
+				JsonNode page = this.get(next);
+				for (JsonNode result : page.get("results")) {
 					String key = result.get("device").get("id").asText() + "/" + result.get("rule").get("id").asText();
 					Assertions.assertTrue(seen.add(key), "sort=" + sort + ": " + key + " listed twice");
 				}
+				next = page.get("next").isNull() ? null : V1Client.path(page.get("next").asText());
 			}
 			Assertions.assertEquals(total, seen.size(), "sort=" + sort + ": every result is listed");
 		}

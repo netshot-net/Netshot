@@ -26,8 +26,7 @@ import java.util.Set;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.platform.config.Config;
+import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.database.Page;
@@ -38,18 +37,20 @@ import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.query.SortOrder;
 
 /**
- * Reads the list query of a v1 list request: the window ({@code offset}, {@code limit}), the order
+ * Reads the list query of a v1 list request: the window ({@code cursor}, {@code limit}), the order
  * ({@code sort=name,-changeDate}), the free text search ({@code q}), whether to count ({@code count}), and the
  * filters (every other parameter, {@code <field>[__<lookup>]=<value>}, checked against the {@link QuerySchema}
  * of the list). The parameters of the field selection ({@link Selection}) are left to it. An unknown parameter
  * is refused.
  */
-@Slf4j
 @V1Component
 public final class ListParams {
 
-	/** Offset parameter. */
-	public static final String OFFSET = "offset";
+	/** Cursor parameter: the position to continue from (see {@link ListCursor}). */
+	public static final String CURSOR = "cursor";
+
+	/** The offset parameter, which the v1 API doesn't have (the pages follow each other by cursor). */
+	private static final String OFFSET = "offset";
 
 	/** Limit parameter. */
 	public static final String LIMIT = "limit";
@@ -74,49 +75,20 @@ public final class ListParams {
 
 	static {
 		Set<String> reserved = new HashSet<>(Selection.PARAMETERS);
-		reserved.addAll(Set.of(OFFSET, LIMIT, SORT, SEARCH, COUNT, EXPORT));
+		reserved.addAll(Set.of(CURSOR, LIMIT, SORT, SEARCH, COUNT, EXPORT));
 		RESERVED = Set.copyOf(reserved);
 	}
 
-	/**
-	 * The page sizes.
-	 *
-	 * @param defaultPageSize the number of items of a page when the request gives no limit
-	 * @param maxPageSize the maximum limit, or null for no maximum
-	 */
-	public record Settings(int defaultPageSize, Integer maxPageSize) {
-
-		/** The number of items of a page when the request gives no limit. */
-		static final Setting<Integer> DEFAULT_PAGE_SIZE = Setting.integer("netshot.http.api.pagesize.default")
-			.defaultValue(100).range(1, Integer.MAX_VALUE).live();
-
-		/** The maximum number of items of a page (no maximum by default). */
-		static final Setting<Integer> MAX_PAGE_SIZE = Setting.integer("netshot.http.api.pagesize.max")
-			.range(1, Integer.MAX_VALUE).live();
-
-		/**
-		 * Reads the settings.
-		 *
-		 * @param config the configuration
-		 * @return the settings
-		 */
-		static Settings from(Config config) {
-			Integer max = config.get(MAX_PAGE_SIZE);
-			int def = config.get(DEFAULT_PAGE_SIZE);
-			if (max != null && def > max) {
-				log.warn("The default page size of the API ({}) is above the maximum ({}), using the maximum.", def, max);
-				def = max;
-			}
-			return new Settings(def, max);
-		}
-	}
+	/** The number of items of a page when the request gives no limit. */
+	static final Setting<Integer> DEFAULT_PAGE_SIZE = Setting.integer("netshot.http.api.pagesize.default")
+		.defaultValue(100).range(1, Integer.MAX_VALUE).live();
 
 	/** The maximum number of rows of an export. */
 	static final Setting<Integer> EXPORT_MAX_ROWS = Setting.integer("netshot.http.api.export.maxrows")
 		.defaultValue(100000).range(1, 5000000).live();
 
-	/** The settings, from the configuration. */
-	private final ConfigStore.Binding<Settings> settings;
+	/** The default page size, from the configuration. */
+	private final ConfigStore.Binding<Integer> pageSize;
 
 	/** The maximum number of rows of an export, from the configuration. */
 	private final ConfigStore.Binding<Integer> exportRows;
@@ -124,21 +96,21 @@ public final class ListParams {
 	/**
 	 * Creates the reader of the list parameters (one for the application: it binds the configuration).
 	 *
-	 * @param config the configuration store (the page sizes and the maximum number of rows of an export)
+	 * @param config the configuration store (the default page size and the maximum number of rows of an export)
 	 */
 	@Inject
 	public ListParams(ConfigStore config) {
-		this.settings = config.bind(Settings::from);
+		this.pageSize = config.bind(current -> current.get(DEFAULT_PAGE_SIZE));
 		this.exportRows = config.bind(current -> current.get(EXPORT_MAX_ROWS));
 	}
 
 	/**
-	 * Gets the page size settings.
+	 * Gets the number of items of a page when the request gives no limit.
 	 *
-	 * @return the settings
+	 * @return the default page size
 	 */
-	public Settings settings() {
-		return this.settings.get();
+	public int defaultPageSize() {
+		return this.pageSize.get();
 	}
 
 	/**
@@ -154,8 +126,22 @@ public final class ListParams {
 	/**
 	 * Reads the list query of a request. An export ({@link #EXPORT}) has no page by default: it asks for one row
 	 * more than {@link #exportMaxRows()} (so that a bigger export is detected and refused), unless the request
-	 * has a {@code limit}, which can then be up to {@link #exportMaxRows()} instead of the maximum page size.
-	 * {@code limit=0} asks for all the items (no page), unless a maximum page size is set.
+	 * has a {@code limit}, which can then be up to {@link #exportMaxRows()}. {@code limit=0} asks for all the
+	 * items (no page). A {@code cursor} continues the list after the last item of the previous page; it must come
+	 * from the same list (same path and parameters, but the limit, the count and the selection).
+	 *
+	 * @param uriInfo the request URI (the path and the query parameters)
+	 * @param schema what the list can be filtered and sorted on
+	 * @param handled the other parameters the resource reads itself (not filters)
+	 * @return the list query
+	 * @throws NetshotException if a parameter is unknown or invalid
+	 */
+	public ListQuery parse(UriInfo uriInfo, QuerySchema schema, String... handled) {
+		return this.parse(uriInfo.getQueryParameters(), uriInfo.getPath(), schema, handled);
+	}
+
+	/**
+	 * Reads the list query of a request, given its query parameters only (the scope of a cursor is then the parameters).
 	 *
 	 * @param params the query parameters
 	 * @param schema what the list can be filtered and sorted on
@@ -163,11 +149,13 @@ public final class ListParams {
 	 * @return the list query
 	 * @throws NetshotException if a parameter is unknown or invalid
 	 */
-	public ListQuery parse(MultivaluedMap<String, String> params, QuerySchema schema, String... handled) {
-		Settings pages = this.settings();
-		Integer offset = integer(params, OFFSET, 0);
-		if (offset == null) {
-			offset = 0;
+	ListQuery parse(MultivaluedMap<String, String> params, QuerySchema schema, String... handled) {
+		return this.parse(params, null, schema, handled);
+	}
+
+	private ListQuery parse(MultivaluedMap<String, String> params, String path, QuerySchema schema, String... handled) {
+		if (params.containsKey(OFFSET)) {
+			throw NetshotException.invalidParameter(OFFSET, "There is no offset: follow the next link of a page (cursor)");
 		}
 		Integer limit = integer(params, LIMIT, 0);
 		if (params.containsKey(EXPORT)) {
@@ -179,18 +167,10 @@ public final class ListParams {
 			}
 		}
 		else if (limit == null) {
-			limit = pages.defaultPageSize();
+			limit = this.defaultPageSize();
 		}
 		else if (limit == 0) {
-			if (pages.maxPageSize() != null) {
-				throw NetshotException.invalidParameter(LIMIT,
-					"All the items (limit=0) can't be asked for, the limit can't be more than %d".formatted(pages.maxPageSize()));
-			}
 			limit = null;
-		}
-		else if (pages.maxPageSize() != null && limit > pages.maxPageSize()) {
-			throw NetshotException.invalidParameter(LIMIT,
-				"The limit can't be more than %d".formatted(pages.maxPageSize()));
 		}
 		String countText = single(params, COUNT);
 		boolean count = false;
@@ -204,6 +184,9 @@ public final class ListParams {
 		}
 		String sortText = single(params, SORT);
 		List<SortOrder> sort = sortText == null ? List.of() : schema.sort(SORT, sortText);
+		String cursor = single(params, CURSOR);
+		List<Object> after = cursor == null ? null
+			: ListCursor.decode(cursor, ListCursor.scope(path, params), schema.positionTypes(sort));
 		String search = single(params, SEARCH);
 		Set<String> skipped = Set.of(handled);
 		List<Criterion> criteria = new ArrayList<>();
@@ -213,7 +196,7 @@ public final class ListParams {
 			}
 			criteria.add(schema.criterion(param.getKey(), param.getValue()));
 		}
-		return new ListQuery(criteria, search, sort, new Page(offset, limit), count);
+		return new ListQuery(criteria, search, sort, new Page(null, limit), count, after);
 	}
 
 	/**

@@ -20,6 +20,7 @@ package net.netshot.netshot.platform.query;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import net.netshot.netshot.platform.database.Page;
@@ -28,13 +29,19 @@ import net.netshot.netshot.platform.database.Page;
  * A list query: filters (all must match), free text search, order and window. It refers to the fields of
  * the {@link QuerySchema} of the list use case by name.
  *
+ * <p>The window is either an offset ({@link Page#offset()}) or a position ({@code after}): the values of the
+ * {@linkplain QuerySchema#ordering(List) ordering} of the last item of the previous page (keyset paging), as
+ * {@link ListResult#next()} gives them; the result then starts with the item which follows.
+ *
  * @param criteria the filters, all of which must match
  * @param search the free text to look for in the searchable fields (case-insensitive), or null
- * @param sort the order (the default order of the schema if empty; the ID always ends the order)
+ * @param sort the order (the default order of the schema if empty; the key always ends the order)
  * @param page the window on the result
  * @param count whether the total number of matching items must be computed
+ * @param after the position to start after (one value per field of the ordering, null values included), or null
  */
-public record ListQuery(List<Criterion> criteria, String search, List<SortOrder> sort, Page page, boolean count) {
+public record ListQuery(List<Criterion> criteria, String search, List<SortOrder> sort, Page page, boolean count,
+	List<Object> after) {
 
 	/** Everything, in the default order, counted. */
 	public static final ListQuery ALL = new ListQuery(List.of(), null, List.of(), Page.ALL, true);
@@ -51,6 +58,22 @@ public record ListQuery(List<Criterion> criteria, String search, List<SortOrder>
 		if (search != null && search.isBlank()) {
 			search = null;
 		}
+		if (after != null) {
+			after = Collections.unmodifiableList(new ArrayList<>(after));
+		}
+	}
+
+	/**
+	 * Builds a query from the first item.
+	 *
+	 * @param criteria the filters, all of which must match
+	 * @param search the free text to look for in the searchable fields (case-insensitive), or null
+	 * @param sort the order (the default order of the schema if empty; the key always ends the order)
+	 * @param page the window on the result
+	 * @param count whether the total number of matching items must be computed
+	 */
+	public ListQuery(List<Criterion> criteria, String search, List<SortOrder> sort, Page page, boolean count) {
+		this(criteria, search, sort, page, count, null);
 	}
 
 	/**
@@ -73,6 +96,6 @@ public record ListQuery(List<Criterion> criteria, String search, List<SortOrder>
 	public ListQuery and(Criterion criterion) {
 		List<Criterion> all = new ArrayList<>(this.criteria);
 		all.add(criterion);
-		return new ListQuery(all, this.search, this.sort, this.page, this.count);
+		return new ListQuery(all, this.search, this.sort, this.page, this.count, this.after);
 	}
 }

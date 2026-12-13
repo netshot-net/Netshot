@@ -85,7 +85,7 @@ public class DeviceFamilyResource {
 	@ListFilters(ListSchema.DEVICE_FAMILIES)
 	public ListResponse<DeviceFamilyDto> listDeviceFamilies() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.DEVICE_FAMILIES.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_FAMILIES.schema());
 		Selection selection = Selection.of(params, DeviceFamilyDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, DeviceFamilyDto.class);
 		return ListResponse.of(this.uriInfo, query, this.catalogService.listFamilies(query), this.deviceInventoryMapper::toDto);

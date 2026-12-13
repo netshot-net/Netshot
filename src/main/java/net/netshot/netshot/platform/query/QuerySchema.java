@@ -32,9 +32,10 @@ import net.netshot.netshot.platform.error.NetshotException;
  * publishes its schema, so that an API channel can read and check the filters it is given, and describe them.
  *
  * @param fields the fields, by name (in declaration order)
- * @param defaultSort the order of the result when the query gives none (the ID always ends the order)
+ * @param defaultSort the order of the result when the query gives none (the key always ends the order)
+ * @param keyFields the fields which identify an item (the ID, or the fields of a composite key), which end the order
  */
-public record QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> defaultSort) {
+public record QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> defaultSort, List<String> keyFields) {
 
 	/** The separator between the field and the lookup in a filter parameter ({@code name__ic}). */
 	public static final String LOOKUP_SEPARATOR = "__";
@@ -45,6 +46,52 @@ public record QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> default
 	public QuerySchema {
 		fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
 		defaultSort = List.copyOf(defaultSort);
+		keyFields = List.copyOf(keyFields);
+		for (String key : keyFields) {
+			if (!fields.containsKey(key)) {
+				throw new IllegalArgumentException("Unknown key field " + key);
+			}
+		}
+	}
+
+	/**
+	 * Builds a schema of items identified by an {@code id} field (or without key, if there is no such field).
+	 *
+	 * @param fields the fields, by name (in declaration order)
+	 * @param defaultSort the order of the result when the query gives none
+	 */
+	public QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> defaultSort) {
+		this(fields, defaultSort, fields.containsKey("id") ? List.of("id") : List.of());
+	}
+
+	/**
+	 * Gets the complete order of a list: the order of the query (or the default one), ended by the key fields which
+	 * are not sorted on yet, in the direction of the last sorted field (so that an index on the sorted fields and the
+	 * key can serve the order both ways). The order of the items is then defined, which defines the pages.
+	 *
+	 * @param sort the order of the query (empty for the default one)
+	 * @return the complete order
+	 */
+	public List<SortOrder> ordering(List<SortOrder> sort) {
+		List<SortOrder> orders = new ArrayList<>(sort.isEmpty() ? this.defaultSort : sort);
+		boolean descending = !orders.isEmpty() && orders.getLast().descending();
+		for (String key : this.keyFields) {
+			if (orders.stream().noneMatch(o -> o.field().equals(key))) {
+				orders.add(new SortOrder(key, descending));
+			}
+		}
+		return orders;
+	}
+
+	/**
+	 * Gets the types of the values of a position in a list ({@link ListQuery#after()}): those of the fields of the
+	 * {@linkplain #ordering(List) complete order}.
+	 *
+	 * @param sort the order of the query (empty for the default one)
+	 * @return the types, one per field of the complete order
+	 */
+	public List<FieldType> positionTypes(List<SortOrder> sort) {
+		return this.ordering(sort).stream().map(o -> this.fields.get(o.field()).type()).toList();
 	}
 
 	/**

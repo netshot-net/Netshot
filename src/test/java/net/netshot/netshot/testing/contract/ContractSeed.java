@@ -461,7 +461,7 @@ public final class ContractSeed {
 	private void writeBinaryFiles(long deviceId) {
 		Path folder = ConfigBinaryFileAttribute.Settings.from(TestConfig.store().current()).storageFolderPath();
 		List<Config> configs = TestWiring.get().core().transactions().read(dsl -> new ConfigRepository().findAll(dsl,
-			new ListQuery(List.of(new Criterion("device", Lookup.EXACT, List.of(deviceId))), null, List.of(), Page.ALL, false), true));
+			new ListQuery(List.of(new Criterion("device", Lookup.EXACT, List.of(deviceId))), null, List.of(), Page.ALL, false), true).items());
 		for (Config config : configs) {
 			for (net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute attribute : config.attributes()) {
 				if (attribute instanceof ConfigBinaryFileAttribute file) {

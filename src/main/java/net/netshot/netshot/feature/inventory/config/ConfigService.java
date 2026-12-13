@@ -109,8 +109,8 @@ public class ConfigService {
 	 */
 	public ListResult<Config> list(ListQuery query, boolean withAttributes) {
 		try {
-			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query, withAttributes),
-				query.count() ? this.repository.count(dsl, query) : null));
+			return this.transactions.read(dsl -> this.repository.findAll(dsl, query, withAttributes)
+				.withCount(query.count() ? this.repository.count(dsl, query) : null));
 		}
 		catch (DataAccessException e) {
 			log.error("Unable to fetch the configs.", e);

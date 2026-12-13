@@ -244,7 +244,7 @@ public class DeviceResource {
 			INCLUDE);
 		if (devices.results().size() > this.lists.exportMaxRows()) {
 			throw NetshotException.invalidParameter(ListParams.LIMIT,
-				"The export can't have more than %d devices: filter the list or use limit and offset".formatted(this.lists.exportMaxRows()));
+				"The export can't have more than %d devices: filter the list, or use limit and the cursor of the next link".formatted(this.lists.exportMaxRows()));
 		}
 		ExportTable table = ListExport.table(this.request, devices);
 		Set<Long> ids = new HashSet<>();
@@ -314,7 +314,7 @@ public class DeviceResource {
 		String[] known = new String[handled.length + 1];
 		known[0] = QUERY;
 		System.arraycopy(handled, 0, known, 1, handled.length);
-		ListQuery listQuery = lists.parse(params, ListSchema.DEVICES.schema(), known);
+		ListQuery listQuery = lists.parse(uriInfo, ListSchema.DEVICES.schema(), known);
 		Selection selection = Selection.of(params, DeviceDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, DeviceDto.class);
 		ListQuery scoped = scope == null ? listQuery : listQuery.and(scope);

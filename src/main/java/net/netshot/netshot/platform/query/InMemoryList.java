@@ -105,7 +105,7 @@ public final class InMemoryList<T> {
 			specs.put(column.name(), new FieldSpec(column.name(), column.type(),
 				column.type() == FieldType.STRING ? STRING_LOOKUPS : INTEGER_LOOKUPS, List.of(), true, column.searchable()));
 		}
-		this.schema = new QuerySchema(specs, defaultSort);
+		this.schema = new QuerySchema(specs, defaultSort, List.copyOf(this.columns.keySet()));
 	}
 
 	/**
@@ -125,17 +125,43 @@ public final class InMemoryList<T> {
 	 * @return the window of the query, with the total number of matching values if the query asks for it
 	 */
 	public ListResult<T> apply(Collection<T> values, ListQuery query) {
+		List<SortOrder> ordering = this.schema.ordering(query.sort());
+		Comparator<List<Object>> order = comparator(ordering, this.columns);
 		List<T> matching = new ArrayList<>();
 		for (T value : values) {
 			if (this.matches(value, query)) {
 				matching.add(value);
 			}
 		}
-		matching.sort(this.comparator(query));
-		int offset = query.page().offset() == null ? 0 : query.page().offset();
-		int end = query.page().limit() == null ? matching.size() : (int) Math.min((long) offset + query.page().limit(), matching.size());
-		List<T> window = offset >= end ? List.of() : matching.subList(offset, end);
-		return new ListResult<>(window, query.count() ? (long) matching.size() : null);
+		matching.sort(Comparator.comparing(v -> this.position(v, ordering), order));
+		int start = query.page().offset() == null ? 0 : query.page().offset();
+		if (query.after() != null) {
+			if (query.after().size() != ordering.size()) {
+				throw new IllegalArgumentException("The position doesn't match the order of the list");
+			}
+			List<Object> after = query.after().stream().map(InMemoryList::normalized).toList();
+			while (start < matching.size() && order.compare(this.position(matching.get(start), ordering), after) <= 0) {
+				start++;
+			}
+		}
+		start = Math.min(start, matching.size());
+		int end = query.page().limit() == null ? matching.size() : (int) Math.min((long) start + query.page().limit(), matching.size());
+		List<T> window = matching.subList(start, end);
+		List<Object> next = end < matching.size() && !window.isEmpty() ? this.position(window.getLast(), ordering) : null;
+		return new ListResult<>(window, query.count() ? (long) matching.size() : null, next);
+	}
+
+	// The values of the fields of the order of an item (its position), the numbers as longs
+	private List<Object> position(T value, List<SortOrder> ordering) {
+		List<Object> position = new ArrayList<>(ordering.size());
+		for (SortOrder order : ordering) {
+			position.add(normalized(this.columns.get(order.field()).getter().apply(value)));
+		}
+		return position;
+	}
+
+	private static Object normalized(Object value) {
+		return value instanceof Number number ? number.longValue() : value;
 	}
 
 	private boolean matches(T value, ListQuery query) {
@@ -196,26 +222,19 @@ public final class InMemoryList<T> {
 		};
 	}
 
-	// The order: the keys of the query (or the default ones), then every field, so that the pages are defined; the
-	// empty values come last in both directions, as in the database lists
-	private Comparator<T> comparator(ListQuery query) {
-		List<SortOrder> orders = query.sort().isEmpty() ? this.schema.defaultSort() : query.sort();
-		List<String> names = new ArrayList<>(orders.stream().map(SortOrder::field).toList());
-		for (String name : this.columns.keySet()) {
-			if (!names.contains(name)) {
-				names.add(name);
-			}
-		}
-		Comparator<T> comparator = (_, _) -> 0;
-		for (String name : names) {
-			Column<T> column = this.columns.get(name);
-			boolean descending = orders.stream().anyMatch(o -> o.field().equals(name) && o.descending());
+	// The order of the positions: by the fields of the order of the query (or the default ones), then every field, so
+	// that the pages are defined; the texts ignoring the case first (then with the case, for the order to be total);
+	// the empty values come last in both directions, as in the database lists
+	private static <T> Comparator<List<Object>> comparator(List<SortOrder> ordering, Map<String, Column<T>> columns) {
+		Comparator<List<Object>> comparator = (_, _) -> 0;
+		for (int i = 0; i < ordering.size(); i++) {
+			int index = i;
+			Column<T> column = columns.get(ordering.get(i).field());
 			Comparator<Object> natural = column.type() == FieldType.STRING
-				? (a, b) -> String.CASE_INSENSITIVE_ORDER.compare((String) a, (String) b)
-				: (a, b) -> Long.compare(((Number) a).longValue(), ((Number) b).longValue());
-			Comparator<T> next = Comparator.comparing(v -> column.getter().apply(v),
-				Comparator.nullsLast(descending ? natural.reversed() : natural));
-			comparator = comparator.thenComparing(next);
+				? Comparator.comparing(Object::toString, String.CASE_INSENSITIVE_ORDER).thenComparing(Object::toString)
+				: Comparator.comparingLong(v -> ((Number) v).longValue());
+			Comparator<Object> directed = ordering.get(i).descending() ? natural.reversed() : natural;
+			comparator = comparator.thenComparing(position -> position.get(index), Comparator.nullsLast(directed));
 		}
 		return comparator;
 	}

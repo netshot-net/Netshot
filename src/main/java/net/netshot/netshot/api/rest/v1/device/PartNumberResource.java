@@ -85,7 +85,7 @@ public class PartNumberResource {
 	@ListFilters(ListSchema.PART_NUMBERS)
 	public ListResponse<PartNumberDto> listPartNumbers() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.PART_NUMBERS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.PART_NUMBERS.schema());
 		Selection selection = Selection.of(params, PartNumberDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, PartNumberDto.class);
 		return ListResponse.of(this.uriInfo, query, this.catalogService.listPartNumbers(query), this.deviceInventoryMapper::toDto);

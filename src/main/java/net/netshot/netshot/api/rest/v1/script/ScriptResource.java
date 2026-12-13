@@ -116,7 +116,7 @@ public class ScriptResource {
 		+ "(without the code). The user inputs are only extracted (by evaluating the scripts) when they are asked for.")
 	@ListFilters(ListSchema.SCRIPTS)
 	public ListResponse<ScriptDto> listScripts() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.SCRIPTS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.SCRIPTS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), ScriptDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, ScriptDto.class);
 		boolean inputs = selection.includes("userInputDefinitions");

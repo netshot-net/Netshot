@@ -33,6 +33,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.SortOrder;
 
 /**
@@ -78,11 +79,12 @@ public class SoftwareRuleRepository {
 	 * @param query the query
 	 * @return the rules of the window of the query
 	 */
-	public List<RankedSoftwareRule> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(SOFTWARE_RULE.fields()).select(RANK_COLUMN).from(SOFTWARE_RULE)
+	public ListResult<RankedSoftwareRule> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(SOFTWARE_RULE.fields()).select(LIST.positionFields(query)).select(RANK_COLUMN).from(SOFTWARE_RULE)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(SoftwareRuleRepository::toRanked);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			SoftwareRuleRepository::toRanked);
 	}
 
 	/**

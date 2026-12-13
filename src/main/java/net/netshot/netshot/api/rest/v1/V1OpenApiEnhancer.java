@@ -486,8 +486,9 @@ final class V1OpenApiEnhancer {
 	}
 
 	private static void addListParameters(Operation operation, QuerySchema querySchema) {
-		add(operation, ListParams.OFFSET, new IntegerSchema(), "Number of items to skip (paging)");
-		add(operation, ListParams.LIMIT, new IntegerSchema(), "Number of items of the page (0: all the items, unless a maximum page size is set)");
+		add(operation, ListParams.CURSOR, new StringSchema(), "Position to continue the list from: the cursor of the next link of the "
+			+ "previous page (opaque); only the limit and the selection parameters can change from a page to the next one");
+		add(operation, ListParams.LIMIT, new IntegerSchema(), "Number of items of the page (0: all the items)");
 		add(operation, ListParams.SORT, new StringSchema(), "Sort fields, comma-separated, - for a descending order (name,-changeDate)"
 			+ fieldList(querySchema, FieldSpec::sortable));
 		add(operation, ListParams.SEARCH, new StringSchema(), "Free text search" + fieldList(querySchema, FieldSpec::searchable));

@@ -38,6 +38,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**
@@ -86,11 +87,12 @@ public class HookRepository {
 	 * @param query the query
 	 * @return the hooks of the window of the query
 	 */
-	public List<Hook> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(HOOK.fields()).select(TRIGGERS).from(HOOK)
+	public ListResult<Hook> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(HOOK.fields()).select(LIST.positionFields(query)).select(TRIGGERS).from(HOOK)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(HookRepository::toHook);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			HookRepository::toHook);
 	}
 
 	/**

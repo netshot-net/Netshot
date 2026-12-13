@@ -39,6 +39,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on the diagnostics. The {@link DSLContext} is always the first parameter: the
@@ -92,11 +93,12 @@ public class DiagnosticRepository {
 	 * @param query the query
 	 * @return the diagnostics of the window of the query
 	 */
-	public List<Diagnostic> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(DIAGNOSTIC.fields()).from(DIAGNOSTIC)
+	public ListResult<Diagnostic> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(DIAGNOSTIC.fields()).select(LIST.positionFields(query)).from(DIAGNOSTIC)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(DiagnosticRepository::toDiagnostic);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			DiagnosticRepository::toDiagnostic);
 	}
 
 	/**

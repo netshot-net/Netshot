@@ -1,8 +1,3 @@
-export type PaginationQueryParams = {
-  offset?: number
-  limit?: number
-}
-
 export type SigninPayload = {
   username: string
   password: string

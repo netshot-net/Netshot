@@ -117,11 +117,13 @@ class V1DeviceCatalogResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/device-families?deviceCount=many").status());
 		Assertions.assertEquals(400, this.reader.get("/device-families?family__regex=a").status());
 		Assertions.assertEquals(400, this.reader.get("/device-families?sort=bogus").status());
-		JsonNode paged = this.reader.get("/device-families?limit=1&offset=1&count=true").json();
+		JsonNode first = this.reader.get("/device-families?limit=1&count=true").json();
+		Assertions.assertEquals(2, first.get("count").asInt());
+		Assertions.assertEquals(List.of("Cisco ISR"), List.of(first.get("results").get(0).get("family").asText()));
+		JsonNode paged = this.reader.get(V1Client.path(first.get("next").asText())).json();
 		Assertions.assertEquals(2, paged.get("count").asInt());
-		Assertions.assertEquals(1, paged.get("results").size());
+		Assertions.assertEquals(List.of("Unknown IOS device"), List.of(paged.get("results").get(0).get("family").asText()));
 		Assertions.assertTrue(paged.get("next").isNull());
-		Assertions.assertFalse(paged.get("previous").isNull());
 	}
 
 	@Test

@@ -162,11 +162,17 @@ class V1ListExportTest {
 	@DisplayName("Export: all the rows without paging, unless the limit is explicit")
 	void paging() throws Exception {
 		Assertions.assertEquals(4, lines(this.export("/devices", CSV)).size());
-		HttpResponse<byte[]> limited = this.export("/devices?limit=2&offset=1&fields=name&count=true", CSV);
+		HttpResponse<byte[]> chunk = this.export("/devices?limit=1&fields=name&count=true", CSV);
+		Assertions.assertEquals(2, lines(chunk).size());
+		String link = chunk.headers().firstValue("Link").orElse("");
+		Assertions.assertTrue(link.matches("<.*cursor=.*>; rel=\"next\""), link);
+		// The next chunk, of another size
+		HttpResponse<byte[]> limited = this.export(V1Client.path(link.substring(1, link.indexOf('>'))).replace("limit=1", "limit=2"), CSV);
 		Assertions.assertEquals(List.of("id,name"), List.of(lines(limited).get(0)));
 		Assertions.assertEquals(3, lines(limited).size());
 		Assertions.assertTrue(lines(limited).get(1).endsWith("router00002"), text(limited));
 		Assertions.assertEquals("3", limited.headers().firstValue("X-Total-Count").orElse(null));
+		Assertions.assertTrue(limited.headers().firstValue("Link").isEmpty(), "last chunk: no next link");
 		// limit=0: all the rows, as without a limit
 		Assertions.assertEquals(4, lines(this.export("/devices?limit=0", CSV)).size());
 		// The JSON list is paged as usual

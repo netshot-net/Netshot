@@ -104,8 +104,8 @@ public class DeviceCatalogService {
 		try {
 			return this.transactions.read(dsl -> {
 				this.checkDevice(dsl, deviceId);
-				return new ListResult<>(this.inventoryRepository.findInterfaces(dsl, deviceId, query),
-					query.count() ? this.inventoryRepository.countInterfaces(dsl, deviceId, query) : null);
+				return this.inventoryRepository.findInterfaces(dsl, deviceId, query)
+					.withCount(query.count() ? this.inventoryRepository.countInterfaces(dsl, deviceId, query) : null);
 			});
 		}
 		catch (DataAccessException e) {
@@ -135,8 +135,8 @@ public class DeviceCatalogService {
 		try {
 			return this.transactions.read(dsl -> {
 				this.checkDevice(dsl, deviceId);
-				return new ListResult<>(this.inventoryRepository.findModules(dsl, deviceId, query),
-					query.count() ? this.inventoryRepository.countModules(dsl, deviceId, query) : null);
+				return this.inventoryRepository.findModules(dsl, deviceId, query)
+					.withCount(query.count() ? this.inventoryRepository.countModules(dsl, deviceId, query) : null);
 			});
 		}
 		catch (DataAccessException e) {

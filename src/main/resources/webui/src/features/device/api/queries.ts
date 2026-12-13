@@ -92,7 +92,7 @@ export function useDevices(groupId: number, query = "", enabled = true) {
   const params = deviceListParams(groupId, query)
   const result = useQuery<ListResponse<Device>, NetshotError>({
     queryKey: deviceListKey(params),
-    queryFn: async ({ signal }) => list<Device>("/devices", { ...params, offset: undefined, limit: 0 }, signal),
+    queryFn: async ({ signal }) => list<Device>("/devices", { ...params, cursor: undefined, limit: 0 }, signal),
     enabled,
   })
   return {

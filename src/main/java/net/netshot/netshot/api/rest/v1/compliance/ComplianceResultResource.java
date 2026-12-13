@@ -151,7 +151,7 @@ public class ComplianceResultResource {
 		+ "exemptionExpirationDate; q searches the device, rule and policy names.")
 	@ListFilters(ListSchema.COMPLIANCE_RESULTS)
 	public ListResponse<DeviceComplianceResultDto> listResults() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.COMPLIANCE_RESULTS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.COMPLIANCE_RESULTS.schema());
 		return respond(this.refs, this.request, this.uriInfo, query, this.ruleService.listResults(query));
 	}
 

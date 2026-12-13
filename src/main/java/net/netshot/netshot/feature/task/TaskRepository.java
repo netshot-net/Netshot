@@ -53,6 +53,7 @@ import net.netshot.netshot.platform.database.LocalSecretConverter;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.SortOrder;
 import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
@@ -902,9 +903,9 @@ public class TaskRepository {
 	 * @param query the query
 	 * @return the summaries of the window of the query
 	 */
-	public List<TaskSummary> findSummaries(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(SUMMARY_FIELDS).from(TASK).where(LIST.condition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(TaskRepository::toSummary);
+	public ListResult<TaskSummary> findSummaries(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(SUMMARY_FIELDS).select(LIST.positionFields(query)).from(TASK).where(LIST.condition(query)).and(LIST.after(query)).orderBy(LIST.orderBy(query)),
+			TaskRepository::toSummary);
 	}
 
 	/**
@@ -914,9 +915,9 @@ public class TaskRepository {
 	 * @param query the query
 	 * @return the tasks of the window of the query
 	 */
-	public List<Task> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(FIELDS).from(TASK).where(LIST.condition(query)).orderBy(LIST.orderBy(query)))
-			.fetch(this::toTask);
+	public ListResult<Task> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(FIELDS).select(LIST.positionFields(query)).from(TASK).where(LIST.condition(query)).and(LIST.after(query)).orderBy(LIST.orderBy(query)),
+			this::toTask);
 	}
 
 	/**

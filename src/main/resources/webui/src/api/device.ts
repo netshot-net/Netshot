@@ -41,7 +41,7 @@ async function getOne<R>(path: string, params?: ListParams) {
   return result as R
 }
 
-async function search(payload: { query: string; offset?: number; limit?: number } & ListParams) {
+async function search(payload: { query: string; limit?: number } & ListParams) {
   return list<Device>("/devices", { sort: "name", ...payload })
 }
 

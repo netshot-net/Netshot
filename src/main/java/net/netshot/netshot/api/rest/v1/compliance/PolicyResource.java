@@ -119,7 +119,7 @@ public class PolicyResource {
 		+ "The targetGroup filter gives the policies applying to a group.")
 	@ListFilters(ListSchema.POLICIES)
 	public ListResponse<PolicyDto> listPolicies() {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.POLICIES.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.POLICIES.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), PolicyDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, PolicyDto.class);
 		var policies = this.policyService.list(query);

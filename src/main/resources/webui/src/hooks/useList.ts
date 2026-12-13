@@ -1,4 +1,4 @@
-import { list, ListParams, ListResponse } from "@/api/client"
+import { list, ListParams, ListResponse, nextCursor } from "@/api/client"
 import { QueryKey, useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
@@ -22,10 +22,10 @@ export function useList<T>(queryKey: QueryKey, path: string, params: ListParams 
 
   const query = useInfiniteQuery({
     queryKey: [...queryKey, params, limit],
-    queryFn: async ({ pageParam, signal }) => list<T>(path, { ...params, offset: pageParam, limit }, signal),
-    initialPageParam: 0,
+    queryFn: async ({ pageParam, signal }) => list<T>(path, { ...params, cursor: pageParam, limit }, signal),
+    initialPageParam: undefined as string | undefined,
     getNextPageParam(lastPage: ListResponse<T>) {
-      return lastPage?.next ? lastPage.offset + lastPage.limit : undefined
+      return nextCursor(lastPage)
     },
     enabled: config.enabled,
   })

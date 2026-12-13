@@ -88,7 +88,7 @@ public class DeviceDriverResource {
 	@ListFilters(ListSchema.DEVICE_DRIVERS)
 	public ListResponse<DeviceDriverDto> listDeviceDrivers() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListQuery query = this.lists.parse(params, ListSchema.DEVICE_DRIVERS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_DRIVERS.schema());
 		Selection selection = Selection.of(params, DeviceDriverDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, DeviceDriverDto.class);
 		return ListResponse.of(this.uriInfo, query, this.driverService.list(query), this.deviceInventoryMapper::toDto);

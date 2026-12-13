@@ -119,7 +119,7 @@ public class RuleResource {
 	 */
 	static ListResponse<RuleDto> list(ListParams lists, RuleMapper ruleMapper, RuleService ruleService, ComplianceRefs refs,
 		HttpServletRequest request, UriInfo uriInfo, Criterion fixed) {
-		ListQuery query = lists.parse(uriInfo.getQueryParameters(), ListSchema.RULES.schema());
+		ListQuery query = lists.parse(uriInfo, ListSchema.RULES.schema());
 		Selection selection = Selection.of(uriInfo.getQueryParameters(), RuleDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, RuleDto.class);
 		ListQuery restricted = fixed == null ? query : query.and(fixed);
@@ -252,7 +252,7 @@ public class RuleResource {
 		+ "their exemption ends. Filters: device, expirationDate.")
 	@ListFilters(ListSchema.EXEMPTIONS)
 	public ListResponse<ExemptionDto> listExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id) {
-		ListQuery query = this.lists.parse(this.uriInfo.getQueryParameters(), ListSchema.EXEMPTIONS.schema());
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.EXEMPTIONS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), ExemptionDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, ExemptionDto.class);
 		ListResult<Exemption> exemptions = this.ruleService.listExemptions(id, query);

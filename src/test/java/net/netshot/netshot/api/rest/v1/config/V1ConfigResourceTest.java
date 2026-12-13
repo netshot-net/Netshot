@@ -164,9 +164,12 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(400, this.reader.get("/configs?sort=customHash").status());
 		Assertions.assertEquals(400, this.reader.get("/configs?bogus=1").status());
 
-		JsonNode paged = this.reader.get("/configs?limit=2&offset=1&count=false").json();
-		Assertions.assertFalse(paged.has("count"));
-		Assertions.assertEquals(2, paged.get("results").size());
+		JsonNode firstPage = this.reader.get("/configs?limit=2&count=false").json();
+		Assertions.assertFalse(firstPage.has("count"));
+		Assertions.assertEquals(List.of(this.other, this.second), this.ids("/configs?limit=2"));
+		String next = V1Client.path(firstPage.get("next").asText());
+		Assertions.assertEquals(List.of(this.first), this.ids(next));
+		Assertions.assertTrue(this.reader.get(next).json().get("next").isNull());
 	}
 
 	@Test

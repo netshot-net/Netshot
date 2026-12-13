@@ -41,6 +41,7 @@ import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.net.PhysicalAddress;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
 
@@ -125,11 +126,12 @@ public class DeviceInventoryRepository {
 	 * @param query the query
 	 * @return the interfaces of the window of the query (none if there is no such device)
 	 */
-	public List<NetworkInterface> findInterfaces(DSLContext dsl, long deviceId, ListQuery query) {
-		return query.page().apply(dsl.select(DeviceRepository.INTERFACE_FIELDS).from(NETWORK_INTERFACE)
+	public ListResult<NetworkInterface> findInterfaces(DSLContext dsl, long deviceId, ListQuery query) {
+		return INTERFACE_LIST.fetch(query, dsl.select(DeviceRepository.INTERFACE_FIELDS).select(INTERFACE_LIST.positionFields(query)).from(NETWORK_INTERFACE)
 				.where(NETWORK_INTERFACE.DEVICE.eq(deviceId), INTERFACE_LIST.condition(query))
-				.orderBy(INTERFACE_LIST.orderBy(query)))
-			.fetch(DeviceRepository::toInterface);
+				.and(INTERFACE_LIST.after(query))
+				.orderBy(INTERFACE_LIST.orderBy(query)),
+			DeviceRepository::toInterface);
 	}
 
 	/**
@@ -152,11 +154,12 @@ public class DeviceInventoryRepository {
 	 * @param query the query
 	 * @return the modules of the window of the query (none if there is no such device)
 	 */
-	public List<Module> findModules(DSLContext dsl, long deviceId, ListQuery query) {
-		return query.page().apply(dsl.select(MODULE.fields()).from(MODULE)
+	public ListResult<Module> findModules(DSLContext dsl, long deviceId, ListQuery query) {
+		return MODULE_LIST.fetch(query, dsl.select(MODULE.fields()).select(MODULE_LIST.positionFields(query)).from(MODULE)
 				.where(MODULE.DEVICE.eq(deviceId), MODULE_LIST.condition(query))
-				.orderBy(MODULE_LIST.orderBy(query)))
-			.fetch(m -> DeviceRepository.toModule(m, MODULE));
+				.and(MODULE_LIST.after(query))
+				.orderBy(MODULE_LIST.orderBy(query)),
+			m -> DeviceRepository.toModule(m, MODULE));
 	}
 
 	/**

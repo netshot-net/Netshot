@@ -51,7 +51,7 @@ public class Indexes {
 	public static final Index IX_CHECK_RESULT_RULE = Internal.createIndex(DSL.name("ix_check_result_rule"), CheckResult.CHECK_RESULT, new OrderField[] { CheckResult.CHECK_RESULT.RULE }, false);
 	public static final Index IX_CONFIG_ATTRIBUTE_CONFIG = Internal.createIndex(DSL.name("ix_config_attribute_config"), ConfigAttribute.CONFIG_ATTRIBUTE, new OrderField[] { ConfigAttribute.CONFIG_ATTRIBUTE.CONFIG }, false);
 	public static final Index IX_CONFIG_ATTRIBUTE_LONG_TEXT = Internal.createIndex(DSL.name("ix_config_attribute_long_text"), ConfigAttribute.CONFIG_ATTRIBUTE, new OrderField[] { ConfigAttribute.CONFIG_ATTRIBUTE.LONG_TEXT }, false);
-	public static final Index IX_CONFIG_CHANGE_DATE = Internal.createIndex(DSL.name("ix_config_change_date"), Config.CONFIG, new OrderField[] { Config.CONFIG.CHANGE_DATE.desc() }, false);
+	public static final Index IX_CONFIG_CHANGE_DATE = Internal.createIndex(DSL.name("ix_config_change_date"), Config.CONFIG, new OrderField[] { Config.CONFIG.CHANGE_DATE.desc(), Config.CONFIG.ID.desc() }, false);
 	public static final Index IX_CONFIG_DEVICE = Internal.createIndex(DSL.name("ix_config_device"), Config.CONFIG, new OrderField[] { Config.CONFIG.DEVICE }, false);
 	public static final Index IX_DEVICE_ATTRIBUTE_DEVICE = Internal.createIndex(DSL.name("ix_device_attribute_device"), DeviceAttribute.DEVICE_ATTRIBUTE, new OrderField[] { DeviceAttribute.DEVICE_ATTRIBUTE.DEVICE }, false);
 	public static final Index IX_DEVICE_ATTRIBUTE_LONG_TEXT = Internal.createIndex(DSL.name("ix_device_attribute_long_text"), DeviceAttribute.DEVICE_ATTRIBUTE, new OrderField[] { DeviceAttribute.DEVICE_ATTRIBUTE.LONG_TEXT }, false);

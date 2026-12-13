@@ -20,7 +20,6 @@ package net.netshot.netshot.feature.aaa.user;
 
 import static net.netshot.netshot.platform.database.schema.Tables.API_TOKEN;
 
-import java.util.List;
 
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -29,6 +28,7 @@ import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 
 /**
  * The queries on the API tokens. The {@link DSLContext} is always the first parameter: the caller
@@ -54,11 +54,12 @@ public class ApiTokenRepository {
 	 * @param query the query
 	 * @return the API tokens of the window of the query
 	 */
-	public List<ApiToken> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(API_TOKEN.fields()).from(API_TOKEN)
+	public ListResult<ApiToken> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(API_TOKEN.fields()).select(LIST.positionFields(query)).from(API_TOKEN)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(ApiTokenRepository::toApiToken);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			ApiTokenRepository::toApiToken);
 	}
 
 	/**

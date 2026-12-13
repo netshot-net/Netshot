@@ -41,6 +41,7 @@ import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.database.schema.tables.records.DeviceGroupCachedDevicesRecord;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.Lookup;
 
 /**
@@ -111,11 +112,12 @@ public class GroupRepository {
 	 * @param query the query
 	 * @return the groups of the window of the query
 	 */
-	public List<DeviceGroup> findAll(DSLContext dsl, ListQuery query) {
-		return query.page().apply(dsl.select(DEVICE_GROUP.fields()).from(DEVICE_GROUP)
+	public ListResult<DeviceGroup> findAll(DSLContext dsl, ListQuery query) {
+		return LIST.fetch(query, dsl.select(DEVICE_GROUP.fields()).select(LIST.positionFields(query)).from(DEVICE_GROUP)
 			.where(LIST.condition(query))
-			.orderBy(LIST.orderBy(query)))
-			.fetch(GroupRepository::toGroup);
+			.and(LIST.after(query))
+			.orderBy(LIST.orderBy(query)),
+			GroupRepository::toGroup);
 	}
 
 	/**
