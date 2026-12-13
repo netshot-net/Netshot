@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
-import net.netshot.netshot.hook.WebHook.Action;
+import net.netshot.netshot.feature.hook.WebHook.Action;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**

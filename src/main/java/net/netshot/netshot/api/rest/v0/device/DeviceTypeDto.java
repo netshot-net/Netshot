@@ -23,11 +23,11 @@ import java.util.Map;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
-import net.netshot.netshot.driver.AttributeDefinition.AttributeLevel;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeType;
-import net.netshot.netshot.driver.DeviceDriver.DriverProtocol;
-import net.netshot.netshot.driver.DeviceDriver.LocationType;
-import net.netshot.netshot.driver.DriverValueType;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeLevel;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
+import net.netshot.netshot.feature.driver.DeviceDriver.DriverProtocol;
+import net.netshot.netshot.feature.driver.DeviceDriver.LocationType;
+import net.netshot.netshot.feature.driver.DriverValueType;
 
 /**
  * The representation of a device type: a device driver loaded by the server.

@@ -34,15 +34,15 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
-import net.netshot.netshot.inventory.config.Config;
-import net.netshot.netshot.inventory.config.ConfigDelta;
-import net.netshot.netshot.inventory.config.ConfigDiff;
-import net.netshot.netshot.inventory.config.attribute.ConfigAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigBinaryFileAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigLongTextAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigNumericAttribute;
-import net.netshot.netshot.inventory.config.attribute.ConfigTextAttribute;
+import net.netshot.netshot.feature.inventory.config.Config;
+import net.netshot.netshot.feature.inventory.config.ConfigDelta;
+import net.netshot.netshot.feature.inventory.config.ConfigDiff;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigLongTextAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigNumericAttribute;
+import net.netshot.netshot.feature.inventory.config.attribute.ConfigTextAttribute;
 
 /**
  * Maps the configurations to their v1 representation.

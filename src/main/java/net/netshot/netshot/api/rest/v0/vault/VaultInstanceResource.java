@@ -42,17 +42,17 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.PaginationParams;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
 import net.netshot.netshot.api.rest.v0.V0Lists;
 import net.netshot.netshot.api.rest.v0.V0Errors;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.vault.VaultConnectionTestResult;
-import net.netshot.netshot.vault.VaultInstanceChange;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
-import net.netshot.netshot.vault.VaultInstanceService;
+import net.netshot.netshot.feature.vault.VaultConnectionTestResult;
+import net.netshot.netshot.feature.vault.VaultInstanceChange;
+import net.netshot.netshot.feature.vault.VaultInstanceDefinition;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 
 /**
  * The REST resource of the Vault instances: list, add, edit, delete and test the connection.

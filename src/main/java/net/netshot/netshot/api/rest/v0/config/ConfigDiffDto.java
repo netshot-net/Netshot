@@ -25,7 +25,7 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
-import net.netshot.netshot.inventory.config.ConfigDelta;
+import net.netshot.netshot.feature.inventory.config.ConfigDelta;
 
 /**
  * The representation of the differences between two configurations.

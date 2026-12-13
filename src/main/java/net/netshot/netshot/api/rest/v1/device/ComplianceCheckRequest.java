@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * Options of a compliance check of a device (all optional).

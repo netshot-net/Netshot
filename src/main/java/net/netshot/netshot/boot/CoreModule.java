@@ -18,18 +18,18 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.aaa.user.UserSessions;
-import net.netshot.netshot.access.DeviceReads;
-import net.netshot.netshot.credentials.CredentialSetAssembler;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.config.attribute.BinaryFileStorage;
-import net.netshot.netshot.inventory.group.DynamicGroups;
+import net.netshot.netshot.feature.aaa.user.UserSessions;
+import net.netshot.netshot.feature.access.DeviceReads;
+import net.netshot.netshot.feature.credentials.CredentialSetAssembler;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.config.attribute.BinaryFileStorage;
+import net.netshot.netshot.feature.inventory.group.DynamicGroups;
+import net.netshot.netshot.feature.vault.VaultManager;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.database.DatabaseService;
 import net.netshot.netshot.platform.database.LocalSecretConverter;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.event.DomainEvents;
-import net.netshot.netshot.vault.VaultManager;
 
 /**
  * The objects every feature uses: the configuration, the database access, the repositories and the data access

@@ -21,7 +21,7 @@ package net.netshot.netshot.api.rest;
 import java.util.regex.Pattern;
 
 import jakarta.servlet.http.HttpServletRequest;
-import net.netshot.netshot.aaa.auth.LoginService;
+import net.netshot.netshot.feature.aaa.auth.LoginService;
 
 /**
  * Authentication by a JWT access token issued by the OIDC IdP, in the {@code Authorization: Bearer} header

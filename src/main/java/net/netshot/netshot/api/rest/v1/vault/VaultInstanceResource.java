@@ -42,7 +42,6 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -52,10 +51,11 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.vault.VaultInstance;
+import net.netshot.netshot.feature.vault.VaultInstanceChange;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.platform.query.ListQuery;
-import net.netshot.netshot.vault.VaultInstance;
-import net.netshot.netshot.vault.VaultInstanceChange;
-import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
  * The Vault instances of the v1 API: external secret stores the secrets of the credential sets can be read from.

@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v1.task;
 
 import java.time.Instant;
 
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * The properties common to every request which creates a task: when to run it, with which priority.

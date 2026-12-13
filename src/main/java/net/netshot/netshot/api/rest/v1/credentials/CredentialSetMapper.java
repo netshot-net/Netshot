@@ -32,19 +32,19 @@ import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
-import net.netshot.netshot.credentials.CredentialSetDefinition.Kind;
-import net.netshot.netshot.credentials.CredentialSetDefinition;
-import net.netshot.netshot.credentials.DeviceCredentialSet;
-import net.netshot.netshot.credentials.DeviceHttpAccount;
-import net.netshot.netshot.credentials.DeviceSnmpv1Community;
-import net.netshot.netshot.credentials.DeviceSnmpv2cCommunity;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community;
-import net.netshot.netshot.credentials.DeviceSshAccount;
-import net.netshot.netshot.credentials.DeviceSshKeyAccount;
-import net.netshot.netshot.credentials.DeviceTelnetAccount;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition.Kind;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
+import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
+import net.netshot.netshot.feature.credentials.DeviceHttpAccount;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv1Community;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv2cCommunity;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
+import net.netshot.netshot.feature.credentials.DeviceSshAccount;
+import net.netshot.netshot.feature.credentials.DeviceSshKeyAccount;
+import net.netshot.netshot.feature.credentials.DeviceTelnetAccount;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.secret.LocalSecret;
-import net.netshot.netshot.vault.SecretChange;
+import net.netshot.netshot.feature.vault.SecretChange;
 
 /**
  * Maps the credential sets between the domain records and their v1 representation. The representation never

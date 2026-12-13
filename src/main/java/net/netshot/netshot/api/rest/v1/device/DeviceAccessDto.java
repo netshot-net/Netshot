@@ -23,7 +23,7 @@ import java.time.Instant;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetDto;
-import net.netshot.netshot.inventory.device.DeviceAccess.SshHostKeyVerification;
+import net.netshot.netshot.feature.inventory.device.DeviceAccess.SshHostKeyVerification;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**

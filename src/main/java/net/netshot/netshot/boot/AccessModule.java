@@ -20,10 +20,10 @@ package net.netshot.netshot.boot;
 
 import java.util.Optional;
 
-import net.netshot.netshot.access.AccessSettings;
-import net.netshot.netshot.access.Connectors;
-import net.netshot.netshot.access.SshClientService;
-import net.netshot.netshot.access.collector.SshServer;
+import net.netshot.netshot.feature.access.AccessSettings;
+import net.netshot.netshot.feature.access.Connectors;
+import net.netshot.netshot.feature.access.SshClientService;
+import net.netshot.netshot.feature.access.collector.SshServer;
 import net.netshot.netshot.platform.config.ConfigStore;
 
 /**

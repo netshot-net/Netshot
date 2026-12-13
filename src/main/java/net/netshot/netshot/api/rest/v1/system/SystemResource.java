@@ -34,17 +34,17 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
 import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.Unpaged;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
-import net.netshot.netshot.cluster.ClusterService.MasterStatus;
-import net.netshot.netshot.cluster.ClusterService;
-import net.netshot.netshot.system.ServerInfoService;
-import net.netshot.netshot.system.ServiceHealthService;
+import net.netshot.netshot.feature.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.cluster.ClusterService;
+import net.netshot.netshot.feature.system.ServerInfoService;
+import net.netshot.netshot.feature.system.ServiceHealthService;
 
 /**
  * Information about the server, the high availability cluster and the services of the server.

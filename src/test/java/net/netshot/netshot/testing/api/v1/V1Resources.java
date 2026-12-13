@@ -36,8 +36,8 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.Produces;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.Unpaged;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * The endpoints of the v1 API, found by scanning its resource classes (the resource methods of

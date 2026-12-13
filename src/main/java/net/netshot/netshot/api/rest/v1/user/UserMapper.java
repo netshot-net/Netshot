@@ -20,12 +20,12 @@ package net.netshot.netshot.api.rest.v1.user;
 
 import jakarta.inject.Inject;
 
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.UserDefinition;
 import net.netshot.netshot.api.rest.v1.Secret;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UserDefinition;
 import net.netshot.netshot.platform.error.NetshotException;
 
 /**

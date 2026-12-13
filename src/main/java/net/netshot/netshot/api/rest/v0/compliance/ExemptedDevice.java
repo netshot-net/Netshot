@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v0.compliance;
 
 import java.util.Date;
 
-import net.netshot.netshot.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
 
 /**
  * A device exempted from a rule.

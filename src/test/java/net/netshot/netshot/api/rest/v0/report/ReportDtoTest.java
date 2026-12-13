@@ -30,12 +30,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
-import net.netshot.netshot.inventory.compliance.CheckResult.ResultOption;
-import net.netshot.netshot.inventory.compliance.ConformanceLevel;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.device.DeviceSummary;
-import net.netshot.netshot.report.GroupConfigComplianceStat;
-import net.netshot.netshot.report.PolicyRuleDevice;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult.ResultOption;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.report.GroupConfigComplianceStat;
+import net.netshot.netshot.feature.report.PolicyRuleDevice;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.testing.contract.DtoContract;
 

@@ -26,9 +26,9 @@ import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.domain.DomainDefinition;
-import net.netshot.netshot.domain.DomainService;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.domain.DomainDefinition;
+import net.netshot.netshot.feature.domain.DomainService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

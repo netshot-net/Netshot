@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
-import net.netshot.netshot.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 
 /**
  * The compliance state of a device for one rule (a link between the two, not an object of its own: it has no ID of

@@ -41,13 +41,13 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.PaginationParams;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
 import net.netshot.netshot.api.rest.v0.V0Errors;
 import net.netshot.netshot.api.rest.v0.V0Lists;
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookService;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.error.ErrorCode;
 

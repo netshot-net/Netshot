@@ -23,7 +23,7 @@ package net.netshot.netshot.platform.secret;
  *
  * @param vaultInstanceId the ID of the Vault instance to read the secret from
  * @param vaultPath the KV v2 secret path and key holding the value, combined as {@code <path>/<key>}
- *        (the part after the last {@code /} is the key - see {@code net.netshot.netshot.vault.VaultKeyPath})
+ *        (the part after the last {@code /} is the key - see {@code net.netshot.netshot.feature.vault.VaultKeyPath})
  * @param deviceLevel whether the reference is defined at device level (in the credentials specific to a device),
  *        rather than in a global credential set (which only an administrator defines): it can then only be read from
  *        a Vault instance which allows the non-admin use

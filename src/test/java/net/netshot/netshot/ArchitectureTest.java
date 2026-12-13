@@ -74,7 +74,7 @@ final class ArchitectureTest {
 	private static final String FEATURE_PACKAGE = "feature";
 
 	/**
-	 * The layers of the feature packages (top-level packages), from the bottom: a package may depend on the packages
+	 * The layers of the feature packages ({@code feature.<name>}), from the bottom: a package may depend on the packages
 	 * of the layers below its own, not on the other packages of its layer (see the backend architecture page).
 	 */
 	private static final List<List<String>> FEATURE_LAYERS = List.of(
@@ -103,7 +103,7 @@ final class ArchitectureTest {
 
 	/** Packages allowed to use the JAX-RS client API (jakarta.ws.rs.client..): outgoing HTTP calls. */
 	private static final String[] CLIENT_USERS = {
-		ROOT + "hook..", ROOT + "vault..", ROOT + "access..", ROOT + "api..",
+		ROOT + "feature.hook..", ROOT + "feature.vault..", ROOT + "feature.access..", ROOT + "api..",
 	};
 
 	// ---------------------------------------------------------------------
@@ -121,8 +121,8 @@ final class ArchitectureTest {
 
 	/**
 	 * The feature packages follow their layers ({@link #FEATURE_LAYERS}, {@link #SIDE_PACKAGE_USERS}): the absence
-	 * of cycle alone would accept a new dependency which closes no cycle (e.g. aaa on inventory). A new top-level
-	 * package must be added to the layers.
+	 * of cycle alone would accept a new dependency which closes no cycle (e.g. aaa on inventory). The top level only
+	 * holds the non-feature packages and the feature package, and a new feature must be added to the layers.
 	 */
 	@ArchTest
 	static final ArchRule FEATURES_FOLLOW_THEIR_LAYERS =
@@ -341,7 +341,7 @@ final class ArchitectureTest {
 	/** The serialization views and the XML bindings belong to the API channels and to the cluster wire format. */
 	@ArchTest
 	static final ArchRule SERIALIZATION_ANNOTATIONS_ONLY_IN_CHANNELS = 
-		noClasses().that().resideOutsideOfPackages(ROOT + "api..", ROOT + "cluster..", ROOT + "platform.rest..")
+		noClasses().that().resideOutsideOfPackages(ROOT + "api..", ROOT + "feature.cluster..", ROOT + "platform.rest..")
 			.should().dependOnClassesThat().haveFullyQualifiedName("com.fasterxml.jackson.annotation.JsonView")
 			.orShould().dependOnClassesThat().resideInAPackage("jakarta.xml.bind.annotation..")
 			.allowEmptyShould(true);
@@ -478,7 +478,7 @@ final class ArchitectureTest {
 			.should().notBeStatic().allowEmptyShould(true);
 
 	/**
-	 * No cycles between top-level slices (net.netshot.netshot.(*)..). Unlike ArchUnit's own
+	 * No cycles between slices (the top-level packages, and each feature of the feature package: see sliceOf). Unlike ArchUnit's own
 	 * slices().beFreeOfCycles(), which reports an arbitrary subset of the cycles, this rule reports each
 	 * class-to-class dependency crossing two slices that are part of the same cycle: the dependencies to cut.
 	 */
@@ -565,8 +565,8 @@ final class ArchitectureTest {
 
 	/**
 	 * Checks that the feature packages depend only on the feature packages below them ({@link #FEATURE_LAYERS}), on
-	 * the side packages they may use ({@link #SIDE_PACKAGE_USERS}) and on platform; and that every top-level package
-	 * is classified.
+	 * the side packages they may use ({@link #SIDE_PACKAGE_USERS}) and on platform; that the top level only holds the
+	 * non-feature packages ({@link #NON_FEATURE_PACKAGES}) and the feature package; and that every feature is classified.
 	 */
 	private static class FeatureLayerCondition extends ArchCondition<JavaClass> {
 
@@ -613,13 +613,25 @@ final class ArchitectureTest {
 
 		@Override
 		public void check(JavaClass item, ConditionEvents events) {
-			String from = sliceOf(item);
-			if (from == null || NON_FEATURE_PACKAGES.contains(from)) {
+			String name = item.getPackageName();
+			if (!name.startsWith(ROOT)) {
 				return;
 			}
+			String rest = name.substring(ROOT.length());
+			String topLevel = rest.contains(".") ? rest.substring(0, rest.indexOf('.')) : rest;
+			if (NON_FEATURE_PACKAGES.contains(topLevel)) {
+				return;
+			}
+			if (!topLevel.equals(FEATURE_PACKAGE) || !rest.contains(".")) {
+				events.add(SimpleConditionEvent.violated(item, String.format(
+					"Class <%s> is in the package %s%s: the top-level packages are %s and %s, and a feature goes in %s%s.<name>",
+					item.getName(), ROOT, rest, NON_FEATURE_PACKAGES.stream().sorted().toList(), FEATURE_PACKAGE, ROOT, FEATURE_PACKAGE)));
+				return;
+			}
+			String from = sliceOf(item);
 			if (!this.isFeature(from)) {
 				events.add(SimpleConditionEvent.violated(item, String.format(
-					"Class <%s> is in the top-level package %s, which isn't in the feature layers of ArchitectureTest", item.getName(), from)));
+					"Class <%s> is in the feature package %s, which isn't in the feature layers of ArchitectureTest", item.getName(), from)));
 				return;
 			}
 			Set<String> seen = new HashSet<>();

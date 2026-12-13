@@ -22,7 +22,7 @@ import java.util.Date;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The summary representation of a configuration, as listed by the configuration changes.

@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v0.hook;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import net.netshot.netshot.hook.HookTrigger.TriggerType;
+import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 
 /**
  * An event which triggers a hook. The same shape is written and read (a {@code hook} property,

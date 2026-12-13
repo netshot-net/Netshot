@@ -21,11 +21,11 @@ package net.netshot.netshot.api.rest.v0.aaa;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.netshot.netshot.aaa.auth.LoginAttempt;
-import net.netshot.netshot.aaa.user.ApiToken;
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.aaa.user.User;
-import net.netshot.netshot.aaa.user.UserDefinition;
+import net.netshot.netshot.feature.aaa.auth.LoginAttempt;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.UserDefinition;
 
 /**
  * Maps the users and the API tokens between the AAA entities and their REST representation,

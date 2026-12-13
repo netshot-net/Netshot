@@ -30,15 +30,15 @@ import jakarta.inject.Inject;
 import net.netshot.netshot.api.rest.v1.Secret;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
+import net.netshot.netshot.feature.vault.SecretChange;
+import net.netshot.netshot.feature.vault.VaultConnectionTestResult;
+import net.netshot.netshot.feature.vault.VaultInstance;
+import net.netshot.netshot.feature.vault.VaultInstanceChange;
+import net.netshot.netshot.feature.vault.VaultInstanceDefinition;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.ListQuery;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
-import net.netshot.netshot.vault.SecretChange;
-import net.netshot.netshot.vault.VaultConnectionTestResult;
-import net.netshot.netshot.vault.VaultInstance;
-import net.netshot.netshot.vault.VaultInstanceChange;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
-import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
  * Maps the Vault instances between the domain records and their v1 representation. The representation never

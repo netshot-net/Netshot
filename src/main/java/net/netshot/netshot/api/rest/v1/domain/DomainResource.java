@@ -41,7 +41,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -51,9 +50,10 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.domain.DomainDefinition;
-import net.netshot.netshot.domain.DomainService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.domain.DomainDefinition;
+import net.netshot.netshot.feature.domain.DomainService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

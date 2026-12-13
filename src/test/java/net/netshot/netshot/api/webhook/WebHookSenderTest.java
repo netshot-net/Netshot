@@ -27,8 +27,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import net.netshot.netshot.hook.WebHook;
-import net.netshot.netshot.hook.WebHook.Action;
+import net.netshot.netshot.feature.hook.WebHook;
+import net.netshot.netshot.feature.hook.WebHook.Action;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.testing.TestTls;
 import net.netshot.netshot.testing.TestTls.Identity;

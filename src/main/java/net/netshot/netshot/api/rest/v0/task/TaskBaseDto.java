@@ -22,7 +22,7 @@ import java.util.Date;
 import java.util.Map;
 
 
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * The properties every task has in its full representation, whatever its type. It is unwrapped

@@ -28,8 +28,8 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import net.netshot.netshot.api.rest.v0.HideSecretDeserializer;
 import net.netshot.netshot.api.rest.v0.HideSecretSerializer;
 import net.netshot.netshot.api.rest.v0.domain.DomainDto;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.AuthProtocol;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.PrivProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
 /**
  * A credential set: the representation of the credential set endpoints, and of the credential sets

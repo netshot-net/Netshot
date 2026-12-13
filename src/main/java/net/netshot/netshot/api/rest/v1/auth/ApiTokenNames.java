@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v1.auth;
 
-import net.netshot.netshot.aaa.user.ApiToken;
+import net.netshot.netshot.feature.aaa.user.ApiToken;
 
 /**
  * Names the API tokens.

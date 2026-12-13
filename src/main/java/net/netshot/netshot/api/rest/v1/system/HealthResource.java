@@ -31,7 +31,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
-import net.netshot.netshot.system.ServiceHealthService;
+import net.netshot.netshot.feature.system.ServiceHealthService;
 
 /**
  * The health probe of load balancers and orchestrators: not authenticated, and giving nothing but the status.

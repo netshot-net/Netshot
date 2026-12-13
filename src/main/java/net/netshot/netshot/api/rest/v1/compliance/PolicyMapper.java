@@ -33,9 +33,9 @@ import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
-import net.netshot.netshot.compliance.Policy;
-import net.netshot.netshot.compliance.PolicyDefinition;
-import net.netshot.netshot.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.Policy;
+import net.netshot.netshot.feature.compliance.PolicyDefinition;
+import net.netshot.netshot.feature.compliance.PolicyService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

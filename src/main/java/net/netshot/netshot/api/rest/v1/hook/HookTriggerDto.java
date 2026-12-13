@@ -21,7 +21,7 @@ package net.netshot.netshot.api.rest.v1.hook;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.hook.HookTrigger.TriggerType;
+import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 
 /**
  * An event which triggers a hook.

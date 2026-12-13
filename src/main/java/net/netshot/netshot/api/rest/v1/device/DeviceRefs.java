@@ -34,12 +34,12 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceMapper;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.device.DeviceSummary;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.DeviceSummary;
+import net.netshot.netshot.feature.inventory.search.SearchService;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.platform.query.ListQuery;
-import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
  * Writes the devices in their v1 representation, with what the device records don't hold: the Vault instances

@@ -46,7 +46,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.Getter;
 import lombok.Setter;
-import net.netshot.netshot.aaa.user.UiUser;
+import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.testing.TestServer;
 
 /**

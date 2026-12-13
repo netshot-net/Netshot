@@ -24,8 +24,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
 
 /**
  * The definition of a Vault instance, to create one ({@code POST}), replace one ({@code PUT}, and the result of a

@@ -36,11 +36,11 @@ import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.device.DeviceRefs;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
-import net.netshot.netshot.compliance.Policy;
-import net.netshot.netshot.compliance.PolicyService;
-import net.netshot.netshot.compliance.Rule;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.inventory.group.GroupService;
+import net.netshot.netshot.feature.compliance.Policy;
+import net.netshot.netshot.feature.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.Rule;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.inventory.group.GroupService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

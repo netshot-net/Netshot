@@ -46,11 +46,11 @@ import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.testing.contract.DtoContract;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
-import net.netshot.netshot.vault.SecretChange;
-import net.netshot.netshot.vault.VaultInstance;
-import net.netshot.netshot.vault.VaultInstanceDefinition;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
+import net.netshot.netshot.feature.vault.SecretChange;
+import net.netshot.netshot.feature.vault.VaultInstance;
+import net.netshot.netshot.feature.vault.VaultInstanceDefinition;
 
 /**
  * Checks that the Vault instance DTOs and their mapper are a faithful replacement of the entities

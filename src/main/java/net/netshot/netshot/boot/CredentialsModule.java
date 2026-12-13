@@ -18,12 +18,12 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.cluster.ClusterLink;
-import net.netshot.netshot.credentials.CredentialSetService;
+import net.netshot.netshot.feature.cluster.ClusterLink;
+import net.netshot.netshot.feature.credentials.CredentialSetService;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
+import net.netshot.netshot.feature.vault.VaultManager;
+import net.netshot.netshot.feature.vault.VaultTokenRefresher;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.vault.VaultInstanceService;
-import net.netshot.netshot.vault.VaultManager;
-import net.netshot.netshot.vault.VaultTokenRefresher;
 
 /**
  * The credentials: the use cases of the credential sets and the Vault instances, and the refresher of the Vault tokens.

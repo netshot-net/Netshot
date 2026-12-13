@@ -29,7 +29,7 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import lombok.Getter;
 import lombok.Setter;
-import net.netshot.netshot.hook.WebHook.Action;
+import net.netshot.netshot.feature.hook.WebHook.Action;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**

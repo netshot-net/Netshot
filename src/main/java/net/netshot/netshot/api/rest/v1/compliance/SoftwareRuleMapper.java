@@ -26,8 +26,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
-import net.netshot.netshot.compliance.RankedSoftwareRule;
-import net.netshot.netshot.compliance.SoftwareRule;
+import net.netshot.netshot.feature.compliance.RankedSoftwareRule;
+import net.netshot.netshot.feature.compliance.SoftwareRule;
 
 /**
  * Maps the software rules to their v1 representation, and the requests to the rules the service takes.

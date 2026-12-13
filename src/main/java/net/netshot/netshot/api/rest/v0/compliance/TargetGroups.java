@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v0.compliance;
 
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 
 /**
  * What the v0 representation of the policies and of the software and hardware rules needs: their target groups, and the

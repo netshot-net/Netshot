@@ -23,26 +23,26 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.TaskCreation;
-import net.netshot.netshot.task.TaskOverview;
-import net.netshot.netshot.task.TaskSummary;
-import net.netshot.netshot.task.type.CheckComplianceTask;
-import net.netshot.netshot.task.type.CheckGroupComplianceTask;
-import net.netshot.netshot.task.type.CheckGroupSoftwareTask;
-import net.netshot.netshot.task.type.DiscoverDeviceTypeTask;
-import net.netshot.netshot.task.type.PurgeDatabaseTask;
-import net.netshot.netshot.task.type.RunDeviceGroupScriptTask;
-import net.netshot.netshot.task.type.RunDeviceScriptTask;
-import net.netshot.netshot.task.type.RunDiagnosticsTask;
-import net.netshot.netshot.task.type.RunGroupDiagnosticsTask;
-import net.netshot.netshot.task.type.ScanSubnetsTask;
-import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
-import net.netshot.netshot.task.type.TakeSnapshotTask;
-import net.netshot.netshot.task.type.TaskSpec;
-import net.netshot.netshot.task.type.TaskSpecs;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.TaskCreation;
+import net.netshot.netshot.feature.task.TaskOverview;
+import net.netshot.netshot.feature.task.TaskSummary;
+import net.netshot.netshot.feature.task.type.CheckComplianceTask;
+import net.netshot.netshot.feature.task.type.CheckGroupComplianceTask;
+import net.netshot.netshot.feature.task.type.CheckGroupSoftwareTask;
+import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
+import net.netshot.netshot.feature.task.type.PurgeDatabaseTask;
+import net.netshot.netshot.feature.task.type.RunDeviceGroupScriptTask;
+import net.netshot.netshot.feature.task.type.RunDeviceScriptTask;
+import net.netshot.netshot.feature.task.type.RunDiagnosticsTask;
+import net.netshot.netshot.feature.task.type.RunGroupDiagnosticsTask;
+import net.netshot.netshot.feature.task.type.ScanSubnetsTask;
+import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
+import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
+import net.netshot.netshot.feature.task.type.TaskSpec;
+import net.netshot.netshot.feature.task.type.TaskSpecs;
 
 /**
  * Maps the tasks between the records (or the projections) of the task package and their REST

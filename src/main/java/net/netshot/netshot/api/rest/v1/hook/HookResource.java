@@ -40,7 +40,6 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -50,8 +49,9 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookService;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**

@@ -20,25 +20,25 @@ package net.netshot.netshot.api.rest.v1;
 
 import java.util.function.Supplier;
 
-import net.netshot.netshot.aaa.user.ApiTokenService;
-import net.netshot.netshot.aaa.user.UserService;
-import net.netshot.netshot.compliance.HardwareRuleService;
-import net.netshot.netshot.compliance.PolicyService;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.compliance.SoftwareRuleService;
-import net.netshot.netshot.credentials.CredentialSetService;
-import net.netshot.netshot.diagnostic.DiagnosticService;
-import net.netshot.netshot.domain.DomainService;
-import net.netshot.netshot.driver.DeviceDriverService;
-import net.netshot.netshot.hook.HookService;
-import net.netshot.netshot.inventory.config.ConfigService;
-import net.netshot.netshot.inventory.device.DeviceCatalogService;
-import net.netshot.netshot.inventory.group.GroupService;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.aaa.user.ApiTokenService;
+import net.netshot.netshot.feature.aaa.user.UserService;
+import net.netshot.netshot.feature.compliance.HardwareRuleService;
+import net.netshot.netshot.feature.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.compliance.SoftwareRuleService;
+import net.netshot.netshot.feature.credentials.CredentialSetService;
+import net.netshot.netshot.feature.diagnostic.DiagnosticService;
+import net.netshot.netshot.feature.domain.DomainService;
+import net.netshot.netshot.feature.driver.DeviceDriverService;
+import net.netshot.netshot.feature.hook.HookService;
+import net.netshot.netshot.feature.inventory.config.ConfigService;
+import net.netshot.netshot.feature.inventory.device.DeviceCatalogService;
+import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.feature.inventory.search.SearchService;
+import net.netshot.netshot.feature.task.TaskService;
+import net.netshot.netshot.feature.userscript.ScriptService;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.platform.query.QuerySchema;
-import net.netshot.netshot.task.TaskService;
-import net.netshot.netshot.userscript.ScriptService;
-import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
  * The schemas of the v1 lists (what they filter, sort and group by), published by their use cases. A list endpoint

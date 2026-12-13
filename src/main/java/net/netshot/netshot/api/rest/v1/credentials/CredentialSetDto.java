@@ -24,8 +24,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.domain.DomainDto;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.AuthProtocol;
-import net.netshot.netshot.credentials.DeviceSnmpv3Community.PrivProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
+import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
 /**
  * A credential set. The secrets are never returned, not even masked: the {@code hasXxx} properties tell whether

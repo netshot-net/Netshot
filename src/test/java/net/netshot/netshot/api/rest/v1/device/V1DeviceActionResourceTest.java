@@ -32,15 +32,20 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.CheckComplianceTask;
+import net.netshot.netshot.feature.task.type.RunDeviceScriptTask;
+import net.netshot.netshot.feature.task.type.RunDiagnosticsTask;
+import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
+import net.netshot.netshot.feature.userscript.DeviceJsScript;
+import net.netshot.netshot.feature.userscript.ScriptDefinition;
+import net.netshot.netshot.feature.userscript.ScriptRepository;
+import net.netshot.netshot.feature.userscript.ScriptService;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
 import net.netshot.netshot.platform.secret.Secret;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.type.CheckComplianceTask;
-import net.netshot.netshot.task.type.RunDeviceScriptTask;
-import net.netshot.netshot.task.type.RunDiagnosticsTask;
-import net.netshot.netshot.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
@@ -51,11 +56,6 @@ import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
 import net.netshot.netshot.testing.fake.FakeDeviceFactory;
-import net.netshot.netshot.userscript.DeviceJsScript;
-import net.netshot.netshot.userscript.ScriptDefinition;
-import net.netshot.netshot.userscript.ScriptRepository;
-import net.netshot.netshot.userscript.ScriptService;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance;
 
 /**
  * The actions on a device of the v1 API (snapshot, compliance check, diagnostics, script run), over HTTP: each creates a task.

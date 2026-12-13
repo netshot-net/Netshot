@@ -23,15 +23,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import net.netshot.netshot.compliance.HardwareRule;
-import net.netshot.netshot.compliance.HardwareRuleRepository;
-import net.netshot.netshot.compliance.Policy;
-import net.netshot.netshot.compliance.PolicyRepository;
-import net.netshot.netshot.compliance.Rule;
-import net.netshot.netshot.compliance.RuleRepository;
-import net.netshot.netshot.compliance.SoftwareRule;
-import net.netshot.netshot.compliance.SoftwareRuleRepository;
-import net.netshot.netshot.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.compliance.HardwareRule;
+import net.netshot.netshot.feature.compliance.HardwareRuleRepository;
+import net.netshot.netshot.feature.compliance.Policy;
+import net.netshot.netshot.feature.compliance.PolicyRepository;
+import net.netshot.netshot.feature.compliance.Rule;
+import net.netshot.netshot.feature.compliance.RuleRepository;
+import net.netshot.netshot.feature.compliance.SoftwareRule;
+import net.netshot.netshot.feature.compliance.SoftwareRuleRepository;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 import net.netshot.netshot.platform.database.Transactions;
 
 /**

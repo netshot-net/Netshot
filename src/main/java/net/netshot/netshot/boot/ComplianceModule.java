@@ -18,14 +18,14 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.compliance.HardwareRuleService;
-import net.netshot.netshot.compliance.PolicyService;
-import net.netshot.netshot.compliance.RuleService;
-import net.netshot.netshot.compliance.SoftwareRuleService;
-import net.netshot.netshot.compliance.check.ComplianceChecker;
-import net.netshot.netshot.compliance.check.JsRuleRuntime;
-import net.netshot.netshot.compliance.check.PyRuleRuntime;
-import net.netshot.netshot.compliance.check.RuleEvaluators;
+import net.netshot.netshot.feature.compliance.HardwareRuleService;
+import net.netshot.netshot.feature.compliance.PolicyService;
+import net.netshot.netshot.feature.compliance.RuleService;
+import net.netshot.netshot.feature.compliance.SoftwareRuleService;
+import net.netshot.netshot.feature.compliance.check.ComplianceChecker;
+import net.netshot.netshot.feature.compliance.check.JsRuleRuntime;
+import net.netshot.netshot.feature.compliance.check.PyRuleRuntime;
+import net.netshot.netshot.feature.compliance.check.RuleEvaluators;
 import net.netshot.netshot.platform.database.Transactions;
 
 /**

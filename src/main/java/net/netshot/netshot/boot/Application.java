@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.driver.DriverLoader;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.DriverLoader;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
 import net.netshot.netshot.platform.lifecycle.ServiceStartException;

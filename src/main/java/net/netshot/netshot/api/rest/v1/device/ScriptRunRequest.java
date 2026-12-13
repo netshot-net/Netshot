@@ -27,7 +27,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.task.SecretInputReference;
 import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
-import net.netshot.netshot.task.Task;
+import net.netshot.netshot.feature.task.Task;
 
 /**
  * A script to run on a device: either a saved script, or the text of a script with the driver it is written for.

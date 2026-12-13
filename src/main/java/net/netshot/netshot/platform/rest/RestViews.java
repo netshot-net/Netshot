@@ -20,7 +20,7 @@ package net.netshot.netshot.platform.rest;
 
 /**
  * Defines the serialization views still in use: the ones of the cluster wire format (the messages exchanged
- * between the nodes, which embed a {@link net.netshot.netshot.cluster.ClusterMember}). The API channels
+ * between the nodes, which embed a {@link net.netshot.netshot.feature.cluster.ClusterMember}). The API channels
  * (REST and web hooks) do not use views.
  */
 public class RestViews {

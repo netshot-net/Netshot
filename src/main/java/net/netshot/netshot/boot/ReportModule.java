@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.report.ReportService;
+import net.netshot.netshot.feature.report.ReportService;
 
 /**
  * The reports: the use cases of the reports on the inventory.

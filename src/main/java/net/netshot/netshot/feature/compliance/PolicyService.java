@@ -1,0 +1,243 @@
+/**
+ * Copyright 2013-present Netshot
+ * 
+ * This file is part of Netshot project.
+ * 
+ * Netshot is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * Netshot is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package net.netshot.netshot.feature.compliance;
+
+import java.util.function.Function;
+
+import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import lombok.extern.slf4j.Slf4j;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.GroupRepository;
+import net.netshot.netshot.platform.database.DatabaseErrors;
+import net.netshot.netshot.platform.database.Transactions;
+import net.netshot.netshot.platform.database.Versions;
+import net.netshot.netshot.platform.error.ErrorCode;
+import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.ListResult;
+import net.netshot.netshot.platform.query.QuerySchema;
+
+/**
+ * The compliance policy use cases: list, add, edit and delete policies.
+ *
+ * <p>The policies it returns are detached entities whose target groups are loaded: the caller
+ * may read the policy and its groups (not the groups' own associations, nor the rules).</p>
+ */
+@Slf4j
+public class PolicyService {
+
+	/** Authentication, Authorization, Accounting logger. */
+	private static final Logger AAA_LOG = LoggerFactory.getLogger("AAA");
+
+	private final Transactions transactions;
+	private final PolicyRepository repository;
+	private final GroupRepository groupRepository;
+
+	/**
+	 * Instantiates the service.
+	 *
+	 * @param transactions the transaction support
+	 * @param repository the policy repository
+	 * @param groupRepository the group repository (to check the target groups)
+	 */
+	public PolicyService(Transactions transactions, PolicyRepository repository, GroupRepository groupRepository) {
+		this.transactions = transactions;
+		this.repository = repository;
+		this.groupRepository = groupRepository;
+	}
+
+	/**
+	 * Gets what the policy lists can be filtered and sorted on.
+	 *
+	 * @return the schema of the list queries
+	 */
+	public static QuerySchema listSchema() {
+		return PolicyRepository.LIST.schema();
+	}
+
+	/**
+	 * Lists the policies matching a query.
+	 *
+	 * @param query the query
+	 * @return the policies of the window, with the total number of matching policies if the query asks for it
+	 * @throws NetshotException if a filter is invalid, or the policies can't be read
+	 */
+	public ListResult<Policy> list(ListQuery query) {
+		try {
+			return this.transactions.read(dsl -> new ListResult<>(this.repository.findAll(dsl, query),
+				query.count() ? this.repository.count(dsl, query) : null));
+		}
+		catch (DataAccessException e) {
+			log.error("Unable to fetch the policies.", e);
+			throw DatabaseErrors.listFailure(e, "Unable to fetch the policies");
+		}
+	}
+
+	/**
+	 * Gets a policy.
+	 *
+	 * @param id the policy ID
+	 * @return the policy
+	 * @throws NetshotException if the policy doesn't exist, or can't be read
+	 */
+	public Policy get(long id) {
+		try {
+			return this.transactions.read(dsl -> {
+				Policy policy = this.repository.find(dsl, id);
+				if (policy == null) {
+					throw new NetshotException(ErrorCode.NETSHOT_POLICY_NOT_FOUND, "Unable to find the policy");
+				}
+				return policy;
+			});
+		}
+		catch (DataAccessException e) {
+			log.error("Unable to fetch the policy.", e);
+			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to fetch the policy");
+		}
+	}
+
+	/**
+	 * Creates a policy.
+	 *
+	 * @param definition the policy
+	 * @return the new policy
+	 * @throws NetshotException if the name is blank or already used, a group doesn't exist, or if the policy can't be stored
+	 */
+	public Policy create(PolicyDefinition definition) {
+		String name = definition.name().trim();
+		if (name.isEmpty()) {
+			log.warn("User posted an empty policy name.");
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_POLICY_NAME, "Invalid policy name.");
+		}
+		Policy policy;
+		try {
+			policy = this.transactions.write(dsl -> {
+				Policy newPolicy = new Policy(0, 0, null, name, definition.targetGroupIds());
+				this.checkGroups(dsl, newPolicy);
+				return this.repository.find(dsl, this.repository.add(dsl, newPolicy));
+			});
+		}
+		catch (DataAccessException e) {
+			log.error("Error while saving the new policy.", e);
+			if (DatabaseErrors.isUniqueViolation(e)) {
+				throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_POLICY, "A policy with this name already exists.");
+			}
+			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to add the policy to the database");
+		}
+		AAA_LOG.info("{} has been created.", policy);
+		return policy;
+	}
+
+	/**
+	 * Replaces a policy, if it is at a given version: its name and the full set of its target groups (the compliance
+	 * results of the devices of a group removed from the policy are deleted). The new properties are computed from the
+	 * policy as it is, which can't change meanwhile (to apply a patch).
+	 *
+	 * @param id the policy ID
+	 * @param change gives the new properties from the current policy
+	 * @param expectedVersion the version the policy must be at, or null for any
+	 * @return the policy
+	 * @throws NetshotException if the policy or a group doesn't exist, the policy isn't at the expected version, the
+	 *         name is blank or already used, or if the policy can't be stored
+	 */
+	public Policy update(long id, Function<Policy, PolicyDefinition> change, Long expectedVersion) {
+		Policy policy;
+		try {
+			policy = this.transactions.write(dsl -> {
+				Integer version = this.repository.lock(dsl, id);
+				if (version == null) {
+					log.error("Unable to find the policy {} to be edited.", id);
+					throw new NetshotException(ErrorCode.NETSHOT_POLICY_NOT_FOUND, "Unable to find the policy");
+				}
+				Versions.check("policy", version, expectedVersion);
+				Policy existing = this.repository.find(dsl, id);
+				PolicyDefinition definition = change.apply(existing);
+				String name = definition.name().trim();
+				if (name.isEmpty()) {
+					log.warn("User posted an empty policy name.");
+					throw new NetshotException(ErrorCode.NETSHOT_INVALID_POLICY_NAME, "Invalid policy name.");
+				}
+				// Remove orphan check results
+				for (Long groupId : existing.targetGroupIds()) {
+					if (!definition.targetGroupIds().contains(groupId)) {
+						this.repository.deleteCheckResults(dsl, existing.id(), groupId);
+					}
+				}
+				Policy edited = new Policy(id, 0, null, name, definition.targetGroupIds());
+				this.checkGroups(dsl, edited);
+				this.repository.save(dsl, edited);
+				return this.repository.find(dsl, id);
+			});
+		}
+		catch (DataAccessException e) {
+			log.error("Unable to save the policy {}.", id, e);
+			if (DatabaseErrors.isUniqueViolation(e)) {
+				throw new NetshotException(ErrorCode.NETSHOT_DUPLICATE_POLICY, "A policy with this name already exists.");
+			}
+			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to save the policy.");
+		}
+		AAA_LOG.info("{} has been edited.", policy);
+		return policy;
+	}
+
+	/**
+	 * Deletes a policy, with its rules, if it is at a given version.
+	 *
+	 * @param id the policy ID
+	 * @param expectedVersion the version the policy must be at, or null for any
+	 * @throws NetshotException if the policy doesn't exist, isn't at the expected version, or can't be deleted
+	 */
+	public void delete(long id, Long expectedVersion) {
+		try {
+			this.transactions.run(dsl -> {
+				Integer version = this.repository.lock(dsl, id);
+				if (version == null) {
+					throw new NetshotException(ErrorCode.NETSHOT_POLICY_NOT_FOUND, "The policy doesn't exist.");
+				}
+				Versions.check("policy", version, expectedVersion);
+				this.repository.remove(dsl, id);
+			});
+			AAA_LOG.info("Policy of ID {} has been deleted.", id);
+		}
+		catch (DataAccessException e) {
+			log.error("Unable to delete the policy {}.", id, e);
+			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to delete the policy");
+		}
+	}
+
+	// Checks that the target groups of a policy exist, in the order of their IDs
+	private void checkGroups(DSLContext dsl, Policy policy) {
+		for (Long groupId : policy.targetGroupIds().stream().sorted().toList()) {
+			this.requireGroup(dsl, groupId);
+		}
+	}
+
+	private DeviceGroup requireGroup(DSLContext dsl, long groupId) {
+		DeviceGroup group = this.groupRepository.find(dsl, groupId);
+		if (group == null) {
+			log.error("Unable to find the group {}.", groupId);
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_GROUP, "Invalid group");
+		}
+		return group;
+	}
+}

@@ -22,9 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.netshot.netshot.api.rest.v0.group.GroupMapper;
-import net.netshot.netshot.compliance.SoftwareRule;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.compliance.SoftwareRule;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 
 /**
  * Maps the software compliance rules between the entities and their REST representation. All

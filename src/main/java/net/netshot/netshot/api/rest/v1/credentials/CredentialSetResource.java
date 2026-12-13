@@ -47,7 +47,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -59,11 +58,12 @@ import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceMapper;
-import net.netshot.netshot.credentials.CredentialSetDefinition;
-import net.netshot.netshot.credentials.CredentialSetService;
-import net.netshot.netshot.credentials.DeviceCredentialSet;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
+import net.netshot.netshot.feature.credentials.CredentialSetService;
+import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
+import net.netshot.netshot.feature.vault.VaultInstanceService;
 import net.netshot.netshot.platform.query.ListQuery;
-import net.netshot.netshot.vault.VaultInstanceService;
 
 /**
  * The global credential sets of the v1 API: the accounts and SNMP communities Netshot tries on the devices.

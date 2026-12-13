@@ -18,8 +18,8 @@
  */
 package net.netshot.netshot.api.rest.v0.compliance;
 
-import net.netshot.netshot.compliance.SoftwareRule;
-import net.netshot.netshot.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.compliance.SoftwareRule;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
  * a software rule with its target group, as the API publishes it.

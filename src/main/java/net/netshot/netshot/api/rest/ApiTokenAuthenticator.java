@@ -19,7 +19,7 @@
 package net.netshot.netshot.api.rest;
 
 import jakarta.servlet.http.HttpServletRequest;
-import net.netshot.netshot.aaa.user.ApiTokenService;
+import net.netshot.netshot.feature.aaa.user.ApiTokenService;
 
 /**
  * Authentication by an API token, in the {@code X-Netshot-API-Token} header, or in the

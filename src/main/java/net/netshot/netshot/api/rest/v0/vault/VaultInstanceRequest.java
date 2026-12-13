@@ -29,8 +29,8 @@ import jakarta.xml.bind.annotation.XmlElement;
 import lombok.Getter;
 import lombok.Setter;
 import net.netshot.netshot.api.rest.v0.HideSecretDeserializer;
+import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.vault.HashicorpVaultKv2Instance.AuthMethod;
 
 /**
  * The request to add, edit or test a Vault instance, according to its kind (the {@code type} property).

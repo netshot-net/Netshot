@@ -46,9 +46,9 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 
 import net.netshot.netshot.api.rest.RestServer;
 import net.netshot.netshot.boot.Wiring;
+import net.netshot.netshot.feature.task.engine.TaskManager;
 import net.netshot.netshot.platform.database.Database;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.task.engine.TaskManager;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.ContractTest;
 import net.netshot.netshot.testing.DatabaseTest;

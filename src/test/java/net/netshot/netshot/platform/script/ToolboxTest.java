@@ -42,10 +42,10 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import net.netshot.netshot.testing.TestConfig;
-import net.netshot.netshot.diagnostic.PythonDiagnostic;
-import net.netshot.netshot.diagnostic.run.DiagnosticAdapters;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeType;
-import net.netshot.netshot.driver.DeviceDriver;
+import net.netshot.netshot.feature.diagnostic.PythonDiagnostic;
+import net.netshot.netshot.feature.diagnostic.run.DiagnosticAdapters;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
+import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
 

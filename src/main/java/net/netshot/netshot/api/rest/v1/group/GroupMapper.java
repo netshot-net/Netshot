@@ -26,11 +26,11 @@ import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
-import net.netshot.netshot.inventory.group.DeviceGroup;
-import net.netshot.netshot.inventory.group.DynamicDeviceGroup;
-import net.netshot.netshot.inventory.group.GroupDefinition;
-import net.netshot.netshot.inventory.group.GroupService;
-import net.netshot.netshot.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
+import net.netshot.netshot.feature.inventory.group.GroupDefinition;
+import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.ListQuery;
 

@@ -27,9 +27,9 @@ import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookTrigger;
-import net.netshot.netshot.hook.WebHook;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.WebHook;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 

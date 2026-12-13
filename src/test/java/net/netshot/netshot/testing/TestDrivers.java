@@ -18,8 +18,8 @@
  */
 package net.netshot.netshot.testing;
 
-import net.netshot.netshot.driver.DriverLoader;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.DriverLoader;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 
 /**
  * Test fixture: a registry holding the drivers of the {@code drivers} resource folder, loaded

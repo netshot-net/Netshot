@@ -33,17 +33,17 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.UriInfo;
-import net.netshot.netshot.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
 import net.netshot.netshot.api.rest.v1.ListSchema;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
-import net.netshot.netshot.inventory.device.DeviceCatalogService;
+import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.feature.inventory.device.DeviceCatalogService;
+import net.netshot.netshot.feature.task.TaskService;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.Lookup;
-import net.netshot.netshot.task.TaskService;
 
 /**
  * The tasks of a device (v1).

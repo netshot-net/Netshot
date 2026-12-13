@@ -27,7 +27,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
-import net.netshot.netshot.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The editable properties of a device. The other properties of the device (family, serial number, interfaces...)

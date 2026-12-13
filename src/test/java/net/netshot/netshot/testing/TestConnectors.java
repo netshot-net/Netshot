@@ -20,10 +20,10 @@ package net.netshot.netshot.testing;
 
 import org.apache.sshd.client.SshClient;
 
-import net.netshot.netshot.access.AccessSettings;
-import net.netshot.netshot.access.Connectors;
-import net.netshot.netshot.access.SshClientService;
-import net.netshot.netshot.vault.SecretResolver;
+import net.netshot.netshot.feature.access.AccessSettings;
+import net.netshot.netshot.feature.access.Connectors;
+import net.netshot.netshot.feature.access.SshClientService;
+import net.netshot.netshot.feature.vault.SecretResolver;
 
 /**
  * The connectors of the device accesses for the tests: the local secrets only, and an SSH client

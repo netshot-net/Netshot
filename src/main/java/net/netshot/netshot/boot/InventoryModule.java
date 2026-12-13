@@ -18,15 +18,15 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.cluster.ClusterLink;
-import net.netshot.netshot.domain.DomainService;
-import net.netshot.netshot.driver.DeviceDriverService;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.config.ConfigService;
-import net.netshot.netshot.inventory.device.DeviceCatalogService;
-import net.netshot.netshot.inventory.device.DeviceService;
-import net.netshot.netshot.inventory.group.GroupService;
-import net.netshot.netshot.inventory.search.SearchService;
+import net.netshot.netshot.feature.cluster.ClusterLink;
+import net.netshot.netshot.feature.domain.DomainService;
+import net.netshot.netshot.feature.driver.DeviceDriverService;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.config.ConfigService;
+import net.netshot.netshot.feature.inventory.device.DeviceCatalogService;
+import net.netshot.netshot.feature.inventory.device.DeviceService;
+import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.feature.inventory.search.SearchService;
 import net.netshot.netshot.platform.database.Transactions;
 
 /**

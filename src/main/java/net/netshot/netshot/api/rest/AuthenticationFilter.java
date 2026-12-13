@@ -34,9 +34,9 @@ import jakarta.ws.rs.container.ContainerRequestFilter;
 import jakarta.ws.rs.container.PreMatching;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.SecurityContext;
-import net.netshot.netshot.aaa.auth.LoginService;
-import net.netshot.netshot.aaa.user.ApiTokenService;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.auth.LoginService;
+import net.netshot.netshot.feature.aaa.user.ApiTokenService;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * Authenticates the REST requests, with the methods tried in turn: API token, JWT access token, session. The

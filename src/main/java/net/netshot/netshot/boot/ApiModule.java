@@ -25,7 +25,7 @@ import net.netshot.netshot.api.rest.RestDependencies;
 import net.netshot.netshot.api.rest.RestServer;
 import net.netshot.netshot.api.webhook.HookDispatcher;
 import net.netshot.netshot.api.webhook.WebHookSender;
-import net.netshot.netshot.hook.HookService;
+import net.netshot.netshot.feature.hook.HookService;
 
 /**
  * The API channels: the hooks (their use cases, and the dispatcher of the events to the webhooks) and the REST server

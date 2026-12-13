@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.boot;
 
-import net.netshot.netshot.userscript.ScriptService;
+import net.netshot.netshot.feature.userscript.ScriptService;
 
 /**
  * The user scripts: the use cases of the device scripts saved by the users (run on the devices by the tasks).

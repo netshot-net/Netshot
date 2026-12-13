@@ -39,12 +39,12 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.sun.net.httpserver.HttpServer;
 
-import net.netshot.netshot.hook.Hook;
-import net.netshot.netshot.hook.HookTrigger;
-import net.netshot.netshot.hook.WebHook;
+import net.netshot.netshot.feature.hook.Hook;
+import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.WebHook;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
-import net.netshot.netshot.task.event.TaskFinished;
+import net.netshot.netshot.feature.task.event.TaskFinished;
 import net.netshot.netshot.testing.ContractTest;
 import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.contract.Golden.Format;

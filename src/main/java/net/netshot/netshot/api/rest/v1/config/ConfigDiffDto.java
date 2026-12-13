@@ -24,7 +24,7 @@ import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Ref;
-import net.netshot.netshot.inventory.config.ConfigDelta;
+import net.netshot.netshot.feature.inventory.config.ConfigDelta;
 
 /**
  * The differences between two configurations of the same kind of device.

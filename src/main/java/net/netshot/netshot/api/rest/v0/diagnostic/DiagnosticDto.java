@@ -23,7 +23,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 import net.netshot.netshot.api.rest.v0.group.DeviceGroupDto;
-import net.netshot.netshot.driver.AttributeDefinition.AttributeType;
+import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
 
 /**
  * The representation of a diagnostic, of one of the three kinds. The {@code type} property (an

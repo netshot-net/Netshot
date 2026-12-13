@@ -20,7 +20,7 @@ package net.netshot.netshot.api.rest.v0.compliance;
 
 import java.util.Date;
 
-import net.netshot.netshot.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 
 /**
  * The compliance state of a device for one rule (projection of the compliance results of a device).

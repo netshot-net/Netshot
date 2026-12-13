@@ -44,15 +44,15 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.aaa.user.User;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v0.PaginationParams;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
 import net.netshot.netshot.api.rest.v0.V0Lists;
 import net.netshot.netshot.api.rest.v0.V0Errors;
-import net.netshot.netshot.driver.DriverRegistry;
+import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.platform.error.ErrorCode;
-import net.netshot.netshot.userscript.DeviceJsScript;
-import net.netshot.netshot.userscript.ScriptService;
+import net.netshot.netshot.feature.userscript.DeviceJsScript;
+import net.netshot.netshot.feature.userscript.ScriptService;
 
 /**
  * The REST resource of the command scripts.

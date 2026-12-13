@@ -23,10 +23,10 @@ import java.time.Instant;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.V1Component;
-import net.netshot.netshot.cluster.ClusterMember;
-import net.netshot.netshot.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.cluster.ClusterMember;
+import net.netshot.netshot.feature.cluster.ClusterService.MasterStatus;
+import net.netshot.netshot.feature.system.ServerInfo;
 import net.netshot.netshot.platform.lifecycle.ServiceStatus;
-import net.netshot.netshot.system.ServerInfo;
 
 /**
  * Maps the system information to its v1 representation.

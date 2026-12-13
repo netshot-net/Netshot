@@ -33,13 +33,13 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import net.netshot.netshot.aaa.user.UiUser;
-import net.netshot.netshot.domain.Domain;
-import net.netshot.netshot.inventory.device.Device;
-import net.netshot.netshot.inventory.group.StaticDeviceGroup;
-import net.netshot.netshot.task.Task;
-import net.netshot.netshot.task.type.TakeGroupSnapshotTask;
-import net.netshot.netshot.task.type.TakeSnapshotTask;
+import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.domain.Domain;
+import net.netshot.netshot.feature.inventory.device.Device;
+import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
+import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;

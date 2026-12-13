@@ -27,15 +27,15 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import net.netshot.netshot.api.rest.v0.device.DeviceMapper;
-import net.netshot.netshot.compliance.JavaScriptRule;
-import net.netshot.netshot.compliance.PythonRule;
-import net.netshot.netshot.compliance.Rule;
-import net.netshot.netshot.compliance.RuleService.Replacement;
-import net.netshot.netshot.compliance.RuleTestResult;
-import net.netshot.netshot.compliance.TextRule;
-import net.netshot.netshot.driver.DeviceDriver;
-import net.netshot.netshot.driver.DriverRegistry;
-import net.netshot.netshot.inventory.compliance.CheckResult;
+import net.netshot.netshot.feature.compliance.JavaScriptRule;
+import net.netshot.netshot.feature.compliance.PythonRule;
+import net.netshot.netshot.feature.compliance.Rule;
+import net.netshot.netshot.feature.compliance.RuleService.Replacement;
+import net.netshot.netshot.feature.compliance.RuleTestResult;
+import net.netshot.netshot.feature.compliance.TextRule;
+import net.netshot.netshot.feature.driver.DeviceDriver;
+import net.netshot.netshot.feature.driver.DriverRegistry;
+import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 
