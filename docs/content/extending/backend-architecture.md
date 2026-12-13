@@ -233,7 +233,7 @@ The kinds decide where a test can run: the unit and script engine tests need no 
 
 - `testing`: the kind annotations and their extensions, `TestDrivers` (the drivers of the resource folder, loaded once), `TestNetwork` (free ports), `DeviceSimulators`, `TestTls` (certificate authorities and server certificates made with BouncyCastle when the tests run, and an HTTPS server on the loopback);
 - `testing.fake`: the test doubles (`FakeDeviceFactory`, `FakeTaskContext`, `FakeOidcIdpServer`);
-- `testing.api.v1`: `V1Client` (HTTP client of the v1 API), `@V1Endpoints` and its extension, `V1Resources` (the v1 endpoints, scanned from the resources);
+- `testing.api.v1`: `V1Client` (HTTP client of the v1 API), `@V1Endpoints` and its extension, `V1Resources` (the v1 endpoints, scanned from the resources), `V1Json`, `V1Xml` and `V1Yaml` (the request and reply bodies, see below);
 - `testing.api.v0`: `V0Client` (HTTP client of the v0 API), `@V0Enabled`, the v0 contract (`V0ContractCases`, `V0ContractCase`, `V0ContractGolden`: the folder of its golden files and the projections of its responses) and `V0BadRequestException` (the former exception, as a reference);
 - `testing.contract`: the golden file helpers shared by all the contracts (`Golden`: canonical rendering and file store, `DtoContract`) and the dataset of the contract tests (`ContractSeed`);
 - `testing.TestConfig` holds the configuration store of the tests (`TestConfig.store()`; `TestConfig.init` replaces the configuration): the main code has no static configuration. Unlike the server, which only warns, `TestConfig.init` refuses an unknown `netshot.*` item (a typo would silently test the default value; the tests of the generic `Config` API use `test.*` keys), and it ignores the `NETSHOT_*` environment variables, so the shell of the developer or of the CI can't change the results.
@@ -241,6 +241,15 @@ The kinds decide where a test can run: the unit and script engine tests need no 
 The helpers used by the tests of a single package stay in that package: `cluster.ClusterPeer` (a fake cluster member, which sends and receives the cluster messages as raw JSON on the PostgreSQL channel) and `cluster.RecordingNode` (records what `ClusterManager` asks the local node), with which `ClusterManagerTest` runs a real cluster manager with short timers (`ClusterManager.Timers`).
 
 `TestLayoutTest` fails when a test class (other than the ones covering the whole application) or a helper is left in the root package, when a test class or a test method is `public` (JUnit doesn't need it), when a test class has no `@DisplayName` (except the ArchUnit ones, whose engine ignores it), when two test classes share a simple name (the expected files of `DtoContract` are stored under the simple name of the class), when a test class has no kind, or a unit or script engine kind with another one, when a unit or script engine test uses the database, the REST server, the wiring or a container (it would fail without Docker), when a class outside `api.rest.vN` and `testing.api.vN` uses one of their classes or a main class of `api.rest.vN`, and when a helper of `testing.api` is not in the package of a version or isn't named after it. `ArchitectureTest` checks that the `api.rest.vN` packages of the main code don't depend on each other.
+
+#### Bodies of the v1 tests
+
+The v1 tests build the request bodies and read the replies as Jackson trees, never as hand-written JSON text:
+
+- a request body is built with `V1Json.object("name", "Lab", "enabled", true, ...)` and `V1Json.array(...)` (a duplicate key, an odd count or a value of an unsupported type fails), and sent with `V1Client.post`/`put`/`patch`/`send`, which take a `JsonNode`; a variant of a body is a `deepCopy()` changed with `put`/`set`/`remove`;
+- a reply is read with `Answer.json()` (the client rejects duplicate keys) and its values with the strict readers of `V1Json` (`textOf`, `longOf`, `intOf`, `doubleOf`, `boolOf`), which fail on a missing value or a value of another type, where Jackson's `asText`/`asLong` would silently convert it (a number turned into a string would go unnoticed);
+- a raw text body (`V1Client.send` with a `String`) is kept for what a tree can't express: malformed JSON, and the tests of the text parsing itself;
+- XML and YAML are checked against the JSON reply, with parsers independent of the Jackson of the server, so that a defect of its XML or YAML mapping is not hidden by the same defect on the test side: `V1Xml` writes the XML requests (`V1Client.sendXml`) and compares an XML reply with the JSON one (`V1Xml.assertMatches`) with the DOM parser of the JDK, following the conventions of the server (lists as repeated elements without wrapper, null as `xsi:nil`); `V1Yaml` reads a YAML reply with SnakeYAML into the same tree as the JSON one (`V1Yaml.assertMatches`).
 
 ## Wiring
 
