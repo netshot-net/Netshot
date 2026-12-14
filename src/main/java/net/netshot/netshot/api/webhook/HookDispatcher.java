@@ -30,6 +30,7 @@ import net.netshot.netshot.feature.hook.HookTrigger;
 import net.netshot.netshot.feature.hook.WebHook;
 import net.netshot.netshot.feature.task.TaskService;
 import net.netshot.netshot.feature.task.event.TaskFinished;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.platform.event.DomainEvents;
 
 /**
@@ -80,7 +81,7 @@ public class HookDispatcher {
 	void onTaskFinished(TaskFinished event) {
 		long id = event.taskId();
 		try {
-			List<Hook> hooks = this.hookService.findEnabled(HookTrigger.TriggerType.POST_TASK, event.taskType());
+			List<Hook> hooks = this.hookService.findEnabled(HookTrigger.TriggerType.POST_TASK, TaskType.nameOf(event.taskType()));
 			if (hooks.isEmpty()) {
 				return;
 			}

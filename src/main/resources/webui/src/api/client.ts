@@ -80,7 +80,7 @@ export async function listAll<T>(path: string, params: ListParams = {}, signal?:
 }
 
 /**
- * Changes some properties of an object (JSON merge patch), if it is still at the version read (ETag).
+ * Changes some properties of an object (JSON merge patch), if it is still at the revision read (ETag).
  */
 export async function patch<R, B>(path: string, changes: B, etag?: string | null) {
   const headers: Record<string, string> = { "Content-Type": MERGE_PATCH }
@@ -91,7 +91,7 @@ export async function patch<R, B>(path: string, changes: B, etag?: string | null
 }
 
 /**
- * Replaces an object, if it is still at the version read (ETag).
+ * Replaces an object, if it is still at the revision read (ETag).
  */
 export async function replace<R, B>(path: string, body: B, etag?: string | null) {
   return (await client.put<R, B>(path, body, { headers: etag ? { "If-Match": etag } : {} })) as R

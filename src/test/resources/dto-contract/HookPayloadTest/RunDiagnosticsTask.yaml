@@ -126,6 +126,6 @@
   "stopOnFailure": false,
   "target": "router-paris-1",
   "taskDescription": "Device diagnostics",
-  "type": "RunDiagnosticsTask",
+  "type": "RUN_DIAGNOSTICS",
   "userInputValues": null
 }

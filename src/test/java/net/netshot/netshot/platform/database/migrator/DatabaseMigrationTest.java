@@ -730,9 +730,9 @@ class DatabaseMigrationTest {
 						triggers.add(row(rows, 3));
 					}
 					Assertions.assertEquals(List.of(
-						List.of("401", "POST_TASK", "CheckComplianceTask"),
-						List.of("401", "POST_TASK", "TakeSnapshotTask"),
-						List.of("402", "POST_TASK", "TakeSnapshotTask")), triggers);
+						List.of("401", "POST_TASK", "CHECK_COMPLIANCE"),
+						List.of("401", "POST_TASK", "TAKE_SNAPSHOT"),
+						List.of("402", "POST_TASK", "TAKE_SNAPSHOT")), triggers);
 				}
 				try (var rows = statement.executeQuery("select count(*) from information_schema.tables "
 						+ "where table_schema = current_schema() and table_name = 'web_hook'")) {

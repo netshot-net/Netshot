@@ -28,11 +28,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.TaskType;
 
 /**
  * A task to create.
  *
- * @param type the type of task (see the {@code type} of a task)
+ * @param type the type of task (see the {@code type} of a task; DISCOVER_DEVICE_TYPE can't be created)
  * @param device the target device, for a task on a device
  * @param group the target group, for a task on a group
  * @param deviceList the ordered devices to work on, for a task on a group, instead of a group
@@ -49,7 +50,7 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "TaskRequest", description = "Task to create")
 @ReadOnlyFrom(TaskDto.class)
 public record TaskRequest(
-	@Schema(description = "The type of task (see the type of a task)")
+	@Schema(description = "The type of task (see the type of a task; DISCOVER_DEVICE_TYPE can't be created)", implementation = TaskType.class)
 	@JsonProperty(required = true) String type,
 	@Schema(description = "The target device, for a task on a device")
 	RefId device,

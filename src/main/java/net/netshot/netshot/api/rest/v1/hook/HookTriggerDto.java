@@ -28,12 +28,12 @@ import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
  * An event which triggers a hook.
  *
  * @param type the kind of event ({@code POST_TASK}: a task has finished)
- * @param item what the event is about (for {@code POST_TASK}: the type of task, such as {@code TakeSnapshotTask})
+ * @param item what the event is about (for {@code POST_TASK}: the type of task, such as {@code TAKE_SNAPSHOT})
  */
 @Schema(name = "HookTrigger", description = "Event which triggers a hook")
 public record HookTriggerDto(
 	@Schema(description = "The kind of event (POST_TASK: a task has finished)")
 	@JsonProperty(required = true) @Nonnull TriggerType type,
-	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TakeSnapshotTask)")
+	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)")
 	String item) {
 }

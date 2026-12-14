@@ -232,7 +232,7 @@ async function getNonCompliantResults(groupId: number) {
  */
 export const EXPORT_DEVICE_FIELDS =
   "name,mgmtAddress,mgmtDomain,status,family,driverDescription,networkClass,softwareVersion,softwareLevel,serialNumber," +
-  "compliant,endOfSale,eosDate,endOfLife,eolDate,location,contact,tags,comments,createdDate,changeDate"
+  "compliant,endOfSale,eosDate,endOfLife,eolDate,location,contact,tags,comments,creationDate,changeDate"
 
 /**
  * Downloads the export of the devices matching the list parameters (filters, query, sort...): a CSV file of the

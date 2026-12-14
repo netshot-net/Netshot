@@ -41,7 +41,7 @@ export default function EditDiagnosticTrigger(props: EditDiagnosticTriggerProps)
       enabled: diagnostic?.enabled ?? true,
       resultType: null,
       targetGroup: null,
-      deviceDriver: diagnostic?.deviceDriver ?? null,
+      driver: diagnostic?.driver ?? null,
       cliMode: null,
       command: diagnostic?.command ?? "",
       modifierPattern: diagnostic?.modifierPattern ?? "",

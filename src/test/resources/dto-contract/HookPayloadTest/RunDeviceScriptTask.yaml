@@ -126,6 +126,6 @@
   "stopOnFailure": false,
   "target": "router-paris-1",
   "taskDescription": "Device script execution",
-  "type": "RunDeviceScriptTask",
+  "type": "RUN_DEVICE_SCRIPT",
   "userInputValues": null
 }

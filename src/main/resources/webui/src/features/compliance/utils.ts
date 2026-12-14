@@ -28,7 +28,7 @@ export function toRuleRequest(type: RuleType | string, values: RuleForm, policy?
 
   return {
     ...common,
-    deviceDriver: values.driver || undefined,
+    driver: values.driver || undefined,
     field: values.field || undefined,
     context: values.context,
     text: values.text,

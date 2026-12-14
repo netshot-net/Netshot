@@ -31,7 +31,7 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param id the ID
  * @param url the path of the user
  * @param display the user name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param username the user name
  * @param local whether the user is a local one
@@ -48,8 +48,8 @@ public record UserDto(
 	String url,
 	@Schema(description = "The user name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The user name")

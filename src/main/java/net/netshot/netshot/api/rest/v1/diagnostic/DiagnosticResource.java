@@ -205,7 +205,7 @@ public class DiagnosticResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a diagnostic", description = "Replaces the definition of a diagnostic (its type can't change). "
 		+ "The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be "
-		+ "at the given version (ETag).")
+		+ "at the given revision (ETag).")
 	public DiagnosticDto replaceDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id,
 		DiagnosticRequest diagnosticRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -226,7 +226,7 @@ public class DiagnosticResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a diagnostic", description = "Changes some properties of a diagnostic (JSON merge patch, RFC 7396). "
-		+ "With If-Match, the diagnostic must still be at the given version (ETag).")
+		+ "With If-Match, the diagnostic must still be at the given revision (ETag).")
 	public DiagnosticDto updateDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -243,7 +243,7 @@ public class DiagnosticResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Operation(summary = "Delete a diagnostic", description = "Deletes a diagnostic, with its results. With If-Match, the "
-		+ "diagnostic must still be at the given version (ETag).")
+		+ "diagnostic must still be at the given revision (ETag).")
 	public void deleteDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.diagnosticService.delete(id, V1Response.ifMatch(this.headers));

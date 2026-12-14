@@ -176,7 +176,7 @@ public class VaultInstanceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a Vault instance", description = "Replaces the definition of a Vault instance. "
 		+ "A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). "
-		+ "With If-Match, the Vault instance must still be at the given version (ETag).")
+		+ "With If-Match, the Vault instance must still be at the given revision (ETag).")
 	public VaultInstanceDto replaceVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id,
 		VaultInstanceRequest vaultInstanceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -199,7 +199,7 @@ public class VaultInstanceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a Vault instance", description = "Changes some properties of a Vault instance "
 		+ "(JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. "
-		+ "With If-Match, the Vault instance must still be at the given version (ETag).")
+		+ "With If-Match, the Vault instance must still be at the given revision (ETag).")
 	public VaultInstanceDto updateVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -217,7 +217,7 @@ public class VaultInstanceResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Operation(summary = "Delete a Vault instance", description = "Deletes a Vault instance, which must not be referenced "
-		+ "by any credential field. With If-Match, the Vault instance must still be at the given version (ETag).")
+		+ "by any credential field. With If-Match, the Vault instance must still be at the given revision (ETag).")
 	public void deleteVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.vaultInstanceService.delete(id, V1Response.ifMatch(this.headers));

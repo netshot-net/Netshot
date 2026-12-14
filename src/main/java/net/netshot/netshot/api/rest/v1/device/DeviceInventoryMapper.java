@@ -157,12 +157,12 @@ public class DeviceInventoryMapper {
 		List<DeviceDriverDto.Access> accesses = driver.getAccessDefinitions().entrySet().stream()
 			.sorted(Map.Entry.comparingByKey())
 			.map(Map.Entry::getValue)
-			.map(a -> new DeviceDriverDto.Access(a.getName(), a.getProtocol(), a.getDescription(), a.getDefaultPort(), a.getGroup(),
+			.map(a -> new DeviceDriverDto.Access(a.getName(), AccessProtocol.of(a.getProtocol()), a.getDescription(), a.getDefaultPort(), a.getGroup(),
 				a.getPriority()))
 			.toList();
 		DeviceDriver.Location location = driver.getLocation();
 		return new DeviceDriverDto(driver.getName(), driver.getDescription(), driver.getVersion(), driver.getAuthor(),
-			driver.getPriority(), driver.getProtocols().stream().sorted().toList(), driver.getCliMainModes().stream().sorted().toList(),
+			driver.getPriority(), driver.getProtocols().stream().sorted().map(AccessProtocol::of).toList(), driver.getCliMainModes().stream().sorted().toList(),
 			driver.getSourceHash(), location == null ? null : new DeviceDriverDto.Location(location.getType(), location.getFileName()),
 			attributes, options, accesses);
 	}

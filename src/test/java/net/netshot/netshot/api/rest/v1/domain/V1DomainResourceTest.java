@@ -113,7 +113,7 @@ class V1DomainResourceTest {
 		long id = longOf(domain.get("id"));
 		Assertions.assertEquals("/api/v1/domains/" + id, answer.header("Location"));
 		Assertions.assertEquals("\"0\"", answer.header("ETag"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "description",
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "description",
 			"server4Address", "server6Address"), names(domain));
 		Assertions.assertEquals("/api/v1/domains/" + id, textOf(domain.get("url")));
 		Assertions.assertEquals("Paris", textOf(domain.get("display")));
@@ -153,7 +153,7 @@ class V1DomainResourceTest {
 
 		// Read-only properties are ignored, so that a read representation can be sent back
 		Answer roundTrip = this.admin.post("/domains",
-			object("id", 5, "url", "x", "version", 3, "name", "B", "server4Address", "10.0.0.3", "server6Address", "::"));
+			object("id", 5, "url", "x", "revision", 3, "name", "B", "server4Address", "10.0.0.3", "server6Address", "::"));
 		Assertions.assertEquals(201, roundTrip.status(), roundTrip.toString());
 	}
 
@@ -259,13 +259,13 @@ class V1DomainResourceTest {
 	@DisplayName("Selection: view, fields, omit")
 	void selection() throws Exception {
 		long id = this.create("Paris", "Paris DC", "10.0.1.1");
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "description",
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "description",
 			"server4Address", "server6Address"), names(this.admin.get("/domains?view=full").json().get("results").get(0)));
 		Assertions.assertEquals(Set.of("id", "name", "description"),
 			names(this.admin.get("/domains?fields=name,description").json().get("results").get(0)));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(this.admin.get("/domains/" + id + "?view=brief").json()));
 		Assertions.assertEquals(Set.of("id", "server4Address"), names(this.admin.get("/domains/" + id + "?fields=server4Address").json()));
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "server4Address", "server6Address"),
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "server4Address", "server6Address"),
 			names(this.admin.get("/domains/" + id + "?omit=description").json()));
 		Assertions.assertEquals(400, this.admin.get("/domains/" + id + "?fields=color").status());
 		Assertions.assertEquals(400, this.admin.get("/domains/" + id + "?view=tiny").status());
@@ -299,7 +299,7 @@ class V1DomainResourceTest {
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertEquals("Paris 2", textOf(replaced.json().get("name")));
 		Assertions.assertEquals("10.0.1.2", textOf(replaced.json().get("server4Address")));
-		Assertions.assertEquals(1, intOf(replaced.json().get("version")));
+		Assertions.assertEquals(1, intOf(replaced.json().get("revision")));
 		Assertions.assertEquals("\"1\"", replaced.header("ETag"));
 
 		Answer stale = this.admin.put("/domains/" + id, domainJson("Paris 3", null, "10.0.1.2"), "If-Match", "\"0\"");

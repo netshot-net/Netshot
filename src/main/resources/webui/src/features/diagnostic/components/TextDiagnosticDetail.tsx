@@ -22,7 +22,7 @@ export default function TextDiagnosticDetail() {
           <Text color="grey.400">{t("device.driver")}</Text>
         </Box>
         <Skeleton loading={isLoading}>
-          <Text>{diagnostic?.deviceDriverDescription ?? t("common.any")}</Text>
+          <Text>{diagnostic?.driverDescription ?? t("common.any")}</Text>
         </Skeleton>
       </Flex>
       <Flex>

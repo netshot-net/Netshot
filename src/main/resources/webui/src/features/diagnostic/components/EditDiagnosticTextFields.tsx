@@ -12,16 +12,16 @@ export default function EditDiagnosticTextFields(props: StackProps) {
   const { t } = useTranslation()
   const { isPending, options } = useDeviceDriverOptions()
 
-  const deviceDriver = useWatch({
+  const driver = useWatch({
     control: form.control,
-    name: "deviceDriver",
+    name: "driver",
   })
 
   const cliModeOptions = useMemo(() => {
-    const selected = options.find((opt) => opt.value?.name === deviceDriver)
+    const selected = options.find((opt) => opt.value?.name === driver)
     const modes = selected?.value?.cliMainModes ?? []
     return modes.map((mode) => ({ label: mode, value: mode }))
-  }, [options, deviceDriver])
+  }, [options, driver])
 
   const cliMode = useWatch({
     control: form.control,
@@ -41,7 +41,7 @@ export default function EditDiagnosticTextFields(props: StackProps) {
         label={t("device.driver")}
         placeholder={t("device.selectDriver")}
         control={form.control}
-        name="deviceDriver"
+        name="driver"
         isLoading={isPending}
         noOptionsMessage={<Text>{t("device.noDriverFound")}</Text>}
         options={options}
@@ -56,7 +56,7 @@ export default function EditDiagnosticTextFields(props: StackProps) {
         label={t("network.cliMode")}
         placeholder={t("network.selectCliMode")}
         helperText={
-          deviceDriver && cliModeOptions.length === 0
+          driver && cliModeOptions.length === 0
             ? t("diagnostic.noCliAccessForDriver")
             : undefined
         }

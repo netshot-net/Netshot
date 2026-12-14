@@ -32,6 +32,6 @@
   "stopOnFailure": false,
   "target": "Core routers",
   "taskDescription": "Group script execution",
-  "type": "RunDeviceGroupScriptTask",
+  "type": "RUN_DEVICE_GROUP_SCRIPT",
   "userInputValues": null
 }

@@ -95,9 +95,9 @@ export type DeviceAttributeDefinition = {
 export enum DriverProtocol {
   Ssh = "SSH",
   Telnet = "TELNET",
-  SnmpV1 = "SNMPV1",
-  SnmpV2c = "SNMPV2C",
-  SnmpV3 = "SNMPV3",
+  SnmpV1 = "SNMP_V1",
+  SnmpV2c = "SNMP_V2C",
+  SnmpV3 = "SNMP_V3",
   Http = "HTTP",
   Https = "HTTPS",
 }

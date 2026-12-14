@@ -77,14 +77,14 @@ class V1ConventionsTest {
 	@DisplayName("The read-only properties of the representation are ignored in a request, other unknown ones are refused")
 	void readOnlyProperties() throws Exception {
 		String json = """
-			{"id": 3, "url": "/api/v1/domains/3", "display": "Paris", "version": 4, "changeDate": "2026-10-30T09:12:44.000Z",
+			{"id": 3, "url": "/api/v1/domains/3", "display": "Paris", "revision": 4, "changeDate": "2026-10-30T09:12:44.000Z",
 			"name": "Paris", "description": "DC", "server4Address": "10.0.1.1", "server6Address": null}""";
 		Assertions.assertEquals(new DomainRequest("Paris", "DC", "10.0.1.1"), V1Mappers.json().readValue(json, DomainRequest.class));
-		String xml = "<domain><id>3</id><url>/api/v1/domains/3</url><version>4</version><name>Paris</name>"
+		String xml = "<domain><id>3</id><url>/api/v1/domains/3</url><revision>4</revision><name>Paris</name>"
 			+ "<server4Address>10.0.1.1</server4Address></domain>";
 		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1"), V1Mappers.xml().readValue(xml, DomainRequest.class));
 		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1"),
-			V1Mappers.yaml().readValue("id: 3\nversion: 4\nname: Paris\nserver4Address: 10.0.1.1\n", DomainRequest.class));
+			V1Mappers.yaml().readValue("id: 3\nrevision: 4\nname: Paris\nserver4Address: 10.0.1.1\n", DomainRequest.class));
 		UnrecognizedPropertyException unknown = Assertions.assertThrows(UnrecognizedPropertyException.class,
 			() -> V1Mappers.json().readValue("{\"name\": \"Paris\", \"server4Address\": \"10.0.1.1\", \"color\": \"red\"}",
 				DomainRequest.class));

@@ -197,7 +197,7 @@ public class GroupResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a group", description = "Replaces the definition of a group (its type can't change; "
 		+ "the devices of a static group are unchanged unless given). "
-		+ "With If-Match, the group must still be at the given version (ETag).")
+		+ "With If-Match, the group must still be at the given revision (ETag).")
 	public GroupDto replaceGroup(@PathParam("id") @Parameter(description = "Group ID") long id, GroupRequest groupRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		GroupDefinition definition = this.groupMapper.toDefinition(groupRequest);
@@ -217,7 +217,7 @@ public class GroupResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a group", description = "Changes some properties of a group (JSON merge patch, RFC 7396). "
-		+ "With If-Match, the group must still be at the given version (ETag).")
+		+ "With If-Match, the group must still be at the given revision (ETag).")
 	public GroupDto updateGroup(@PathParam("id") @Parameter(description = "Group ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -234,7 +234,7 @@ public class GroupResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Operation(summary = "Delete a group", description = "Deletes a group (not its devices). "
-		+ "With If-Match, the group must still be at the given version (ETag).")
+		+ "With If-Match, the group must still be at the given revision (ETag).")
 	public void deleteGroup(@PathParam("id") @Parameter(description = "Group ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.groupService.delete(id, V1Response.ifMatch(this.headers));

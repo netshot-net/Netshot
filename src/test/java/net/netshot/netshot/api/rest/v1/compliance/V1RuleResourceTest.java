@@ -158,7 +158,7 @@ class V1RuleResourceTest {
 			"field", "runningConfig",
 			"text", "transport input telnet",
 			"invert", true,
-			"deviceDriver", "CiscoIOS12"));
+			"driver", "CiscoIOS12"));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		JsonNode rule = created.json();
 		long id = longOf(rule.get("id"));
@@ -166,7 +166,7 @@ class V1RuleResourceTest {
 		Assertions.assertEquals("TEXT", textOf(rule.get("type")));
 		Assertions.assertFalse(boolOf(rule.get("enabled")));
 		Assertions.assertTrue(boolOf(rule.get("invert")));
-		Assertions.assertEquals("CiscoIOS12", textOf(rule.get("deviceDriver")));
+		Assertions.assertEquals("CiscoIOS12", textOf(rule.get("driver")));
 
 		// GET -> PUT round trip (the policy is sent back as an object)
 		JsonNode read = this.admin.get("/compliance/rules/" + id).json();
@@ -180,7 +180,7 @@ class V1RuleResourceTest {
 		// PUT is a full replacement: the optional properties not given are cleared
 		Answer cleared = this.admin.put("/compliance/rules/" + id, object("type", "TEXT", "name", "No telnet", "field", "x"));
 		Assertions.assertEquals(200, cleared.status(), cleared.toString());
-		Assertions.assertTrue(cleared.json().get("deviceDriver").isNull());
+		Assertions.assertTrue(cleared.json().get("driver").isNull());
 		Assertions.assertFalse(boolOf(cleared.json().get("enabled")));
 
 		Answer patched = this.admin.patch("/compliance/rules/" + id, object("regExp", true, "text", "telnet.*"));

@@ -151,7 +151,7 @@ public class ScriptResource {
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Create a script", description = "Validates and creates a command script, the author being the user.")
+	@Operation(summary = "Create a script", description = "Validates and creates a command script, the creator being the user.")
 	@V1Success(201)
 	public ScriptDto createScript(ScriptRequest scriptRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -167,7 +167,7 @@ public class ScriptResource {
 	 * @return the script as it would be created (ID 0), with its user inputs
 	 */
 	@POST
-	@Path("/validation")
+	@Path("/validate")
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
@@ -191,7 +191,7 @@ public class ScriptResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a script", description = "Validates and replaces the definition of a command script (the "
-		+ "author is kept). With If-Match, the script must still be at the given version (ETag).")
+		+ "creator is kept). With If-Match, the script must still be at the given revision (ETag).")
 	public ScriptDto replaceScript(@PathParam("id") @Parameter(description = "Script ID") long id, ScriptRequest scriptRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		ScriptDefinition definition = this.scriptMapper.toDefinition(scriptRequest, null);
@@ -211,8 +211,8 @@ public class ScriptResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a script", description = "Changes some properties of a command script (JSON merge patch, "
-		+ "RFC 7396), validated as on creation (the author is kept). With If-Match, the script must still be at the given "
-		+ "version (ETag).")
+		+ "RFC 7396), validated as on creation (the creator is kept). With If-Match, the script must still be at the given "
+		+ "revision (ETag).")
 	public ScriptDto updateScript(@PathParam("id") @Parameter(description = "Script ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -229,7 +229,7 @@ public class ScriptResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Operation(summary = "Delete a script", description = "Deletes a command script. With If-Match, the script must still be "
-		+ "at the given version (ETag).")
+		+ "at the given revision (ETag).")
 	public void deleteScript(@PathParam("id") @Parameter(description = "Script ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.scriptService.delete(id, V1Response.ifMatch(this.headers));

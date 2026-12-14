@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<RunDeviceGroupScriptTask type="RunDeviceGroupScriptTask">
+<RUN_DEVICE_GROUP_SCRIPT type="RUN_DEVICE_GROUP_SCRIPT">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038432000</changeDate>
@@ -33,4 +33,4 @@
   <target>Core routers</target>
   <taskDescription>Group script execution</taskDescription>
   <userInputValues/>
-</RunDeviceGroupScriptTask>
+</RUN_DEVICE_GROUP_SCRIPT>

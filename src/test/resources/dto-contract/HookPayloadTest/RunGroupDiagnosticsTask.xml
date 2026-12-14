@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<RunGroupDiagnosticsTask type="RunGroupDiagnosticsTask">
+<RUN_GROUP_DIAGNOSTICS type="RUN_GROUP_DIAGNOSTICS">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038422000</changeDate>
@@ -33,4 +33,4 @@
   <target>Core routers</target>
   <taskDescription>Group diagnostics</taskDescription>
   <userInputValues/>
-</RunGroupDiagnosticsTask>
+</RUN_GROUP_DIAGNOSTICS>

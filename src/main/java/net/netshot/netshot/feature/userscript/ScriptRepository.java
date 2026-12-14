@@ -46,8 +46,8 @@ public class ScriptRepository {
 	static final QueryMapping LIST = QueryMapping.builder(DEVICE_JS_SCRIPT.ID)
 		.string("name", DEVICE_JS_SCRIPT.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.string("folder", DEVICE_JS_SCRIPT.FOLDER, Option.SORTABLE, Option.SEARCHABLE)
-		.string("deviceDriver", DEVICE_JS_SCRIPT.DEVICE_DRIVER, Option.SORTABLE)
-		.string("author", DEVICE_JS_SCRIPT.AUTHOR, Option.SORTABLE, Option.SEARCHABLE)
+		.string("driver", DEVICE_JS_SCRIPT.DEVICE_DRIVER, Option.SORTABLE)
+		.string("creator", DEVICE_JS_SCRIPT.AUTHOR, Option.SORTABLE, Option.SEARCHABLE)
 		.build();
 
 	/**

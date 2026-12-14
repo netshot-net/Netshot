@@ -174,7 +174,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
 
   const mutation = useMutation({
     mutationKey: MUTATIONS.DEVICE_UPDATE,
-    mutationFn: async (payload: Partial<Schemas["DeviceRequest"]>) => api.device.update(device.id, payload, device.version),
+    mutationFn: async (payload: Partial<Schemas["DeviceRequest"]>) => api.device.update(device.id, payload, device.revision),
     onError(err: NetshotError) {
       if (err.response?.status === HttpStatus.PreconditionFailed) {
         // Changed by someone else since it was read: show the current version

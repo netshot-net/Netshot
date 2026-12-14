@@ -32,6 +32,6 @@
   "stopOnFailure": false,
   "target": "2 device(s)",
   "taskDescription": "Group snapshot",
-  "type": "TakeGroupSnapshotTask",
+  "type": "TAKE_GROUP_SNAPSHOT",
   "userInputValues": null
 }

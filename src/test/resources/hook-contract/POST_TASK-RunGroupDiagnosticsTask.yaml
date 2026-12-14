@@ -32,6 +32,6 @@
   "stopOnFailure": false,
   "target": "Core routers",
   "taskDescription": "Group diagnostics",
-  "type": "RunGroupDiagnosticsTask",
+  "type": "RUN_GROUP_DIAGNOSTICS",
   "userInputValues": null
 }

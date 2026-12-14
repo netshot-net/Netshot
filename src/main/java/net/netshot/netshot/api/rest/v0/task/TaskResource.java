@@ -60,8 +60,10 @@ import net.netshot.netshot.api.rest.v0.V0Lists;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.system.ServiceHealthService;
 import net.netshot.netshot.feature.task.TaskService;
 import net.netshot.netshot.feature.task.type.TaskSpec;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.query.Criterion;
@@ -89,8 +91,12 @@ public class TaskResource {
 	/** The final (completed) statuses, the ones of the statistics. */
 	private static final List<Task.Status> FINAL_STATUSES = List.of(Task.Status.SUCCESS, Task.Status.FAILURE, Task.Status.CANCELLED);
 
+	/** The ID of the task manager service, whose statistics give the size of the thread pool. */
+	private static final String TASK_MANAGER_SERVICE = "task-manager";
+
 	private final TaskService taskService;
 	private final DriverRegistry driverRegistry;
+	private final ServiceHealthService serviceHealthService;
 
 	@Context
 	private HttpServletRequest request;
@@ -103,11 +109,13 @@ public class TaskResource {
 	 *
 	 * @param taskService the task use cases
 	 * @param driverRegistry the loaded device drivers
+	 * @param serviceHealthService the state of the services (the size of the task thread pool)
 	 */
 	@Inject
-	public TaskResource(TaskService taskService, DriverRegistry driverRegistry) {
+	public TaskResource(TaskService taskService, DriverRegistry driverRegistry, ServiceHealthService serviceHealthService) {
 		this.taskService = taskService;
 		this.driverRegistry = driverRegistry;
+		this.serviceHealthService = serviceHealthService;
 	}
 
 	private String getUsername() {
@@ -231,7 +239,8 @@ public class TaskResource {
 		}
 		if (types != null && !types.isEmpty()) {
 			// The unknown type names are ignored
-			List<Object> known = types.stream().filter(TYPE_NAMES::contains).map(type -> (Object) type).toList();
+			// (the list queries name the types as TaskType)
+			List<Object> known = types.stream().filter(TYPE_NAMES::contains).map(type -> (Object) TaskType.nameOf(type)).toList();
 			if (known.isEmpty()) {
 				return new ArrayList<>();
 			}
@@ -300,7 +309,23 @@ public class TaskResource {
 		@QueryParam("parentTaskId") @Parameter(description = "Only summarize child tasks of the given parent task ID") Long parentTaskId)
 		throws WebApplicationException {
 		log.debug("REST request, get task summary.");
-		return TaskMapper.toDto(this.taskService.getOverview(parentTaskId));
+		Map<Task.Status, Long> countByStatus = new HashMap<>();
+		for (Task.Status status : Task.Status.values()) {
+			countByStatus.put(status, 0L);
+		}
+		Criterion[] criteria = parentTaskId == null ? new Criterion[0]
+			: new Criterion[] {new Criterion("parentTask", Lookup.EXACT, List.of(parentTaskId))};
+		for (StatsRow row : this.taskService.stats(V0Lists.query(Page.ALL, criteria),
+			new StatsQuery(List.of("status"), null, null, null, null, null)).items()) {
+			countByStatus.put(Task.Status.valueOf(row.keys().get(0).toString()), row.count());
+		}
+		// The size of the thread pool, a statistic of the task manager service
+		int threadCount = this.serviceHealthService.services().stream()
+			.filter(service -> TASK_MANAGER_SERVICE.equals(service.id()) && service.stats() != null)
+			.map(service -> service.stats().get("threads"))
+			.filter(Number.class::isInstance).map(threads -> ((Number) threads).intValue())
+			.findFirst().orElse(0);
+		return new TaskOverviewDto(countByStatus, threadCount);
 	}
 
 	/**
@@ -404,7 +429,7 @@ public class TaskResource {
 		Map<String, Long> typeCounts = new HashMap<>();
 		TYPE_NAMES.forEach(type -> typeCounts.put(type, 0L));
 		for (StatsRow row : this.count("type", Instant.ofEpochMilli(from), Instant.ofEpochMilli(to))) {
-			typeCounts.put(row.keys().get(0).toString(), row.count());
+			typeCounts.put(TaskType.typeNameOf(row.keys().get(0).toString()), row.count());
 		}
 		return new TaskStats(bins, statusCounts, typeCounts);
 	}

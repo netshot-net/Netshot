@@ -123,7 +123,7 @@ export default function TaskTable(props: TaskTableProps) {
         : []),
       ...(showCreator
         ? [
-            columnHelper.accessor("author", {
+            columnHelper.accessor("creator", {
               cell: (info) => <Text>{info.getValue()}</Text>,
               header: t("common.creator"),
               enableSorting: !treeMode,

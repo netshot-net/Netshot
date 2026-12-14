@@ -30,7 +30,7 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param id the ID
  * @param url the path of the domain
  * @param display the display name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param name the name
  * @param description the description
@@ -45,8 +45,8 @@ public record DomainDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The name")

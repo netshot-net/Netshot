@@ -32,13 +32,13 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param id the ID (0 for a script validated but not saved)
  * @param url the path of the script (null for a script validated but not saved)
  * @param display the display name
- * @param version the version, incremented on each change (the ETag; 0 for a script validated but not saved)
+ * @param revision the revision, incremented on each change (the ETag; 0 for a script validated but not saved)
  * @param changeDate the date of the last change (null for a script validated but not saved)
  * @param name the name
  * @param folder the folder
- * @param deviceDriver the name of the device driver the script is written for
- * @param deviceDriverDescription the description of the driver
- * @param author the author
+ * @param driver the name of the device driver the script is written for
+ * @param driverDescription the description of the driver
+ * @param creator the user who created the script
  * @param script the JavaScript code
  * @param userInputDefinitions the user inputs the script asks for, by name (null if they couldn't be extracted)
  */
@@ -50,8 +50,8 @@ public record ScriptDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag; 0 for a script validated but not saved)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag; 0 for a script validated but not saved)")
+	long revision,
 	@Schema(description = "The date of the last change (null for a script validated but not saved)")
 	Instant changeDate,
 	@Schema(description = "The name")
@@ -59,11 +59,11 @@ public record ScriptDto(
 	@Schema(description = "The folder")
 	@Brief String folder,
 	@Schema(description = "The name of the device driver the script is written for")
-	@Brief String deviceDriver,
+	@Brief String driver,
 	@Schema(description = "The description of the driver")
-	@Brief String deviceDriverDescription,
-	@Schema(description = "The author")
-	@Brief String author,
+	@Brief String driverDescription,
+	@Schema(description = "The user who created the script")
+	@Brief String creator,
 	@Schema(description = "The JavaScript code")
 	String script,
 	@Schema(description = "The user inputs the script asks for, by name (null if they couldn't be extracted)")

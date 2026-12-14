@@ -258,7 +258,7 @@ function createHttpClient(opts: HttpClientOptions = {}) {
       await request<null>(HttpMethod.DELETE, url, payload)
     },
 
-    // GET with the ETag of the answer (the version of the object, for If-Match)
+    // GET with the ETag of the answer (the revision of the object, for If-Match)
     async getWithETag<R>(url: string, payload: HttpPayload<null> = {}) {
       const response = await request<null>(HttpMethod.GET, url, payload)
       return { data: await readJson<R>(response), etag: response.headers.get("ETag") }

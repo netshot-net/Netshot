@@ -29,6 +29,7 @@ import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.TaskType;
 
 /**
  * A task.
@@ -36,12 +37,12 @@ import net.netshot.netshot.feature.task.Task;
  * @param id the ID
  * @param url the path of the task
  * @param display the display name (the description of the type and the target)
- * @param version the version, incremented on each change (the ETag)
- * @param type the type (TakeSnapshotTask, RunDeviceScriptTask...)
+ * @param revision the revision, incremented on each change (the ETag)
+ * @param type the type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...)
  * @param status the status
  * @param description the description of the type
  * @param target the description of the target
- * @param author the user who created the task
+ * @param creator the user who created the task
  * @param comments the comments
  * @param device the target device (of a device task)
  * @param group the target group (of a group task)
@@ -72,9 +73,9 @@ public record TaskDto(
 	String url,
 	@Schema(description = "The display name (the description of the type and the target)")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	@Nonnull Long version,
-	@Schema(description = "The type (TakeSnapshotTask, RunDeviceScriptTask...)")
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	@Nonnull Long revision,
+	@Schema(description = "The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...)", implementation = TaskType.class)
 	@Brief @Nonnull String type,
 	@Schema(description = "The status")
 	@Brief @Nonnull Task.Status status,
@@ -83,7 +84,7 @@ public record TaskDto(
 	@Schema(description = "The description of the target")
 	String target,
 	@Schema(description = "The user who created the task")
-	String author,
+	String creator,
 	@Schema(description = "The comments")
 	String comments,
 	@Schema(description = "The target device (of a device task)")
@@ -127,8 +128,8 @@ public record TaskDto(
 	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters) {
 
 	/** The properties a task summary (the light list query) fills. */
-	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "version", "type", "status",
-		"description", "target", "author", "comments", "device", "group", "parentTask", "childOrder", "priority",
+	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "revision", "type", "status",
+		"description", "target", "creator", "comments", "device", "group", "parentTask", "childOrder", "priority",
 		"scheduleType", "scheduleFactor", "scheduleReference", "scheduleMode", "stopOnFailure", "creationDate", "changeDate",
 		"executionDate", "runnerId", "debugEnabled");
 }

@@ -97,7 +97,7 @@ export default function SaveScriptDialog(props: SaveScriptDialogProps) {
       script: {
         name: values.name.trim(),
         folder: values.folder.trim(),
-        deviceDriver: driver,
+        driver: driver,
         script: scriptContent,
       },
     })

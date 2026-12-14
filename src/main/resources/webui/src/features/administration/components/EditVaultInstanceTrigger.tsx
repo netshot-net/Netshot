@@ -54,7 +54,7 @@ export default function EditVaultInstanceTrigger({ vaultInstance, children, ...r
   const dialog = useFormDialogWithMutation()
   const handleError = useAdminErrorHandler(QUERIES.ADMIN_VAULT_INSTANCES)
 
-  // The full Vault instance, read when the dialog opens (its version is sent back with the changes)
+  // The full Vault instance, read when the dialog opens (its revision is sent back with the changes)
   const fullRef = useRef<VaultInstance | null>(null)
 
   const form = useForm<VaultInstanceForm>({
@@ -64,7 +64,7 @@ export default function EditVaultInstanceTrigger({ vaultInstance, children, ...r
   const mutation = useMutation({
     mutationKey: MUTATIONS.ADMIN_VAULT_INSTANCE_UPDATE,
     mutationFn: async (payload: VaultInstanceRequest) =>
-      api.admin.updateVaultInstance(vaultInstance.id, payload, fullRef.current?.version),
+      api.admin.updateVaultInstance(vaultInstance.id, payload, fullRef.current?.revision),
     onError(err: NetshotError) {
       handleError(err, form)
     },

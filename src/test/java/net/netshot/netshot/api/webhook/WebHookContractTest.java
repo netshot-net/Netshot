@@ -45,6 +45,7 @@ import net.netshot.netshot.feature.hook.WebHook;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.feature.task.event.TaskFinished;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.testing.ContractTest;
 import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.contract.Golden.Format;
@@ -121,7 +122,7 @@ class WebHookContractTest {
 		for (WebHook.Action action : FORMATS.keySet()) {
 			Set<HookTrigger> triggers = new HashSet<>();
 			for (String type : this.taskIds.keySet().stream().map(HookTaskSeed::taskType).distinct().toList()) {
-				triggers.add(new HookTrigger(HookTrigger.TriggerType.POST_TASK, type));
+				triggers.add(new HookTrigger(HookTrigger.TriggerType.POST_TASK, TaskType.nameOf(type)));
 			}
 			TestWiring.get().api().hookService().create(new WebHook(0, 0, null, "test-" + action, true, triggers, action,
 				"http://127.0.0.1:" + this.receiver.getAddress().getPort() + "/" + action, HttpsCaTrustMode.SYSTEM_TRUSTSTORE, null));

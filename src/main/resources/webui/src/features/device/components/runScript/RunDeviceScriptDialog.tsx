@@ -363,7 +363,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
 
   function loadScript(script: Script) {
     form.setValue("script", script.script ?? "", { shouldValidate: true })
-    form.setValue("driver", script.deviceDriver, { shouldValidate: true })
+    form.setValue("driver", script.driver, { shouldValidate: true })
     setScriptMeta({ id: script.id, name: script.name, folder: script.folder ?? "" })
     setIsNewScript(false)
     setOriginalContent(script.script ?? "")
@@ -420,7 +420,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     mutationKey: MUTATIONS.SCRIPT_VALIDATE,
     mutationFn: (values: { driver: string; script: string }) =>
       api.script.validate({
-        deviceDriver: values.driver,
+        driver: values.driver,
         name: "#",
         script: values.script,
       }),
@@ -499,11 +499,11 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     }
     // The values of the secret inputs go with the other ones (the server stores them apart, encrypted),
     // their Vault references apart
-    const secretInputs: Record<string, { vaultInstanceId: number; vaultPath: string }> = {}
+    const secretInputs: Record<string, { vaultInstance: number; path: string }> = {}
     for (const key in rawSecretInputs) {
       const input = rawSecretInputs[key]
       if (input.valueVaultInstanceId !== null && input.valueVaultInstanceId !== undefined) {
-        secretInputs[key] = { vaultInstanceId: input.valueVaultInstanceId, vaultPath: input.valueVaultPath }
+        secretInputs[key] = { vaultInstance: input.valueVaultInstanceId, path: input.valueVaultPath }
       } else if (input.value) {
         userInputs[key] = input.value
       }
@@ -512,7 +512,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
     const task = await runMutation.mutateAsync({
       ids: orderedDevices.map((device) => device.id),
       options: {
-        deviceDriver: driver!,
+        driver: driver!,
         script,
         userInputValues: userInputs,
         secretInputs,

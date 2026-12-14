@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<RunDeviceScriptTask type="RunDeviceScriptTask">
+<RUN_DEVICE_SCRIPT type="RUN_DEVICE_SCRIPT">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1609502442000</changeDate>
@@ -124,4 +124,4 @@
   <target>router-paris-1</target>
   <taskDescription>Device script execution</taskDescription>
   <userInputValues/>
-</RunDeviceScriptTask>
+</RUN_DEVICE_SCRIPT>

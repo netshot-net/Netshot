@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<TakeGroupSnapshotTask type="TakeGroupSnapshotTask">
+<TAKE_GROUP_SNAPSHOT type="TAKE_GROUP_SNAPSHOT">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038403000</changeDate>
@@ -34,4 +34,4 @@
   <target>Core routers</target>
   <taskDescription>Group snapshot</taskDescription>
   <userInputValues/>
-</TakeGroupSnapshotTask>
+</TAKE_GROUP_SNAPSHOT>

@@ -165,7 +165,7 @@ public class UserResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a user", description = "Replaces the definition of a user. An absent password is "
 		+ "unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, "
-		+ "the user must still be at the given version (ETag).")
+		+ "the user must still be at the given revision (ETag).")
 	public UserDto replaceUser(@PathParam("id") @Parameter(description = "User ID") long id, UserRequest userRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		UserDefinition update = this.userMapper.toDefinition(userRequest);
@@ -186,7 +186,7 @@ public class UserResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a user", description = "Changes some properties of a user (JSON merge patch, RFC 7396). "
 		+ "The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the "
-		+ "given version (ETag).")
+		+ "given revision (ETag).")
 	public UserDto updateUser(@PathParam("id") @Parameter(description = "User ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -203,7 +203,7 @@ public class UserResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Operation(summary = "Delete a user", description = "Deletes a user. A user can't delete itself (403). With If-Match, the "
-		+ "user must still be at the given version (ETag).")
+		+ "user must still be at the given revision (ETag).")
 	public void deleteUser(@PathParam("id") @Parameter(description = "User ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.userService.delete(id, this.currentUsername(), V1Response.ifMatch(this.headers));

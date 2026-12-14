@@ -13,7 +13,7 @@ export function toDiagnosticRequest(type: DiagnosticType, values: Form): Diagnos
     targetGroup: (values.targetGroup ?? null) as DiagnosticRequest["targetGroup"],
   }
   if (type === DiagnosticType.Simple) {
-    request.deviceDriver = values.deviceDriver ?? undefined
+    request.driver = values.driver ?? undefined
     request.cliMode = values.cliMode ?? undefined
     request.command = values.command
     request.modifierPattern = values.modifierPattern

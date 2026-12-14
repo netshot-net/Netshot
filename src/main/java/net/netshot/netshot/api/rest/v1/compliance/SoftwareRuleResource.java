@@ -170,7 +170,7 @@ public class SoftwareRuleResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a software rule", description = "Replaces the definition of a software rule. A priority moves "
 		+ "the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule "
-		+ "must still be at the given version (ETag).")
+		+ "must still be at the given revision (ETag).")
 	public SoftwareRuleDto replaceSoftwareRule(@PathParam("id") @Parameter(description = "Software rule ID") long id,
 		SoftwareRuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -191,7 +191,7 @@ public class SoftwareRuleResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a software rule", description = "Changes some properties of a software rule (JSON merge patch, "
-		+ "RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given version (ETag).")
+		+ "RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given revision (ETag).")
 	public SoftwareRuleDto updateSoftwareRule(@PathParam("id") @Parameter(description = "Software rule ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -208,7 +208,7 @@ public class SoftwareRuleResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Operation(summary = "Delete a software rule", description = "Deletes a software rule (the rules after it move up). With "
-		+ "If-Match, the rule must still be at the given version (ETag).")
+		+ "If-Match, the rule must still be at the given revision (ETag).")
 	public void deleteSoftwareRule(@PathParam("id") @Parameter(description = "Software rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.softwareRuleService.delete(id, V1Response.ifMatch(this.headers));

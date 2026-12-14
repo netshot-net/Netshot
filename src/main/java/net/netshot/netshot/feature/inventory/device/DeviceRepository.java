@@ -549,7 +549,7 @@ public class DeviceRepository {
 		.string("comments", DEVICE.COMMENTS, Option.SEARCHABLE)
 		.string("creator", DEVICE.CREATOR, Option.SORTABLE)
 		.inet("cachedIpAddress", DEVICE.CACHED_IP_ADDRESS)
-		.date("createdDate", DEVICE.CREATED_DATE, Option.SORTABLE)
+		.date("creationDate", DEVICE.CREATED_DATE, Option.SORTABLE)
 		.date("changeDate", DEVICE.CHANGE_DATE, Option.SORTABLE)
 		.date("eolDate", DEVICE.EOL_DATE, Option.SORTABLE, Option.GROUPABLE)
 		.date("eosDate", DEVICE.EOS_DATE, Option.SORTABLE, Option.GROUPABLE)

@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<CheckGroupComplianceTask type="CheckGroupComplianceTask">
+<CHECK_GROUP_COMPLIANCE type="CHECK_GROUP_COMPLIANCE">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038404000</changeDate>
@@ -34,4 +34,4 @@
   <target>Core routers</target>
   <taskDescription>Group compliance check</taskDescription>
   <userInputValues/>
-</CheckGroupComplianceTask>
+</CHECK_GROUP_COMPLIANCE>

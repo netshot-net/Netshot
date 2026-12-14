@@ -29,7 +29,7 @@ import net.netshot.netshot.feature.task.Task;
 /**
  * Options of a run of the diagnostics of a device (all optional).
  *
- * @param dontCheckCompliance whether to skip the compliance check after the diagnostics
+ * @param checkCompliance whether to check the compliance after the diagnostics (true if absent)
  * @param comments the comments of the task
  * @param scheduleType the type of schedule ({@code ASAP} by default)
  * @param scheduleReference the reference date of the schedule
@@ -40,8 +40,8 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "DiagnosticsRunRequest", description = "Options of a run of the diagnostics of a device")
 @ReadOnlyFrom(TaskDto.class)
 public record DiagnosticsRunRequest(
-	@Schema(description = "Whether to skip the compliance check after the diagnostics")
-	Boolean dontCheckCompliance,
+	@Schema(description = "Whether to check the compliance after the diagnostics (true if absent)")
+	Boolean checkCompliance,
 	@Schema(description = "The comments of the task")
 	String comments,
 	@Schema(description = "The type of schedule (ASAP by default)")

@@ -79,6 +79,8 @@ public class DeviceMapper {
 	/** Maps the group objects. */
 	private final GroupMapper groupMapper;
 
+	private final DeviceInventoryMapper deviceInventoryMapper;
+
 	/**
 	 * Instantiates the mapper.
 	 *
@@ -86,13 +88,16 @@ public class DeviceMapper {
 	 * @param credentialSetMapper maps the credential set objects
 	 * @param domainMapper maps the domain objects
 	 * @param groupMapper maps the group objects
+	 * @param deviceInventoryMapper maps the inventory objects of the devices (modules)
 	 */
 	@Inject
-	public DeviceMapper(V1Links links, CredentialSetMapper credentialSetMapper, DomainMapper domainMapper, GroupMapper groupMapper) {
+	public DeviceMapper(V1Links links, CredentialSetMapper credentialSetMapper, DomainMapper domainMapper, GroupMapper groupMapper,
+		DeviceInventoryMapper deviceInventoryMapper) {
 		this.links = links;
 		this.credentialSetMapper = credentialSetMapper;
 		this.domainMapper = domainMapper;
 		this.groupMapper = groupMapper;
+		this.deviceInventoryMapper = deviceInventoryMapper;
 	}
 
 	private String driverDescription(DriverRegistry driverRegistry, String driverName) {
@@ -182,12 +187,8 @@ public class DeviceMapper {
 	 * @param module the module (null gives null)
 	 * @return the representation
 	 */
-	public ModuleDto toDto(Module module) {
-		if (module == null) {
-			return null;
-		}
-		return new ModuleDto(module.id(), module.slot(), module.partNumber(), module.serialNumber(), module.firstSeenDate(),
-			module.lastSeenDate(), module.removed());
+	public DeviceModuleDto toDto(Module module) {
+		return module == null ? null : this.deviceInventoryMapper.toDto(module);
 	}
 
 	private DeviceAttributeDto toDto(DeviceAttribute attribute) {

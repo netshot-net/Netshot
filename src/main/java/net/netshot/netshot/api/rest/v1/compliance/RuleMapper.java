@@ -123,7 +123,7 @@ public class RuleMapper {
 				.anyBlock(r.anyBlock())
 				.matchAll(r.matchAll())
 				.normalize(r.normalize())
-				.deviceDriver(r.deviceDriver() == null || r.deviceDriver().isEmpty() ? null : r.deviceDriver())
+				.deviceDriver(r.driver() == null || r.driver().isEmpty() ? null : r.driver())
 				.build();
 			case JavaScriptRuleRequest r -> new JavaScriptRule(0, 0, null, name, enabled, policyId,
 				r.script() == null ? JavaScriptRule.TEMPLATE : r.script().trim());

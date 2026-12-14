@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<TakeSnapshotTask type="TakeSnapshotTask">
+<TAKE_SNAPSHOT type="TAKE_SNAPSHOT">
   <author>tester</author>
   <automatic>true</automatic>
   <cancelRequested>false</cancelRequested>
@@ -125,4 +125,4 @@
   <target>router-paris-1</target>
   <taskDescription>Device snapshot</taskDescription>
   <userInputValues/>
-</TakeSnapshotTask>
+</TAKE_SNAPSHOT>

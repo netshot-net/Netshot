@@ -92,6 +92,7 @@ import net.netshot.netshot.feature.report.ReportService;
 import net.netshot.netshot.feature.report.XlsxReportWriter;
 import net.netshot.netshot.feature.task.DeviceCreationService;
 import net.netshot.netshot.feature.task.Task;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.feature.userscript.DeviceJsScript;
 import net.netshot.netshot.feature.userscript.ScriptService;
 import net.netshot.netshot.platform.runtime.BuildInfo;
@@ -283,12 +284,12 @@ public class DeviceResource {
 	@Operation(summary = "Count the devices", description = "Counts the devices matching the filters of the device list (and the "
 		+ "query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, "
 		+ "softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week "
-		+ "or month, on createdDate, changeDate, eolDate or eosDate, from/to, timeZone).")
+		+ "or month, on creationDate, changeDate, eolDate or eosDate, from/to, timeZone).")
 	@ListFilters(ListSchema.DEVICES)
 	public StatsResponse getDeviceStats(
 		@QueryParam(QUERY) @Parameter(description = "Device search query, in the Netshot query language") String query) {
 		StatsParams.Parsed parsed = StatsParams.parse(this.lists, this.uriInfo.getQueryParameters(), ListSchema.DEVICES.schema(),
-			"createdDate", QUERY);
+			"creationDate", QUERY);
 		ListResult<StatsRow> rows = this.searchService.deviceStats(parsed.query(), parsed.stats(), query);
 		return StatsResponse.of(parsed.stats(), rows.items(), rows.count(), Map.of(
 			"mgmtDomain", this.domainMapper.resolver(this.domainService),
@@ -388,7 +389,7 @@ public class DeviceResource {
 	@Operation(summary = "Replace a device", description = "Replaces the editable properties of a device (status, management "
 		+ "address and domain, comments, tags, options, accesses). The other properties are read only and ignored. "
 		+ "The secrets of the credential sets specific to the device which are left out are kept. "
-		+ "With If-Match, the device must still be at the given version (ETag).")
+		+ "With If-Match, the device must still be at the given revision (ETag).")
 	public DeviceDto replaceDevice(@PathParam("id") @Parameter(description = "Device ID") long id, DeviceRequest deviceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		DeviceChange change = this.deviceMapper.toChange(deviceRequest);
@@ -410,7 +411,7 @@ public class DeviceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a device", description = "Changes some editable properties of a device (JSON merge patch, "
 		+ "RFC 7396; a list such as the accesses is replaced as a whole). "
-		+ "With If-Match, the device must still be at the given version (ETag).")
+		+ "With If-Match, the device must still be at the given revision (ETag).")
 	public DeviceDto updateDevice(@PathParam("id") @Parameter(description = "Device ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -428,7 +429,7 @@ public class DeviceResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Operation(summary = "Delete a device", description = "Deletes a device, with its configurations and results. "
-		+ "With If-Match, the device must still be at the given version (ETag).")
+		+ "With If-Match, the device must still be at the given revision (ETag).")
 	public void deleteDevice(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.deviceService.delete(id, V1Response.ifMatch(this.headers));
@@ -453,9 +454,9 @@ public class DeviceResource {
 		SnapshotRequest options = snapshotRequest == null ? new SnapshotRequest(null, null, null, null, null, null, null, null)
 			: snapshotRequest;
 		Map<String, Object> parameters = new LinkedHashMap<>();
-		parameters.put("dontRunDiagnostics", Boolean.TRUE.equals(options.dontRunDiagnostics()));
-		parameters.put("dontCheckCompliance", Boolean.TRUE.equals(options.dontCheckCompliance()));
-		return this.createTask(id, "TakeSnapshotTask", parameters, options);
+		parameters.put("runDiagnostics", !Boolean.FALSE.equals(options.runDiagnostics()));
+		parameters.put("checkCompliance", !Boolean.FALSE.equals(options.checkCompliance()));
+		return this.createTask(id, TaskType.TAKE_SNAPSHOT, parameters, options);
 	}
 
 	/**
@@ -466,7 +467,7 @@ public class DeviceResource {
 	 * @return the task
 	 */
 	@POST
-	@Path("/{id}/compliance-check")
+	@Path("/{id}/check-compliance")
 	@RolesAllowed(User.ROLE_OPERATOR)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
@@ -478,7 +479,7 @@ public class DeviceResource {
 		@Nullable ComplianceCheckRequest complianceCheckRequest) {
 		ComplianceCheckRequest options = complianceCheckRequest == null ? new ComplianceCheckRequest(null, null, null, null, null, null)
 			: complianceCheckRequest;
-		return this.createTask(id, "CheckComplianceTask", Map.of(), options);
+		return this.createTask(id, TaskType.CHECK_COMPLIANCE, Map.of(), options);
 	}
 
 	/**
@@ -489,7 +490,7 @@ public class DeviceResource {
 	 * @return the task
 	 */
 	@POST
-	@Path("/{id}/diagnostics-run")
+	@Path("/{id}/run-diagnostics")
 	@RolesAllowed(User.ROLE_OPERATOR)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
@@ -500,7 +501,7 @@ public class DeviceResource {
 		@Nullable DiagnosticsRunRequest diagnosticsRunRequest) {
 		DiagnosticsRunRequest options = diagnosticsRunRequest == null ? new DiagnosticsRunRequest(null, null, null, null, null, null, null)
 			: diagnosticsRunRequest;
-		return this.createTask(id, "RunDiagnosticsTask", Map.of("dontCheckCompliance", Boolean.TRUE.equals(options.dontCheckCompliance())),
+		return this.createTask(id, TaskType.RUN_DIAGNOSTICS, Map.of("checkCompliance", !Boolean.FALSE.equals(options.checkCompliance())),
 			options);
 	}
 
@@ -512,23 +513,23 @@ public class DeviceResource {
 	 * @return the task
 	 */
 	@POST
-	@Path("/{id}/script-runs")
+	@Path("/{id}/run-script")
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Run a script on a device", description = "Creates a task which runs a script on the device (as soon as "
 		+ "possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for "
-		+ "(script and deviceDriver). Answers 202 with the task, whose location is in the Location header.")
+		+ "(script and driver). Answers 202 with the task, whose location is in the Location header.")
 	@V1Success(202)
 	public TaskDto runScript(@PathParam("id") @Parameter(description = "Device ID") long id, ScriptRunRequest scriptRunRequest) {
 		if (scriptRunRequest == null) {
 			throw NetshotException.invalidParameter(null, "A script to run is required.");
 		}
 		String script = scriptRunRequest.script();
-		String driver = scriptRunRequest.deviceDriver();
+		String driver = scriptRunRequest.driver();
 		if (scriptRunRequest.savedScript() != null) {
 			if (script != null || driver != null) {
-				throw NetshotException.invalidParameter("savedScript", "Give either 'savedScript', or 'script' and 'deviceDriver'.");
+				throw NetshotException.invalidParameter("savedScript", "Give either 'savedScript', or 'script' and 'driver'.");
 			}
 			DeviceJsScript saved;
 			try {
@@ -544,11 +545,11 @@ public class DeviceResource {
 			driver = saved.deviceDriver();
 		}
 		else if (script == null || driver == null) {
-			throw NetshotException.invalidParameter("script", "Give either 'savedScript', or 'script' and 'deviceDriver'.");
+			throw NetshotException.invalidParameter("script", "Give either 'savedScript', or 'script' and 'driver'.");
 		}
 		Map<String, Object> parameters = new LinkedHashMap<>();
 		parameters.put("script", script);
-		parameters.put("deviceDriver", driver);
+		parameters.put("driver", driver);
 		parameters.put("userInputValues", scriptRunRequest.userInputValues());
 		if (scriptRunRequest.secretInputs() != null) {
 			Map<String, Object> secretInputs = new LinkedHashMap<>();
@@ -556,23 +557,23 @@ public class DeviceResource {
 				if (reference == null) {
 					throw NetshotException.invalidParameter("secretInputs." + name, "The Vault reference can't be null.");
 				}
-				secretInputs.put(name, Map.of("vaultInstanceId", reference.vaultInstanceId(), "vaultPath",
-					reference.vaultPath() == null ? "" : reference.vaultPath()));
+				secretInputs.put(name, Map.of("vaultInstance", reference.vaultInstance() == null ? 0L : reference.vaultInstance().id(),
+					"path", reference.path() == null ? "" : reference.path()));
 			});
 			parameters.put("secretInputs", secretInputs);
 		}
 		parameters.put("runSnapshot", Boolean.TRUE.equals(scriptRunRequest.runSnapshot()));
 		parameters.put("runDiagnostics", Boolean.TRUE.equals(scriptRunRequest.runDiagnostics()));
 		parameters.put("checkCompliance", Boolean.TRUE.equals(scriptRunRequest.checkCompliance()));
-		return this.createTask(id, "RunDeviceScriptTask", parameters, scriptRunRequest);
+		return this.createTask(id, TaskType.RUN_DEVICE_SCRIPT, parameters, scriptRunRequest);
 	}
 
 	// Creates a task of a type on a device, from the options of an action
-	private TaskDto createTask(long deviceId, String type, Map<String, Object> parameters, TaskScheduling scheduling) {
+	private TaskDto createTask(long deviceId, TaskType type, Map<String, Object> parameters, TaskScheduling scheduling) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		// 404 rather than the 400 the task service gives for an unknown target
 		this.deviceService.get(deviceId);
-		TaskRequest taskRequest = new TaskRequest(type, new RefId(deviceId), null, null, parameters, scheduling.comments(),
+		TaskRequest taskRequest = new TaskRequest(type.name(), new RefId(deviceId), null, null, parameters, scheduling.comments(),
 			scheduling.scheduleType(), scheduling.scheduleReference(), scheduling.scheduleFactor(), scheduling.priority(),
 			scheduling.debugEnabled(), null, null);
 		Task task = this.taskResponses.create(this.securityContext, taskRequest);

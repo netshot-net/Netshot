@@ -126,6 +126,6 @@
   "stopOnFailure": false,
   "target": "router-paris-1",
   "taskDescription": "Device compliance check",
-  "type": "CheckComplianceTask",
+  "type": "CHECK_COMPLIANCE",
   "userInputValues": null
 }

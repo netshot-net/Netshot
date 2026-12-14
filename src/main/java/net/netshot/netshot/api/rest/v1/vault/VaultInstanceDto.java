@@ -32,7 +32,7 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  * @param id the ID
  * @param url the path of the Vault instance
  * @param display the name
- * @param version the version, changed at each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param name the name
  * @param type the type of Vault instance (HASHICORP_KV2)
@@ -62,8 +62,8 @@ public record VaultInstanceDto(
 	String url,
 	@Schema(description = "The name")
 	@Nonnull String display,
-	@Schema(description = "The version, changed at each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The name")

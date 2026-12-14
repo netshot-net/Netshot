@@ -54,6 +54,7 @@ import net.netshot.netshot.api.rest.v1.compliance.RuleMapper;
 import net.netshot.netshot.api.rest.v1.compliance.RuleRequest;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetMapper;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetRequest;
+import net.netshot.netshot.api.rest.v1.device.DeviceInventoryMapper;
 import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
 import net.netshot.netshot.api.rest.v1.device.DeviceRequest;
 import net.netshot.netshot.api.rest.v1.diagnostic.DiagnosticMapper;
@@ -158,10 +159,10 @@ class V1VersioningSweepTest {
 			"resultType", "TEXT",
 			"cliMode", "enable",
 			"command", "show version",
-			"deviceDriver", "CiscoIOS12"))));
+			"driver", "CiscoIOS12"))));
 		samples.put("/scripts/{id}", admin -> created(admin.post("/scripts", object(
 			"name", unique("Script"),
-			"deviceDriver", "CiscoIOS12",
+			"driver", "CiscoIOS12",
 			"script", "function run(cli, device) {\n  cli.command('show clock');\n}"))));
 		samples.put("/hooks/{id}", admin -> created(admin.post("/hooks", object(
 			"type", "WEB",
@@ -220,7 +221,7 @@ class V1VersioningSweepTest {
 			String path = sample.getValue().create(this.admin);
 			Answer got = this.admin.get(path);
 			Assertions.assertEquals(200, got.status(), got.toString());
-			long version = longOf(got.json().get("version"));
+			long version = longOf(got.json().get("revision"));
 			Assertions.assertEquals(etag(version), got.header("ETag"), "ETag of " + path);
 			Assertions.assertTrue(got.json().hasNonNull("changeDate"), "changeDate of " + path);
 
@@ -228,7 +229,7 @@ class V1VersioningSweepTest {
 			Answer patched = this.admin.patch(path, object());
 			Assertions.assertEquals(200, patched.status(), patched.toString());
 			JsonNode object = patched.json();
-			Assertions.assertEquals(etag(longOf(object.get("version"))), patched.header("ETag"), "ETag of the PATCH answer");
+			Assertions.assertEquals(etag(longOf(object.get("revision"))), patched.header("ETag"), "ETag of the PATCH answer");
 			Answer patchedAgain = this.admin.patch(path, object(), "If-Match", patched.header("ETag"));
 			Assertions.assertEquals(200, patchedAgain.status(), "PATCH with the current If-Match -> " + patchedAgain);
 
@@ -283,7 +284,7 @@ class V1VersioningSweepTest {
 		DomainMapper domainMapper = new DomainMapper(links);
 		GroupMapper groupMapper = new GroupMapper(links);
 		CredentialSetMapper credentialSetMapper = new CredentialSetMapper(links, domainMapper);
-		DeviceMapper deviceMapper = new DeviceMapper(links, credentialSetMapper, domainMapper, groupMapper);
+		DeviceMapper deviceMapper = new DeviceMapper(links, credentialSetMapper, domainMapper, groupMapper, new DeviceInventoryMapper());
 		VaultInstanceMapper vaultInstanceMapper = new VaultInstanceMapper(links);
 		DiagnosticMapper diagnosticMapper = new DiagnosticMapper(links);
 		ScriptMapper scriptMapper = new ScriptMapper(links);
@@ -340,7 +341,7 @@ class V1VersioningSweepTest {
 			String path = samples().get(entry.getKey()).create(this.admin);
 			long id = Long.parseLong(path.replaceFirst("^.*/", ""));
 			String table = tables().get(entry.getKey());
-			long before = longOf(this.admin.get(path).json().get("version"));
+			long before = longOf(this.admin.get(path).json().get("revision"));
 			AtomicReference<Thread> concurrent = new AtomicReference<>();
 			entry.getValue().run(TestWiring.get(), id, change -> current -> {
 				// Another transaction tries to change the object while it is being changed
@@ -359,7 +360,7 @@ class V1VersioningSweepTest {
 			});
 			concurrent.get().join(10000);
 			Assertions.assertFalse(concurrent.get().isAlive(), "The concurrent change runs once the change is done");
-			long after = longOf(this.admin.get(path).json().get("version"));
+			long after = longOf(this.admin.get(path).json().get("revision"));
 			Assertions.assertTrue(after > before, "Both changes are kept (version %d, then %d)".formatted(before, after));
 			Assertions.assertEquals(204, this.admin.delete(path).status());
 		}));
@@ -372,11 +373,11 @@ class V1VersioningSweepTest {
 		Domain domain = TestDevices.addDomain(unique("Exemptions"), "Exemptions");
 		long deviceId = TestDevices.addFakeCiscoIos(domain, 201).id();
 		ObjectNode body = object("exemptions", array(object("device", deviceId, "expirationDate", "2030-01-01T00:00:00Z")));
-		long version = longOf(this.admin.get(rule).json().get("version"));
+		long version = longOf(this.admin.get(rule).json().get("revision"));
 		assertMismatch(this.admin.put(rule + "/exemptions", body, "If-Match", etag(version + 1000)), "stale If-Match");
 		Answer replaced = this.admin.put(rule + "/exemptions", body, "If-Match", etag(version));
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertEquals(version + 1, longOf(this.admin.get(rule).json().get("version")), "version after the exemptions");
+		Assertions.assertEquals(version + 1, longOf(this.admin.get(rule).json().get("revision")), "version after the exemptions");
 		Assertions.assertEquals(204, this.admin.delete("/devices/" + deviceId).status());
 		Assertions.assertEquals(204, this.admin.delete(rule).status());
 	}

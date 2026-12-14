@@ -58,7 +58,7 @@ export default function AddDiagnosticDialog() {
       enabled: true,
       resultType: DiagnosticResultType.Text,
       targetGroup: null,
-      deviceDriver: null,
+      driver: null,
       cliMode: null,
       command: "",
       modifierPattern: "",

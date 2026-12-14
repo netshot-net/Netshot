@@ -48,6 +48,7 @@ import net.netshot.netshot.feature.task.type.ScriptSecretInputs;
 import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.feature.task.type.TaskSpecs;
+import net.netshot.netshot.feature.task.type.TaskType;
 
 /**
  * Maps the tasks to their v1 representation.
@@ -113,7 +114,7 @@ public class TaskMapper {
 	 * @return the representation
 	 */
 	public TaskDto brief(long id, String typeName, Task.Status status, String target) {
-		return new TaskDto(id, this.links.of(PATH, id), typeName == null ? null : display(typeName, target), null, typeName, status,
+		return new TaskDto(id, this.links.of(PATH, id), typeName == null ? null : display(typeName, target), null, TaskType.nameOf(typeName), status,
 			null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
 			null, null, null, null, null);
 	}
@@ -127,7 +128,7 @@ public class TaskMapper {
 	 */
 	public TaskDto toDto(TaskSummary summary, Refs refs) {
 		return new TaskDto(summary.id(), this.links.of(PATH, summary.id()), display(summary.type(), summary.target()),
-			(long) summary.version(), summary.type(), summary.status(), TaskSpecs.description(summary.type()), summary.target(),
+			(long) summary.version(), TaskType.nameOf(summary.type()), summary.status(), TaskSpecs.description(summary.type()), summary.target(),
 			summary.author(), summary.comments(),
 			summary.deviceId() == null ? null : refs.devices().apply(summary.deviceId()),
 			summary.deviceGroupId() == null ? null : refs.groups().apply(summary.deviceGroupId()),
@@ -148,7 +149,7 @@ public class TaskMapper {
 		Long deviceId = task.spec() instanceof DeviceBasedTask t ? t.deviceId() : null;
 		Long groupId = task.spec() instanceof GroupBasedTask t ? t.deviceGroupId() : null;
 		String type = task.spec().typeName();
-		return new TaskDto(task.id(), this.links.of(PATH, task.id()), display(type, task.target()), (long) task.version(), type,
+		return new TaskDto(task.id(), this.links.of(PATH, task.id()), display(type, task.target()), (long) task.version(), TaskType.nameOf(type),
 			task.status(), task.description(), task.target(), task.author(), task.comments(),
 			deviceId == null ? null : refs.devices().apply(deviceId),
 			groupId == null ? null : refs.groups().apply(groupId),
@@ -161,7 +162,7 @@ public class TaskMapper {
 
 	/**
 	 * Maps the secret inputs of a script, without their values: by input name, the Vault reference
-	 * ({@code vaultInstanceId} and {@code vaultPath}), or whether the value given at creation is still stored
+	 * ({@code vaultInstance}, an object with its ID, and {@code path}), or whether the value given at creation is still stored
 	 * ({@code valueStored}, until the end of the task).
 	 *
 	 * @param inputs the secret inputs
@@ -173,7 +174,7 @@ public class TaskMapper {
 			result.put(name, Map.of("valueStored", !inputs.localValuesErased()));
 		}
 		inputs.references().forEach((name, reference) ->
-			result.put(name, Map.of("vaultInstanceId", reference.vaultInstanceId(), "vaultPath", reference.vaultPath())));
+			result.put(name, Map.of("vaultInstance", Map.of("id", reference.vaultInstanceId()), "path", reference.vaultPath())));
 		return result;
 	}
 
@@ -188,15 +189,15 @@ public class TaskMapper {
 		switch (task.spec()) {
 			case TakeSnapshotTask s -> {
 				p.put("automatic", s.automatic());
-				p.put("dontRunDiagnostics", s.dontRunDiagnostics());
-				p.put("dontCheckCompliance", s.dontCheckCompliance());
+				p.put("runDiagnostics", !s.dontRunDiagnostics());
+				p.put("checkCompliance", !s.dontCheckCompliance());
 			}
-			case RunDiagnosticsTask s -> p.put("dontCheckCompliance", s.dontCheckCompliance());
+			case RunDiagnosticsTask s -> p.put("checkCompliance", !s.dontCheckCompliance());
 			case CheckComplianceTask _ -> {
 			}
 			case RunDeviceScriptTask s -> {
 				p.put("script", s.script());
-				p.put("deviceDriver", s.deviceDriver());
+				p.put("driver", s.deviceDriver());
 				p.put("userInputValues", s.userInputValues());
 				p.put("secretInputs", this.secretInputs(s.secretInputs()));
 				p.put("runSnapshot", s.runSnapshot());
@@ -227,17 +228,17 @@ public class TaskMapper {
 			}
 			case TakeGroupSnapshotTask s -> {
 				p.put("limitToOutofdateDeviceHours", s.limitToOutofdateDeviceHours());
-				p.put("dontRunDiagnostics", s.dontRunDiagnostics());
-				p.put("dontCheckCompliance", s.dontCheckCompliance());
+				p.put("runDiagnostics", !s.dontRunDiagnostics());
+				p.put("checkCompliance", !s.dontCheckCompliance());
 			}
 			case CheckGroupComplianceTask _ -> {
 			}
 			case CheckGroupSoftwareTask _ -> {
 			}
-			case RunGroupDiagnosticsTask s -> p.put("dontCheckCompliance", s.dontCheckCompliance());
+			case RunGroupDiagnosticsTask s -> p.put("checkCompliance", !s.dontCheckCompliance());
 			case RunDeviceGroupScriptTask s -> {
 				p.put("script", s.script());
-				p.put("deviceDriver", s.deviceDriver());
+				p.put("driver", s.deviceDriver());
 				p.put("userInputValues", s.userInputValues());
 				p.put("secretInputs", this.secretInputs(s.secretInputs()));
 				p.put("runSnapshot", s.runSnapshot());

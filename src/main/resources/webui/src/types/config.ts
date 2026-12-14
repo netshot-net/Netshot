@@ -1,11 +1,11 @@
 import type { Schemas } from "@/api/client"
 import { DeviceNetworkClass } from "./device"
 
-export type ConfigNumericAttribute = Schemas["Numeric"]
-export type ConfigTextAttribute = Schemas["Text"]
-export type ConfigLongTextAttribute = Schemas["LongText"]
-export type ConfigBinaryAttribute = Schemas["Binary"]
-export type ConfigBinaryFileAttribute = Schemas["BinaryFile"]
+export type ConfigNumericAttribute = Schemas["ConfigNumericAttribute"]
+export type ConfigTextAttribute = Schemas["ConfigTextAttribute"]
+export type ConfigLongTextAttribute = Schemas["ConfigLongTextAttribute"]
+export type ConfigBinaryAttribute = Schemas["ConfigBinaryAttribute"]
+export type ConfigBinaryFileAttribute = Schemas["ConfigBinaryFileAttribute"]
 
 export type ConfigAttribute =
   | ConfigNumericAttribute

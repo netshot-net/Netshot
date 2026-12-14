@@ -29,7 +29,9 @@ import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.feature.hook.Hook;
 import net.netshot.netshot.feature.hook.HookTrigger;
+import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 import net.netshot.netshot.feature.hook.WebHook;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -123,6 +125,9 @@ public class HookMapper {
 			for (HookTriggerDto dto : dtos) {
 				if (dto == null || dto.type() == null) {
 					throw NetshotException.invalidParameter("triggers", "A trigger needs a type");
+				}
+				if (dto.type() == TriggerType.POST_TASK && TaskType.ofName(dto.item()) == null) {
+					throw NetshotException.invalidParameter("triggers", "Unknown type of task '%s' (such as TAKE_SNAPSHOT).".formatted(dto.item()));
 				}
 				triggers.add(new HookTrigger(dto.type(), dto.item()));
 			}

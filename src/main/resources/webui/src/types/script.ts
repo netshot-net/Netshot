@@ -12,13 +12,13 @@ export type ScriptUserInputDefinition = Omit<Schemas["UserInputDefinition"], "ty
 export type ScriptBrief = Brief["Script"] & {
   id: number
   name: string
-  deviceDriver: string
+  driver: string
 }
 
 /** A saved script (the brief view has no code and no user inputs). */
 export type Script = Omit<Schemas["Script"], "userInputDefinitions"> & {
   id: number
   name: string
-  deviceDriver: string
+  driver: string
   userInputDefinitions?: Record<string, ScriptUserInputDefinition>
 }

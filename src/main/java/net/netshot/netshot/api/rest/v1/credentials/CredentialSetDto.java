@@ -37,7 +37,7 @@ import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtoco
  * @param id the ID
  * @param url the path of the credential set (null for a set specific to a device)
  * @param display the display name
- * @param version the version
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param name the name
  * @param type the type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3)
@@ -68,8 +68,8 @@ public record CredentialSetDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The name")

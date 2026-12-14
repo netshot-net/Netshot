@@ -150,7 +150,7 @@ export default function AddTaskDialog({ initialType }: AddTaskDialogProps = {}) 
     const parameters: Record<string, unknown> = {}
 
     const request: TaskRequest = {
-      type: taskType ?? "",
+      type: taskType as TaskType,
       scheduleType: schedule.scheduleType,
       scheduleReference:
         schedule.scheduleType === TaskScheduleType.Asap ? undefined : new Date(schedule.scheduleReference),
@@ -161,7 +161,7 @@ export default function AddTaskDialog({ initialType }: AddTaskDialogProps = {}) 
     }
 
     if (taskType === TaskType.TakeGroupSnapshot) {
-      parameters.dontRunDiagnostics = !values.runDiagnostic
+      parameters.runDiagnostics = values.runDiagnostic
 
       if (values.limitToOutofdateDevice) {
         parameters.limitToOutofdateDeviceHours = Number(values.limitToOutofdateDeviceHours)
@@ -169,7 +169,7 @@ export default function AddTaskDialog({ initialType }: AddTaskDialogProps = {}) 
     }
 
     if (taskType === TaskType.TakeGroupSnapshot || taskType === TaskType.RunGroupDiagnostic) {
-      parameters.dontCheckCompliance = !values.checkCompliance
+      parameters.checkCompliance = values.checkCompliance
     }
 
     if (hasGroup) {

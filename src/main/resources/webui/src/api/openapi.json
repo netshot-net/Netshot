@@ -4817,7 +4817,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -4838,7 +4838,7 @@
       "put" : {
         "tags" : [ "Hardware rules" ],
         "summary" : "Replace a hardware rule",
-        "description" : "Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceHardwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -4954,7 +4954,7 @@
       "delete" : {
         "tags" : [ "Hardware rules" ],
         "summary" : "Delete a hardware rule",
-        "description" : "Deletes a hardware rule. With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Deletes a hardware rule. With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "deleteHardwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -4995,7 +4995,7 @@
       "patch" : {
         "tags" : [ "Hardware rules" ],
         "summary" : "Update a hardware rule",
-        "description" : "Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "updateHardwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -5689,7 +5689,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -5710,7 +5710,7 @@
       "put" : {
         "tags" : [ "Compliance policies" ],
         "summary" : "Replace a compliance policy",
-        "description" : "Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given version (ETag).",
+        "description" : "Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given revision (ETag).",
         "operationId" : "replacePolicy",
         "parameters" : [ {
           "name" : "id",
@@ -5826,7 +5826,7 @@
       "delete" : {
         "tags" : [ "Compliance policies" ],
         "summary" : "Delete a compliance policy",
-        "description" : "Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given version (ETag).",
+        "description" : "Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given revision (ETag).",
         "operationId" : "deletePolicy",
         "parameters" : [ {
           "name" : "id",
@@ -5867,7 +5867,7 @@
       "patch" : {
         "tags" : [ "Compliance policies" ],
         "summary" : "Update a compliance policy",
-        "description" : "Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given version (ETag).",
+        "description" : "Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given revision (ETag).",
         "operationId" : "updatePolicy",
         "parameters" : [ {
           "name" : "id",
@@ -6022,7 +6022,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -6514,9 +6514,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "deviceDriver",
+          "name" : "driver",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to",
+          "description" : "Filter: driver equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6527,9 +6527,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__n",
+          "name" : "driver__n",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to",
+          "description" : "Filter: driver not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6540,9 +6540,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ie",
+          "name" : "driver__ie",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to, ignoring the case",
+          "description" : "Filter: driver equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6553,9 +6553,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nie",
+          "name" : "driver__nie",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to, ignoring the case",
+          "description" : "Filter: driver not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6566,9 +6566,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ic",
+          "name" : "driver__ic",
           "in" : "query",
-          "description" : "Filter: deviceDriver contains, ignoring the case",
+          "description" : "Filter: driver contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6579,9 +6579,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nic",
+          "name" : "driver__nic",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't contain, ignoring the case",
+          "description" : "Filter: driver doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6592,9 +6592,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__isw",
+          "name" : "driver__isw",
           "in" : "query",
-          "description" : "Filter: deviceDriver starts with, ignoring the case",
+          "description" : "Filter: driver starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6605,9 +6605,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nisw",
+          "name" : "driver__nisw",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't start with, ignoring the case",
+          "description" : "Filter: driver doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6618,9 +6618,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iew",
+          "name" : "driver__iew",
           "in" : "query",
-          "description" : "Filter: deviceDriver ends with, ignoring the case",
+          "description" : "Filter: driver ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6631,9 +6631,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__niew",
+          "name" : "driver__niew",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't end with, ignoring the case",
+          "description" : "Filter: driver doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6644,9 +6644,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__regex",
+          "name" : "driver__regex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression",
+          "description" : "Filter: driver matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6657,9 +6657,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iregex",
+          "name" : "driver__iregex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: driver matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -6670,9 +6670,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__empty",
+          "name" : "driver__empty",
           "in" : "query",
-          "description" : "Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: driver is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -6921,7 +6921,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -7461,9 +7461,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "deviceDriver",
+          "name" : "driver",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to",
+          "description" : "Filter: driver equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7474,9 +7474,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__n",
+          "name" : "driver__n",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to",
+          "description" : "Filter: driver not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7487,9 +7487,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ie",
+          "name" : "driver__ie",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to, ignoring the case",
+          "description" : "Filter: driver equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7500,9 +7500,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nie",
+          "name" : "driver__nie",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to, ignoring the case",
+          "description" : "Filter: driver not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7513,9 +7513,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ic",
+          "name" : "driver__ic",
           "in" : "query",
-          "description" : "Filter: deviceDriver contains, ignoring the case",
+          "description" : "Filter: driver contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7526,9 +7526,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nic",
+          "name" : "driver__nic",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't contain, ignoring the case",
+          "description" : "Filter: driver doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7539,9 +7539,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__isw",
+          "name" : "driver__isw",
           "in" : "query",
-          "description" : "Filter: deviceDriver starts with, ignoring the case",
+          "description" : "Filter: driver starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7552,9 +7552,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nisw",
+          "name" : "driver__nisw",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't start with, ignoring the case",
+          "description" : "Filter: driver doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7565,9 +7565,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iew",
+          "name" : "driver__iew",
           "in" : "query",
-          "description" : "Filter: deviceDriver ends with, ignoring the case",
+          "description" : "Filter: driver ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7578,9 +7578,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__niew",
+          "name" : "driver__niew",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't end with, ignoring the case",
+          "description" : "Filter: driver doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7591,9 +7591,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__regex",
+          "name" : "driver__regex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression",
+          "description" : "Filter: driver matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7604,9 +7604,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iregex",
+          "name" : "driver__iregex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: driver matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -7617,9 +7617,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__empty",
+          "name" : "driver__empty",
           "in" : "query",
-          "description" : "Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: driver is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -8018,7 +8018,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -8039,7 +8039,7 @@
       "put" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Replace a compliance rule",
-        "description" : "Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceRule",
         "parameters" : [ {
           "name" : "id",
@@ -8155,7 +8155,7 @@
       "delete" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Delete a compliance rule",
-        "description" : "Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "deleteRule",
         "parameters" : [ {
           "name" : "id",
@@ -8196,7 +8196,7 @@
       "patch" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Update a compliance rule",
-        "description" : "Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "updateRule",
         "parameters" : [ {
           "name" : "id",
@@ -8569,7 +8569,7 @@
       "put" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Replace the exemptions of a rule",
-        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the version of the rule is incremented; with If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule is incremented; with If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceExemptions",
         "parameters" : [ {
           "name" : "id",
@@ -10147,7 +10147,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -10168,7 +10168,7 @@
       "put" : {
         "tags" : [ "Software rules" ],
         "summary" : "Replace a software rule",
-        "description" : "Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceSoftwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -10284,7 +10284,7 @@
       "delete" : {
         "tags" : [ "Software rules" ],
         "summary" : "Delete a software rule",
-        "description" : "Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "deleteSoftwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -10325,7 +10325,7 @@
       "patch" : {
         "tags" : [ "Software rules" ],
         "summary" : "Update a software rule",
-        "description" : "Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given version (ETag).",
+        "description" : "Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "updateSoftwareRule",
         "parameters" : [ {
           "name" : "id",
@@ -13066,7 +13066,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -13087,7 +13087,7 @@
       "put" : {
         "tags" : [ "Credential sets" ],
         "summary" : "Replace a credential set",
-        "description" : "Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given revision (ETag).",
         "operationId" : "replaceCredentialSet",
         "parameters" : [ {
           "name" : "id",
@@ -13203,7 +13203,7 @@
       "delete" : {
         "tags" : [ "Credential sets" ],
         "summary" : "Delete a credential set",
-        "description" : "Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given version (ETag).",
+        "description" : "Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag).",
         "operationId" : "deleteCredentialSet",
         "parameters" : [ {
           "name" : "id",
@@ -13244,7 +13244,7 @@
       "patch" : {
         "tags" : [ "Credential sets" ],
         "summary" : "Update a credential set",
-        "description" : "Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given version (ETag).",
+        "description" : "Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given revision (ETag).",
         "operationId" : "updateCredentialSet",
         "parameters" : [ {
           "name" : "id",
@@ -16404,7 +16404,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -18365,9 +18365,9 @@
             }
           }
         }, {
-          "name" : "createdDate",
+          "name" : "creationDate",
           "in" : "query",
-          "description" : "Filter: createdDate equal to",
+          "description" : "Filter: creationDate equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -18379,9 +18379,9 @@
             }
           }
         }, {
-          "name" : "createdDate__n",
+          "name" : "creationDate__n",
           "in" : "query",
-          "description" : "Filter: createdDate not equal to",
+          "description" : "Filter: creationDate not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -18393,45 +18393,45 @@
             }
           }
         }, {
-          "name" : "createdDate__lt",
+          "name" : "creationDate__lt",
           "in" : "query",
-          "description" : "Filter: createdDate lower than",
+          "description" : "Filter: creationDate lower than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__lte",
+          "name" : "creationDate__lte",
           "in" : "query",
-          "description" : "Filter: createdDate lower than or equal to",
+          "description" : "Filter: creationDate lower than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gt",
+          "name" : "creationDate__gt",
           "in" : "query",
-          "description" : "Filter: createdDate greater than",
+          "description" : "Filter: creationDate greater than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gte",
+          "name" : "creationDate__gte",
           "in" : "query",
-          "description" : "Filter: createdDate greater than or equal to",
+          "description" : "Filter: creationDate greater than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__empty",
+          "name" : "creationDate__empty",
           "in" : "query",
-          "description" : "Filter: createdDate is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creationDate is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -19099,7 +19099,7 @@
         }
       }
     },
-    "/devices/{id}/compliance-check" : {
+    "/devices/{id}/check-compliance" : {
       "post" : {
         "tags" : [ "Devices" ],
         "summary" : "Check the compliance of a device",
@@ -19289,7 +19289,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -19310,7 +19310,7 @@
       "put" : {
         "tags" : [ "Devices" ],
         "summary" : "Replace a device",
-        "description" : "Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given version (ETag).",
+        "description" : "Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given revision (ETag).",
         "operationId" : "replaceDevice",
         "parameters" : [ {
           "name" : "id",
@@ -19426,7 +19426,7 @@
       "delete" : {
         "tags" : [ "Devices" ],
         "summary" : "Delete a device",
-        "description" : "Deletes a device, with its configurations and results. With If-Match, the device must still be at the given version (ETag).",
+        "description" : "Deletes a device, with its configurations and results. With If-Match, the device must still be at the given revision (ETag).",
         "operationId" : "deleteDevice",
         "parameters" : [ {
           "name" : "id",
@@ -19467,7 +19467,7 @@
       "patch" : {
         "tags" : [ "Devices" ],
         "summary" : "Update a device",
-        "description" : "Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given version (ETag).",
+        "description" : "Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given revision (ETag).",
         "operationId" : "updateDevice",
         "parameters" : [ {
           "name" : "id",
@@ -19591,7 +19591,7 @@
       "get" : {
         "tags" : [ "Devices" ],
         "summary" : "Count the devices",
-        "description" : "Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week or month, on createdDate, changeDate, eolDate or eosDate, from/to, timeZone).",
+        "description" : "Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week or month, on creationDate, changeDate, eolDate or eosDate, from/to, timeZone).",
         "operationId" : "getDeviceStats",
         "parameters" : [ {
           "name" : "query",
@@ -19639,7 +19639,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "enum" : [ "createdDate", "changeDate", "eolDate", "eosDate", "lastSnapshotSuccessDate", "lastSnapshotFailureDate" ]
+            "enum" : [ "creationDate", "changeDate", "eolDate", "eosDate", "lastSnapshotSuccessDate", "lastSnapshotFailureDate" ]
           }
         }, {
           "name" : "from",
@@ -21574,9 +21574,9 @@
             }
           }
         }, {
-          "name" : "createdDate",
+          "name" : "creationDate",
           "in" : "query",
-          "description" : "Filter: createdDate equal to",
+          "description" : "Filter: creationDate equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -21588,9 +21588,9 @@
             }
           }
         }, {
-          "name" : "createdDate__n",
+          "name" : "creationDate__n",
           "in" : "query",
-          "description" : "Filter: createdDate not equal to",
+          "description" : "Filter: creationDate not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -21602,45 +21602,45 @@
             }
           }
         }, {
-          "name" : "createdDate__lt",
+          "name" : "creationDate__lt",
           "in" : "query",
-          "description" : "Filter: createdDate lower than",
+          "description" : "Filter: creationDate lower than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__lte",
+          "name" : "creationDate__lte",
           "in" : "query",
-          "description" : "Filter: createdDate lower than or equal to",
+          "description" : "Filter: creationDate lower than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gt",
+          "name" : "creationDate__gt",
           "in" : "query",
-          "description" : "Filter: createdDate greater than",
+          "description" : "Filter: creationDate greater than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gte",
+          "name" : "creationDate__gte",
           "in" : "query",
-          "description" : "Filter: createdDate greater than or equal to",
+          "description" : "Filter: creationDate greater than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__empty",
+          "name" : "creationDate__empty",
           "in" : "query",
-          "description" : "Filter: createdDate is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creationDate is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -22189,7 +22189,7 @@
         }
       }
     },
-    "/devices/{id}/diagnostics-run" : {
+    "/devices/{id}/run-diagnostics" : {
       "post" : {
         "tags" : [ "Devices" ],
         "summary" : "Run the diagnostics of a device",
@@ -22302,11 +22302,11 @@
         }
       }
     },
-    "/devices/{id}/script-runs" : {
+    "/devices/{id}/run-script" : {
       "post" : {
         "tags" : [ "Devices" ],
         "summary" : "Run a script on a device",
-        "description" : "Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and deviceDriver). Answers 202 with the task, whose location is in the Location header.",
+        "description" : "Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and driver). Answers 202 with the task, whose location is in the Location header.",
         "operationId" : "runScript",
         "parameters" : [ {
           "name" : "id",
@@ -23529,7 +23529,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, deviceDriver",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -23941,9 +23941,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "deviceDriver",
+          "name" : "driver",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to",
+          "description" : "Filter: driver equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -23954,9 +23954,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__n",
+          "name" : "driver__n",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to",
+          "description" : "Filter: driver not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -23967,9 +23967,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ie",
+          "name" : "driver__ie",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to, ignoring the case",
+          "description" : "Filter: driver equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -23980,9 +23980,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nie",
+          "name" : "driver__nie",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to, ignoring the case",
+          "description" : "Filter: driver not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -23993,9 +23993,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ic",
+          "name" : "driver__ic",
           "in" : "query",
-          "description" : "Filter: deviceDriver contains, ignoring the case",
+          "description" : "Filter: driver contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24006,9 +24006,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nic",
+          "name" : "driver__nic",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't contain, ignoring the case",
+          "description" : "Filter: driver doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24019,9 +24019,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__isw",
+          "name" : "driver__isw",
           "in" : "query",
-          "description" : "Filter: deviceDriver starts with, ignoring the case",
+          "description" : "Filter: driver starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24032,9 +24032,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nisw",
+          "name" : "driver__nisw",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't start with, ignoring the case",
+          "description" : "Filter: driver doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24045,9 +24045,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iew",
+          "name" : "driver__iew",
           "in" : "query",
-          "description" : "Filter: deviceDriver ends with, ignoring the case",
+          "description" : "Filter: driver ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24058,9 +24058,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__niew",
+          "name" : "driver__niew",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't end with, ignoring the case",
+          "description" : "Filter: driver doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24071,9 +24071,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__regex",
+          "name" : "driver__regex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression",
+          "description" : "Filter: driver matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24084,9 +24084,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iregex",
+          "name" : "driver__iregex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: driver matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -24097,9 +24097,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__empty",
+          "name" : "driver__empty",
           "in" : "query",
-          "description" : "Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: driver is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -24334,7 +24334,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -24355,7 +24355,7 @@
       "put" : {
         "tags" : [ "Diagnostics" ],
         "summary" : "Replace a diagnostic",
-        "description" : "Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given revision (ETag).",
         "operationId" : "replaceDiagnostic",
         "parameters" : [ {
           "name" : "id",
@@ -24471,7 +24471,7 @@
       "delete" : {
         "tags" : [ "Diagnostics" ],
         "summary" : "Delete a diagnostic",
-        "description" : "Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given version (ETag).",
+        "description" : "Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given revision (ETag).",
         "operationId" : "deleteDiagnostic",
         "parameters" : [ {
           "name" : "id",
@@ -24512,7 +24512,7 @@
       "patch" : {
         "tags" : [ "Diagnostics" ],
         "summary" : "Update a diagnostic",
-        "description" : "Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given version (ETag).",
+        "description" : "Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given revision (ETag).",
         "operationId" : "updateDiagnostic",
         "parameters" : [ {
           "name" : "id",
@@ -26046,7 +26046,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -26067,7 +26067,7 @@
       "put" : {
         "tags" : [ "Domains" ],
         "summary" : "Replace a domain",
-        "description" : "Replaces the definition of a domain. With If-Match, the domain must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a domain. With If-Match, the domain must still be at the given revision (ETag).",
         "operationId" : "replaceDomain",
         "parameters" : [ {
           "name" : "id",
@@ -26183,7 +26183,7 @@
       "delete" : {
         "tags" : [ "Domains" ],
         "summary" : "Delete a domain",
-        "description" : "Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given version (ETag).",
+        "description" : "Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given revision (ETag).",
         "operationId" : "deleteDomain",
         "parameters" : [ {
           "name" : "id",
@@ -26224,7 +26224,7 @@
       "patch" : {
         "tags" : [ "Domains" ],
         "summary" : "Update a domain",
-        "description" : "Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given version (ETag).",
+        "description" : "Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given revision (ETag).",
         "operationId" : "updateDomain",
         "parameters" : [ {
           "name" : "id",
@@ -27367,7 +27367,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -27388,7 +27388,7 @@
       "put" : {
         "tags" : [ "Groups" ],
         "summary" : "Replace a group",
-        "description" : "Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given revision (ETag).",
         "operationId" : "replaceGroup",
         "parameters" : [ {
           "name" : "id",
@@ -27504,7 +27504,7 @@
       "delete" : {
         "tags" : [ "Groups" ],
         "summary" : "Delete a group",
-        "description" : "Deletes a group (not its devices). With If-Match, the group must still be at the given version (ETag).",
+        "description" : "Deletes a group (not its devices). With If-Match, the group must still be at the given revision (ETag).",
         "operationId" : "deleteGroup",
         "parameters" : [ {
           "name" : "id",
@@ -27545,7 +27545,7 @@
       "patch" : {
         "tags" : [ "Groups" ],
         "summary" : "Update a group",
-        "description" : "Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given version (ETag).",
+        "description" : "Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given revision (ETag).",
         "operationId" : "updateGroup",
         "parameters" : [ {
           "name" : "id",
@@ -27707,7 +27707,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -29656,9 +29656,9 @@
             }
           }
         }, {
-          "name" : "createdDate",
+          "name" : "creationDate",
           "in" : "query",
-          "description" : "Filter: createdDate equal to",
+          "description" : "Filter: creationDate equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -29670,9 +29670,9 @@
             }
           }
         }, {
-          "name" : "createdDate__n",
+          "name" : "creationDate__n",
           "in" : "query",
-          "description" : "Filter: createdDate not equal to",
+          "description" : "Filter: creationDate not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -29684,45 +29684,45 @@
             }
           }
         }, {
-          "name" : "createdDate__lt",
+          "name" : "creationDate__lt",
           "in" : "query",
-          "description" : "Filter: createdDate lower than",
+          "description" : "Filter: creationDate lower than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__lte",
+          "name" : "creationDate__lte",
           "in" : "query",
-          "description" : "Filter: createdDate lower than or equal to",
+          "description" : "Filter: creationDate lower than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gt",
+          "name" : "creationDate__gt",
           "in" : "query",
-          "description" : "Filter: createdDate greater than",
+          "description" : "Filter: creationDate greater than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__gte",
+          "name" : "creationDate__gte",
           "in" : "query",
-          "description" : "Filter: createdDate greater than or equal to",
+          "description" : "Filter: creationDate greater than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "createdDate__empty",
+          "name" : "creationDate__empty",
           "in" : "query",
-          "description" : "Filter: createdDate is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creationDate is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -31156,7 +31156,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -31180,7 +31180,7 @@
       "put" : {
         "tags" : [ "Hooks" ],
         "summary" : "Replace a hook",
-        "description" : "Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given revision (ETag).",
         "operationId" : "replaceHook",
         "parameters" : [ {
           "name" : "id",
@@ -31337,7 +31337,7 @@
       "patch" : {
         "tags" : [ "Hooks" ],
         "summary" : "Update a hook",
-        "description" : "Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given version (ETag).",
+        "description" : "Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given revision (ETag).",
         "operationId" : "updateHook",
         "parameters" : [ {
           "name" : "id",
@@ -31483,7 +31483,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, deviceDriver, author",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -31491,7 +31491,7 @@
         }, {
           "name" : "q",
           "in" : "query",
-          "description" : "Free text search; fields: name, folder, author",
+          "description" : "Free text search; fields: name, folder, creator",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -31938,9 +31938,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "deviceDriver",
+          "name" : "driver",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to",
+          "description" : "Filter: driver equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -31951,9 +31951,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__n",
+          "name" : "driver__n",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to",
+          "description" : "Filter: driver not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -31964,9 +31964,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ie",
+          "name" : "driver__ie",
           "in" : "query",
-          "description" : "Filter: deviceDriver equal to, ignoring the case",
+          "description" : "Filter: driver equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -31977,9 +31977,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nie",
+          "name" : "driver__nie",
           "in" : "query",
-          "description" : "Filter: deviceDriver not equal to, ignoring the case",
+          "description" : "Filter: driver not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -31990,9 +31990,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__ic",
+          "name" : "driver__ic",
           "in" : "query",
-          "description" : "Filter: deviceDriver contains, ignoring the case",
+          "description" : "Filter: driver contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32003,9 +32003,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nic",
+          "name" : "driver__nic",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't contain, ignoring the case",
+          "description" : "Filter: driver doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32016,9 +32016,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__isw",
+          "name" : "driver__isw",
           "in" : "query",
-          "description" : "Filter: deviceDriver starts with, ignoring the case",
+          "description" : "Filter: driver starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32029,9 +32029,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__nisw",
+          "name" : "driver__nisw",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't start with, ignoring the case",
+          "description" : "Filter: driver doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32042,9 +32042,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iew",
+          "name" : "driver__iew",
           "in" : "query",
-          "description" : "Filter: deviceDriver ends with, ignoring the case",
+          "description" : "Filter: driver ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32055,9 +32055,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__niew",
+          "name" : "driver__niew",
           "in" : "query",
-          "description" : "Filter: deviceDriver doesn't end with, ignoring the case",
+          "description" : "Filter: driver doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32068,9 +32068,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__regex",
+          "name" : "driver__regex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression",
+          "description" : "Filter: driver matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32081,9 +32081,9 @@
             }
           }
         }, {
-          "name" : "deviceDriver__iregex",
+          "name" : "driver__iregex",
           "in" : "query",
-          "description" : "Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: driver matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32094,17 +32094,17 @@
             }
           }
         }, {
-          "name" : "deviceDriver__empty",
+          "name" : "driver__empty",
           "in" : "query",
-          "description" : "Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: driver is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
           }
         }, {
-          "name" : "author",
+          "name" : "creator",
           "in" : "query",
-          "description" : "Filter: author equal to",
+          "description" : "Filter: creator equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32115,9 +32115,9 @@
             }
           }
         }, {
-          "name" : "author__n",
+          "name" : "creator__n",
           "in" : "query",
-          "description" : "Filter: author not equal to",
+          "description" : "Filter: creator not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32128,9 +32128,9 @@
             }
           }
         }, {
-          "name" : "author__ie",
+          "name" : "creator__ie",
           "in" : "query",
-          "description" : "Filter: author equal to, ignoring the case",
+          "description" : "Filter: creator equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32141,9 +32141,9 @@
             }
           }
         }, {
-          "name" : "author__nie",
+          "name" : "creator__nie",
           "in" : "query",
-          "description" : "Filter: author not equal to, ignoring the case",
+          "description" : "Filter: creator not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32154,9 +32154,9 @@
             }
           }
         }, {
-          "name" : "author__ic",
+          "name" : "creator__ic",
           "in" : "query",
-          "description" : "Filter: author contains, ignoring the case",
+          "description" : "Filter: creator contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32167,9 +32167,9 @@
             }
           }
         }, {
-          "name" : "author__nic",
+          "name" : "creator__nic",
           "in" : "query",
-          "description" : "Filter: author doesn't contain, ignoring the case",
+          "description" : "Filter: creator doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32180,9 +32180,9 @@
             }
           }
         }, {
-          "name" : "author__isw",
+          "name" : "creator__isw",
           "in" : "query",
-          "description" : "Filter: author starts with, ignoring the case",
+          "description" : "Filter: creator starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32193,9 +32193,9 @@
             }
           }
         }, {
-          "name" : "author__nisw",
+          "name" : "creator__nisw",
           "in" : "query",
-          "description" : "Filter: author doesn't start with, ignoring the case",
+          "description" : "Filter: creator doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32206,9 +32206,9 @@
             }
           }
         }, {
-          "name" : "author__iew",
+          "name" : "creator__iew",
           "in" : "query",
-          "description" : "Filter: author ends with, ignoring the case",
+          "description" : "Filter: creator ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32219,9 +32219,9 @@
             }
           }
         }, {
-          "name" : "author__niew",
+          "name" : "creator__niew",
           "in" : "query",
-          "description" : "Filter: author doesn't end with, ignoring the case",
+          "description" : "Filter: creator doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32232,9 +32232,9 @@
             }
           }
         }, {
-          "name" : "author__regex",
+          "name" : "creator__regex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression",
+          "description" : "Filter: creator matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32245,9 +32245,9 @@
             }
           }
         }, {
-          "name" : "author__iregex",
+          "name" : "creator__iregex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: creator matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -32258,9 +32258,9 @@
             }
           }
         }, {
-          "name" : "author__empty",
+          "name" : "creator__empty",
           "in" : "query",
-          "description" : "Filter: author is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creator is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -32321,7 +32321,7 @@
       "post" : {
         "tags" : [ "Scripts" ],
         "summary" : "Create a script",
-        "description" : "Validates and creates a command script, the author being the user.",
+        "description" : "Validates and creates a command script, the creator being the user.",
         "operationId" : "createScript",
         "parameters" : [ {
           "name" : "view",
@@ -32498,7 +32498,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -32522,7 +32522,7 @@
       "put" : {
         "tags" : [ "Scripts" ],
         "summary" : "Replace a script",
-        "description" : "Validates and replaces the definition of a command script (the author is kept). With If-Match, the script must still be at the given version (ETag).",
+        "description" : "Validates and replaces the definition of a command script (the creator is kept). With If-Match, the script must still be at the given revision (ETag).",
         "operationId" : "replaceScript",
         "parameters" : [ {
           "name" : "id",
@@ -32638,7 +32638,7 @@
       "delete" : {
         "tags" : [ "Scripts" ],
         "summary" : "Delete a script",
-        "description" : "Deletes a command script. With If-Match, the script must still be at the given version (ETag).",
+        "description" : "Deletes a command script. With If-Match, the script must still be at the given revision (ETag).",
         "operationId" : "deleteScript",
         "parameters" : [ {
           "name" : "id",
@@ -32679,7 +32679,7 @@
       "patch" : {
         "tags" : [ "Scripts" ],
         "summary" : "Update a script",
-        "description" : "Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the author is kept). With If-Match, the script must still be at the given version (ETag).",
+        "description" : "Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the creator is kept). With If-Match, the script must still be at the given revision (ETag).",
         "operationId" : "updateScript",
         "parameters" : [ {
           "name" : "id",
@@ -32799,7 +32799,7 @@
         }
       }
     },
-    "/scripts/validation" : {
+    "/scripts/validate" : {
       "post" : {
         "tags" : [ "Scripts" ],
         "summary" : "Validate a script",
@@ -33115,17 +33115,10 @@
           "schema" : {
             "type" : "string"
           }
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
             "description" : "OK",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
-              }
-            },
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -33141,14 +33134,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/SystemInfo"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -33342,7 +33327,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -33350,7 +33335,7 @@
         }, {
           "name" : "q",
           "in" : "query",
-          "description" : "Free text search; fields: author, target, comments",
+          "description" : "Free text search; fields: creator, target, comments",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -33467,7 +33452,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -33481,7 +33466,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -33529,9 +33514,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "author",
+          "name" : "creator",
           "in" : "query",
-          "description" : "Filter: author equal to",
+          "description" : "Filter: creator equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33542,9 +33527,9 @@
             }
           }
         }, {
-          "name" : "author__n",
+          "name" : "creator__n",
           "in" : "query",
-          "description" : "Filter: author not equal to",
+          "description" : "Filter: creator not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33555,9 +33540,9 @@
             }
           }
         }, {
-          "name" : "author__ie",
+          "name" : "creator__ie",
           "in" : "query",
-          "description" : "Filter: author equal to, ignoring the case",
+          "description" : "Filter: creator equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33568,9 +33553,9 @@
             }
           }
         }, {
-          "name" : "author__nie",
+          "name" : "creator__nie",
           "in" : "query",
-          "description" : "Filter: author not equal to, ignoring the case",
+          "description" : "Filter: creator not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33581,9 +33566,9 @@
             }
           }
         }, {
-          "name" : "author__ic",
+          "name" : "creator__ic",
           "in" : "query",
-          "description" : "Filter: author contains, ignoring the case",
+          "description" : "Filter: creator contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33594,9 +33579,9 @@
             }
           }
         }, {
-          "name" : "author__nic",
+          "name" : "creator__nic",
           "in" : "query",
-          "description" : "Filter: author doesn't contain, ignoring the case",
+          "description" : "Filter: creator doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33607,9 +33592,9 @@
             }
           }
         }, {
-          "name" : "author__isw",
+          "name" : "creator__isw",
           "in" : "query",
-          "description" : "Filter: author starts with, ignoring the case",
+          "description" : "Filter: creator starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33620,9 +33605,9 @@
             }
           }
         }, {
-          "name" : "author__nisw",
+          "name" : "creator__nisw",
           "in" : "query",
-          "description" : "Filter: author doesn't start with, ignoring the case",
+          "description" : "Filter: creator doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33633,9 +33618,9 @@
             }
           }
         }, {
-          "name" : "author__iew",
+          "name" : "creator__iew",
           "in" : "query",
-          "description" : "Filter: author ends with, ignoring the case",
+          "description" : "Filter: creator ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33646,9 +33631,9 @@
             }
           }
         }, {
-          "name" : "author__niew",
+          "name" : "creator__niew",
           "in" : "query",
-          "description" : "Filter: author doesn't end with, ignoring the case",
+          "description" : "Filter: creator doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33659,9 +33644,9 @@
             }
           }
         }, {
-          "name" : "author__regex",
+          "name" : "creator__regex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression",
+          "description" : "Filter: creator matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33672,9 +33657,9 @@
             }
           }
         }, {
-          "name" : "author__iregex",
+          "name" : "creator__iregex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: creator matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -33685,9 +33670,9 @@
             }
           }
         }, {
-          "name" : "author__empty",
+          "name" : "creator__empty",
           "in" : "query",
-          "description" : "Filter: author is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creator is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -35054,7 +35039,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -35062,7 +35047,7 @@
         }, {
           "name" : "q",
           "in" : "query",
-          "description" : "Free text search; fields: author, target, comments",
+          "description" : "Free text search; fields: creator, target, comments",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -35191,7 +35176,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -35205,7 +35190,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -35253,9 +35238,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "author",
+          "name" : "creator",
           "in" : "query",
-          "description" : "Filter: author equal to",
+          "description" : "Filter: creator equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35266,9 +35251,9 @@
             }
           }
         }, {
-          "name" : "author__n",
+          "name" : "creator__n",
           "in" : "query",
-          "description" : "Filter: author not equal to",
+          "description" : "Filter: creator not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35279,9 +35264,9 @@
             }
           }
         }, {
-          "name" : "author__ie",
+          "name" : "creator__ie",
           "in" : "query",
-          "description" : "Filter: author equal to, ignoring the case",
+          "description" : "Filter: creator equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35292,9 +35277,9 @@
             }
           }
         }, {
-          "name" : "author__nie",
+          "name" : "creator__nie",
           "in" : "query",
-          "description" : "Filter: author not equal to, ignoring the case",
+          "description" : "Filter: creator not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35305,9 +35290,9 @@
             }
           }
         }, {
-          "name" : "author__ic",
+          "name" : "creator__ic",
           "in" : "query",
-          "description" : "Filter: author contains, ignoring the case",
+          "description" : "Filter: creator contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35318,9 +35303,9 @@
             }
           }
         }, {
-          "name" : "author__nic",
+          "name" : "creator__nic",
           "in" : "query",
-          "description" : "Filter: author doesn't contain, ignoring the case",
+          "description" : "Filter: creator doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35331,9 +35316,9 @@
             }
           }
         }, {
-          "name" : "author__isw",
+          "name" : "creator__isw",
           "in" : "query",
-          "description" : "Filter: author starts with, ignoring the case",
+          "description" : "Filter: creator starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35344,9 +35329,9 @@
             }
           }
         }, {
-          "name" : "author__nisw",
+          "name" : "creator__nisw",
           "in" : "query",
-          "description" : "Filter: author doesn't start with, ignoring the case",
+          "description" : "Filter: creator doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35357,9 +35342,9 @@
             }
           }
         }, {
-          "name" : "author__iew",
+          "name" : "creator__iew",
           "in" : "query",
-          "description" : "Filter: author ends with, ignoring the case",
+          "description" : "Filter: creator ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35370,9 +35355,9 @@
             }
           }
         }, {
-          "name" : "author__niew",
+          "name" : "creator__niew",
           "in" : "query",
-          "description" : "Filter: author doesn't end with, ignoring the case",
+          "description" : "Filter: creator doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35383,9 +35368,9 @@
             }
           }
         }, {
-          "name" : "author__regex",
+          "name" : "creator__regex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression",
+          "description" : "Filter: creator matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35396,9 +35381,9 @@
             }
           }
         }, {
-          "name" : "author__iregex",
+          "name" : "creator__iregex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: creator matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -35409,9 +35394,9 @@
             }
           }
         }, {
-          "name" : "author__empty",
+          "name" : "creator__empty",
           "in" : "query",
-          "description" : "Filter: author is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creator is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -36868,7 +36853,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -36933,7 +36918,7 @@
       "get" : {
         "tags" : [ "Tasks" ],
         "summary" : "Count the tasks",
-        "description" : "Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy: type, status, author, scheduleType, device, group, runnerId) and/or by time bucket (interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, from/to, timeZone). Without execution date, a task isn't counted by executionDate.",
+        "description" : "Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy: type, status, creator, scheduleType, device, group, runnerId) and/or by time bucket (interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, from/to, timeZone). Without execution date, a task isn't counted by executionDate.",
         "operationId" : "getTaskStats",
         "parameters" : [ {
           "name" : "q",
@@ -36955,7 +36940,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "type", "status", "author", "scheduleType", "device", "group", "runnerId" ]
+              "enum" : [ "type", "status", "creator", "scheduleType", "device", "group", "runnerId" ]
             }
           }
         }, {
@@ -37085,7 +37070,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -37099,7 +37084,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "CheckComplianceTask", "CheckGroupComplianceTask", "CheckGroupSoftwareTask", "DiscoverDeviceTypeTask", "PurgeDatabaseTask", "RunDeviceGroupScriptTask", "RunDeviceScriptTask", "RunDiagnosticsTask", "RunGroupDiagnosticsTask", "ScanSubnetsTask", "TakeGroupSnapshotTask", "TakeSnapshotTask" ]
+              "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
             }
           }
         }, {
@@ -37147,9 +37132,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "author",
+          "name" : "creator",
           "in" : "query",
-          "description" : "Filter: author equal to",
+          "description" : "Filter: creator equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37160,9 +37145,9 @@
             }
           }
         }, {
-          "name" : "author__n",
+          "name" : "creator__n",
           "in" : "query",
-          "description" : "Filter: author not equal to",
+          "description" : "Filter: creator not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37173,9 +37158,9 @@
             }
           }
         }, {
-          "name" : "author__ie",
+          "name" : "creator__ie",
           "in" : "query",
-          "description" : "Filter: author equal to, ignoring the case",
+          "description" : "Filter: creator equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37186,9 +37171,9 @@
             }
           }
         }, {
-          "name" : "author__nie",
+          "name" : "creator__nie",
           "in" : "query",
-          "description" : "Filter: author not equal to, ignoring the case",
+          "description" : "Filter: creator not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37199,9 +37184,9 @@
             }
           }
         }, {
-          "name" : "author__ic",
+          "name" : "creator__ic",
           "in" : "query",
-          "description" : "Filter: author contains, ignoring the case",
+          "description" : "Filter: creator contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37212,9 +37197,9 @@
             }
           }
         }, {
-          "name" : "author__nic",
+          "name" : "creator__nic",
           "in" : "query",
-          "description" : "Filter: author doesn't contain, ignoring the case",
+          "description" : "Filter: creator doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37225,9 +37210,9 @@
             }
           }
         }, {
-          "name" : "author__isw",
+          "name" : "creator__isw",
           "in" : "query",
-          "description" : "Filter: author starts with, ignoring the case",
+          "description" : "Filter: creator starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37238,9 +37223,9 @@
             }
           }
         }, {
-          "name" : "author__nisw",
+          "name" : "creator__nisw",
           "in" : "query",
-          "description" : "Filter: author doesn't start with, ignoring the case",
+          "description" : "Filter: creator doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37251,9 +37236,9 @@
             }
           }
         }, {
-          "name" : "author__iew",
+          "name" : "creator__iew",
           "in" : "query",
-          "description" : "Filter: author ends with, ignoring the case",
+          "description" : "Filter: creator ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37264,9 +37249,9 @@
             }
           }
         }, {
-          "name" : "author__niew",
+          "name" : "creator__niew",
           "in" : "query",
-          "description" : "Filter: author doesn't end with, ignoring the case",
+          "description" : "Filter: creator doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37277,9 +37262,9 @@
             }
           }
         }, {
-          "name" : "author__regex",
+          "name" : "creator__regex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression",
+          "description" : "Filter: creator matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37290,9 +37275,9 @@
             }
           }
         }, {
-          "name" : "author__iregex",
+          "name" : "creator__iregex",
           "in" : "query",
-          "description" : "Filter: author matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: creator matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -37303,9 +37288,9 @@
             }
           }
         }, {
-          "name" : "author__empty",
+          "name" : "creator__empty",
           "in" : "query",
-          "description" : "Filter: author is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: creator is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -38566,83 +38551,6 @@
         }
       }
     },
-    "/tasks/status-counts" : {
-      "get" : {
-        "tags" : [ "Tasks" ],
-        "summary" : "Get the number of tasks by status",
-        "description" : "Returns the number of tasks in each status (0 included), and the number of task threads.",
-        "operationId" : "getTaskStatusCounts",
-        "parameters" : [ {
-          "name" : "parentTask",
-          "in" : "query",
-          "description" : "Only count the child tasks of this parent task ID",
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "view",
-          "in" : "query",
-          "description" : "View of the items: brief or full",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "enum" : [ "brief", "full" ]
-          }
-        }, {
-          "name" : "fields",
-          "in" : "query",
-          "description" : "Properties to write, comma-separated (dotted paths for nested ones)",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "omit",
-          "in" : "query",
-          "description" : "Properties not to write, comma-separated",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "expand",
-          "in" : "query",
-          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TaskStatusCounts"
-                }
-              },
-              "application/xml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TaskStatusCounts"
-                }
-              },
-              "application/yaml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/TaskStatusCounts"
-                }
-              }
-            }
-          },
-          "400" : {
-            "$ref" : "#/components/responses/BadRequest"
-          },
-          "401" : {
-            "$ref" : "#/components/responses/Unauthorized"
-          }
-        }
-      }
-    },
     "/users" : {
       "get" : {
         "tags" : [ "Users" ],
@@ -39277,7 +39185,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -39301,7 +39209,7 @@
       "put" : {
         "tags" : [ "Users" ],
         "summary" : "Replace a user",
-        "description" : "Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).",
         "operationId" : "replaceUser",
         "parameters" : [ {
           "name" : "id",
@@ -39417,7 +39325,7 @@
       "delete" : {
         "tags" : [ "Users" ],
         "summary" : "Delete a user",
-        "description" : "Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given version (ETag).",
+        "description" : "Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given revision (ETag).",
         "operationId" : "deleteUser",
         "parameters" : [ {
           "name" : "id",
@@ -39458,7 +39366,7 @@
       "patch" : {
         "tags" : [ "Users" ],
         "summary" : "Update a user",
-        "description" : "Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given version (ETag).",
+        "description" : "Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).",
         "operationId" : "updateUser",
         "parameters" : [ {
           "name" : "id",
@@ -40610,7 +40518,7 @@
             }
           },
           "304" : {
-            "description" : "Not modified: the object is still at the version given by If-None-Match",
+            "description" : "Not modified: the object is still at the revision given by If-None-Match",
             "headers" : {
               "ETag" : {
                 "$ref" : "#/components/headers/ETag"
@@ -40631,7 +40539,7 @@
       "put" : {
         "tags" : [ "Vault instances" ],
         "summary" : "Replace a Vault instance",
-        "description" : "Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given version (ETag).",
+        "description" : "Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given revision (ETag).",
         "operationId" : "replaceVaultInstance",
         "parameters" : [ {
           "name" : "id",
@@ -40747,7 +40655,7 @@
       "delete" : {
         "tags" : [ "Vault instances" ],
         "summary" : "Delete a Vault instance",
-        "description" : "Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given version (ETag).",
+        "description" : "Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given revision (ETag).",
         "operationId" : "deleteVaultInstance",
         "parameters" : [ {
           "name" : "id",
@@ -40788,7 +40696,7 @@
       "patch" : {
         "tags" : [ "Vault instances" ],
         "summary" : "Update a Vault instance",
-        "description" : "Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given version (ETag).",
+        "description" : "Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given revision (ETag).",
         "operationId" : "updateVaultInstance",
         "parameters" : [ {
           "name" : "id",
@@ -41095,45 +41003,6 @@
   },
   "components" : {
     "schemas" : {
-      "Access" : {
-        "required" : [ "defaultPort", "description", "group", "name", "priority", "protocol" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "protocol" : {
-            "description" : "The protocol",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/DriverProtocol"
-            } ]
-          },
-          "description" : {
-            "type" : "string",
-            "description" : "The description",
-            "nullable" : true
-          },
-          "defaultPort" : {
-            "type" : "integer",
-            "description" : "The default port",
-            "format" : "int32"
-          },
-          "group" : {
-            "type" : "string",
-            "description" : "The group of alternative accesses",
-            "nullable" : true
-          },
-          "priority" : {
-            "type" : "integer",
-            "description" : "The priority within the group",
-            "format" : "int32"
-          }
-        },
-        "description" : "The accesses the driver declares"
-      },
       "ApiToken" : {
         "required" : [ "changeDate", "description", "display", "id", "level", "role", "url" ],
         "type" : "object",
@@ -41277,49 +41146,6 @@
         },
         "description" : "Definition of an API token"
       },
-      "Attribute" : {
-        "required" : [ "checkable", "comparable", "level", "name", "searchable", "title", "type" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "title" : {
-            "type" : "string",
-            "description" : "The title",
-            "nullable" : true
-          },
-          "type" : {
-            "description" : "The type of the values",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/AttributeType"
-            } ]
-          },
-          "level" : {
-            "description" : "The level (device or configuration)",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/AttributeLevel"
-            } ]
-          },
-          "comparable" : {
-            "type" : "boolean",
-            "description" : "Whether the values can be compared"
-          },
-          "searchable" : {
-            "type" : "boolean",
-            "description" : "Whether the values can be searched"
-          },
-          "checkable" : {
-            "type" : "boolean",
-            "description" : "Whether the values can be checked by compliance rules"
-          }
-        },
-        "description" : "The attributes the driver collects"
-      },
       "AttributeLevel" : {
         "type" : "string",
         "enum" : [ "DEVICE", "CONFIG" ]
@@ -41327,63 +41153,6 @@
       "AttributeType" : {
         "type" : "string",
         "enum" : [ "NUMERIC", "TEXT", "LONGTEXT", "DATE", "BINARY", "BINARYFILE", "ENUM" ]
-      },
-      "Binary" : {
-        "required" : [ "assumption", "name", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "description" : "The type",
-            "enum" : [ "BINARY" ]
-          },
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "assumption" : {
-            "type" : "boolean",
-            "description" : "The value",
-            "nullable" : true
-          }
-        }
-      },
-      "BinaryFile" : {
-        "required" : [ "checksum", "fileSize", "name", "originalName", "type", "url" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "description" : "The type",
-            "enum" : [ "BINARYFILE" ]
-          },
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "originalName" : {
-            "type" : "string",
-            "description" : "The original name of the file",
-            "nullable" : true
-          },
-          "fileSize" : {
-            "type" : "integer",
-            "description" : "The size of the file, in bytes",
-            "format" : "int64"
-          },
-          "checksum" : {
-            "type" : "string",
-            "description" : "The checksum of the file (sha256:)",
-            "nullable" : true
-          },
-          "url" : {
-            "type" : "string",
-            "description" : "The path to download the file",
-            "nullable" : true
-          }
-        }
       },
       "ClusterMaster" : {
         "required" : [ "clusterEnabled", "currentMasterId", "master" ],
@@ -41609,24 +41378,83 @@
         "discriminator" : {
           "propertyName" : "type",
           "mapping" : {
-            "NUMERIC" : "#/components/schemas/Numeric",
-            "TEXT" : "#/components/schemas/Text",
-            "LONGTEXT" : "#/components/schemas/LongText",
-            "BINARY" : "#/components/schemas/Binary",
-            "BINARYFILE" : "#/components/schemas/BinaryFile"
+            "NUMERIC" : "#/components/schemas/ConfigNumericAttribute",
+            "TEXT" : "#/components/schemas/ConfigTextAttribute",
+            "LONGTEXT" : "#/components/schemas/ConfigLongTextAttribute",
+            "BINARY" : "#/components/schemas/ConfigBinaryAttribute",
+            "BINARYFILE" : "#/components/schemas/ConfigBinaryFileAttribute"
           }
         },
         "oneOf" : [ {
-          "$ref" : "#/components/schemas/Numeric"
+          "$ref" : "#/components/schemas/ConfigNumericAttribute"
         }, {
-          "$ref" : "#/components/schemas/Text"
+          "$ref" : "#/components/schemas/ConfigTextAttribute"
         }, {
-          "$ref" : "#/components/schemas/LongText"
+          "$ref" : "#/components/schemas/ConfigLongTextAttribute"
         }, {
-          "$ref" : "#/components/schemas/Binary"
+          "$ref" : "#/components/schemas/ConfigBinaryAttribute"
         }, {
-          "$ref" : "#/components/schemas/BinaryFile"
+          "$ref" : "#/components/schemas/ConfigBinaryFileAttribute"
         } ]
+      },
+      "ConfigBinaryAttribute" : {
+        "required" : [ "assumption", "name", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "The type",
+            "enum" : [ "BINARY" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "assumption" : {
+            "type" : "boolean",
+            "description" : "The value",
+            "nullable" : true
+          }
+        },
+        "description" : "Binary (true/false) attribute of a configuration"
+      },
+      "ConfigBinaryFileAttribute" : {
+        "required" : [ "checksum", "fileSize", "name", "originalName", "type", "url" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "The type",
+            "enum" : [ "BINARYFILE" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "originalName" : {
+            "type" : "string",
+            "description" : "The original name of the file",
+            "nullable" : true
+          },
+          "fileSize" : {
+            "type" : "integer",
+            "description" : "The size of the file, in bytes",
+            "format" : "int64"
+          },
+          "checksum" : {
+            "type" : "string",
+            "description" : "The checksum of the file (sha256:)",
+            "nullable" : true
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "The path to download the file",
+            "nullable" : true
+          }
+        },
+        "description" : "File attribute of a configuration (downloaded apart)"
       },
       "ConfigBrief" : {
         "required" : [ "author", "changeDate", "device", "display", "id", "url" ],
@@ -41666,6 +41494,74 @@
           }
         },
         "description" : "Brief view of Config (the default view of the lists, and the form of a reference)"
+      },
+      "ConfigDelta" : {
+        "required" : [ "hierarchy", "originalLines", "originalPosition", "postContext", "preContext", "revisedLines", "revisedPosition", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "description" : "The type of difference",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/ConfigDeltaType"
+            } ]
+          },
+          "originalPosition" : {
+            "type" : "integer",
+            "description" : "The position (line index) of the difference in the original lines",
+            "format" : "int32"
+          },
+          "revisedPosition" : {
+            "type" : "integer",
+            "description" : "The position (line index) of the difference in the revised lines",
+            "format" : "int32"
+          },
+          "originalLines" : {
+            "type" : "array",
+            "description" : "The original lines",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "description" : "The original lines"
+            }
+          },
+          "revisedLines" : {
+            "type" : "array",
+            "description" : "The revised lines",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "description" : "The revised lines"
+            }
+          },
+          "preContext" : {
+            "type" : "array",
+            "description" : "The (up to 3) original lines before the difference",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "description" : "The (up to 3) original lines before the difference"
+            }
+          },
+          "postContext" : {
+            "type" : "array",
+            "description" : "The (up to 3) original lines after the difference",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "description" : "The (up to 3) original lines after the difference"
+            }
+          },
+          "hierarchy" : {
+            "type" : "array",
+            "description" : "The (indentation-based) hierarchy of the original lines the difference is in",
+            "nullable" : true,
+            "items" : {
+              "$ref" : "#/components/schemas/ConfigDiffLine"
+            }
+          }
+        },
+        "description" : "Difference between two configurations, in an item"
       },
       "ConfigDeltaType" : {
         "type" : "string",
@@ -41707,7 +41603,7 @@
               "type" : "array",
               "description" : "The differences, by title of the compared item of the driver (none for an item which didn't change)",
               "items" : {
-                "$ref" : "#/components/schemas/Delta"
+                "$ref" : "#/components/schemas/ConfigDelta"
               }
             },
             "description" : "The differences, by title of the compared item of the driver (none for an item which didn't change)",
@@ -41716,12 +41612,96 @@
         },
         "description" : "Differences between two configurations"
       },
+      "ConfigDiffLine" : {
+        "required" : [ "line", "position" ],
+        "type" : "object",
+        "properties" : {
+          "line" : {
+            "type" : "string",
+            "description" : "The line",
+            "nullable" : true
+          },
+          "position" : {
+            "type" : "integer",
+            "description" : "The position",
+            "format" : "int32"
+          }
+        },
+        "description" : "Line of a configuration, with its position"
+      },
+      "ConfigLongTextAttribute" : {
+        "required" : [ "name", "type", "url" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "The type",
+            "enum" : [ "LONGTEXT" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "The path to download the text",
+            "nullable" : true
+          }
+        },
+        "description" : "Long text attribute of a configuration (downloaded apart)"
+      },
+      "ConfigNumericAttribute" : {
+        "required" : [ "name", "number", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "The type",
+            "enum" : [ "NUMERIC" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "number" : {
+            "type" : "number",
+            "description" : "The value",
+            "format" : "double",
+            "nullable" : true
+          }
+        },
+        "description" : "Numeric attribute of a configuration"
+      },
+      "ConfigTextAttribute" : {
+        "required" : [ "name", "text", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "The type",
+            "enum" : [ "TEXT" ]
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "The value",
+            "nullable" : true
+          }
+        },
+        "description" : "Text attribute of a configuration"
+      },
       "ConformanceLevel" : {
         "type" : "string",
         "enum" : [ "GOLD", "SILVER", "BRONZE", "UNKNOWN" ]
       },
       "CredentialSet" : {
-        "required" : [ "authKeyVault", "authType", "changeDate", "communityVault", "deviceSpecific", "display", "hasAuthKey", "hasCommunity", "hasPassword", "hasPrivKey", "hasPrivateKey", "hasSuperPassword", "id", "mgmtDomain", "name", "passwordVault", "privKeyVault", "privType", "privateKeyVault", "superPasswordVault", "type", "url", "username", "usernameVault", "version" ],
+        "required" : [ "authKeyVault", "authType", "changeDate", "communityVault", "deviceSpecific", "display", "hasAuthKey", "hasCommunity", "hasPassword", "hasPrivKey", "hasPrivateKey", "hasSuperPassword", "id", "mgmtDomain", "name", "passwordVault", "privKeyVault", "privType", "privateKeyVault", "revision", "superPasswordVault", "type", "url", "username", "usernameVault" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -41738,9 +41718,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -42221,76 +42201,8 @@
         },
         "description" : "The principal (user or API token) a request is authenticated as"
       },
-      "Delta" : {
-        "required" : [ "hierarchy", "originalLines", "originalPosition", "postContext", "preContext", "revisedLines", "revisedPosition", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "description" : "The type of difference",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/ConfigDeltaType"
-            } ]
-          },
-          "originalPosition" : {
-            "type" : "integer",
-            "description" : "The position (line index) of the difference in the original lines",
-            "format" : "int32"
-          },
-          "revisedPosition" : {
-            "type" : "integer",
-            "description" : "The position (line index) of the difference in the revised lines",
-            "format" : "int32"
-          },
-          "originalLines" : {
-            "type" : "array",
-            "description" : "The original lines",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "description" : "The original lines"
-            }
-          },
-          "revisedLines" : {
-            "type" : "array",
-            "description" : "The revised lines",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "description" : "The revised lines"
-            }
-          },
-          "preContext" : {
-            "type" : "array",
-            "description" : "The (up to 3) original lines before the difference",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "description" : "The (up to 3) original lines before the difference"
-            }
-          },
-          "postContext" : {
-            "type" : "array",
-            "description" : "The (up to 3) original lines after the difference",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "description" : "The (up to 3) original lines after the difference"
-            }
-          },
-          "hierarchy" : {
-            "type" : "array",
-            "description" : "The (indentation-based) hierarchy of the original lines the difference is in",
-            "nullable" : true,
-            "items" : {
-              "$ref" : "#/components/schemas/LineWithPosition"
-            }
-          }
-        },
-        "description" : "The differences, by title of the compared item of the driver (none for an item which didn't change)"
-      },
       "Device" : {
-        "required" : [ "accesses", "attributes", "cachedIpAddress", "changeDate", "comments", "compliant", "contact", "createdDate", "creator", "display", "driver", "driverDescription", "endOfLife", "endOfSale", "eolDate", "eolModule", "eosDate", "eosModule", "family", "id", "lastSnapshotFailureDate", "lastSnapshotSuccessDate", "location", "mgmtAddress", "mgmtDomain", "name", "networkClass", "options", "ownerGroups", "serialNumber", "softwareLevel", "softwareVersion", "status", "tags", "url", "version", "virtualDevices", "vrfInstances" ],
+        "required" : [ "accesses", "attributes", "cachedIpAddress", "changeDate", "comments", "compliant", "contact", "creationDate", "creator", "display", "driver", "driverDescription", "endOfLife", "endOfSale", "eolDate", "eolModule", "eosDate", "eosModule", "family", "id", "lastSnapshotFailureDate", "lastSnapshotSuccessDate", "location", "mgmtAddress", "mgmtDomain", "name", "networkClass", "options", "ownerGroups", "revision", "serialNumber", "softwareLevel", "softwareVersion", "status", "tags", "url", "virtualDevices", "vrfInstances" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -42307,9 +42219,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -42318,7 +42230,7 @@
             "format" : "date-time",
             "nullable" : true
           },
-          "createdDate" : {
+          "creationDate" : {
             "type" : "string",
             "description" : "The creation date",
             "format" : "date-time",
@@ -42433,7 +42345,7 @@
             "description" : "The module responsible for the end of life",
             "nullable" : true,
             "allOf" : [ {
-              "$ref" : "#/components/schemas/Module"
+              "$ref" : "#/components/schemas/DeviceModule"
             } ]
           },
           "eosDate" : {
@@ -42446,7 +42358,7 @@
             "description" : "The module responsible for the end of sale",
             "nullable" : true,
             "allOf" : [ {
-              "$ref" : "#/components/schemas/Module"
+              "$ref" : "#/components/schemas/DeviceModule"
             } ]
           },
           "lastSnapshotSuccessDate" : {
@@ -43066,7 +42978,7 @@
             "description" : "Where the driver comes from",
             "nullable" : true,
             "allOf" : [ {
-              "$ref" : "#/components/schemas/Location"
+              "$ref" : "#/components/schemas/DriverLocation"
             } ]
           },
           "attributes" : {
@@ -43074,7 +42986,7 @@
             "description" : "The attributes the driver collects",
             "nullable" : true,
             "items" : {
-              "$ref" : "#/components/schemas/Attribute"
+              "$ref" : "#/components/schemas/DriverAttribute"
             }
           },
           "options" : {
@@ -43082,7 +42994,7 @@
             "description" : "The options the driver declares",
             "nullable" : true,
             "items" : {
-              "$ref" : "#/components/schemas/Option"
+              "$ref" : "#/components/schemas/DriverOption"
             }
           },
           "accesses" : {
@@ -43090,7 +43002,7 @@
             "description" : "The accesses the driver declares",
             "nullable" : true,
             "items" : {
-              "$ref" : "#/components/schemas/Access"
+              "$ref" : "#/components/schemas/DriverAccess"
             }
           }
         },
@@ -43433,7 +43345,7 @@
         "description" : "Device tag with its number of devices"
       },
       "Diagnostic" : {
-        "required" : [ "changeDate", "cliMode", "command", "deviceDriver", "deviceDriverDescription", "display", "enabled", "id", "modifierPattern", "modifierReplacement", "name", "resultType", "script", "targetGroup", "type", "url", "version" ],
+        "required" : [ "changeDate", "cliMode", "command", "display", "driver", "driverDescription", "enabled", "id", "modifierPattern", "modifierReplacement", "name", "resultType", "revision", "script", "targetGroup", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43450,9 +43362,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -43494,12 +43406,12 @@
             "description" : "The script (JAVASCRIPT and PYTHON)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the command is for, empty for any (SIMPLE)",
             "nullable" : true
           },
-          "deviceDriverDescription" : {
+          "driverDescription" : {
             "type" : "string",
             "description" : "The description of the driver (SIMPLE)",
             "nullable" : true
@@ -43612,7 +43524,7 @@
             "description" : "The script (JAVASCRIPT and PYTHON)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the command is for (SIMPLE; any driver if absent)",
             "nullable" : true
@@ -43677,7 +43589,7 @@
             "description" : "The script (JAVASCRIPT and PYTHON)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the command is for (SIMPLE; any driver if absent)",
             "nullable" : true
@@ -43784,9 +43696,9 @@
       "DiagnosticsRunRequest" : {
         "type" : "object",
         "properties" : {
-          "dontCheckCompliance" : {
+          "checkCompliance" : {
             "type" : "boolean",
-            "description" : "Whether to skip the compliance check after the diagnostics",
+            "description" : "Whether to check the compliance after the diagnostics (true if absent)",
             "nullable" : true
           },
           "comments" : {
@@ -43828,7 +43740,7 @@
         "description" : "Options of a run of the diagnostics of a device"
       },
       "Domain" : {
-        "required" : [ "changeDate", "description", "display", "id", "name", "server4Address", "server6Address", "url", "version" ],
+        "required" : [ "changeDate", "description", "display", "id", "name", "revision", "server4Address", "server6Address", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43845,9 +43757,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -43952,13 +43864,151 @@
         },
         "description" : "Definition of a device domain"
       },
+      "DriverAccess" : {
+        "required" : [ "defaultPort", "description", "group", "name", "priority", "protocol" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "protocol" : {
+            "description" : "The protocol",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DriverProtocol"
+            } ]
+          },
+          "description" : {
+            "type" : "string",
+            "description" : "The description",
+            "nullable" : true
+          },
+          "defaultPort" : {
+            "type" : "integer",
+            "description" : "The default port",
+            "format" : "int32"
+          },
+          "group" : {
+            "type" : "string",
+            "description" : "The group of alternative accesses",
+            "nullable" : true
+          },
+          "priority" : {
+            "type" : "integer",
+            "description" : "The priority within the group",
+            "format" : "int32"
+          }
+        },
+        "description" : "Access (connection method) a driver declares"
+      },
+      "DriverAttribute" : {
+        "required" : [ "checkable", "comparable", "level", "name", "searchable", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "The title",
+            "nullable" : true
+          },
+          "type" : {
+            "description" : "The type of the values",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/AttributeType"
+            } ]
+          },
+          "level" : {
+            "description" : "The level (device or configuration)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/AttributeLevel"
+            } ]
+          },
+          "comparable" : {
+            "type" : "boolean",
+            "description" : "Whether the values can be compared"
+          },
+          "searchable" : {
+            "type" : "boolean",
+            "description" : "Whether the values can be searched"
+          },
+          "checkable" : {
+            "type" : "boolean",
+            "description" : "Whether the values can be checked by compliance rules"
+          }
+        },
+        "description" : "Attribute a driver declares (of the devices or of their configurations)"
+      },
+      "DriverLocation" : {
+        "required" : [ "fileName", "type" ],
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "description" : "The type of location",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DriverLocationType"
+            } ]
+          },
+          "fileName" : {
+            "type" : "string",
+            "description" : "The name of the file",
+            "nullable" : true
+          }
+        },
+        "description" : "Where a driver is loaded from"
+      },
       "DriverLocationType" : {
         "type" : "string",
         "enum" : [ "EMBEDDED", "FILE" ]
       },
+      "DriverOption" : {
+        "required" : [ "choices", "defaultValue", "name", "title", "type" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name",
+            "nullable" : true
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "The title",
+            "nullable" : true
+          },
+          "type" : {
+            "description" : "The type of the values",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DriverValueType"
+            } ]
+          },
+          "choices" : {
+            "type" : "array",
+            "description" : "The valid choices of a text option",
+            "nullable" : true,
+            "items" : {
+              "type" : "string",
+              "description" : "The valid choices of a text option"
+            }
+          },
+          "defaultValue" : {
+            "description" : "The default value",
+            "nullable" : true
+          }
+        },
+        "description" : "Option a driver declares (set per device)"
+      },
       "DriverProtocol" : {
         "type" : "string",
-        "enum" : [ "TELNET", "SSH", "SNMPV1", "SNMPV2C", "SNMPV3", "HTTP", "HTTPS" ]
+        "enum" : [ "TELNET", "SSH", "SNMP_V1", "SNMP_V2C", "SNMP_V3", "HTTP", "HTTPS" ]
       },
       "DriverValueType" : {
         "type" : "string",
@@ -44034,7 +44084,7 @@
         "description" : "The details by parameter or property, if any"
       },
       "Group" : {
-        "required" : [ "changeDate", "display", "folder", "hiddenFromReports", "id", "name", "query", "type", "url", "version" ],
+        "required" : [ "changeDate", "display", "folder", "hiddenFromReports", "id", "name", "query", "revision", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -44051,9 +44101,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -44213,7 +44263,7 @@
         "enum" : [ "STATIC", "DYNAMIC" ]
       },
       "HardwareRule" : {
-        "required" : [ "changeDate", "display", "driver", "endOfLife", "endOfSale", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "url", "version" ],
+        "required" : [ "changeDate", "display", "driver", "endOfLife", "endOfSale", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "revision", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -44230,9 +44280,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -44532,7 +44582,7 @@
           },
           "item" : {
             "type" : "string",
-            "description" : "What the event is about (for POST_TASK: the type of task, such as TakeSnapshotTask)",
+            "description" : "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)",
             "nullable" : true
           }
         },
@@ -44580,7 +44630,7 @@
         "enum" : [ "PRIMARY", "SECONDARY", "VRRP", "HSRP", "SECONDARYVRRP", "SECONDARYHSRP" ]
       },
       "JavaScriptRule" : {
-        "required" : [ "changeDate", "display", "enabled", "id", "name", "policy", "script", "type", "url", "version" ],
+        "required" : [ "changeDate", "display", "enabled", "id", "name", "policy", "revision", "script", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -44597,9 +44647,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -44743,23 +44793,6 @@
           }
         },
         "description" : "Definition of a JavaScript compliance rule"
-      },
-      "LineWithPosition" : {
-        "required" : [ "line", "position" ],
-        "type" : "object",
-        "properties" : {
-          "line" : {
-            "type" : "string",
-            "description" : "The line",
-            "nullable" : true
-          },
-          "position" : {
-            "type" : "integer",
-            "description" : "The position",
-            "format" : "int32"
-          }
-        },
-        "description" : "The (indentation-based) hierarchy of the original lines the difference is in"
       },
       "ListResponseApiToken" : {
         "required" : [ "limit", "next", "results" ],
@@ -45578,148 +45611,6 @@
           }
         }
       },
-      "Location" : {
-        "required" : [ "fileName", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "description" : "The type of location",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/DriverLocationType"
-            } ]
-          },
-          "fileName" : {
-            "type" : "string",
-            "description" : "The name of the file",
-            "nullable" : true
-          }
-        },
-        "description" : "Where the driver comes from"
-      },
-      "LongText" : {
-        "required" : [ "name", "type", "url" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "description" : "The type",
-            "enum" : [ "LONGTEXT" ]
-          },
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "url" : {
-            "type" : "string",
-            "description" : "The path to download the text",
-            "nullable" : true
-          }
-        }
-      },
-      "Module" : {
-        "required" : [ "firstSeenDate", "id", "lastSeenDate", "partNumber", "removed", "serialNumber", "slot" ],
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "integer",
-            "description" : "The ID",
-            "format" : "int64"
-          },
-          "slot" : {
-            "type" : "string",
-            "description" : "The slot",
-            "nullable" : true
-          },
-          "partNumber" : {
-            "type" : "string",
-            "description" : "The part number",
-            "nullable" : true
-          },
-          "serialNumber" : {
-            "type" : "string",
-            "description" : "The serial number",
-            "nullable" : true
-          },
-          "firstSeenDate" : {
-            "type" : "string",
-            "description" : "When the module was first seen",
-            "format" : "date-time",
-            "nullable" : true
-          },
-          "lastSeenDate" : {
-            "type" : "string",
-            "description" : "When the module was last seen",
-            "format" : "date-time",
-            "nullable" : true
-          },
-          "removed" : {
-            "type" : "boolean",
-            "description" : "Whether the module isn't in the device anymore"
-          }
-        },
-        "description" : "Device module"
-      },
-      "Numeric" : {
-        "required" : [ "name", "number", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "description" : "The type",
-            "enum" : [ "NUMERIC" ]
-          },
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "number" : {
-            "type" : "number",
-            "description" : "The value",
-            "format" : "double",
-            "nullable" : true
-          }
-        }
-      },
-      "Option" : {
-        "required" : [ "choices", "defaultValue", "name", "title", "type" ],
-        "type" : "object",
-        "properties" : {
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "title" : {
-            "type" : "string",
-            "description" : "The title",
-            "nullable" : true
-          },
-          "type" : {
-            "description" : "The type of the values",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/DriverValueType"
-            } ]
-          },
-          "choices" : {
-            "type" : "array",
-            "description" : "The valid choices of a text option",
-            "nullable" : true,
-            "items" : {
-              "type" : "string",
-              "description" : "The valid choices of a text option"
-            }
-          },
-          "defaultValue" : {
-            "description" : "The default value",
-            "nullable" : true
-          }
-        },
-        "description" : "The options the driver declares"
-      },
       "PartNumber" : {
         "required" : [ "moduleCount", "partNumber" ],
         "type" : "object",
@@ -45755,7 +45646,7 @@
         "description" : "Change of the password of the current user"
       },
       "Policy" : {
-        "required" : [ "changeDate", "display", "id", "name", "targetGroups", "url", "version" ],
+        "required" : [ "changeDate", "display", "id", "name", "revision", "targetGroups", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -45772,9 +45663,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -45911,7 +45802,7 @@
         "description" : "Error (RFC 9457 problem details)"
       },
       "PythonRule" : {
-        "required" : [ "changeDate", "display", "enabled", "id", "name", "policy", "script", "type", "url", "version" ],
+        "required" : [ "changeDate", "display", "enabled", "id", "name", "policy", "revision", "script", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -45928,9 +45819,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -46220,7 +46111,7 @@
         "description" : "Result of the test of a compliance rule"
       },
       "Script" : {
-        "required" : [ "author", "changeDate", "deviceDriver", "deviceDriverDescription", "display", "folder", "id", "name", "script", "url", "userInputDefinitions", "version" ],
+        "required" : [ "changeDate", "creator", "display", "driver", "driverDescription", "folder", "id", "name", "revision", "script", "url", "userInputDefinitions" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -46237,9 +46128,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag; 0 for a script validated but not saved)",
+            "description" : "The revision, incremented on each change (the ETag; 0 for a script validated but not saved)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -46257,19 +46148,19 @@
             "description" : "The folder",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the device driver the script is written for",
             "nullable" : true
           },
-          "deviceDriverDescription" : {
+          "driverDescription" : {
             "type" : "string",
             "description" : "The description of the driver",
             "nullable" : true
           },
-          "author" : {
+          "creator" : {
             "type" : "string",
-            "description" : "The author",
+            "description" : "The user who created the script",
             "nullable" : true
           },
           "script" : {
@@ -46289,7 +46180,7 @@
         "description" : "Command script"
       },
       "ScriptBrief" : {
-        "required" : [ "author", "deviceDriver", "deviceDriverDescription", "display", "folder", "id", "name", "url" ],
+        "required" : [ "creator", "display", "driver", "driverDescription", "folder", "id", "name", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -46315,19 +46206,19 @@
             "description" : "The folder",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the device driver the script is written for",
             "nullable" : true
           },
-          "deviceDriverDescription" : {
+          "driverDescription" : {
             "type" : "string",
             "description" : "The description of the driver",
             "nullable" : true
           },
-          "author" : {
+          "creator" : {
             "type" : "string",
-            "description" : "The author",
+            "description" : "The user who created the script",
             "nullable" : true
           }
         },
@@ -46345,7 +46236,7 @@
             "description" : "The folder (the root folder if absent)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the device driver the script is written for"
           },
@@ -46357,7 +46248,7 @@
         "description" : "JSON merge patch (RFC 7396) of ScriptRequest: the properties to change only; null clears an optional one, a list is replaced as a whole"
       },
       "ScriptRequest" : {
-        "required" : [ "deviceDriver", "name", "script" ],
+        "required" : [ "driver", "name", "script" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -46369,7 +46260,7 @@
             "description" : "The folder (the root folder if absent)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the device driver the script is written for"
           },
@@ -46384,7 +46275,7 @@
         "type" : "object",
         "properties" : {
           "savedScript" : {
-            "description" : "The saved script to run (instead of script and deviceDriver)",
+            "description" : "The saved script to run (instead of script and driver)",
             "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -46395,7 +46286,7 @@
             "description" : "The text of the script to run",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the script is written for",
             "nullable" : true
@@ -46412,7 +46303,7 @@
           "secretInputs" : {
             "type" : "object",
             "additionalProperties" : {
-              "$ref" : "#/components/schemas/SecretInputReference"
+              "$ref" : "#/components/schemas/VaultSecretRequest"
             },
             "description" : "Where to read the values of secret inputs from (Vault references), by input name",
             "nullable" : true
@@ -46469,22 +46360,6 @@
           }
         },
         "description" : "Script to run on a device"
-      },
-      "SecretInputReference" : {
-        "required" : [ "vaultInstanceId", "vaultPath" ],
-        "type" : "object",
-        "properties" : {
-          "vaultInstanceId" : {
-            "type" : "integer",
-            "description" : "The ID of the Vault instance",
-            "format" : "int64"
-          },
-          "vaultPath" : {
-            "type" : "string",
-            "description" : "The path and key of the secret in the Vault instance (app/creds/password)"
-          }
-        },
-        "description" : "Location of the value of a secret script input in a Vault instance"
       },
       "Service" : {
         "required" : [ "display", "error", "healthy", "name", "state", "stats" ],
@@ -46605,14 +46480,14 @@
       "SnapshotRequest" : {
         "type" : "object",
         "properties" : {
-          "dontRunDiagnostics" : {
+          "runDiagnostics" : {
             "type" : "boolean",
-            "description" : "Whether to skip the diagnostics after the snapshot",
+            "description" : "Whether to run the diagnostics after the snapshot (true if absent)",
             "nullable" : true
           },
-          "dontCheckCompliance" : {
+          "checkCompliance" : {
             "type" : "boolean",
-            "description" : "Whether to skip the compliance check after the snapshot",
+            "description" : "Whether to check the compliance after the snapshot (true if absent)",
             "nullable" : true
           },
           "comments" : {
@@ -46662,7 +46537,7 @@
         "enum" : [ "NONE", "DES", "DES3", "AES128", "AES192", "AES256" ]
       },
       "SoftwareRule" : {
-        "required" : [ "changeDate", "display", "driver", "family", "familyRegExp", "group", "id", "level", "partNumber", "partNumberRegExp", "priority", "softwareVersion", "softwareVersionRegExp", "url", "version" ],
+        "required" : [ "changeDate", "display", "driver", "family", "familyRegExp", "group", "id", "level", "partNumber", "partNumberRegExp", "priority", "revision", "softwareVersion", "softwareVersionRegExp", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -46679,9 +46554,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -47043,7 +46918,7 @@
         "description" : "General information about the Netshot server"
       },
       "Task" : {
-        "required" : [ "author", "cancelRequested", "changeDate", "childOrder", "comments", "creationDate", "debugEnabled", "description", "device", "display", "executionDate", "group", "id", "log", "nextExecutionDate", "parameters", "parentTask", "priority", "repeating", "runnerId", "scheduleFactor", "scheduleMode", "scheduleReference", "scheduleType", "status", "stopOnFailure", "target", "type", "url", "version" ],
+        "required" : [ "cancelRequested", "changeDate", "childOrder", "comments", "creationDate", "creator", "debugEnabled", "description", "device", "display", "executionDate", "group", "id", "log", "nextExecutionDate", "parameters", "parentTask", "priority", "repeating", "revision", "runnerId", "scheduleFactor", "scheduleMode", "scheduleReference", "scheduleType", "status", "stopOnFailure", "target", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -47060,14 +46935,16 @@
             "type" : "string",
             "description" : "The display name (the description of the type and the target)"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "type" : {
-            "type" : "string",
-            "description" : "The type (TakeSnapshotTask, RunDeviceScriptTask...)"
+            "description" : "The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...)",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/TaskType"
+            } ]
           },
           "status" : {
             "description" : "The status",
@@ -47085,7 +46962,7 @@
             "description" : "The description of the target",
             "nullable" : true
           },
-          "author" : {
+          "creator" : {
             "type" : "string",
             "description" : "The user who created the task",
             "nullable" : true
@@ -47236,8 +47113,10 @@
             "description" : "The display name (the description of the type and the target)"
           },
           "type" : {
-            "type" : "string",
-            "description" : "The type (TakeSnapshotTask, RunDeviceScriptTask...)"
+            "description" : "The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...)",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/TaskType"
+            } ]
           },
           "status" : {
             "description" : "The status",
@@ -47253,8 +47132,10 @@
         "type" : "object",
         "properties" : {
           "type" : {
-            "type" : "string",
-            "description" : "The type of task (see the type of a task)"
+            "description" : "The type of task (see the type of a task; DISCOVER_DEVICE_TYPE can't be created)",
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/TaskType"
+            } ]
           },
           "device" : {
             "description" : "The target device, for a task on a device",
@@ -47346,51 +47227,12 @@
         "type" : "string",
         "enum" : [ "CANCELLED", "FAILURE", "NEW", "RUNNING", "SCHEDULED", "SUCCESS", "WAITING", "DELAYED" ]
       },
-      "TaskStatusCounts" : {
-        "required" : [ "countByStatus", "threadCount" ],
-        "type" : "object",
-        "properties" : {
-          "countByStatus" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "integer",
-              "description" : "The number of tasks by status (every status is given, 0 included)",
-              "format" : "int64"
-            },
-            "description" : "The number of tasks by status (every status is given, 0 included)",
-            "nullable" : true
-          },
-          "threadCount" : {
-            "type" : "integer",
-            "description" : "The number of task threads",
-            "format" : "int32"
-          }
-        },
-        "description" : "Number of tasks by status"
-      },
-      "Text" : {
-        "required" : [ "name", "text", "type" ],
-        "type" : "object",
-        "properties" : {
-          "type" : {
-            "type" : "string",
-            "description" : "The type",
-            "enum" : [ "TEXT" ]
-          },
-          "name" : {
-            "type" : "string",
-            "description" : "The name",
-            "nullable" : true
-          },
-          "text" : {
-            "type" : "string",
-            "description" : "The value",
-            "nullable" : true
-          }
-        }
+      "TaskType" : {
+        "type" : "string",
+        "enum" : [ "TAKE_SNAPSHOT", "RUN_DIAGNOSTICS", "CHECK_COMPLIANCE", "RUN_DEVICE_SCRIPT", "DISCOVER_DEVICE_TYPE", "SCAN_SUBNETS", "PURGE_DATABASE", "TAKE_GROUP_SNAPSHOT", "CHECK_GROUP_COMPLIANCE", "CHECK_GROUP_SOFTWARE", "RUN_GROUP_DIAGNOSTICS", "RUN_DEVICE_GROUP_SCRIPT" ]
       },
       "TextRule" : {
-        "required" : [ "anyBlock", "changeDate", "context", "deviceDriver", "display", "enabled", "field", "id", "invert", "matchAll", "name", "normalize", "policy", "regExp", "text", "type", "url", "version" ],
+        "required" : [ "anyBlock", "changeDate", "context", "display", "driver", "enabled", "field", "id", "invert", "matchAll", "name", "normalize", "policy", "regExp", "revision", "text", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -47407,9 +47249,9 @@
             "type" : "string",
             "description" : "The display name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -47473,7 +47315,7 @@
             "type" : "boolean",
             "description" : "Whether the white spaces of the field are normalized first"
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the rule applies to (null for any)",
             "nullable" : true
@@ -47587,7 +47429,7 @@
             "description" : "Whether to normalize the white spaces of the field first (false if absent)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the rule applies to (any if absent)",
             "nullable" : true
@@ -47661,7 +47503,7 @@
             "description" : "Whether to normalize the white spaces of the field first (false if absent)",
             "nullable" : true
           },
-          "deviceDriver" : {
+          "driver" : {
             "type" : "string",
             "description" : "The name of the driver the rule applies to (any if absent)",
             "nullable" : true
@@ -47670,7 +47512,7 @@
         "description" : "Definition of a text compliance rule"
       },
       "User" : {
-        "required" : [ "changeDate", "display", "hasPassword", "id", "lastPasswordChangeDate", "level", "local", "role", "url", "username", "version" ],
+        "required" : [ "changeDate", "display", "hasPassword", "id", "lastPasswordChangeDate", "level", "local", "revision", "role", "url", "username" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -47687,9 +47529,9 @@
             "type" : "string",
             "description" : "The user name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -47884,7 +47726,7 @@
         "description" : "Outcome of a test of the connection to a Vault server"
       },
       "VaultInstance" : {
-        "required" : [ "appRoleId", "appRoleMountPath", "authMethod", "baseUrl", "changeDate", "display", "hasAppRoleSecretId", "hasJwtClientSecret", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "jwtClientId", "jwtIdpTokenEndpoint", "jwtMountPath", "jwtScope", "jwtVaultRole", "kvMountPath", "name", "namespace", "nonAdminUse", "type", "url", "version" ],
+        "required" : [ "appRoleId", "appRoleMountPath", "authMethod", "baseUrl", "changeDate", "display", "hasAppRoleSecretId", "hasJwtClientSecret", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "jwtClientId", "jwtIdpTokenEndpoint", "jwtMountPath", "jwtScope", "jwtVaultRole", "kvMountPath", "name", "namespace", "nonAdminUse", "revision", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -47901,9 +47743,9 @@
             "type" : "string",
             "description" : "The name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, changed at each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -48294,7 +48136,7 @@
         "description" : "Location of a secret in a Vault instance"
       },
       "WebHook" : {
-        "required" : [ "action", "changeDate", "display", "enabled", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "name", "targetUrl", "triggers", "type", "url", "version" ],
+        "required" : [ "action", "changeDate", "display", "enabled", "httpsCaTrustMode", "httpsCustomCaCertificate", "id", "name", "revision", "targetUrl", "triggers", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -48311,9 +48153,9 @@
             "type" : "string",
             "description" : "The name"
           },
-          "version" : {
+          "revision" : {
             "type" : "integer",
-            "description" : "The version, incremented on each change (the ETag)",
+            "description" : "The revision, incremented on each change (the ETag)",
             "format" : "int64"
           },
           "changeDate" : {
@@ -48630,7 +48472,7 @@
         }
       },
       "PreconditionFailed" : {
-        "description" : "The object was changed meanwhile: it isn't at the version given by If-Match anymore",
+        "description" : "The object was changed meanwhile: it isn't at the revision given by If-Match anymore",
         "content" : {
           "application/problem+json" : {
             "schema" : {
@@ -48654,7 +48496,7 @@
       "IfMatch" : {
         "name" : "If-Match",
         "in" : "header",
-        "description" : "The version (ETag, \"3\") the object must still be at, or the change is refused (412)",
+        "description" : "The revision (ETag, \"3\") the object must still be at, or the change is refused (412)",
         "required" : false,
         "schema" : {
           "type" : "string"
@@ -48663,7 +48505,7 @@
       "IfNoneMatch" : {
         "name" : "If-None-Match",
         "in" : "header",
-        "description" : "The version (ETag) the client has: 304 if the object is still at it",
+        "description" : "The revision (ETag) the client has: 304 if the object is still at it",
         "required" : false,
         "schema" : {
           "type" : "string"

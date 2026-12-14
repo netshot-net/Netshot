@@ -201,7 +201,7 @@ class V1ListExportTest {
 			Cell id = sheet.getRow(1).getCell(columns.indexOf("id"));
 			Assertions.assertEquals(CellType.NUMERIC, id.getCellType());
 			Assertions.assertEquals(this.router1.id(), (long) id.getNumericCellValue());
-			Cell created = sheet.getRow(1).getCell(columns.indexOf("createdDate"));
+			Cell created = sheet.getRow(1).getCell(columns.indexOf("creationDate"));
 			Assertions.assertEquals(CellType.NUMERIC, created.getCellType());
 			Assertions.assertNotNull(created.getLocalDateTimeCellValue());
 			Assertions.assertEquals("Line 1, \"quoted\"\nLine 2", sheet.getRow(1).getCell(columns.indexOf("comments")).getStringCellValue());

@@ -118,7 +118,7 @@ class V1DeviceWriteResourceTest {
 		Assertions.assertEquals(202, answer.status(), answer.toString());
 		JsonNode task = answer.json();
 		Assertions.assertEquals("/api/v1/tasks/" + longOf(task.get("id")), answer.header("Location"));
-		Assertions.assertEquals("TakeSnapshotTask", textOf(task.get("type")));
+		Assertions.assertEquals("TAKE_SNAPSHOT", textOf(task.get("type")));
 		Device device = this.storedDevice(answer);
 		Assertions.assertEquals("10.99.0.1", device.mgmtAddress());
 		Assertions.assertEquals("New device", device.comments());
@@ -234,7 +234,7 @@ class V1DeviceWriteResourceTest {
 		Answer answer = this.admin.post("/devices", body);
 		Assertions.assertEquals(202, answer.status(), answer.toString());
 		JsonNode task = answer.json();
-		Assertions.assertEquals("DiscoverDeviceTypeTask", textOf(task.get("type")));
+		Assertions.assertEquals("DISCOVER_DEVICE_TYPE", textOf(task.get("type")));
 		Assertions.assertEquals("/api/v1/tasks/" + longOf(task.get("id")), answer.header("Location"));
 		Assertions.assertEquals("10.99.0.4", textOf(task.get("parameters").get("deviceAddress")));
 		Task stored = TestTasks.find(longOf(task.get("id")));

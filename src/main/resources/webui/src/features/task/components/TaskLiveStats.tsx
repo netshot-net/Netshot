@@ -28,12 +28,13 @@ export default function TaskLiveStats() {
   const runningCount = countByStatus[TaskStatus.Running] ?? 0
   const waitingCount = countByStatus[TaskStatus.Waiting] ?? 0
   const scheduledCount = countByStatus[TaskStatus.Scheduled] ?? 0
-  const freeSlots = Math.max(0, threadCount - runningCount)
+  // The thread pool size is only known by the administrators
+  const freeSlots = threadCount === null ? null : Math.max(0, threadCount - runningCount)
 
   const waitingCaption =
     waitingCount === 0
       ? t("task.queueEmpty")
-      : freeSlots > 0
+      : freeSlots === null || freeSlots > 0
         ? t("task.queueNextInLine")
         : t("task.queueBlocked")
 
@@ -85,24 +86,30 @@ export default function TaskLiveStats() {
               <Text fontSize="md" fontWeight="bold">
                 {runningCount}
               </Text>
-              <Text fontSize="xs" color="grey.400">
-                / {threadCount}
-              </Text>
+              {threadCount !== null && (
+                <Text fontSize="xs" color="grey.400">
+                  / {threadCount}
+                </Text>
+              )}
             </Stack>
-            <Progress.Root
-              value={runningCount}
-              max={Math.max(threadCount, 1)}
-              size="xs"
-              mt="2"
-              colorPalette="blue"
-            >
-              <Progress.Track>
-                <Progress.Range />
-              </Progress.Track>
-            </Progress.Root>
-            <Text fontSize="xs" color="grey.400" mt="1">
-              {freeSlots > 0 ? t("task.slotsFree", { count: freeSlots }) : t("task.allThreadsBusy")}
-            </Text>
+            {threadCount !== null && freeSlots !== null && (
+              <>
+                <Progress.Root
+                  value={runningCount}
+                  max={Math.max(threadCount, 1)}
+                  size="xs"
+                  mt="2"
+                  colorPalette="blue"
+                >
+                  <Progress.Track>
+                    <Progress.Range />
+                  </Progress.Track>
+                </Progress.Root>
+                <Text fontSize="xs" color="grey.400" mt="1">
+                  {freeSlots > 0 ? t("task.slotsFree", { count: freeSlots }) : t("task.allThreadsBusy")}
+                </Text>
+              </>
+            )}
           </Stack>
         </Stack>
       </Box>

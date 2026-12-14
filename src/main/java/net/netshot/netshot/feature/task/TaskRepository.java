@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.jooq.Condition;
+import org.jooq.Converter;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.JSONB;
@@ -77,6 +78,7 @@ import net.netshot.netshot.feature.task.type.ScanSubnetsTask;
 import net.netshot.netshot.feature.task.type.ScriptSecretInputs;
 import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.feature.task.type.TaskSpec;
 
 /**
@@ -872,11 +874,14 @@ public class TaskRepository {
 		.when(TASK.STATUS.eq(Task.Status.NEW.name()), 3)
 		.otherwise(4);
 
+	/** The type of a task by its name (TAKE_SNAPSHOT), on the stored type name (the class name, TakeSnapshotTask). */
+	private static final Field<String> TYPE = TASK.DTYPE.convert(Converter.of(String.class, String.class, TaskType::nameOf, TaskType::typeNameOf));
+
 	/** The fields the task lists can be filtered and sorted on. */
 	public static final QueryMapping LIST = QueryMapping.builder(TASK.ID)
-		.enumeration("type", TASK.DTYPE, TYPE_NAMES, Option.SORTABLE, Option.GROUPABLE)
+		.enumeration("type", TYPE, TaskType.class, Option.SORTABLE, Option.GROUPABLE)
 		.enumeration("status", TASK.STATUS, Task.Status.class, Option.SORTABLE, Option.GROUPABLE)
-		.string("author", TASK.AUTHOR, Option.SORTABLE, Option.SEARCHABLE, Option.GROUPABLE)
+		.string("creator", TASK.AUTHOR, Option.SORTABLE, Option.SEARCHABLE, Option.GROUPABLE)
 		.string("target", TASK.TARGET, Option.SORTABLE, Option.SEARCHABLE)
 		.string("comments", TASK.COMMENTS, Option.SEARCHABLE)
 		.integer("priority", TASK.PRIORITY, Option.SORTABLE)
@@ -942,19 +947,4 @@ public class TaskRepository {
 	public List<StatsRow> stats(DSLContext dsl, ListQuery query, StatsQuery stats) {
 		return LIST.stats(dsl, TASK, query, stats, null);
 	}
-
-	/**
-	 * Counts the tasks by status.
-	 *
-	 * @param dsl the jOOQ context
-	 * @param parentTaskId the ID of the parent task, to count its children only (or null for all tasks)
-	 * @return the counts
-	 */
-	public List<TaskStatusCount> countByStatus(DSLContext dsl, Long parentTaskId) {
-		return dsl.select(TASK.STATUS, DSL.count(TASK.ID)).from(TASK)
-			.where(parentTaskId == null ? DSL.noCondition() : TASK.PARENT_TASK_ID.eq(parentTaskId))
-			.groupBy(TASK.STATUS)
-			.fetch(r -> new TaskStatusCount(Task.Status.valueOf(r.value1()), r.value2()));
-	}
-
 }

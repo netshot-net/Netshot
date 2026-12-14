@@ -537,8 +537,8 @@ public final class ContractSeed {
 
 	private void seedHooks() {
 		HookService hooks = TestWiring.get().api().hookService();
-		Set<HookTrigger> triggers = new LinkedHashSet<>(List.of(new HookTrigger(TriggerType.POST_TASK, "TakeSnapshotTask"),
-			new HookTrigger(TriggerType.POST_TASK, "CheckComplianceTask")));
+		Set<HookTrigger> triggers = new LinkedHashSet<>(List.of(new HookTrigger(TriggerType.POST_TASK, "TAKE_SNAPSHOT"),
+			new HookTrigger(TriggerType.POST_TASK, "CHECK_COMPLIANCE")));
 		this.created("hook.web1", hooks.create(new WebHook(0, 0, null, "Notify on tasks", true, triggers, Action.POST_JSON,
 			"https://example.net/callback1", null, null)).id());
 		this.created("hook.web2", hooks.create(new WebHook(0, 0, null, "Disabled XML hook", false, new LinkedHashSet<>(),

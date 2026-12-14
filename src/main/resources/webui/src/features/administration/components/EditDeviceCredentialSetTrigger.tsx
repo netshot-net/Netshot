@@ -27,7 +27,7 @@ export default function EditDeviceCredentialSetTrigger({ credentialSet: credenti
   const dialog = useFormDialogWithMutation()
   const handleError = useAdminErrorHandler(QUERIES.ADMIN_DEVICE_CREDENTIALS)
 
-  // The full credential set, read when the dialog opens (its version is sent back with the changes)
+  // The full credential set, read when the dialog opens (its revision is sent back with the changes)
   const fullRef = useRef<CredentialSet | null>(null)
 
   const form = useForm<DeviceCredentialSetForm>({
@@ -37,7 +37,7 @@ export default function EditDeviceCredentialSetTrigger({ credentialSet: credenti
   const mutation = useMutation({
     mutationKey: MUTATIONS.ADMIN_CREDENTIAL_SET_UPDATE,
     mutationFn: async (payload: CredentialSetRequest) =>
-      api.admin.updateCredentialSet(credential.id, payload, fullRef.current?.version),
+      api.admin.updateCredentialSet(credential.id, payload, fullRef.current?.revision),
     onError(err: NetshotError) {
       handleError(err, form)
     },

@@ -52,6 +52,7 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param number the value
 	 */
+	@Schema(name = "ConfigNumericAttribute", description = "Numeric attribute of a configuration")
 	record Numeric(
 	@Schema(description = "The name")
 	String name,
@@ -65,6 +66,7 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param text the value
 	 */
+	@Schema(name = "ConfigTextAttribute", description = "Text attribute of a configuration")
 	record Text(
 	@Schema(description = "The name")
 	String name,
@@ -78,6 +80,7 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param url the path to download the text
 	 */
+	@Schema(name = "ConfigLongTextAttribute", description = "Long text attribute of a configuration (downloaded apart)")
 	record LongText(
 	@Schema(description = "The name")
 	String name,
@@ -91,6 +94,7 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param assumption the value
 	 */
+	@Schema(name = "ConfigBinaryAttribute", description = "Binary (true/false) attribute of a configuration")
 	record Binary(
 	@Schema(description = "The name")
 	String name,
@@ -107,6 +111,7 @@ public sealed interface ConfigAttributeDto {
 	 * @param checksum the checksum of the file ({@code sha256:<hex>})
 	 * @param url the path to download the file
 	 */
+	@Schema(name = "ConfigBinaryFileAttribute", description = "File attribute of a configuration (downloaded apart)")
 	record BinaryFile(
 	@Schema(description = "The name")
 	String name,

@@ -27,7 +27,6 @@ import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskCreation;
-import net.netshot.netshot.feature.task.TaskOverview;
 import net.netshot.netshot.feature.task.TaskSummary;
 import net.netshot.netshot.feature.task.type.CheckComplianceTask;
 import net.netshot.netshot.feature.task.type.CheckGroupComplianceTask;
@@ -177,15 +176,6 @@ public final class TaskMapper {
 		return dtos;
 	}
 
-	/**
-	 * Maps the overview of the tasks to its representation.
-	 *
-	 * @param overview the overview
-	 * @return the DTO
-	 */
-	public static TaskOverviewDto toDto(TaskOverview overview) {
-		return new TaskOverviewDto(overview.countByStatus(), overview.threadCount());
-	}
 
 	/**
 	 * Maps the statistics of the tasks to their representation.
