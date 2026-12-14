@@ -21,7 +21,7 @@ var Info = {
 	name: "CiscoISE",
 	description: "Cisco ISE",
 	author: "Netshot Team",
-	version: "1.1"
+	version: "1.2"
 };
 
 var Config = {
@@ -159,14 +159,15 @@ function snapshot(cli, device, config) {
 	device.set("networkClass", "SERVER");
 	device.set("family", "Unknown ISE");
 
-	// Infer the node roles from the ISE processes: only Admin nodes run the Indexing Engine,
+	// Infer the node roles from the ISE processes: only Admin nodes run the Indexing Engine
+	// (named "ISE Indexing Engine" up to ISE 3.3, "ISE Elasticsearch" from ISE 3.4),
 	// only Monitoring nodes run the M&T Session Database; Policy Service nodes run neither.
 	// roles stays empty if the process list can't be read (application not running...).
 	const roles = [];
 	try {
 		const showAppStatus = cli.command("show application status ise");
 		if (showAppStatus.match(/^Application Server\s+running/m)) {
-			if (showAppStatus.match(/^ISE Indexing Engine\s+running/m)) {
+			if (showAppStatus.match(/^ISE (Indexing Engine|Elasticsearch)\s+running/m)) {
 				roles.push("Admin");
 			}
 			if (showAppStatus.match(/^M&T Session Database\s+running/m)) {
