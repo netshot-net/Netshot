@@ -49,17 +49,29 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "TaskRequest", description = "Task to create")
 @ReadOnlyFrom(TaskDto.class)
 public record TaskRequest(
+	@Schema(description = "The type of task (see the type of a task)")
 	@JsonProperty(required = true) String type,
+	@Schema(description = "The target device, for a task on a device")
 	RefId device,
+	@Schema(description = "The target group, for a task on a group")
 	RefId group,
+	@Schema(description = "The ordered devices to work on, for a task on a group, instead of a group")
 	List<RefId> deviceList,
 	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters,
+	@Schema(description = "The comments")
 	String comments,
+	@Schema(description = "The type of schedule (ASAP by default)")
 	Task.ScheduleType scheduleType,
+	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
+	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
+	@Schema(description = "The priority, from 1 to 9 (5 by default)")
 	Integer priority,
+	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled,
+	@Schema(description = "How the tasks of the devices of a group are run (in parallel by default)")
 	Task.ScheduleMode scheduleMode,
+	@Schema(description = "Whether to stop running the tasks of the devices of a group after a failure (sequential mode only)")
 	Boolean stopOnFailure) implements TaskScheduling {
 }

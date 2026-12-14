@@ -37,8 +37,12 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @ReadOnlyFrom(PythonRuleDto.class)
 @JsonTypeName("PYTHON")
 public record PythonRuleRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "Whether the rule is checked (false if absent)")
 	boolean enabled,
+	@Schema(description = "The ID of the policy (required to create a rule, can't change)")
 	RefId policy,
+	@Schema(description = "The script (the template script if absent)")
 	String script) implements RuleRequest {
 }

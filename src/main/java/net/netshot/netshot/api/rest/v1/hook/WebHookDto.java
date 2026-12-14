@@ -24,6 +24,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.feature.hook.WebHook.Action;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
@@ -48,17 +49,30 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @Schema(name = "WebHook", description = "Hook calling a URL")
 @JsonTypeName("WEB")
 public record WebHookDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
-	@Brief String type,
-	@Brief String name,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the hook")
+	String url,
+	@Schema(description = "The name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
+	long version,
+	@Schema(description = "The date of the last change")
+	Instant changeDate,
+	@Schema(description = "The kind of hook")
+	@Brief @Nonnull String type,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "Whether the hook is enabled")
 	@Brief boolean enabled,
+	@Schema(description = "The events which trigger the hook")
 	List<HookTriggerDto> triggers,
+	@Schema(description = "The way the payload is posted")
 	Action action,
+	@Schema(description = "The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials")
 	@Brief String targetUrl,
+	@Schema(description = "How the certificate of the target is trusted")
 	@Brief HttpsCaTrustMode httpsCaTrustMode,
+	@Schema(description = "The PEM trust anchors, for the CUSTOM_CA trust mode")
 	String httpsCustomCaCertificate) implements HookDto {
 }

@@ -21,9 +21,11 @@ package net.netshot.netshot.api.rest.v1.credentials;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.domain.DomainDto;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
@@ -60,29 +62,53 @@ import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtoco
  */
 @Schema(name = "CredentialSet", description = "Device credential set (secrets are never returned)")
 public record CredentialSetDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
-	@Brief String name,
-	@Brief @Schema(allowableValues = {"SSH", "SSH_KEY", "TELNET", "HTTP", "SNMP_V1", "SNMP_V2C", "SNMP_V3"}) String type,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the credential set (null for a set specific to a device)")
+	String url,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version")
+	long version,
+	@Schema(description = "The date of the last change")
+	Instant changeDate,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Brief @Schema(description = "The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3)", implementation = CredentialSetDefinition.Kind.class) @Nonnull String type,
+	@Schema(description = "The domain the set is restricted to (null for all)")
 	@Brief @Ref DomainDto mgmtDomain,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean deviceSpecific,
+	@Schema(description = "Whether the set is specific to a device access")
+	boolean deviceSpecific,
+	@Schema(description = "The local user name (CLI, HTTP and SNMPv3 sets; null if read from a Vault instance)")
 	String username,
+	@Schema(description = "Where the user name is read from, if it is Vault-backed")
 	VaultSecretDto usernameVault,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasPassword,
+	@Schema(description = "Whether a password is set (SSH, Telnet, HTTP; the passphrase of the key for SSH_KEY)")
+	Boolean hasPassword,
+	@Schema(description = "Where the password is read from, if it is Vault-backed")
 	VaultSecretDto passwordVault,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasSuperPassword,
+	@Schema(description = "Whether a super (enable) password is set (SSH, SSH_KEY, Telnet)")
+	Boolean hasSuperPassword,
+	@Schema(description = "Where the super password is read from, if it is Vault-backed")
 	VaultSecretDto superPasswordVault,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasPrivateKey,
+	@Schema(description = "Whether a private key is set (SSH_KEY)")
+	Boolean hasPrivateKey,
+	@Schema(description = "Where the private key is read from, if it is Vault-backed")
 	VaultSecretDto privateKeyVault,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasCommunity,
+	@Schema(description = "Whether a community is set (SNMP_V1, SNMP_V2C)")
+	Boolean hasCommunity,
+	@Schema(description = "Where the community is read from, if it is Vault-backed")
 	VaultSecretDto communityVault,
+	@Schema(description = "The SNMPv3 authentication protocol")
 	AuthProtocol authType,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasAuthKey,
+	@Schema(description = "Whether an SNMPv3 authentication key is set")
+	Boolean hasAuthKey,
+	@Schema(description = "Where the authentication key is read from, if it is Vault-backed")
 	VaultSecretDto authKeyVault,
+	@Schema(description = "The SNMPv3 privacy protocol")
 	PrivProtocol privType,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Boolean hasPrivKey,
+	@Schema(description = "Whether an SNMPv3 privacy key is set")
+	Boolean hasPrivKey,
+	@Schema(description = "Where the privacy key is read from, if it is Vault-backed")
 	VaultSecretDto privKeyVault) {
 }

@@ -33,9 +33,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "SessionRequest", description = "Credentials to log in: username and password, or OIDC authorization code")
 public record SessionRequest(
+	@Schema(description = "The user name (with the password)")
 	String username,
-	@Schema(format = "password") String password,
-	@Schema(format = "password") String newPassword,
-	@Schema(format = "password") String authorizationCode,
+	@Schema(description = "The password (with the user name)", format = "password") String password,
+	@Schema(description = "The new password, to change the password while logging in (required when the password of the user has expired)", format = "password") String newPassword,
+	@Schema(description = "The OIDC authorization code (with the redirect URI)", format = "password") String authorizationCode,
+	@Schema(description = "The redirect URI the authorization code was obtained with")
 	String redirectUri) {
 }

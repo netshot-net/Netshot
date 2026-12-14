@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.auth;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * The principal of a request: the user of a session or of a JWT access token, or the API token.
@@ -35,13 +36,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "CurrentUser", description = "The principal (user or API token) a request is authenticated as")
 public record CurrentUserDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String kind,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String authMethod,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String username,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) Boolean local,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) int level,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String role) {
+	@Schema(description = "The ID of the user or of the API token (0 for a remote user who isn't registered in Netshot)")
+	long id,
+	@Schema(description = "The path of the user or of the API token (null if there is none)", nullable = true) String url,
+	@Schema(description = "The display name (the user name, or the description of the API token)")
+	@Nonnull String display,
+	@Schema(description = "USER or API_TOKEN", allowableValues = {"USER", "API_TOKEN"}) String kind,
+	@Schema(description = "How the request was authenticated: SESSION, JWT or API_TOKEN", allowableValues = {"SESSION", "JWT", "API_TOKEN"}) String authMethod,
+	@Schema(description = "The user name (null for an API token)", nullable = true) String username,
+	@Schema(description = "Whether the user is a Netshot local user, authenticated by its password (null for an API token)", nullable = true) Boolean local,
+	@Schema(description = "The permission level")
+	int level,
+	@Schema(description = "The name of the highest role the level gives (null if the level is below the lowest one)", nullable = true) String role) {
 }

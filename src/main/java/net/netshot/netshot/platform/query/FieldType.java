@@ -42,8 +42,10 @@ public enum FieldType {
 	/** Text. */
 	STRING(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.IE, Lookup.NIE, Lookup.IC, Lookup.NIC, Lookup.ISW, Lookup.NISW,
 		Lookup.IEW, Lookup.NIEW, Lookup.REGEX, Lookup.IREGEX, Lookup.EMPTY)),
-	/** Integer number (including the IDs and the references to other objects by ID). */
+	/** Integer number (including the IDs of the objects of the list). */
 	INTEGER(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.LT, Lookup.LTE, Lookup.GT, Lookup.GTE, Lookup.EMPTY)),
+	/** Reference to another object, by its ID: equal or not (an order of IDs means nothing), or none. */
+	REFERENCE(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.EMPTY)),
 	/** Boolean. */
 	BOOLEAN(EnumSet.of(Lookup.EXACT)),
 	/** One of a set of names. */
@@ -104,7 +106,7 @@ public enum FieldType {
 				}
 				yield text;
 			}
-			case INTEGER -> {
+			case INTEGER, REFERENCE -> {
 				try {
 					yield Long.parseLong(text.trim());
 				}

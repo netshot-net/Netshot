@@ -21,13 +21,17 @@ const ast = await openapiTS(source, {
   },
 })
 
-// The brief view of each representation (the default view of the lists): only these properties are present
+// The brief view of each representation (the default view of the lists, and the form of a reference): its Brief
+// schema (DeviceBrief...), or the representation itself when its brief view has all its properties
 const document = JSON.parse(fs.readFileSync(source, "utf8"))
-const briefs = Object.entries(document.components?.schemas ?? {})
-  .filter(([, schema]) => Array.isArray(schema["x-netshot-brief"]) && schema["x-netshot-brief"].length > 0)
-  .map(([name, schema]) => {
-    const keys = schema["x-netshot-brief"].map((key) => JSON.stringify(key)).join(" | ")
-    return `    ${name}: Pick<components["schemas"]["${name}"], ${keys}>;`
+const schemas = document.components?.schemas ?? {}
+const briefs = Object.entries(schemas)
+  .filter(([name, schema]) =>
+    !/(Brief|Request|Patch)$/.test(name) && !name.startsWith("ListResponse") &&
+    (schema.properties !== undefined || schema.oneOf !== undefined) && schema.enum === undefined)
+  .map(([name]) => {
+    const target = schemas[`${name}Brief`] === undefined ? name : `${name}Brief`
+    return `    ${name}: components["schemas"]["${target}"];`
   })
 const briefInterface = "\n/** The brief view of each representation (the default view of the lists). */\n" +
   "export interface briefs {\n" + briefs.join("\n") + "\n}\n"

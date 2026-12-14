@@ -42,13 +42,22 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @Schema(name = "DeviceAccessRequest", description = "Settings of one access of a device")
 @ReadOnlyFrom(DeviceAccessDto.class)
 public record DeviceAccessRequest(
+	@Schema(description = "The name of the access, as the driver declares it (such as ssh or snmp)")
 	@JsonProperty(required = true) String accessName,
+	@Schema(description = "The address to use for this access instead of the management address")
 	String address,
+	@Schema(description = "The port to use instead of the default one")
 	Integer port,
+	@Schema(description = "The global credential set to use, instead of trying the ones of the domain")
 	RefId globalCredentialSet,
+	@Schema(description = "The credential set specific to the device, instead of a global one")
 	DeviceCredentialSetRequest specificCredentialSet,
+	@Schema(description = "How to verify the SSH host key (trust any by default)")
 	SshHostKeyVerification sshHostKeyVerification,
+	@Schema(description = "The trusted SSH host keys (one per line)")
 	String sshTrustedHostKeys,
+	@Schema(description = "How to verify the HTTPS server certificate (the system trust store by default)")
 	HttpsCaTrustMode httpsCaTrustMode,
+	@Schema(description = "The CA certificate to trust, with the CUSTOM_CA mode")
 	String httpsCustomCaCertificate) {
 }

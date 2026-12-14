@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.hook;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 
 /**
@@ -31,6 +32,8 @@ import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
  */
 @Schema(name = "HookTrigger", description = "Event which triggers a hook")
 public record HookTriggerDto(
-	@JsonProperty(required = true) TriggerType type,
+	@Schema(description = "The kind of event (POST_TASK: a task has finished)")
+	@JsonProperty(required = true) @Nonnull TriggerType type,
+	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TakeSnapshotTask)")
 	String item) {
 }

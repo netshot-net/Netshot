@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.apitoken;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 
 /**
@@ -37,11 +38,17 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "ApiToken", description = "API token (the value of the token is not part of it)")
 public record ApiTokenDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the API token")
+	String url,
+	@Schema(description = "The description (or a name made of the ID if there is none)")
+	@Nonnull String display,
+	@Schema(description = "The date of the creation of the token (it can't change)")
+	Instant changeDate,
+	@Schema(description = "The description")
 	@Brief String description,
+	@Schema(description = "The permission level")
 	@Brief int level,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String role) {
+	@Schema(description = "The name of the highest role the level gives", nullable = true) String role) {
 }

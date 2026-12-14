@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.domain;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 
 /**
@@ -38,13 +39,22 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "Domain", description = "Device domain")
 public record DomainDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
-	@Brief String name,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the domain")
+	String url,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
+	long version,
+	@Schema(description = "The date of the last change")
+	Instant changeDate,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "The description")
 	@Brief String description,
+	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
 	@Brief String server4Address,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String server6Address) {
+	@Schema(description = "The IPv6 address of Netshot as seen by the devices of the domain")
+	String server6Address) {
 }

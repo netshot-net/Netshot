@@ -29,5 +29,11 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param deviceCount the number of devices of the driver and family
  */
 @Schema(name = "DeviceFamily", description = "Device family (driver and family) with its number of devices")
-public record DeviceFamilyDto(@Brief String driver, @Brief String family, @Brief long deviceCount) {
+public record DeviceFamilyDto(
+	@Schema(description = "The name of the device driver")
+	@Brief String driver,
+	@Schema(description = "The family (null for the devices which have none)")
+	@Brief String family,
+	@Schema(description = "The number of devices of the driver and family")
+	@Brief long deviceCount) {
 }

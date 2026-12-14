@@ -23,6 +23,7 @@ import java.util.List;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * An error, as problem details (RFC 9457), with the Netshot error code.
@@ -40,13 +41,21 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @JacksonXmlRootElement(localName = "problem")
 @Schema(name = "Problem", description = "Error (RFC 9457 problem details)")
 public record ProblemDto(
-	String type,
+	@Schema(description = "The URI of the kind of problem (urn:netshot:error:duplicate-domain..., or about:blank for a plain HTTP error)")
+	@Nonnull String type,
+	@Schema(description = "The short description of the kind of problem")
 	String title,
+	@Schema(description = "The HTTP status")
 	int status,
+	@Schema(description = "The description of this occurrence of the problem")
 	String detail,
+	@Schema(description = "The path of the request")
 	String instance,
+	@Schema(description = "The name of the Netshot error code (null for a plain HTTP error)")
 	String code,
+	@Schema(description = "The numeric Netshot error code (null for a plain HTTP error)")
 	Integer errorCode,
+	@Schema(description = "The details by parameter or property, if any")
 	List<FieldErrorDto> errors) {
 
 	/**
@@ -56,6 +65,10 @@ public record ProblemDto(
 	 * @param message the description of the error
 	 */
 	@Schema(name = "FieldError")
-	public record FieldErrorDto(String field, String message) {
+	public record FieldErrorDto(
+	@Schema(description = "The name of the query parameter, or the path of the property in the request body")
+	String field,
+	@Schema(description = "The description of the error")
+	String message) {
 	}
 }

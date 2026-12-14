@@ -21,7 +21,9 @@ package net.netshot.netshot.api.rest.v1.group;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
  * A device group.
@@ -39,14 +41,23 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "Group", description = "Device group")
 public record GroupDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the group")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
-	@Brief String name,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "The folder")
 	@Brief String folder,
-	@Brief String type,
+	@Brief @Schema(description = "STATIC or DYNAMIC", implementation = DeviceGroup.Type.class) @Nonnull String type,
+	@Schema(description = "Whether the group is hidden from the reports")
 	boolean hiddenFromReports,
+	@Schema(description = "The query selecting the devices of a dynamic group (null for a static group)")
 	String query) {
 }

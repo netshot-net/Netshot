@@ -22,7 +22,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
-import net.netshot.netshot.api.rest.v1.Secret;
 
 /**
  * The definition of an API token to create.
@@ -34,7 +33,10 @@ import net.netshot.netshot.api.rest.v1.Secret;
 @Schema(name = "ApiTokenRequest", description = "Definition of an API token")
 @ReadOnlyFrom(ApiTokenDto.class)
 public record ApiTokenRequest(
+	@Schema(description = "The description (empty if absent)")
 	String description,
+	@Schema(description = "The permission level")
 	@JsonProperty(required = true) Integer level,
-	Secret token) {
+	@Schema(description = "The token value to register (32 alphanumeric characters), if it isn't to be generated: "
+	+ "only given at creation, and never returned afterwards") String token) {
 }

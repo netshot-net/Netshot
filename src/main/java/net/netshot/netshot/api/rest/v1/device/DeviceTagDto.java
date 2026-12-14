@@ -28,5 +28,9 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param deviceCount the number of devices having the tag
  */
 @Schema(name = "DeviceTag", description = "Device tag with its number of devices")
-public record DeviceTagDto(@Brief String name, @Brief long deviceCount) {
+public record DeviceTagDto(
+	@Schema(description = "The tag")
+	@Brief String name,
+	@Schema(description = "The number of devices having the tag")
+	@Brief long deviceCount) {
 }

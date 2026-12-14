@@ -45,14 +45,24 @@ import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 @Schema(name = "SoftwareRuleRequest", description = "Definition of a software compliance rule")
 @ReadOnlyFrom(SoftwareRuleDto.class)
 public record SoftwareRuleRequest(
-	@Schema(minimum = "1") Integer priority,
+	@Schema(description = "The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there "
+		+ "and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule", minimum = "1") Integer priority,
+	@Schema(description = "The conformance level of the matching devices")
 	@JsonProperty(required = true) ConformanceLevel level,
+	@Schema(description = "The ID of the group the rule applies to (all the devices if absent)")
 	RefId group,
+	@Schema(description = "The name of the driver of the devices (any if absent)")
 	String driver,
+	@Schema(description = "The family of the devices (any if absent)")
 	String family,
+	@Schema(description = "Whether the family is a regular expression (false if absent)")
 	boolean familyRegExp,
+	@Schema(description = "The software version of the devices (any if absent)")
 	String softwareVersion,
+	@Schema(description = "Whether the software version is a regular expression (false if absent)")
 	boolean softwareVersionRegExp,
+	@Schema(description = "The part number of a module of the devices (any if absent)")
 	String partNumber,
+	@Schema(description = "Whether the part number is a regular expression (false if absent)")
 	boolean partNumberRegExp) {
 }

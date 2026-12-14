@@ -29,12 +29,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 
+import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -44,6 +46,7 @@ import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import jakarta.annotation.Nonnull;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.Path;
 import net.netshot.netshot.platform.query.FieldSpec;
@@ -55,8 +58,8 @@ import net.netshot.netshot.platform.query.QuerySchema;
  * Completes the OpenAPI document of the v1 API with what the annotations don't tell:
  * <ul>
  * <li>the properties of the representations (answers) are all written, null included: they are marked required, and
- * nullable unless their type is primitive (the request types are left as they are: their absent properties have a
- * meaning);</li>
+ * nullable unless their type is primitive or they are {@link Nonnull} (the request types are left as they are: their
+ * absent properties have a meaning);</li>
  * <li>the common parameters of the lists (paging, sort, search, selection), of the statistics, and the selection
  * parameters of the operations answering a single representation;</li>
  * <li>the filters of the lists and statistics (a parameter per field and lookup), and the fields they can be sorted,
@@ -64,17 +67,14 @@ import net.netshot.netshot.platform.query.QuerySchema;
  * <li>the optional properties of the requests can be null (null clears them);</li>
  * <li>a Java {@code Object} (any JSON value, as the values of the driver options) is any value, not an empty object;</li>
  * <li>the type value of each subtype of a polymorphic representation;</li>
- * <li>the properties of the brief view of each representation ({@value #BRIEF_EXTENSION}), so that the clients can type
- * the items of a list read in its default view.</li>
+ * <li>the shared schemas, the brief views and the merge patches ({@link V1OpenApiSchemas});</li>
+ * <li>the answers, conditional requests, errors and authentication of the operations ({@link V1OpenApiResponses}).</li>
  * </ul>
  */
 final class V1OpenApiEnhancer {
 
 	/** The name of the schema of the devices, whose lists can have a search query. */
 	private static final String DEVICE_SCHEMA = "Device";
-
-	/** The extension listing the properties of the brief view of a representation. */
-	static final String BRIEF_EXTENSION = "x-netshot-brief";
 
 	private V1OpenApiEnhancer() {
 	}
@@ -89,6 +89,13 @@ final class V1OpenApiEnhancer {
 	static void enhance(OpenAPI openApi, Set<Class<?>> resources) {
 		Map<String, Class<?>> answers = new LinkedHashMap<>();
 		Map<String, Class<?>> polymorphic = new LinkedHashMap<>();
+		Map<String, Class<?>> requests = new LinkedHashMap<>();
+		List<V1OpenApiResponses.Endpoint> endpoints = new ArrayList<>();
+		// The errors, which no operation returns as such
+		collect(ProblemDto.class, answers, polymorphic, new HashSet<>());
+		if (openApi.getComponents() != null) {
+			ModelConverters.getInstance().readAll(ProblemDto.class).forEach(openApi.getComponents()::addSchemas);
+		}
 		for (Class<?> resource : resources) {
 			for (Method method : resource.getDeclaredMethods()) {
 				String httpMethod = httpMethodOf(method);
@@ -97,12 +104,14 @@ final class V1OpenApiEnhancer {
 				}
 				collect(method.getGenericReturnType(), answers, polymorphic, new HashSet<>());
 				for (Type parameter : method.getGenericParameterTypes()) {
-					collectRequest(parameter, polymorphic, new HashSet<>());
+					collectRequest(parameter, requests, polymorphic, new HashSet<>());
 				}
-				Operation operation = operation(openApi, resource, method, httpMethod);
+				String path = pathOf(resource, method);
+				Operation operation = operation(openApi, path, httpMethod);
 				if (operation == null) {
 					continue;
 				}
+				endpoints.add(new V1OpenApiResponses.Endpoint(path, httpMethod, method, operation));
 				ListFilters filters = method.getAnnotation(ListFilters.class);
 				QuerySchema querySchema = filters == null ? null : filters.value().schema();
 				if (method.getReturnType() == ListResponse.class && method.isAnnotationPresent(Unpaged.class)) {
@@ -110,11 +119,11 @@ final class V1OpenApiEnhancer {
 				}
 				else if (method.getReturnType() == ListResponse.class) {
 					addListParameters(operation, querySchema);
-					addFilterParameters(operation, querySchema);
+					addFilterParameters(operation, querySchema, filters.scope());
 				}
 				else if (method.getReturnType() == StatsResponse.class) {
 					addStatsParameters(operation, querySchema);
-					addFilterParameters(operation, querySchema);
+					addFilterParameters(operation, querySchema, filters.scope());
 				}
 				else if (DtoModel.isModel(method.getReturnType())) {
 					// A single representation (read or written): the selection applies to it
@@ -126,15 +135,18 @@ final class V1OpenApiEnhancer {
 		if (schemas == null) {
 			return;
 		}
+		for (Map.Entry<String, Class<?>> record : answers.entrySet()) {
+			describe(schemas.get(record.getKey()), record.getValue());
+		}
+		for (Map.Entry<String, Class<?>> record : requests.entrySet()) {
+			describe(schemas.get(record.getKey()), record.getValue());
+		}
 		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
 			Schema<?> schema = schemas.get(answer.getKey());
 			if (schema != null) {
 				complete(schema, answer.getValue());
 				if (answer.getValue() == ListResponse.class) {
 					listQuery(schema, answer.getKey());
-				}
-				if (answer.getValue() != ListResponse.class && DtoModel.isModel(answer.getValue())) {
-					schema.addExtension(BRIEF_EXTENSION, List.copyOf(DtoModel.of(answer.getValue()).briefNames()));
 				}
 			}
 		}
@@ -150,6 +162,10 @@ final class V1OpenApiEnhancer {
 				flattenSubtypes(schemas, entry.getValue(), base);
 			}
 		}
+		V1OpenApiSchemas.complete(openApi, answers, requests, polymorphic);
+		V1OpenApiResponses.complete(openApi, endpoints);
+		// By name: the order the schemas are found in depends on the caches of swagger (stable document)
+		openApi.getComponents().setSchemas(new TreeMap<>(openApi.getComponents().getSchemas()));
 	}
 
 	/**
@@ -222,6 +238,50 @@ final class V1OpenApiEnhancer {
 	}
 
 	/**
+	 * Gives the properties of a record the description of their component, which swagger drops from a reference
+	 * (a sibling of $ref is ignored in OpenAPI 3.0: the reference is wrapped in allOf to carry it).
+	 *
+	 * @param schema the schema of the record (null if absent)
+	 * @param record the record
+	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static void describe(Schema schema, Class<?> record) {
+		if (schema == null || !record.isRecord()) {
+			return;
+		}
+		if (schema.getAllOf() != null) {
+			for (Object part : schema.getAllOf()) {
+				if (part instanceof Schema partSchema && partSchema.getProperties() != null) {
+					describe(partSchema, record);
+				}
+			}
+		}
+		Map<String, Schema> properties = schema.getProperties();
+		if (properties == null) {
+			return;
+		}
+		for (RecordComponent component : record.getRecordComponents()) {
+			JsonProperty jsonProperty = component.getAnnotation(JsonProperty.class);
+			String name = jsonProperty != null && !jsonProperty.value().isEmpty() ? jsonProperty.value() : component.getName();
+			Schema property = properties.get(name);
+			// (@Schema doesn't apply to a record component: it is on the accessor)
+			io.swagger.v3.oas.annotations.media.Schema annotation = component.getAccessor()
+				.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
+			if (property == null || property.getDescription() != null || annotation == null || annotation.description().isEmpty()) {
+				continue;
+			}
+			if (property.get$ref() != null) {
+				Schema wrapper = new Schema<>().allOf(List.of(new Schema<>().$ref(property.get$ref())));
+				wrapper.setDescription(annotation.description());
+				properties.put(name, wrapper);
+			}
+			else {
+				property.setDescription(annotation.description());
+			}
+		}
+	}
+
+	/**
 	 * Marks the properties of a representation required, and nullable unless primitive.
 	 *
 	 * @param schema the schema of the representation
@@ -254,12 +314,13 @@ final class V1OpenApiEnhancer {
 				continue;
 			}
 			required.add(name);
-			if (!component.getType().isPrimitive()) {
+			// An answer is read only as a whole: the requests have their own schemas
+			property.setReadOnly(null);
+			if (!component.getType().isPrimitive() && !component.isAnnotationPresent(Nonnull.class)) {
 				if (property.get$ref() != null) {
 					// A sibling of $ref is ignored (OpenAPI 3.0): wrap the reference to make it nullable
 					Schema wrapper = new Schema<>().allOf(List.of(new Schema<>().$ref(property.get$ref())));
 					wrapper.setNullable(true);
-					wrapper.setReadOnly(property.getReadOnly());
 					wrapper.setDescription(property.getDescription());
 					properties.put(name, wrapper);
 				}
@@ -272,20 +333,21 @@ final class V1OpenApiEnhancer {
 	}
 
 	/**
-	 * Collects the polymorphic types (sealed interfaces with subtypes) of a request body, through the components of
-	 * its records.
+	 * Collects the records and the polymorphic types (sealed interfaces with subtypes) of a request body, through the
+	 * components of its records.
 	 *
 	 * @param type the type of the body
+	 * @param requests the records found, by schema name
 	 * @param polymorphic the polymorphic types found, by schema name
 	 * @param seen the types already walked
 	 */
-	private static void collectRequest(Type type, Map<String, Class<?>> polymorphic, Set<Type> seen) {
+	private static void collectRequest(Type type, Map<String, Class<?>> requests, Map<String, Class<?>> polymorphic, Set<Type> seen) {
 		if (!seen.add(type)) {
 			return;
 		}
 		if (type instanceof ParameterizedType parameterized) {
 			for (Type argument : parameterized.getActualTypeArguments()) {
-				collectRequest(argument, polymorphic, seen);
+				collectRequest(argument, requests, polymorphic, seen);
 			}
 			return;
 		}
@@ -296,12 +358,13 @@ final class V1OpenApiEnhancer {
 		if (subTypes != null) {
 			polymorphic.put(schemaName(clazz), clazz);
 			for (JsonSubTypes.Type subType : subTypes.value()) {
-				collectRequest(subType.value(), polymorphic, seen);
+				collectRequest(subType.value(), requests, polymorphic, seen);
 			}
 		}
 		if (clazz.isRecord()) {
+			requests.put(schemaName(clazz), clazz);
 			for (RecordComponent component : clazz.getRecordComponents()) {
-				collectRequest(component.getGenericType(), polymorphic, seen);
+				collectRequest(component.getGenericType(), requests, polymorphic, seen);
 			}
 		}
 	}
@@ -350,6 +413,9 @@ final class V1OpenApiEnhancer {
 			}
 			Schema typeSchema = (Schema) schema.getProperties().get(property);
 			typeSchema.setNullable(null);
+			if (typeSchema.getDescription() == null) {
+				typeSchema.setDescription("The type");
+			}
 			typeSchema.setEnum(List.of(subType.name()));
 			List<String> required = schema.getRequired() == null ? new ArrayList<>() : new ArrayList<>(schema.getRequired());
 			// Always written in an answer, always needed in a request
@@ -360,6 +426,10 @@ final class V1OpenApiEnhancer {
 		}
 		if (base.getOneOf() == null || base.getOneOf().isEmpty()) {
 			base.setOneOf(oneOf);
+		}
+		if (base.getProperties() != null && base.getProperties().get(property) instanceof Schema typeSchema
+			&& typeSchema.getDescription() == null) {
+			typeSchema.setDescription("The type");
 		}
 	}
 
@@ -459,7 +529,14 @@ final class V1OpenApiEnhancer {
 		return null;
 	}
 
-	private static Operation operation(OpenAPI openApi, Class<?> resource, Method method, String httpMethod) {
+	/**
+	 * Gets the path of a resource method, as the document has it.
+	 *
+	 * @param resource the resource class
+	 * @param method the resource method
+	 * @return the path (with its parameters, without their patterns)
+	 */
+	private static String pathOf(Class<?> resource, Method method) {
 		Path classPath = resource.getAnnotation(Path.class);
 		Path methodPath = method.getAnnotation(Path.class);
 		String path = ("/" + (classPath == null ? "" : classPath.value()) + "/" + (methodPath == null ? "" : methodPath.value()))
@@ -467,6 +544,10 @@ final class V1OpenApiEnhancer {
 		if (path.length() > 1 && path.endsWith("/")) {
 			path = path.substring(0, path.length() - 1);
 		}
+		return path;
+	}
+
+	private static Operation operation(OpenAPI openApi, String path, String httpMethod) {
 		PathItem item = openApi.getPaths() == null ? null : openApi.getPaths().get(path);
 		if (item == null) {
 			return null;
@@ -502,12 +583,16 @@ final class V1OpenApiEnhancer {
 	 *
 	 * @param operation the operation of the list (or of its statistics)
 	 * @param querySchema the schema of the list (null if not named, nothing is declared then)
+	 * @param scope the field the path of the list fixes, which isn't a filter (empty for none)
 	 */
-	private static void addFilterParameters(Operation operation, QuerySchema querySchema) {
+	private static void addFilterParameters(Operation operation, QuerySchema querySchema, String scope) {
 		if (querySchema == null) {
 			return;
 		}
 		for (FieldSpec field : querySchema.fields().values()) {
+			if (field.name().equals(scope)) {
+				continue;
+			}
 			for (Lookup lookup : Lookup.values()) {
 				if (!field.lookups().contains(lookup)) {
 					continue;
@@ -515,7 +600,7 @@ final class V1OpenApiEnhancer {
 				String name = lookup == Lookup.EXACT ? field.name() : field.name() + QuerySchema.LOOKUP_SEPARATOR + lookup.suffix();
 				Schema<?> value = filterValueSchema(field, lookup);
 				String description = "Filter: " + field.name() + " " + lookup.description();
-				if (lookup == Lookup.EMPTY) {
+				if (!lookup.isRepeatable()) {
 					add(operation, name, value, description);
 				}
 				else {
@@ -537,7 +622,7 @@ final class V1OpenApiEnhancer {
 		}
 		return switch (field.type()) {
 			case STRING -> new StringSchema();
-			case INTEGER -> new IntegerSchema().format("int64");
+			case INTEGER, REFERENCE -> new IntegerSchema().format("int64");
 			case BOOLEAN -> new BooleanSchema();
 			case ENUM -> {
 				StringSchema values = new StringSchema();
@@ -558,11 +643,22 @@ final class V1OpenApiEnhancer {
 	 * @return the text ("" if no schema)
 	 */
 	private static String fieldList(QuerySchema querySchema, Predicate<FieldSpec> capability) {
-		if (querySchema == null) {
-			return "";
-		}
-		List<String> names = querySchema.fields().values().stream().filter(capability).map(FieldSpec::name).toList();
+		List<String> names = fieldNames(querySchema, capability);
 		return names.isEmpty() ? "" : "; fields: " + String.join(", ", names);
+	}
+
+	/**
+	 * Lists the fields of a schema which have a capability.
+	 *
+	 * @param querySchema the schema (null: none)
+	 * @param capability the capability (groupable...)
+	 * @return the names of the fields
+	 */
+	private static List<String> fieldNames(QuerySchema querySchema, Predicate<FieldSpec> capability) {
+		if (querySchema == null) {
+			return List.of();
+		}
+		return querySchema.fields().values().stream().filter(capability).map(FieldSpec::name).toList();
 	}
 
 	private static void addSelectionParameters(Operation operation) {
@@ -576,13 +672,18 @@ final class V1OpenApiEnhancer {
 
 	private static void addStatsParameters(Operation operation, QuerySchema querySchema) {
 		add(operation, ListParams.SEARCH, new StringSchema(), "Free text search (as in the list)");
-		add(operation, StatsParams.GROUP_BY, new StringSchema(), "Fields to count by (up to two), comma-separated"
-			+ fieldList(querySchema, FieldSpec::groupable));
+		StringSchema groupField = new StringSchema();
+		List<String> groupable = fieldNames(querySchema, FieldSpec::groupable);
+		groupField.setEnum(groupable.isEmpty() ? null : groupable);
+		add(operation, StatsParams.GROUP_BY, new ArraySchema().items(groupField).maxItems(2), "Fields to count by (up to two), comma-separated");
+		operation.getParameters().getLast().style(Parameter.StyleEnum.FORM).explode(false);
 		StringSchema interval = new StringSchema();
 		interval.setEnum(List.of("hour", "day", "week", "month"));
 		add(operation, StatsParams.INTERVAL, interval, "Size of the time buckets");
-		add(operation, StatsParams.ON, new StringSchema(), "Date field of the time buckets"
-			+ fieldList(querySchema, field -> field.type() == FieldType.DATE));
+		StringSchema on = new StringSchema();
+		List<String> dates = fieldNames(querySchema, field -> field.type() == FieldType.DATE);
+		on.setEnum(dates.isEmpty() ? null : dates);
+		add(operation, StatsParams.ON, on, "Date field of the time buckets");
 		add(operation, StatsParams.FROM, new StringSchema().format("date-time"), "Start of the range (included)");
 		add(operation, StatsParams.TO, new StringSchema().format("date-time"), "End of the range (excluded)");
 		add(operation, StatsParams.TIME_ZONE, new StringSchema(), "Time zone of the buckets (IANA name, UTC by default)");

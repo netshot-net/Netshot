@@ -40,7 +40,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -51,6 +50,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.compliance.HardwareRule;
 import net.netshot.netshot.feature.compliance.HardwareRuleService;
@@ -144,10 +144,11 @@ public class HardwareRuleResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a hardware rule")
+	@V1Success(201)
 	public HardwareRuleDto createHardwareRule(HardwareRuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		HardwareRule rule = this.hardwareRuleService.create(this.hardwareRuleMapper.toRule(ruleRequest));
-		V1Response.created(this.request, this.links.of(HardwareRuleMapper.PATH, rule.id()));
+		V1Response.location(this.request, this.links.of(HardwareRuleMapper.PATH, rule.id()));
 		return this.respond(rule);
 	}
 
@@ -206,7 +207,6 @@ public class HardwareRuleResource {
 	public void deleteHardwareRule(@PathParam("id") @Parameter(description = "Hardware rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.hardwareRuleService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	private HardwareRuleDto respond(HardwareRule rule) {

@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.vault;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
@@ -55,27 +56,49 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  */
 @Schema(name = "VaultInstance", description = "Vault instance, an external secret store (secrets are never returned)")
 public record VaultInstanceDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
-	@Brief String name,
-	@Brief @Schema(allowableValues = {"HASHICORP_KV2"}) String type,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the Vault instance")
+	String url,
+	@Schema(description = "The name")
+	@Nonnull String display,
+	@Schema(description = "The version, changed at each change (the ETag)")
+	long version,
+	@Schema(description = "The date of the last change")
+	Instant changeDate,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Brief @Schema(description = "The type of Vault instance (HASHICORP_KV2)", allowableValues = {"HASHICORP_KV2"}) @Nonnull String type,
+	@Schema(description = "The base URL of the server")
 	@Brief String baseUrl,
+	@Schema(description = "The namespace (Vault Enterprise)")
 	String namespace,
+	@Schema(description = "How the HTTPS certificate of the server is trusted")
 	@Brief HttpsCaTrustMode httpsCaTrustMode,
+	@Schema(description = "The PEM CA certificate trusted in CUSTOM_CA mode")
 	String httpsCustomCaCertificate,
+	@Schema(description = "The mount path of the KV v2 secrets engine")
 	String kvMountPath,
+	@Schema(description = "The authentication method (APPROLE or JWT)")
 	@Brief AuthMethod authMethod,
+	@Schema(description = "The mount path of the AppRole authentication")
 	String appRoleMountPath,
+	@Schema(description = "The AppRole role ID")
 	String appRoleId,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean hasAppRoleSecretId,
+	@Schema(description = "Whether an AppRole secret ID is set (the secret is never returned)")
+	boolean hasAppRoleSecretId,
+	@Schema(description = "The mount path of the JWT authentication")
 	String jwtMountPath,
+	@Schema(description = "The token endpoint of the identity provider issuing the JWT")
 	String jwtIdpTokenEndpoint,
+	@Schema(description = "The client ID at the identity provider")
 	String jwtClientId,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean hasJwtClientSecret,
+	@Schema(description = "Whether a client secret is set (the secret is never returned)")
+	boolean hasJwtClientSecret,
+	@Schema(description = "The Vault role to log in with")
 	String jwtVaultRole,
+	@Schema(description = "The scope to request")
 	String jwtScope,
+	@Schema(description = "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances")
 	@Brief boolean nonAdminUse) {
 }

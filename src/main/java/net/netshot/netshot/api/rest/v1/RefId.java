@@ -46,7 +46,9 @@ public record RefId(@JsonValue long id) {
 	 * @param id the ID of the referenced object
 	 */
 	@Schema(name = "RefObject", description = "A reference to an object by its ID")
-	public record IdObject(long id) {
+	public record IdObject(
+	@Schema(description = "The ID of the referenced object")
+	long id) {
 	}
 
 	/** Reads a reference. */

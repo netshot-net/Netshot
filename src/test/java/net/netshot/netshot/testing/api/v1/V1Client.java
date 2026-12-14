@@ -155,9 +155,10 @@ public final class V1Client {
 			}
 		});
 		synchronized (REQUESTS) {
-			REQUESTS.add(method + " " + URI.create(this.baseUrl + path).getRawPath().substring(URI.create(this.baseUrl).getRawPath().length()));
+			REQUESTS.add(method + " " + this.pathOf(path));
 		}
 		HttpResponse<String> response = this.client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+		V1Spec.check(method, this.pathOf(path), response.statusCode());
 		return new Answer(response.statusCode(), response.headers(), response.body());
 	}
 
@@ -308,9 +309,21 @@ public final class V1Client {
 			}
 		});
 		synchronized (REQUESTS) {
-			REQUESTS.add("GET " + URI.create(this.baseUrl + path).getRawPath().substring(URI.create(this.baseUrl).getRawPath().length()));
+			REQUESTS.add("GET " + this.pathOf(path));
 		}
-		return this.client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+		HttpResponse<byte[]> response = this.client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+		V1Spec.check("GET", this.pathOf(path), response.statusCode());
+		return response;
+	}
+
+	/**
+	 * Gets the path of a request under the v1 API, without its query.
+	 *
+	 * @param path the path and query given to the client
+	 * @return the raw path under {@code /api/v1}
+	 */
+	private String pathOf(String path) {
+		return URI.create(this.baseUrl + path).getRawPath().substring(URI.create(this.baseUrl).getRawPath().length());
 	}
 
 	/**

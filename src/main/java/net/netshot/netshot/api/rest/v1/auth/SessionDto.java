@@ -33,8 +33,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "Session", description = "A user session (cookie-authenticated)")
 public record SessionDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant creationDate,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) int maxIdleTime,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) CurrentUserDto user) {
+	@Schema(description = "The path of the session")
+	String url,
+	@Schema(description = "When the session was created (the login)")
+	Instant creationDate,
+	@Schema(description = "The number of seconds of inactivity after which the session expires")
+	int maxIdleTime,
+	@Schema(description = "The user of the session")
+	CurrentUserDto user) {
 }

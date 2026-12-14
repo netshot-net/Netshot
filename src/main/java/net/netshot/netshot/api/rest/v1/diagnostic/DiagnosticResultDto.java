@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.diagnostic;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 
@@ -37,10 +38,15 @@ import net.netshot.netshot.api.rest.v1.Ref;
  */
 @Schema(name = "DiagnosticResult", description = "Result of a diagnostic on a device")
 public record DiagnosticResultDto(
-	String display,
+	@Schema(description = "The name of the diagnostic")
+	@Nonnull String display,
+	@Schema(description = "The diagnostic")
 	@Brief @Ref DiagnosticDto diagnostic,
-	@Brief String type,
+	@Brief @Schema(description = "The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) @Nonnull String type,
+	@Schema(description = "The value (a string, a number or a boolean)")
 	@Brief Object value,
+	@Schema(description = "When the diagnostic first gave this value")
 	Instant creationDate,
+	@Schema(description = "When the diagnostic last gave this value")
 	Instant lastCheckDate) {
 }

@@ -43,15 +43,23 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "DiagnosticRequest", description = "Definition of a diagnostic")
 @ReadOnlyFrom(DiagnosticDto.class)
 public record DiagnosticRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@JsonProperty(required = true) @Schema(allowableValues = {"SIMPLE", "JAVASCRIPT", "PYTHON"}) String type,
-	@JsonProperty(required = true) @Schema(allowableValues = {"TEXT", "LONGTEXT", "NUMERIC", "BINARY"}) String resultType,
+	@JsonProperty(required = true) @Schema(description = "SIMPLE, JAVASCRIPT or PYTHON (it can't change)", implementation = DiagnosticType.class) String type,
+	@JsonProperty(required = true) @Schema(description = "The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) String resultType,
+	@Schema(description = "Whether the diagnostic is run (false if absent)")
 	boolean enabled,
 	@Schema(description = "The target group: its ID, or an object with its ID (such as the one read)") RefId targetGroup,
+	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
+	@Schema(description = "The name of the driver the command is for (SIMPLE; any driver if absent)")
 	String deviceDriver,
+	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
+	@Schema(description = "The CLI command (SIMPLE)")
 	String command,
+	@Schema(description = "The regular expression replaced in the output (SIMPLE; none if absent)")
 	String modifierPattern,
+	@Schema(description = "The replacement of the pattern (SIMPLE; empty if absent)")
 	String modifierReplacement) {
 }

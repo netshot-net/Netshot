@@ -21,6 +21,8 @@ package net.netshot.netshot.api.rest.v1.system;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
+import net.netshot.netshot.feature.cluster.ClusterMember;
 
 /**
  * A member of the high availability cluster.
@@ -42,18 +44,31 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "ClusterMember", description = "Member of the high availability cluster")
 public record ClusterMemberDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String instanceId,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
+	@Schema(description = "The unique ID of the instance")
+	String instanceId,
+	@Schema(description = "The host name of the member")
+	@Nonnull String display,
+	@Schema(description = "Whether the member is the server answering")
 	boolean local,
+	@Schema(description = "The host name")
 	String hostname,
+	@Schema(description = "The version of the clustering protocol")
 	int clusteringVersion,
+	@Schema(description = "The priority to become the master (the higher the better)")
 	int masterPriority,
+	@Schema(description = "The priority to run tasks")
 	int runnerPriority,
+	@Schema(description = "The weight of the member when tasks are distributed")
 	int runnerWeight,
+	@Schema(description = "The version of Netshot")
 	String appVersion,
+	@Schema(description = "The version of the JVM")
 	String jvmVersion,
+	@Schema(description = "The hash of the loaded drivers")
 	String driverHash,
-	String status,
+	@Schema(description = "The mastership status (MEMBER, MASTER, EXPIRED or NEGOTIATING)", implementation = ClusterMember.MastershipStatus.class) String status,
+	@Schema(description = "When the status last changed")
 	Instant lastStatusChangeDate,
+	@Schema(description = "When the member was last seen")
 	Instant lastSeenDate) {
 }

@@ -51,18 +51,32 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "ScriptRunRequest", description = "Script to run on a device")
 @ReadOnlyFrom(TaskDto.class)
 public record ScriptRunRequest(
+	@Schema(description = "The saved script to run (instead of script and deviceDriver)")
 	RefId savedScript,
+	@Schema(description = "The text of the script to run")
 	String script,
+	@Schema(description = "The name of the driver the script is written for")
 	String deviceDriver,
+	@Schema(description = "The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends)")
 	Map<String, String> userInputValues,
+	@Schema(description = "Where to read the values of secret inputs from (Vault references), by input name")
 	Map<String, SecretInputReference> secretInputs,
+	@Schema(description = "Whether to take a snapshot after the script succeeds")
 	Boolean runSnapshot,
+	@Schema(description = "Whether to run the diagnostics after the script succeeds")
 	Boolean runDiagnostics,
+	@Schema(description = "Whether to check the compliance after the script succeeds")
 	Boolean checkCompliance,
+	@Schema(description = "The comments of the task")
 	String comments,
+	@Schema(description = "The type of schedule (ASAP by default)")
 	Task.ScheduleType scheduleType,
+	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
+	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
+	@Schema(description = "The priority, from 1 to 9 (5 by default)")
 	Integer priority,
+	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled) implements TaskScheduling {
 }

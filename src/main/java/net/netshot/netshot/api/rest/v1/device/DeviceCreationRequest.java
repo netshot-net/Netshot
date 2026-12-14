@@ -43,11 +43,17 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "DeviceCreationRequest", description = "Device to add")
 @ReadOnlyFrom(DeviceDto.class)
 public record DeviceCreationRequest(
+	@Schema(description = "The management address (IP address or host name)")
 	@JsonProperty(required = true) String mgmtAddress,
+	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
 	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered") String driver,
+	@Schema(description = "The comments")
 	String comments,
+	@Schema(description = "The tags")
 	Set<String> tags,
+	@Schema(description = "The values of the options of the driver (with a driver only)")
 	Map<String, Object> options,
+	@Schema(description = "The settings of the accesses (with a driver only)")
 	List<DeviceAccessRequest> accesses) {
 }

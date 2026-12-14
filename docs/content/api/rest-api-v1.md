@@ -14,7 +14,7 @@ Requests and responses are JSON (default), XML or YAML, chosen with the `Content
 
 ## Objects
 
-Every object has an `id`, a `url` (the path of the object, e.g. `/api/v1/domains/3`) and a `display` name. Every object which can be changed also has a `version`, which is also its `ETag`, and a `changeDate`. The version changes with every change of the object as `GET` reads it: of its own properties and of the lists it holds (the accesses, interfaces, modules and attributes of a device, the target groups of a policy, the exemptions of a rule, the triggers of a hook...). Two exceptions: the dates of the last snapshot of a device, and the values computed from other objects (the compliance of a device, the members of a dynamic group, the position of a software rule when another one moves). The API tokens can't be changed: they only have a `changeDate`, the date they were created.
+Every object has an `id`, a `url` (the path of the object, e.g. `/api/v1/domains/3`) and a `display` name. Every object which can be changed also has a `version`, which is also its `ETag`, and a `changeDate`. The version changes with every change of the object as `GET` reads it: of its own properties and of the lists it holds (the accesses, interfaces, modules and attributes of a device, the target groups of a policy, the exemptions of a rule, the triggers of a hook...). Two exceptions: the dates of the last snapshot of a device, and the values computed from other objects (the compliance of a device, the members of a dynamic group, the position of a software rule when another one moves). The API tokens can't be changed: they only have a `changeDate`, the date they were created. A configuration never changes either: it has no version (nor `ETag`).
 
 A reference to another object (the domain of a device, its groups...) is always an object, never a bare ID: by default its brief view (`id`, `url`, `display` and a few identifying properties), its full view with `expand`. In requests, a reference is given by its ID (`"mgmtDomain": 3`) or by an object with its ID (`"mgmtDomain": {"id": 3}`, so the object read can be sent back).
 
@@ -30,6 +30,9 @@ Secrets (passwords, keys, communities...) are write-only: they are never returne
 | `PUT /things/{id}` | Replace: an absent optional property takes its default value, an absent required one is refused | 200, with the object |
 | `PATCH /things/{id}` | Update the given properties only ([JSON merge patch](https://www.rfc-editor.org/rfc/rfc7396), `Content-Type: application/merge-patch+json`; `null` clears a property; a list is replaced as a whole) | 200, with the object |
 | `DELETE /things/{id}` | Delete | 204 |
+| `POST /things/{id}/<action>` | Action starting a task (snapshot, compliance check...) | 202, with `Location` and the task |
+
+The OpenAPI document declares the exact statuses of each operation: its success status with its headers (`Location`, `ETag`; `Link` and `X-Total-Count` for the exports), and the error statuses it can answer (as `Problem` documents, see [Errors](#errors)).
 
 An unknown object is always a 404. `PUT`, `PATCH` and `DELETE` accept an `If-Match` header holding the ETag (version) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without `If-Match`, a change can't fail because of a concurrent one: the object is locked while it is changed, and a `PATCH` applies to its latest version.
 
@@ -69,7 +72,9 @@ Any other parameter is a filter on a property, NetBox style: `<property>=<value>
 | `lt`, `lte`, `gt`, `gte` | lower / greater than (numbers, dates) | `empty` | `true`: null or empty, `false`: has a value |
 | `net` | IP address within a subnet (`10.0.0.0/8`) | | |
 
-A parameter given several times matches any of its values (`status=INPRODUCTION&status=PREPRODUCTION`), and none of them for the negated lookups; different parameters must all match. Wildcards (`%`, `_`) are literal. A date is a date (`2026-10-30`, midnight UTC) or a date and time with offset.
+A parameter given several times matches any of its values (`status=INPRODUCTION&status=PREPRODUCTION`), and none of them for the negated lookups; different parameters must all match. The bounds (`lt`, `lte`, `gt`, `gte`) and `empty` take a single value: repeated, they are refused (400). A reference to another object (`mgmtDomain`, `group`, `device`, `policy`...) is filtered by its ID, with the exact match, `n` and `empty` only. Wildcards (`%`, `_`) are literal. A date is a date (`2026-10-30`, midnight UTC) or a date and time with offset.
+
+A list under an object (`/api/v1/devices/{id}/configs`, `/api/v1/groups/{id}/devices`, `/api/v1/compliance/policies/{id}/rules`...) is restricted to that object: it has no filter on it (`device`, `group`, `policy`...), which is refused (400).
 
 The OpenAPI document declares the filters of each list (one parameter per property and lookup), and lists the properties it can be sorted, searched and (statistics) grouped by. An unknown parameter, an unknown property, a lookup which doesn't apply to the property or an invalid value is refused with a 400 error naming the parameter.
 

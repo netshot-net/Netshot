@@ -115,13 +115,13 @@ public class DiagnosticResultResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the diagnostic results of a device", description = "Lists the last result of each diagnostic "
 		+ "run on a device, with the diagnostic as a reference.")
-	@ListFilters(ListSchema.DIAGNOSTIC_RESULTS)
+	@ListFilters(value = ListSchema.DIAGNOSTIC_RESULTS, scope = "device")
 	public ListResponse<DiagnosticResultDto> listDiagnosticResults(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		this.deviceService.get(id);
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DIAGNOSTIC_RESULTS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DiagnosticResultDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, DiagnosticResultDto.class);
-		ListResult<DiagnosticResult> results = this.diagnosticService.listResults(query.and(new Criterion("device", Lookup.EXACT, List.of(id))));
+		ListResult<DiagnosticResult> results = this.diagnosticService.listResults(ListParams.scoped(query, new Criterion("device", Lookup.EXACT, List.of(id))));
 		Set<Long> ids = results.items().stream().map(DiagnosticResult::diagnosticId).filter(Objects::nonNull).collect(Collectors.toSet());
 		Map<Long, DiagnosticDto> diagnostics = new HashMap<>();
 		if (!ids.isEmpty() && selection.includes("diagnostic")) {

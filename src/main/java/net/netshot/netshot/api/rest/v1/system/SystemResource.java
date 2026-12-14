@@ -33,6 +33,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
+import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -129,6 +130,7 @@ public class SystemResource {
 	@Operation(summary = "Check whether the server is the cluster master", description = "Gets the mastership status of the "
 		+ "server answering, to let a load balancer send the requests to the master only. Not authenticated. Answers 200 when "
 		+ "the server is the master (or clustering is not enabled) and 503 when it is not.")
+	@V1OtherStatuses(alternates = 503)
 	public ClusterMasterDto getClusterMaster() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), ClusterMasterDto.class, Selection.View.FULL),

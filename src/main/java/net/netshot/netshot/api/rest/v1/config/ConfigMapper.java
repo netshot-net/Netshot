@@ -97,7 +97,7 @@ public class ConfigMapper {
 			attributes = config.attributes().stream().sorted(Comparator.comparing(ConfigAttribute::name))
 				.map(attribute -> toDto(config.id(), attribute)).toList();
 		}
-		return new ConfigDto(config.id(), this.links.of(PATH, config.id()), display(config), (long) config.version(),
+		return new ConfigDto(config.id(), this.links.of(PATH, config.id()), display(config),
 			devices.apply(config.deviceId()), config.changeDate(), config.author(), config.customHash(), attributes);
 	}
 

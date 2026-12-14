@@ -111,8 +111,8 @@ public record QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> default
 	 * @param parameter the parameter
 	 * @param texts the values, as text (one per occurrence of the parameter)
 	 * @return the criterion
-	 * @throws NetshotException if the field is unknown, can't be filtered on, the lookup doesn't apply, or a value
-	 *         is invalid
+	 * @throws NetshotException if the field is unknown, can't be filtered on, the lookup doesn't apply, a value is
+	 *         invalid, or a lookup which takes a single value is repeated
 	 */
 	public Criterion criterion(String parameter, Collection<String> texts) {
 		String name = parameter;
@@ -132,6 +132,9 @@ public record QuerySchema(Map<String, FieldSpec> fields, List<SortOrder> default
 		if (!field.lookups().contains(lookup)) {
 			throw NetshotException.invalidParameter(parameter,
 				"The lookup '%s' doesn't apply to the field '%s'".formatted(lookup.suffix(), name));
+		}
+		if (texts.size() > 1 && !lookup.isRepeatable()) {
+			throw NetshotException.invalidParameter(parameter, "The parameter '%s' takes a single value".formatted(parameter));
 		}
 		List<Object> values = new ArrayList<>();
 		for (String text : texts) {

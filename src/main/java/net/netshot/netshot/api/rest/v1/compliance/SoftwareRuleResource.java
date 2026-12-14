@@ -40,7 +40,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
@@ -52,6 +51,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.compliance.RankedSoftwareRule;
 import net.netshot.netshot.feature.compliance.SoftwareRuleService.Replacement;
 import net.netshot.netshot.feature.compliance.SoftwareRuleService;
@@ -148,10 +148,11 @@ public class SoftwareRuleResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a software rule", description = "Creates a software rule, at the given priority (position) "
 		+ "or as the last one.")
+	@V1Success(201)
 	public SoftwareRuleDto createSoftwareRule(SoftwareRuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		RankedSoftwareRule rule = this.softwareRuleService.create(this.softwareRuleMapper.toRule(ruleRequest), position(ruleRequest));
-		V1Response.created(this.request, this.links.of(SoftwareRuleMapper.PATH, rule.rule().id()));
+		V1Response.location(this.request, this.links.of(SoftwareRuleMapper.PATH, rule.rule().id()));
 		return this.respond(rule);
 	}
 
@@ -211,7 +212,6 @@ public class SoftwareRuleResource {
 	public void deleteSoftwareRule(@PathParam("id") @Parameter(description = "Software rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.softwareRuleService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	private static Integer position(SoftwareRuleRequest ruleRequest) {

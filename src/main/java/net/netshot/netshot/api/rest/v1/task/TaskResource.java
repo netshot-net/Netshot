@@ -48,6 +48,7 @@ import net.netshot.netshot.api.rest.v1.StatsParams;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.api.rest.v1.device.DeviceMapper;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
 import net.netshot.netshot.feature.aaa.user.User;
@@ -144,7 +145,7 @@ public class TaskResource {
 		ListQuery listQuery = lists.parse(uriInfo, ListSchema.TASKS.schema());
 		Selection selection = Selection.of(params, TaskDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, TaskDto.class);
-		ListQuery query = scope == null ? listQuery : listQuery.and(scope);
+		ListQuery query = ListParams.scoped(listQuery, scope);
 		if (selection.onlyIncludes(TaskDto.SUMMARY_PROPERTIES)) {
 			ListResult<TaskSummary> summaries = taskService.listSummaries(query);
 			TaskMapper.Refs refs = responses.refs(selection, summaries.items().stream().map(TaskSummary::deviceId).toList(),
@@ -187,6 +188,7 @@ public class TaskResource {
 	@Operation(summary = "Create a task", description = "Creates a task and schedules it (as soon as possible by default). "
 		+ "Answers 202 with the task, whose location is in the Location header. Running scripts needs the execute-read-write "
 		+ "role, scanning subnets the read-write role, and purging the database the admin role.")
+	@V1Success(202)
 	public TaskDto createTask(TaskRequest taskRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Task task = this.responses.create(this.securityContext, taskRequest);

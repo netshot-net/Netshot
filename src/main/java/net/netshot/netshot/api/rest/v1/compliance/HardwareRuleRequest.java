@@ -41,12 +41,20 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "HardwareRuleRequest", description = "Definition of a hardware compliance rule")
 @ReadOnlyFrom(HardwareRuleDto.class)
 public record HardwareRuleRequest(
+	@Schema(description = "The part number of the modules (any if absent)")
 	String partNumber,
+	@Schema(description = "The end-of-sale date of the matching modules (none if absent)")
 	Instant endOfSale,
+	@Schema(description = "The end-of-life date of the matching modules (none if absent)")
 	Instant endOfLife,
+	@Schema(description = "The ID of the group the rule applies to (all the devices if absent)")
 	RefId group,
+	@Schema(description = "The name of the driver of the devices (any if absent)")
 	String driver,
+	@Schema(description = "The family of the devices (any if absent)")
 	String family,
+	@Schema(description = "Whether the family is a regular expression (false if absent)")
 	boolean familyRegExp,
+	@Schema(description = "Whether the part number is a regular expression (false if absent)")
 	boolean partNumberRegExp) {
 }

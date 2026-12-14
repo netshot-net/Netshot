@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
+import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.EntityTag;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -32,10 +33,11 @@ import net.netshot.netshot.platform.error.NetshotException;
 
 /**
  * What a v1 resource tells about its response beside the entity it returns (so that the resource methods keep
- * a typed return value, which is what the OpenAPI document describes): the status (201, 202, 204), the
- * {@code Location} of a created object, the {@code ETag} (the version of the object), and the {@link Selection}
- * to apply. They are attached to the request, and applied by this class as a response filter, which also
- * answers {@code 304 Not Modified} to a {@code GET} whose {@code If-None-Match} matches the ETag.
+ * a typed return value, which is what the OpenAPI document describes): the {@code Location} of a created object
+ * or of the task doing the work, the {@code ETag} (the version of the object), and the {@link Selection} to apply.
+ * They are attached to the request, and applied by this class as a response filter, with the success status the
+ * method declares ({@link V1Success}); the filter also answers {@code 304 Not Modified} to a {@code GET} whose
+ * {@code If-None-Match} matches the ETag.
  *
  * <p>The ETag is the version of the object ({@code "3"}): it changes with every change of the object, whatever
  * the format and the selection of the representation. {@code If-Match} on a {@code PUT}, {@code PATCH} or
@@ -51,8 +53,12 @@ public class V1Response implements ContainerResponseFilter {
 	@Context
 	private HttpServletRequest httpRequest;
 
+	@Context
+	private ResourceInfo resourceInfo;
+
 	/**
-	 * Sets the status of the response.
+	 * Sets a status of the response other than its success status (a {@code 503} of a health check, whose answer
+	 * isn't an error); the success status is declared by the method ({@link V1Success}).
 	 *
 	 * @param request the current request
 	 * @param status the status
@@ -62,24 +68,13 @@ public class V1Response implements ContainerResponseFilter {
 	}
 
 	/**
-	 * Answers {@code 201 Created} with the location of the new object.
+	 * Sets the {@code Location} of the response: the path of the new object ({@code 201 Created}), or of the task
+	 * doing the work ({@code 202 Accepted}).
 	 *
 	 * @param request the current request
-	 * @param location the path of the new object (from {@link V1Links})
+	 * @param location the path (from {@link V1Links})
 	 */
-	public static void created(HttpServletRequest request, String location) {
-		status(request, Response.Status.CREATED);
-		request.setAttribute(LOCATION, location);
-	}
-
-	/**
-	 * Answers {@code 202 Accepted} with the location of the task doing the work.
-	 *
-	 * @param request the current request
-	 * @param location the path of the task
-	 */
-	public static void accepted(HttpServletRequest request, String location) {
-		status(request, Response.Status.ACCEPTED);
+	public static void location(HttpServletRequest request, String location) {
 		request.setAttribute(LOCATION, location);
 	}
 
@@ -174,6 +169,10 @@ public class V1Response implements ContainerResponseFilter {
 		}
 		if (this.httpRequest.getAttribute(STATUS) instanceof Integer status) {
 			responseContext.setStatus(status);
+		}
+		else if (this.resourceInfo != null && this.resourceInfo.getResourceMethod() != null
+			&& this.resourceInfo.getResourceMethod().getAnnotation(V1Success.class) instanceof V1Success success) {
+			responseContext.setStatus(success.value());
 		}
 		if (this.httpRequest.getAttribute(LOCATION) instanceof String location) {
 			responseContext.getHeaders().putSingle(HttpHeaders.LOCATION, location);

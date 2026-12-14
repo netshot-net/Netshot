@@ -168,7 +168,7 @@ public class ConfigResource {
 		Selection selection = Selection.of(params, ConfigDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, ConfigDto.class);
 		boolean withAttributes = selection.includes("attributes");
-		ListResult<Config> configs = configService.list(scope == null ? listQuery : listQuery.and(scope), withAttributes);
+		ListResult<Config> configs = configService.list(ListParams.scoped(listQuery, scope), withAttributes);
 		LongFunction<DeviceDto> devices = deviceRefs.byIds(selection, "device",
 			configs.items().stream().map(Config::deviceId).toList());
 		return ListResponse.of(uriInfo, listQuery, configs, c -> configMapper.toDto(c, devices, withAttributes));
@@ -191,7 +191,6 @@ public class ConfigResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), ConfigDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, ConfigDto.class);
 		Config config = this.configService.get(id);
-		V1Response.etag(this.request, config.version());
 		return this.configMapper.toDto(config, this.deviceRefs.byIds(selection, "device", List.of(config.deviceId())), true);
 	}
 

@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.device;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 
 /**
@@ -38,12 +39,20 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "DeviceModule", description = "Hardware module of a device")
 public record DeviceModuleDto(
+	@Schema(description = "The ID")
 	long id,
-	String display,
+	@Schema(description = "The display name (the slot and the part number)")
+	@Nonnull String display,
+	@Schema(description = "The slot")
 	@Brief String slot,
+	@Schema(description = "The part number")
 	@Brief String partNumber,
+	@Schema(description = "The serial number")
 	@Brief String serialNumber,
+	@Schema(description = "When the module was first seen")
 	Instant firstSeenDate,
+	@Schema(description = "When the module was last seen")
 	Instant lastSeenDate,
+	@Schema(description = "Whether the module isn't in the device anymore (kept for the history)")
 	boolean removed) {
 }

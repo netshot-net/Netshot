@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.AuthProtocol;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtocol;
 
@@ -61,23 +62,41 @@ import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtoco
 @Schema(name = "CredentialSetRequest", description = "Definition of a global credential set")
 @ReadOnlyFrom(CredentialSetDto.class)
 public record CredentialSetRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@JsonProperty(required = true) @Schema(allowableValues = {"SSH", "SSH_KEY", "TELNET", "HTTP", "SNMP_V1", "SNMP_V2C", "SNMP_V3"}) String type,
+	@JsonProperty(required = true) @Schema(description = "The type (it can't change)", implementation = CredentialSetDefinition.Kind.class) String type,
+	@Schema(description = "The domain the credential set is restricted to (its ID, or an object with its ID); none if absent")
 	RefId mgmtDomain,
+	@Schema(description = "The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3)")
 	String username,
+	@Schema(description = "Where to read the user name from")
 	VaultSecretRequest usernameVault,
+	@Schema(description = "The password (SSH, TELNET, HTTP: required; the optional passphrase of the key for SSH_KEY)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret password,
+	@Schema(description = "Where to read the password from")
 	VaultSecretRequest passwordVault,
+	@Schema(description = "The super (enable) password (SSH, SSH_KEY, TELNET: optional)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret superPassword,
+	@Schema(description = "Where to read the super password from")
 	VaultSecretRequest superPasswordVault,
+	@Schema(description = "The PEM private key (SSH_KEY: required)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privateKey,
+	@Schema(description = "Where to read the private key from")
 	VaultSecretRequest privateKeyVault,
+	@Schema(description = "The community (SNMP_V1, SNMP_V2C: required)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret community,
+	@Schema(description = "Where to read the community from")
 	VaultSecretRequest communityVault,
+	@Schema(description = "The authentication protocol (SNMP_V3; NONE if absent)")
 	AuthProtocol authType,
+	@Schema(description = "The authentication key (SNMP_V3: required unless authType is NONE)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret authKey,
+	@Schema(description = "Where to read the authentication key from")
 	VaultSecretRequest authKeyVault,
+	@Schema(description = "The privacy protocol (SNMP_V3; NONE if absent)")
 	PrivProtocol privType,
+	@Schema(description = "The privacy key (SNMP_V3: required unless privType is NONE)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privKey,
+	@Schema(description = "Where to read the privacy key from")
 	VaultSecretRequest privKeyVault) {
 }

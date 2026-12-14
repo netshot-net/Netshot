@@ -35,6 +35,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "ExemptionRequest", description = "Exemption of a device from a compliance rule")
 @ReadOnlyFrom(ExemptionDto.class)
 public record ExemptionRequest(
+	@Schema(description = "The ID of the exempted device (the object of a previous read is accepted too)")
 	@JsonProperty(required = true) RefId device,
+	@Schema(description = "When the exemption ends")
 	@JsonProperty(required = true) Instant expirationDate) {
 }

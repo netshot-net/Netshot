@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.user;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 
 /**
@@ -41,15 +42,24 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "User", description = "Netshot user")
 public record UserDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
-	@Brief String username,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the user")
+	String url,
+	@Schema(description = "The user name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
+	long version,
+	@Schema(description = "The date of the last change")
+	Instant changeDate,
+	@Schema(description = "The user name")
+	@Brief @Nonnull String username,
+	@Schema(description = "Whether the user is a local one")
 	@Brief boolean local,
+	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	@Brief int level,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String role,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) boolean hasPassword,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) Instant lastPasswordChangeDate) {
+	@Schema(description = "The name of the highest role the level gives", nullable = true) String role,
+	@Schema(description = "Whether the user has a password (local users only)")
+	boolean hasPassword,
+	@Schema(description = "When the password was last changed (null for a user without password)", nullable = true) Instant lastPasswordChangeDate) {
 }

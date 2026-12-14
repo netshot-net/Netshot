@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.system;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * General information about the server.
@@ -31,7 +32,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "SystemInfo", description = "General information about the Netshot server")
 public record SystemInfoDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String version,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant serverTime,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) int sessionMaxIdleTime) {
+	@Schema(description = "The version of Netshot")
+	@Nonnull String version,
+	@Schema(description = "The current time of the server")
+	Instant serverTime,
+	@Schema(description = "The number of seconds of inactivity after which a user session expires")
+	int sessionMaxIdleTime) {
 }

@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 
 /**
@@ -43,16 +44,28 @@ import net.netshot.netshot.api.rest.v1.Brief;
  */
 @Schema(name = "Script", description = "Command script")
 public record ScriptDto(
+	@Schema(description = "The ID (0 for a script validated but not saved)")
 	long id,
+	@Schema(description = "The path of the script (null for a script validated but not saved)")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag; 0 for a script validated but not saved)")
 	long version,
+	@Schema(description = "The date of the last change (null for a script validated but not saved)")
 	Instant changeDate,
-	@Brief String name,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "The folder")
 	@Brief String folder,
+	@Schema(description = "The name of the device driver the script is written for")
 	@Brief String deviceDriver,
+	@Schema(description = "The description of the driver")
 	@Brief String deviceDriverDescription,
+	@Schema(description = "The author")
 	@Brief String author,
+	@Schema(description = "The JavaScript code")
 	String script,
+	@Schema(description = "The user inputs the script asks for, by name (null if they couldn't be extracted)")
 	Map<String, UserInputDefinitionDto> userInputDefinitions) {
 }

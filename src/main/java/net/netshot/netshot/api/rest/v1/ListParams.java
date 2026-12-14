@@ -33,6 +33,7 @@ import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
+import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.QuerySchema;
 import net.netshot.netshot.platform.query.SortOrder;
 
@@ -197,6 +198,30 @@ public final class ListParams {
 			criteria.add(schema.criterion(param.getKey(), param.getValue()));
 		}
 		return new ListQuery(criteria, search, sort, new Page(null, limit), count, after);
+	}
+
+	/**
+	 * Restricts a list query to the objects of the path of the list (the configurations of a device...): the field
+	 * the path fixes isn't a filter of such a list.
+	 *
+	 * @param query the list query read from the request
+	 * @param scope the criterion of the path (null: none)
+	 * @return the restricted query
+	 * @throws NetshotException if the request filters on the field of the path
+	 */
+	public static ListQuery scoped(ListQuery query, Criterion scope) {
+		if (scope == null) {
+			return query;
+		}
+		for (Criterion criterion : query.criteria()) {
+			if (criterion.field().equals(scope.field())) {
+				String parameter = criterion.lookup() == Lookup.EXACT ? criterion.field()
+					: criterion.field() + QuerySchema.LOOKUP_SEPARATOR + criterion.lookup().suffix();
+				throw NetshotException.invalidParameter(parameter,
+					"Unknown parameter '%s': the list is already restricted to its %s".formatted(parameter, scope.field()));
+			}
+		}
+		return query.and(scope);
 	}
 
 	/**

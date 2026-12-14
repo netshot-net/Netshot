@@ -94,7 +94,7 @@ public class DeviceTaskResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the tasks of a device", description = "Lists the tasks targeting a device, "
 		+ "as the task list filtered on the device (same parameters).")
-	@ListFilters(ListSchema.TASKS)
+	@ListFilters(value = ListSchema.TASKS, scope = "device")
 	public ListResponse<TaskDto> listDeviceTasks(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		this.deviceCatalogService.checkDevice(id);
 		return TaskResource.list(this.lists, this.taskMapper, this.taskService, this.responses, this.request, this.uriInfo,

@@ -31,6 +31,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "SecretInputReference", description = "Location of the value of a secret script input in a Vault instance")
 public record SecretInputReference(
+	@Schema(description = "The ID of the Vault instance")
 	@JsonProperty(required = true) long vaultInstanceId,
+	@Schema(description = "The path and key of the secret in the Vault instance (app/creds/password)")
 	@JsonProperty(required = true) String vaultPath) {
 }

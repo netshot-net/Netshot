@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.compliance;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
@@ -44,17 +45,30 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  */
 @Schema(name = "HardwareRule", description = "Hardware compliance rule")
 public record HardwareRuleDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the rule")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
+	@Schema(description = "The part number of the modules")
 	@Brief String partNumber,
+	@Schema(description = "The end-of-sale date of the matching modules")
 	@Brief Instant endOfSale,
+	@Schema(description = "The end-of-life date of the matching modules")
 	@Brief Instant endOfLife,
+	@Schema(description = "The group the rule applies to (null for all the devices)")
 	@Brief @Ref GroupDto group,
+	@Schema(description = "The name of the driver of the devices (null for any)")
 	@Brief String driver,
+	@Schema(description = "The family of the devices (empty for any)")
 	@Brief String family,
+	@Schema(description = "Whether the family is a regular expression")
 	@Brief boolean familyRegExp,
+	@Schema(description = "Whether the part number is a regular expression")
 	@Brief boolean partNumberRegExp) {
 }

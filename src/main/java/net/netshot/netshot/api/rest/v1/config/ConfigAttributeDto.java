@@ -52,7 +52,11 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param number the value
 	 */
-	record Numeric(String name, Double number) implements ConfigAttributeDto {
+	record Numeric(
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The value")
+	Double number) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -61,7 +65,11 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param text the value
 	 */
-	record Text(String name, String text) implements ConfigAttributeDto {
+	record Text(
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The value")
+	String text) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -70,7 +78,11 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param url the path to download the text
 	 */
-	record LongText(String name, String url) implements ConfigAttributeDto {
+	record LongText(
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The path to download the text")
+	String url) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -79,7 +91,11 @@ public sealed interface ConfigAttributeDto {
 	 * @param name the name
 	 * @param assumption the value
 	 */
-	record Binary(String name, Boolean assumption) implements ConfigAttributeDto {
+	record Binary(
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The value")
+	Boolean assumption) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -91,6 +107,16 @@ public sealed interface ConfigAttributeDto {
 	 * @param checksum the checksum of the file ({@code sha256:<hex>})
 	 * @param url the path to download the file
 	 */
-	record BinaryFile(String name, String originalName, long fileSize, String checksum, String url) implements ConfigAttributeDto {
+	record BinaryFile(
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The original name of the file")
+	String originalName,
+	@Schema(description = "The size of the file, in bytes")
+	long fileSize,
+	@Schema(description = "The checksum of the file (sha256:)")
+	String checksum,
+	@Schema(description = "The path to download the file")
+	String url) implements ConfigAttributeDto {
 	}
 }

@@ -71,7 +71,7 @@ public class RuleRepository {
 		.string("name", RULE.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.enumeration("type", RULE.TYPE, List.of(TEXT, JAVASCRIPT, PYTHON), Option.SORTABLE)
 		.bool("enabled", RULE.ENABLED, Option.SORTABLE)
-		.integer("policy", RULE.POLICY)
+		.reference("policy", RULE.POLICY)
 		.string("field", RULE.FIELD, Option.SORTABLE)
 		.string("deviceDriver", RULE.DEVICE_DRIVER, Option.SORTABLE)
 		.string("text", RULE.TEXT, Option.SEARCHABLE)
@@ -79,16 +79,16 @@ public class RuleRepository {
 
 	/** The fields the lists of exemptions of a rule can be filtered and sorted on (an exemption is keyed by its device). */
 	static final QueryMapping EXEMPTION_LIST = QueryMapping.keyedBy(EXEMPTION.DEVICE)
-		.integer("rule", EXEMPTION.RULE)
-		.integer("device", EXEMPTION.DEVICE)
+		.reference("rule", EXEMPTION.RULE)
+		.reference("device", EXEMPTION.DEVICE)
 		.date("expirationDate", EXEMPTION.EXPIRATION_DATE, Option.SORTABLE)
 		.build();
 
 	/** The fields the lists of check results of a device can be filtered and sorted on (a result is keyed by its rule). */
 	static final QueryMapping RESULT_LIST = QueryMapping.keyedBy(RULE.ID)
-		.integer("rule", RULE.ID)
+		.reference("rule", RULE.ID)
 		.string("ruleName", RULE.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.integer("policy", POLICY.ID, Option.SORTABLE)
+		.reference("policy", POLICY.ID, Option.SORTABLE)
 		.string("policyName", POLICY.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.enumeration("result", CHECK_RESULT.RESULT, ResultOption.class, Option.SORTABLE)
 		.date("checkDate", CHECK_RESULT.CHECK_DATE, Option.SORTABLE)
@@ -107,16 +107,16 @@ public class RuleRepository {
 	 * of the rule: a result is identified by its device and rule).
 	 */
 	static final QueryMapping ALL_RESULT_LIST = QueryMapping.keyedBy(CHECK_RESULT.DEVICE, RULE.ID)
-		.integer("device", CHECK_RESULT.DEVICE, Option.SORTABLE, Option.GROUPABLE)
+		.reference("device", CHECK_RESULT.DEVICE, Option.SORTABLE, Option.GROUPABLE)
 		.string("deviceName", DEVICE.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.integer("domain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
-		.custom("group", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.reference("domain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
+		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE_GROUP_CACHED_DEVICES)
 				.where(DEVICE_GROUP_CACHED_DEVICES.CACHED_DEVICES.eq(CHECK_RESULT.DEVICE))
 				.and(DEVICE_GROUP_CACHED_DEVICES.OWNER_GROUPS.in(values.stream().map(Long.class::cast).toList()))))
-		.integer("rule", RULE.ID, Option.SORTABLE, Option.GROUPABLE)
+		.reference("rule", RULE.ID, Option.SORTABLE, Option.GROUPABLE)
 		.string("ruleName", RULE.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.integer("policy", POLICY.ID, Option.SORTABLE, Option.GROUPABLE)
+		.reference("policy", POLICY.ID, Option.SORTABLE, Option.GROUPABLE)
 		.string("policyName", POLICY.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.enumeration("result", CHECK_RESULT.RESULT, ResultOption.class, Option.SORTABLE, Option.GROUPABLE)
 		.date("checkDate", CHECK_RESULT.CHECK_DATE, Option.SORTABLE)

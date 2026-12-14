@@ -37,8 +37,13 @@ import net.netshot.netshot.api.rest.v1.Secret;
 @Schema(name = "UserRequest", description = "Definition of a Netshot user")
 @ReadOnlyFrom(UserDto.class)
 public record UserRequest(
+	@Schema(description = "The user name")
 	@JsonProperty(required = true) String username,
+	@Schema(description = "Whether the user is a local one (authenticated by its password) or a remote one")
 	@JsonProperty(required = true) Boolean local,
+	@Schema(description = "The permission level")
 	@JsonProperty(required = true) Integer level,
+	@Schema(description = "The password of a local user: write-only, required to create a local user or to make a remote one a local one, "
+		+ "absent to keep the current one; ignored for a remote user")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret password) {
 }

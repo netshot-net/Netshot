@@ -30,7 +30,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -105,6 +104,5 @@ public class DeviceDriverResource {
 	public void reloadDeviceDrivers() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.driverService.reload();
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 }

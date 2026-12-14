@@ -23,6 +23,7 @@ import java.time.Instant;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 
@@ -43,14 +44,24 @@ import net.netshot.netshot.api.rest.v1.Ref;
 @Schema(name = "JavaScriptRule", description = "Compliance rule checked by a JavaScript script")
 @JsonTypeName("JAVASCRIPT")
 public record JavaScriptRuleDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the rule")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
-	@Brief String type,
-	@Brief String name,
+	@Schema(description = "The kind of rule")
+	@Brief @Nonnull String type,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
+	@Schema(description = "The policy of the rule")
 	@Brief @Ref PolicyDto policy,
+	@Schema(description = "The script")
 	String script) implements RuleDto {
 }

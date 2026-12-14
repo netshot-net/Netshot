@@ -29,7 +29,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "ClusterMaster", description = "Mastership status of the server in the high availability cluster")
 public record ClusterMasterDto(
+	@Schema(description = "Whether clustering is enabled")
 	boolean clusterEnabled,
+	@Schema(description = "Whether the server is the master (true if clustering is not enabled)")
 	boolean master,
-	@Schema(nullable = true) String currentMasterId) {
+	@Schema(description = "The instance ID of the current master, if any", nullable = true) String currentMasterId) {
 }

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
@@ -65,34 +66,63 @@ import net.netshot.netshot.feature.task.Task;
  */
 @Schema(name = "Task", description = "Task")
 public record TaskDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the task")
 	String url,
-	String display,
-	Long version,
-	@Brief String type,
-	@Brief Task.Status status,
+	@Schema(description = "The display name (the description of the type and the target)")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
+	@Nonnull Long version,
+	@Schema(description = "The type (TakeSnapshotTask, RunDeviceScriptTask...)")
+	@Brief @Nonnull String type,
+	@Schema(description = "The status")
+	@Brief @Nonnull Task.Status status,
+	@Schema(description = "The description of the type")
 	String description,
+	@Schema(description = "The description of the target")
 	String target,
+	@Schema(description = "The user who created the task")
 	String author,
+	@Schema(description = "The comments")
 	String comments,
+	@Schema(description = "The target device (of a device task)")
 	@Ref DeviceDto device,
+	@Schema(description = "The target group (of a group task)")
 	@Ref GroupDto group,
+	@Schema(description = "The parent task (of a per-device child of a group task)")
 	@Ref TaskDto parentTask,
+	@Schema(description = "The position among the children of the parent task")
 	Integer childOrder,
+	@Schema(description = "The priority (1 to 9)")
 	Integer priority,
+	@Schema(description = "The type of schedule")
 	Task.ScheduleType scheduleType,
+	@Schema(description = "The factor of the schedule (every n days...)")
 	Integer scheduleFactor,
+	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
+	@Schema(description = "The date of the next execution (null for as soon as possible)")
 	Instant nextExecutionDate,
+	@Schema(description = "Whether the task is repeated")
 	Boolean repeating,
+	@Schema(description = "How the child tasks run")
 	Task.ScheduleMode scheduleMode,
+	@Schema(description = "Whether the sequential child tasks stop on the first failure")
 	Boolean stopOnFailure,
+	@Schema(description = "The creation date")
 	Instant creationDate,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
+	@Schema(description = "The date of the (last) execution")
 	Instant executionDate,
+	@Schema(description = "The cluster member running the task")
 	String runnerId,
+	@Schema(description = "Whether the debug log is kept")
 	Boolean debugEnabled,
+	@Schema(description = "Whether the cancellation was requested while the task runs")
 	Boolean cancelRequested,
+	@Schema(description = "The log of the last run")
 	String log,
 	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters) {
 

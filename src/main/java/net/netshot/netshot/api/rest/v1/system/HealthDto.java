@@ -27,5 +27,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param status {@code UP} if all the services of the server are running and healthy, {@code DOWN} otherwise
  */
 @Schema(name = "Health", description = "Liveness and readiness of the server")
-public record HealthDto(String status) {
+public record HealthDto(
+	@Schema(description = "UP if all the services of the server are running and healthy, DOWN otherwise", allowableValues = {"UP", "DOWN"}) String status) {
 }

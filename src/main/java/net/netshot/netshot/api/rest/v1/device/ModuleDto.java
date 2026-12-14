@@ -34,6 +34,19 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param removed whether the module isn't in the device anymore
  */
 @Schema(name = "Module", description = "Device module")
-public record ModuleDto(long id, String slot, String partNumber, String serialNumber, Instant firstSeenDate,
-	Instant lastSeenDate, boolean removed) {
+public record ModuleDto(
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The slot")
+	String slot,
+	@Schema(description = "The part number")
+	String partNumber,
+	@Schema(description = "The serial number")
+	String serialNumber,
+	@Schema(description = "When the module was first seen")
+	Instant firstSeenDate,
+	@Schema(description = "When the module was last seen")
+	Instant lastSeenDate,
+	@Schema(description = "Whether the module isn't in the device anymore")
+	boolean removed) {
 }

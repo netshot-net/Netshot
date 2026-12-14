@@ -38,10 +38,15 @@ import net.netshot.netshot.feature.inventory.config.ConfigDelta;
  */
 @Schema(name = "ConfigDiff", description = "Differences between two configurations")
 public record ConfigDiffDto(
+	@Schema(description = "The original configuration (null for the empty configuration standing for \"no previous configuration\")")
 	@Ref ConfigDto original,
+	@Schema(description = "The revised configuration")
 	@Ref ConfigDto revised,
+	@Schema(description = "The change date of the original configuration")
 	Instant originalDate,
+	@Schema(description = "The change date of the revised configuration")
 	Instant revisedDate,
+	@Schema(description = "The differences, by title of the compared item of the driver (none for an item which didn't change)")
 	Map<String, List<Delta>> deltas) {
 
 	/**
@@ -57,14 +62,22 @@ public record ConfigDiffDto(
 	 * @param hierarchy the (indentation-based) hierarchy of the original lines the difference is in
 	 */
 	public record Delta(
-		ConfigDelta.Type type,
-		int originalPosition,
-		int revisedPosition,
-		List<String> originalLines,
-		List<String> revisedLines,
-		List<String> preContext,
-		List<String> postContext,
-		List<LineWithPosition> hierarchy) {
+	@Schema(description = "The type of difference")
+	ConfigDelta.Type type,
+	@Schema(description = "The position (line index) of the difference in the original lines")
+	int originalPosition,
+	@Schema(description = "The position (line index) of the difference in the revised lines")
+	int revisedPosition,
+	@Schema(description = "The original lines")
+	List<String> originalLines,
+	@Schema(description = "The revised lines")
+	List<String> revisedLines,
+	@Schema(description = "The (up to 3) original lines before the difference")
+	List<String> preContext,
+	@Schema(description = "The (up to 3) original lines after the difference")
+	List<String> postContext,
+	@Schema(description = "The (indentation-based) hierarchy of the original lines the difference is in")
+	List<LineWithPosition> hierarchy) {
 	}
 
 	/**
@@ -73,6 +86,10 @@ public record ConfigDiffDto(
 	 * @param line the line
 	 * @param position the position
 	 */
-	public record LineWithPosition(String line, int position) {
+	public record LineWithPosition(
+	@Schema(description = "The line")
+	String line,
+	@Schema(description = "The position")
+	int position) {
 	}
 }
