@@ -110,6 +110,16 @@ public enum Lookup {
 	}
 
 	/**
+	 * Tells whether the parameter of the lookup can be repeated, to match any of its values (none of them for a
+	 * negated lookup): not for a bound ({@code lt}, {@code gte}...) nor for {@code empty}, which take one value.
+	 *
+	 * @return true if the lookup takes several values
+	 */
+	public boolean isRepeatable() {
+		return this != LT && this != LTE && this != GT && this != GTE && this != EMPTY;
+	}
+
+	/**
 	 * Gets the lookup this one is the negation of.
 	 *
 	 * @return the positive lookup ({@code IC} for {@code NIC}), or this lookup if it isn't negated

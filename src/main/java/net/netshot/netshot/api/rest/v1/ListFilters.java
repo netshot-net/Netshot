@@ -38,4 +38,12 @@ public @interface ListFilters {
 	 * @return the schema of the list
 	 */
 	ListSchema value();
+
+	/**
+	 * Gets the field the path of the list fixes (the device of {@code /devices/{id}/configs}...): the list is
+	 * already filtered on it, so it isn't a filter of the list ({@link ListParams#scoped}).
+	 *
+	 * @return the name of the field, or an empty string for none
+	 */
+	String scope() default "";
 }

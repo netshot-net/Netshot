@@ -38,7 +38,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
@@ -50,6 +49,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.aaa.user.User;
@@ -143,10 +143,11 @@ public class UserResource {
 	@Operation(summary = "Create a user", description = "Creates a local user (the password is required, and must comply "
 		+ "with the password policy) or a remote one (no password: it authenticates through RADIUS, TACACS+ or OIDC, and "
 		+ "the user only gives it its permission level).")
+	@V1Success(201)
 	public UserDto createUser(UserRequest userRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		UiUser user = this.userService.create(this.userMapper.toDefinition(userRequest));
-		V1Response.created(this.request, this.links.of(AuthMapper.USERS_PATH, user.id()));
+		V1Response.location(this.request, this.links.of(AuthMapper.USERS_PATH, user.id()));
 		return this.respond(user);
 	}
 
@@ -206,7 +207,6 @@ public class UserResource {
 	public void deleteUser(@PathParam("id") @Parameter(description = "User ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.userService.delete(id, this.currentUsername(), V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	private String currentUsername() {

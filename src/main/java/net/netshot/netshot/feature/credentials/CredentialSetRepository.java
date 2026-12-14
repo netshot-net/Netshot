@@ -275,7 +275,7 @@ public class CredentialSetRepository {
 			.when("DeviceHttpAccount", "HTTP").when("DeviceSnmpv1Community", "SNMP_V1").when("DeviceSnmpv2cCommunity", "SNMP_V2C")
 			.when("DeviceSnmpv3Community", "SNMP_V3").else_(CS.DTYPE),
 			List.of("SSH", "SSH_KEY", "TELNET", "HTTP", "SNMP_V1", "SNMP_V2C", "SNMP_V3"), Option.SORTABLE)
-		.integer("mgmtDomain", CS.MGMT_DOMAIN)
+		.reference("mgmtDomain", CS.MGMT_DOMAIN)
 		.bool("deviceSpecific", CS.DEVICE_SPECIFIC)
 		.string("username", CS.USERNAME, Option.SORTABLE, Option.SEARCHABLE)
 		.date("changeDate", CS.CHANGE_DATE, Option.SORTABLE)

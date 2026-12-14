@@ -152,7 +152,7 @@ export interface paths {
          * List the compliance results of a device
          * @description Lists the rules of the policies applying to a device (through its groups) with the result of their last check (none if never checked) and the exemption of the device. (unlike the list across devices, which only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate.
          */
-        get: operations["listResults_1"];
+        get: operations["listDeviceComplianceResults"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1639,44 +1639,1740 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description The accesses the driver declares */
+        Access: {
+            /** @description The name */
+            name: string | null;
+            /** @description The protocol */
+            protocol: components["schemas"]["DriverProtocol"] | null;
+            /** @description The description */
+            description: string | null;
+            /**
+             * Format: int32
+             * @description The default port
+             */
+            defaultPort: number;
+            /** @description The group of alternative accesses */
+            group: string | null;
+            /**
+             * Format: int32
+             * @description The priority within the group
+             */
+            priority: number;
+        };
+        /** @description API token (the value of the token is not part of it) */
+        ApiToken: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the API token */
+            url: string | null;
+            /** @description The description (or a name made of the ID if there is none) */
+            display: string;
+            /**
+             * Format: date-time
+             * @description The date of the creation of the token (it can't change)
+             */
+            changeDate: Date | null;
+            /** @description The description */
+            description: string | null;
+            /**
+             * Format: int32
+             * @description The permission level
+             */
+            level: number;
+            /** @description The name of the highest role the level gives */
+            role: string | null;
+        };
+        /** @description Brief view of ApiToken (the default view of the lists, and the form of a reference) */
+        ApiTokenBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the API token */
+            url: string | null;
+            /** @description The description (or a name made of the ID if there is none) */
+            display: string;
+            /** @description The description */
+            description: string | null;
+            /**
+             * Format: int32
+             * @description The permission level
+             */
+            level: number;
+        };
         /** @description A newly created API token, with its value (only given once) */
         ApiTokenCreated: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the API token */
+            url: string | null;
+            /** @description The description (or a name made of the ID if there is none) */
+            display: string;
+            /**
+             * Format: date-time
+             * @description The date of the creation of the token (it can't change)
+             */
+            changeDate: Date | null;
+            /** @description The description */
             description: string | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description The permission level
+             */
             level: number;
-            readonly role: string | null;
-            /** Format: password */
-            readonly token: string | null;
+            /** @description The name of the highest role the level gives */
+            role: string | null;
+            /**
+             * Format: password
+             * @description The token value (32 alphanumeric characters), to send in the X-Netshot-API-Token header
+             */
+            token: string | null;
         };
         /** @description Definition of an API token */
         ApiTokenRequest: {
+            /** @description The description (empty if absent) */
             description?: string | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description The permission level
+             */
             level: number;
+            /** @description The token value to register (32 alphanumeric characters), if it isn't to be generated: only given at creation, and never returned afterwards */
+            token?: string | null;
+        };
+        /** @description The attributes the driver collects */
+        Attribute: {
+            /** @description The name */
+            name: string | null;
+            /** @description The title */
+            title: string | null;
+            /** @description The type of the values */
+            type: components["schemas"]["AttributeType"] | null;
+            /** @description The level (device or configuration) */
+            level: components["schemas"]["AttributeLevel"] | null;
+            /** @description Whether the values can be compared */
+            comparable: boolean;
+            /** @description Whether the values can be searched */
+            searchable: boolean;
+            /** @description Whether the values can be checked by compliance rules */
+            checkable: boolean;
+        };
+        /** @enum {string} */
+        AttributeLevel: "DEVICE" | "CONFIG";
+        /** @enum {string} */
+        AttributeType: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM";
+        Binary: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "BINARY";
+            /** @description The name */
+            name: string | null;
+            /** @description The value */
+            assumption: boolean | null;
+        };
+        BinaryFile: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "BINARYFILE";
+            /** @description The name */
+            name: string | null;
+            /** @description The original name of the file */
+            originalName: string | null;
+            /**
+             * Format: int64
+             * @description The size of the file, in bytes
+             */
+            fileSize: number;
+            /** @description The checksum of the file (sha256:) */
+            checksum: string | null;
+            /** @description The path to download the file */
+            url: string | null;
+        };
+        /** @description Mastership status of the server in the high availability cluster */
+        ClusterMaster: {
+            /** @description Whether clustering is enabled */
+            clusterEnabled: boolean;
+            /** @description Whether the server is the master (true if clustering is not enabled) */
+            master: boolean;
+            /** @description The instance ID of the current master, if any */
+            currentMasterId: string | null;
+        };
+        /** @description Member of the high availability cluster */
+        ClusterMember: {
+            /** @description The unique ID of the instance */
+            instanceId: string | null;
+            /** @description The host name of the member */
+            display: string;
+            /** @description Whether the member is the server answering */
+            local: boolean;
+            /** @description The host name */
+            hostname: string | null;
+            /**
+             * Format: int32
+             * @description The version of the clustering protocol
+             */
+            clusteringVersion: number;
+            /**
+             * Format: int32
+             * @description The priority to become the master (the higher the better)
+             */
+            masterPriority: number;
+            /**
+             * Format: int32
+             * @description The priority to run tasks
+             */
+            runnerPriority: number;
+            /**
+             * Format: int32
+             * @description The weight of the member when tasks are distributed
+             */
+            runnerWeight: number;
+            /** @description The version of Netshot */
+            appVersion: string | null;
+            /** @description The version of the JVM */
+            jvmVersion: string | null;
+            /** @description The hash of the loaded drivers */
+            driverHash: string | null;
+            /** @description The mastership status (MEMBER, MASTER, EXPIRED or NEGOTIATING) */
+            status: components["schemas"]["ClusterMemberStatus"] | null;
+            /**
+             * Format: date-time
+             * @description When the status last changed
+             */
+            lastStatusChangeDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the member was last seen
+             */
+            lastSeenDate: Date | null;
+        };
+        /** @description Brief view of ClusterMember (the default view of the lists, and the form of a reference) */
+        ClusterMemberBrief: {
+            /** @description The host name of the member */
+            display: string;
+        };
+        /** @enum {string} */
+        ClusterMemberStatus: "MEMBER" | "MASTER" | "EXPIRED" | "NEGOTIATING";
+        /** @description Options of a compliance check of a device */
+        ComplianceCheckRequest: {
+            /** @description The comments of the task */
+            comments?: string | null;
+            /** @description The type of schedule (ASAP by default) */
+            scheduleType?: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference?: Date | null;
+            /**
+             * Format: int32
+             * @description The factor of the recurrence
+             */
+            scheduleFactor?: number | null;
+            /**
+             * Format: int32
+             * @description The priority, from 1 to 9 (5 by default)
+             */
+            priority?: number | null;
+            /** @description Whether to record a debug log of the execution */
+            debugEnabled?: boolean | null;
+        };
+        /** @enum {string} */
+        ComplianceResultValue: "CONFORMING" | "EXEMPTED" | "INVALIDRULE" | "DISABLED" | "NONCONFORMING" | "NOTAPPLICABLE";
+        /** @description Device configuration */
+        Config: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the configuration */
+            url: string | null;
+            /** @description The display name (the ID and the date) */
+            display: string;
+            /** @description The device */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /**
+             * Format: date-time
+             * @description When the configuration was gathered
+             */
+            changeDate: Date | null;
+            /** @description The author of the last change of the configuration, as reported by the device */
+            author: string | null;
+            /** @description The hash set by the driver to tell whether the configuration has changed, if any */
+            customHash: string | null;
+            /** @description The attributes (by name) */
+            attributes: components["schemas"]["ConfigAttribute"][] | null;
+        };
+        /** @description Attribute of a configuration */
+        ConfigAttribute: {
+            /** @description The type */
+            type: string;
+        } & (components["schemas"]["Numeric"] | components["schemas"]["Text"] | components["schemas"]["LongText"] | components["schemas"]["Binary"] | components["schemas"]["BinaryFile"]);
+        /** @description Brief view of Config (the default view of the lists, and the form of a reference) */
+        ConfigBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the configuration */
+            url: string | null;
+            /** @description The display name (the ID and the date) */
+            display: string;
+            /** @description The device */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /**
+             * Format: date-time
+             * @description When the configuration was gathered
+             */
+            changeDate: Date | null;
+            /** @description The author of the last change of the configuration, as reported by the device */
+            author: string | null;
+        };
+        /** @enum {string} */
+        ConfigDeltaType: "CHANGE" | "DELETE" | "INSERT";
+        /** @description Differences between two configurations */
+        ConfigDiff: {
+            /** @description The original configuration (null for the empty configuration standing for "no previous configuration") */
+            original: components["schemas"]["ConfigBrief"] | null;
+            /** @description The revised configuration */
+            revised: components["schemas"]["ConfigBrief"] | null;
+            /**
+             * Format: date-time
+             * @description The change date of the original configuration
+             */
+            originalDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The change date of the revised configuration
+             */
+            revisedDate: Date | null;
+            /** @description The differences, by title of the compared item of the driver (none for an item which didn't change) */
+            deltas: {
+                [key: string]: components["schemas"]["Delta"][];
+            } | null;
+        };
+        /** @enum {string} */
+        ConformanceLevel: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN";
+        /** @description Device credential set (secrets are never returned) */
+        CredentialSet: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the credential set (null for a set specific to a device) */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3) */
+            type: components["schemas"]["CredentialSetType"];
+            /** @description The domain the set is restricted to (null for all) */
+            mgmtDomain: components["schemas"]["DomainBrief"] | null;
+            /** @description Whether the set is specific to a device access */
+            deviceSpecific: boolean;
+            /** @description The local user name (CLI, HTTP and SNMPv3 sets; null if read from a Vault instance) */
+            username: string | null;
+            /** @description Where the user name is read from, if it is Vault-backed */
+            usernameVault: components["schemas"]["VaultSecret"] | null;
+            /** @description Whether a password is set (SSH, Telnet, HTTP; the passphrase of the key for SSH_KEY) */
+            hasPassword: boolean | null;
+            /** @description Where the password is read from, if it is Vault-backed */
+            passwordVault: components["schemas"]["VaultSecret"] | null;
+            /** @description Whether a super (enable) password is set (SSH, SSH_KEY, Telnet) */
+            hasSuperPassword: boolean | null;
+            /** @description Where the super password is read from, if it is Vault-backed */
+            superPasswordVault: components["schemas"]["VaultSecret"] | null;
+            /** @description Whether a private key is set (SSH_KEY) */
+            hasPrivateKey: boolean | null;
+            /** @description Where the private key is read from, if it is Vault-backed */
+            privateKeyVault: components["schemas"]["VaultSecret"] | null;
+            /** @description Whether a community is set (SNMP_V1, SNMP_V2C) */
+            hasCommunity: boolean | null;
+            /** @description Where the community is read from, if it is Vault-backed */
+            communityVault: components["schemas"]["VaultSecret"] | null;
+            /** @description The SNMPv3 authentication protocol */
+            authType: components["schemas"]["SnmpV3AuthProtocol"] | null;
+            /** @description Whether an SNMPv3 authentication key is set */
+            hasAuthKey: boolean | null;
+            /** @description Where the authentication key is read from, if it is Vault-backed */
+            authKeyVault: components["schemas"]["VaultSecret"] | null;
+            /** @description The SNMPv3 privacy protocol */
+            privType: components["schemas"]["SnmpV3PrivProtocol"] | null;
+            /** @description Whether an SNMPv3 privacy key is set */
+            hasPrivKey: boolean | null;
+            /** @description Where the privacy key is read from, if it is Vault-backed */
+            privKeyVault: components["schemas"]["VaultSecret"] | null;
+        };
+        /** @description Brief view of CredentialSet (the default view of the lists, and the form of a reference) */
+        CredentialSetBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the credential set (null for a set specific to a device) */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3) */
+            type: components["schemas"]["CredentialSetType"];
+            /** @description The domain the set is restricted to (null for all) */
+            mgmtDomain: components["schemas"]["DomainBrief"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of CredentialSetRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        CredentialSetPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description The type (it can't change) */
+            type?: components["schemas"]["CredentialSetType"];
+            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); none if absent */
+            mgmtDomain?: components["schemas"]["RefId"] | null;
+            /** @description The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3) */
+            username?: string | null;
+            /** @description Where to read the user name from */
+            usernameVault?: components["schemas"]["VaultSecretRequest"] | null;
             /**
              * Format: password
              * @description Write-only secret: absent leaves the stored value unchanged, null clears it
              */
-            token?: string | null;
+            password?: string | null;
+            /** @description Where to read the password from */
+            passwordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            superPassword?: string | null;
+            /** @description Where to read the super password from */
+            superPasswordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privateKey?: string | null;
+            /** @description Where to read the private key from */
+            privateKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            community?: string | null;
+            /** @description Where to read the community from */
+            communityVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The authentication protocol (SNMP_V3; NONE if absent) */
+            authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            authKey?: string | null;
+            /** @description Where to read the authentication key from */
+            authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The privacy protocol (SNMP_V3; NONE if absent) */
+            privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privKey?: string | null;
+            /** @description Where to read the privacy key from */
+            privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
         };
-        /** @description API token (the value of the token is not part of it) */
-        ApiToken: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            description: string | null;
-            /** Format: int32 */
+        /** @description Definition of a global credential set */
+        CredentialSetRequest: {
+            /** @description The name */
+            name: string;
+            /** @description The type (it can't change) */
+            type: components["schemas"]["CredentialSetType"];
+            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); none if absent */
+            mgmtDomain?: components["schemas"]["RefId"] | null;
+            /** @description The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3) */
+            username?: string | null;
+            /** @description Where to read the user name from */
+            usernameVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            password?: string | null;
+            /** @description Where to read the password from */
+            passwordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            superPassword?: string | null;
+            /** @description Where to read the super password from */
+            superPasswordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privateKey?: string | null;
+            /** @description Where to read the private key from */
+            privateKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            community?: string | null;
+            /** @description Where to read the community from */
+            communityVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The authentication protocol (SNMP_V3; NONE if absent) */
+            authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            authKey?: string | null;
+            /** @description Where to read the authentication key from */
+            authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The privacy protocol (SNMP_V3; NONE if absent) */
+            privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privKey?: string | null;
+            /** @description Where to read the privacy key from */
+            privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+        };
+        /** @enum {string} */
+        CredentialSetType: "SSH" | "SSH_KEY" | "TELNET" | "HTTP" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3";
+        /** @description The principal (user or API token) a request is authenticated as */
+        CurrentUser: {
+            /**
+             * Format: int64
+             * @description The ID of the user or of the API token (0 for a remote user who isn't registered in Netshot)
+             */
+            id: number;
+            /** @description The path of the user or of the API token (null if there is none) */
+            url: string | null;
+            /** @description The display name (the user name, or the description of the API token) */
+            display: string;
+            /**
+             * @description USER or API_TOKEN
+             * @enum {string|null}
+             */
+            kind: "USER" | "API_TOKEN" | null;
+            /**
+             * @description How the request was authenticated: SESSION, JWT or API_TOKEN
+             * @enum {string|null}
+             */
+            authMethod: "SESSION" | "JWT" | "API_TOKEN" | null;
+            /** @description The user name (null for an API token) */
+            username: string | null;
+            /** @description Whether the user is a Netshot local user, authenticated by its password (null for an API token) */
+            local: boolean | null;
+            /**
+             * Format: int32
+             * @description The permission level
+             */
             level: number;
-            readonly role: string | null;
+            /** @description The name of the highest role the level gives (null if the level is below the lowest one) */
+            role: string | null;
+        };
+        /** @description The differences, by title of the compared item of the driver (none for an item which didn't change) */
+        Delta: {
+            /** @description The type of difference */
+            type: components["schemas"]["ConfigDeltaType"] | null;
+            /**
+             * Format: int32
+             * @description The position (line index) of the difference in the original lines
+             */
+            originalPosition: number;
+            /**
+             * Format: int32
+             * @description The position (line index) of the difference in the revised lines
+             */
+            revisedPosition: number;
+            /** @description The original lines */
+            originalLines: string[] | null;
+            /** @description The revised lines */
+            revisedLines: string[] | null;
+            /** @description The (up to 3) original lines before the difference */
+            preContext: string[] | null;
+            /** @description The (up to 3) original lines after the difference */
+            postContext: string[] | null;
+            /** @description The (indentation-based) hierarchy of the original lines the difference is in */
+            hierarchy: components["schemas"]["LineWithPosition"][] | null;
+        };
+        /** @description Device (network or security equipment) */
+        Device: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the device */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The creation date
+             */
+            createdDate: Date | null;
+            /** @description The user who added the device */
+            creator: string | null;
+            /** @description The name */
+            name: string;
+            /** @description The management address (IP address or host name) */
+            mgmtAddress: string;
+            /** @description The status */
+            status: components["schemas"]["DeviceStatus"];
+            /** @description The management domain */
+            mgmtDomain: components["schemas"]["DomainBrief"];
+            /** @description The family (model range) */
+            family: string | null;
+            /** @description The name of the driver */
+            driver: string | null;
+            /** @description The description of the driver */
+            driverDescription: string | null;
+            /** @description The network class */
+            networkClass: components["schemas"]["DeviceNetworkClass"] | null;
+            /** @description The software version */
+            softwareVersion: string | null;
+            /** @description The software compliance level */
+            softwareLevel: components["schemas"]["ConformanceLevel"] | null;
+            /** @description The serial number */
+            serialNumber: string | null;
+            /** @description The location */
+            location: string | null;
+            /** @description The contact */
+            contact: string | null;
+            /** @description The comments */
+            comments: string | null;
+            /** @description The IP address the management address last resolved to */
+            cachedIpAddress: string | null;
+            /** @description Whether the device has no non-conforming configuration compliance result */
+            compliant: boolean | null;
+            /** @description Whether the device is past its end of life date */
+            endOfLife: boolean | null;
+            /** @description Whether the device is past its end of sale date */
+            endOfSale: boolean | null;
+            /**
+             * Format: date-time
+             * @description The end of life date
+             */
+            eolDate: Date | null;
+            /** @description The module responsible for the end of life */
+            eolModule: components["schemas"]["Module"] | null;
+            /**
+             * Format: date-time
+             * @description The end of sale date
+             */
+            eosDate: Date | null;
+            /** @description The module responsible for the end of sale */
+            eosModule: components["schemas"]["Module"] | null;
+            /**
+             * Format: date-time
+             * @description When the last snapshot succeeded (null if never)
+             */
+            lastSnapshotSuccessDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the last snapshot failed (null if never)
+             */
+            lastSnapshotFailureDate: Date | null;
+            /** @description The tags */
+            tags: string[] | null;
+            /** @description The names of the virtual devices */
+            virtualDevices: string[] | null;
+            /** @description The names of the VRF instances */
+            vrfInstances: string[] | null;
+            /** @description The values of the driver options */
+            options: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The attributes collected by the driver */
+            attributes: components["schemas"]["DeviceAttribute"][] | null;
+            /** @description The per-access settings */
+            accesses: components["schemas"]["DeviceAccess"][] | null;
+            /** @description The groups the device belongs to */
+            ownerGroups: components["schemas"]["GroupBrief"][] | null;
+        };
+        /** @description Per-access settings of a device */
+        DeviceAccess: {
+            /** @description The name of the access, as defined by the driver */
+            accessName: string | null;
+            /** @description The address to connect to (the management address if null) */
+            address: string | null;
+            /**
+             * Format: int32
+             * @description The port (the default one if null)
+             */
+            port: number | null;
+            /** @description The global credential set to use */
+            globalCredentialSet: components["schemas"]["CredentialSetBrief"] | null;
+            /** @description The credential set specific to this device access (without its secrets) */
+            specificCredentialSet: components["schemas"]["CredentialSet"] | null;
+            /** @description How the SSH host keys are verified */
+            sshHostKeyVerification: components["schemas"]["SshHostKeyVerification"] | null;
+            /** @description The trusted SSH host keys */
+            sshTrustedHostKeys: string | null;
+            /**
+             * Format: date-time
+             * @description When the SSH host keys were trusted
+             */
+            sshTrustedHostKeysSince: Date | null;
+            /** @description How the HTTPS certificates are verified */
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The custom CA certificate */
+            httpsCustomCaCertificate: string | null;
+        };
+        /** @description Settings of one access of a device */
+        DeviceAccessRequest: {
+            /** @description The name of the access, as the driver declares it (such as ssh or snmp) */
+            accessName: string;
+            /** @description The address to use for this access instead of the management address */
+            address?: string | null;
+            /**
+             * Format: int32
+             * @description The port to use instead of the default one
+             */
+            port?: number | null;
+            /** @description The global credential set to use, instead of trying the ones of the domain */
+            globalCredentialSet?: components["schemas"]["RefId"] | null;
+            /** @description The credential set specific to the device, instead of a global one */
+            specificCredentialSet?: components["schemas"]["DeviceCredentialSetRequest"] | null;
+            /** @description How to verify the SSH host key (trust any by default) */
+            sshHostKeyVerification?: components["schemas"]["SshHostKeyVerification"] | null;
+            /** @description The trusted SSH host keys (one per line) */
+            sshTrustedHostKeys?: string | null;
+            /** @description How to verify the HTTPS server certificate (the system trust store by default) */
+            httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The CA certificate to trust, with the CUSTOM_CA mode */
+            httpsCustomCaCertificate?: string | null;
+        };
+        /** @description Device attribute collected by the driver */
+        DeviceAttribute: {
+            /** @description The name of the attribute (as defined by the driver) */
+            name: string | null;
+            /** @description TEXT, LONGTEXT, NUMERIC or BINARY */
+            type: string | null;
+            /** @description The value (a string, a number or a boolean) */
+            value: unknown;
+        };
+        /** @description Brief view of Device (the default view of the lists, and the form of a reference) */
+        DeviceBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the device */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description The management address (IP address or host name) */
+            mgmtAddress: string;
+            /** @description The status */
+            status: components["schemas"]["DeviceStatus"];
+            /** @description The family (model range) */
+            family: string | null;
+            /** @description The name of the driver */
+            driver: string | null;
+            /** @description The description of the driver */
+            driverDescription: string | null;
+            /** @description The network class */
+            networkClass: components["schemas"]["DeviceNetworkClass"] | null;
+            /** @description The software compliance level */
+            softwareLevel: components["schemas"]["ConformanceLevel"] | null;
+            /** @description Whether the device has no non-conforming configuration compliance result */
+            compliant: boolean | null;
+            /** @description Whether the device is past its end of life date */
+            endOfLife: boolean | null;
+            /** @description Whether the device is past its end of sale date */
+            endOfSale: boolean | null;
+        };
+        /** @description Compliance state of a device for a rule */
+        DeviceComplianceResult: {
+            /** @description The device */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /** @description The rule */
+            rule: Omit<components["schemas"]["RuleBrief"], "type"> | null;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+            /** @description The result of the last check, or null if the device has not been checked */
+            result: components["schemas"]["ComplianceResultValue"] | null;
+            /** @description The comment of the last check */
+            comment: string | null;
+            /**
+             * Format: date-time
+             * @description The date of the last check
+             */
+            checkDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the exemption of the device from the rule ends, or null if it isn't exempted
+             */
+            exemptionExpirationDate: Date | null;
+        };
+        /** @description Brief view of DeviceComplianceResult (the default view of the lists, and the form of a reference) */
+        DeviceComplianceResultBrief: {
+            /** @description The device */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /** @description The rule */
+            rule: Omit<components["schemas"]["RuleBrief"], "type"> | null;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+            /** @description The result of the last check, or null if the device has not been checked */
+            result: components["schemas"]["ComplianceResultValue"] | null;
+            /**
+             * Format: date-time
+             * @description The date of the last check
+             */
+            checkDate: Date | null;
+        };
+        /** @description Device to add */
+        DeviceCreationRequest: {
+            /** @description The management address (IP address or host name) */
+            mgmtAddress: string;
+            /** @description The management domain */
+            mgmtDomain: components["schemas"]["RefId"];
+            /** @description Name of the device driver; if absent, the driver is auto discovered */
+            driver?: string | null;
+            /** @description The comments */
+            comments?: string | null;
+            /** @description The tags */
+            tags?: string[] | null;
+            /** @description The values of the options of the driver (with a driver only) */
+            options?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The settings of the accesses (with a driver only) */
+            accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
+        };
+        /** @description Credential set specific to one access of a device */
+        DeviceCredentialSetRequest: {
+            /** @description The type of credential set */
+            type: components["schemas"]["CredentialSetType"];
+            /** @description The user name */
+            username?: string | null;
+            /** @description Where to read the user name from, instead of username */
+            usernameVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            password?: string | null;
+            /** @description Where to read the password from, instead of password */
+            passwordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            superPassword?: string | null;
+            /** @description Where to read the super password from */
+            superPasswordVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privateKey?: string | null;
+            /** @description Where to read the private key from */
+            privateKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            community?: string | null;
+            /** @description Where to read the SNMP community from */
+            communityVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The SNMP v3 authentication protocol */
+            authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            authKey?: string | null;
+            /** @description Where to read the SNMP v3 authentication key from */
+            authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+            /** @description The SNMP v3 privacy protocol */
+            privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            privKey?: string | null;
+            /** @description Where to read the SNMP v3 privacy key from */
+            privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
+        };
+        /** @description Device driver loaded by the server */
+        DeviceDriver: {
+            /** @description The name of the driver */
+            name: string;
+            /** @description The description of the driver */
+            description: string | null;
+            /** @description The version of the driver */
+            version: string | null;
+            /** @description The author of the driver */
+            author: string | null;
+            /**
+             * Format: int32
+             * @description The priority of the driver for autodiscovery
+             */
+            priority: number;
+            /** @description The protocols the driver provides */
+            protocols: components["schemas"]["DriverProtocol"][] | null;
+            /** @description The main CLI modes the driver supports */
+            cliMainModes: string[] | null;
+            /** @description The hash of the source of the driver */
+            sourceHash: string | null;
+            /** @description Where the driver comes from */
+            location: components["schemas"]["Location"] | null;
+            /** @description The attributes the driver collects */
+            attributes: components["schemas"]["Attribute"][] | null;
+            /** @description The options the driver declares */
+            options: components["schemas"]["Option"][] | null;
+            /** @description The accesses the driver declares */
+            accesses: components["schemas"]["Access"][] | null;
+        };
+        /** @description Brief view of DeviceDriver (the default view of the lists, and the form of a reference) */
+        DeviceDriverBrief: {
+            /** @description The name of the driver */
+            name: string;
+            /** @description The description of the driver */
+            description: string | null;
+            /** @description The version of the driver */
+            version: string | null;
+        };
+        /** @description Device family (driver and family) with its number of devices */
+        DeviceFamily: {
+            /** @description The name of the device driver */
+            driver: string | null;
+            /** @description The family (null for the devices which have none) */
+            family: string | null;
+            /**
+             * Format: int64
+             * @description The number of devices of the driver and family
+             */
+            deviceCount: number;
+        };
+        /** @description Network interface of a device */
+        DeviceInterface: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The display name (the name of the interface) */
+            display: string;
+            /** @description The name of the interface */
+            name: string;
+            /** @description The description */
+            description: string | null;
+            /** @description Whether the interface is enabled */
+            enabled: boolean;
+            /** @description Whether the interface is a level 3 one */
+            level3: boolean;
+            /** @description The VRF the interface belongs to (empty for the default one) */
+            vrf: string | null;
+            /** @description The virtual device the interface belongs to (empty if none) */
+            virtualDevice: string | null;
+            /** @description The MAC address (00:11:22:33:44:55) */
+            macAddress: string | null;
+            /** @description The IP addresses (IPv4 first) */
+            ipAddresses: components["schemas"]["IpAddress"][] | null;
+        };
+        /** @description Brief view of DeviceInterface (the default view of the lists, and the form of a reference) */
+        DeviceInterfaceBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The display name (the name of the interface) */
+            display: string;
+            /** @description The name of the interface */
+            name: string;
+            /** @description The description */
+            description: string | null;
+            /** @description Whether the interface is enabled */
+            enabled: boolean;
+        };
+        /** @description Hardware module of a device */
+        DeviceModule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The display name (the slot and the part number) */
+            display: string;
+            /** @description The slot */
+            slot: string | null;
+            /** @description The part number */
+            partNumber: string | null;
+            /** @description The serial number */
+            serialNumber: string | null;
+            /**
+             * Format: date-time
+             * @description When the module was first seen
+             */
+            firstSeenDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the module was last seen
+             */
+            lastSeenDate: Date | null;
+            /** @description Whether the module isn't in the device anymore (kept for the history) */
+            removed: boolean;
+        };
+        /** @description Brief view of DeviceModule (the default view of the lists, and the form of a reference) */
+        DeviceModuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The display name (the slot and the part number) */
+            display: string;
+            /** @description The slot */
+            slot: string | null;
+            /** @description The part number */
+            partNumber: string | null;
+            /** @description The serial number */
+            serialNumber: string | null;
+        };
+        /** @enum {string} */
+        DeviceNetworkClass: "FIREWALL" | "LOADBALANCER" | "ROUTER" | "SERVER" | "SWITCH" | "SWITCHROUTER" | "ACCESSPOINT" | "WIRELESSCONTROLLER" | "CONSOLESERVER" | "UNKNOWN" | "VOICEGATEWAY";
+        /** @description JSON merge patch (RFC 7396) of DeviceRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        DevicePatch: {
+            /** @description The management address (IP address or host name) */
+            mgmtAddress?: string;
+            /** @description The management domain */
+            mgmtDomain?: components["schemas"]["RefId"];
+            /** @description The status (INPRODUCTION by default) */
+            status?: components["schemas"]["DeviceStatus"] | null;
+            /** @description The comments */
+            comments?: string | null;
+            /** @description The tags */
+            tags?: string[] | null;
+            /** @description The values of the options of the driver */
+            options?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The settings of the accesses (an access which is not listed gets its default settings) */
+            accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
+        };
+        /** @description Editable properties of a device */
+        DeviceRequest: {
+            /** @description The management address (IP address or host name) */
+            mgmtAddress: string;
+            /** @description The management domain */
+            mgmtDomain: components["schemas"]["RefId"];
+            /** @description The status (INPRODUCTION by default) */
+            status?: components["schemas"]["DeviceStatus"] | null;
+            /** @description The comments */
+            comments?: string | null;
+            /** @description The tags */
+            tags?: string[] | null;
+            /** @description The values of the options of the driver */
+            options?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The settings of the accesses (an access which is not listed gets its default settings) */
+            accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
+        };
+        /** @enum {string} */
+        DeviceStatus: "DISABLED" | "INPRODUCTION" | "PREPRODUCTION";
+        /** @description Device tag with its number of devices */
+        DeviceTag: {
+            /** @description The tag */
+            name: string | null;
+            /**
+             * Format: int64
+             * @description The number of devices having the tag
+             */
+            deviceCount: number;
+        };
+        /** @description Diagnostic (data collected from devices) */
+        Diagnostic: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the diagnostic */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description SIMPLE (CLI command), JAVASCRIPT or PYTHON */
+            type: components["schemas"]["DiagnosticType"];
+            /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
+            resultType: components["schemas"]["DiagnosticResultType"] | null;
+            /** @description Whether the diagnostic is run */
+            enabled: boolean;
+            /** @description The group of devices the diagnostic is run on (null for none) */
+            targetGroup: components["schemas"]["GroupBrief"] | null;
+            /** @description The script (JAVASCRIPT and PYTHON) */
+            script: string | null;
+            /** @description The name of the driver the command is for, empty for any (SIMPLE) */
+            deviceDriver: string | null;
+            /** @description The description of the driver (SIMPLE) */
+            deviceDriverDescription: string | null;
+            /** @description The CLI mode the command is run in (SIMPLE) */
+            cliMode: string | null;
+            /** @description The CLI command (SIMPLE) */
+            command: string | null;
+            /** @description The regular expression replaced in the output (SIMPLE) */
+            modifierPattern: string | null;
+            /** @description The replacement of the pattern (SIMPLE) */
+            modifierReplacement: string | null;
+        };
+        /** @description Brief view of Diagnostic (the default view of the lists, and the form of a reference) */
+        DiagnosticBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the diagnostic */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description SIMPLE (CLI command), JAVASCRIPT or PYTHON */
+            type: components["schemas"]["DiagnosticType"];
+            /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
+            resultType: components["schemas"]["DiagnosticResultType"] | null;
+            /** @description Whether the diagnostic is run */
+            enabled: boolean;
+            /** @description The group of devices the diagnostic is run on (null for none) */
+            targetGroup: components["schemas"]["GroupBrief"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of DiagnosticRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        DiagnosticPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description SIMPLE, JAVASCRIPT or PYTHON (it can't change) */
+            type?: components["schemas"]["DiagnosticType"];
+            /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
+            resultType?: components["schemas"]["DiagnosticResultType"];
+            /** @description Whether the diagnostic is run (false if absent) */
+            enabled?: boolean | null;
+            /** @description The target group: its ID, or an object with its ID (such as the one read) */
+            targetGroup?: components["schemas"]["RefId"] | null;
+            /** @description The script (JAVASCRIPT and PYTHON) */
+            script?: string | null;
+            /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
+            deviceDriver?: string | null;
+            /** @description The CLI mode the command is run in (SIMPLE) */
+            cliMode?: string | null;
+            /** @description The CLI command (SIMPLE) */
+            command?: string | null;
+            /** @description The regular expression replaced in the output (SIMPLE; none if absent) */
+            modifierPattern?: string | null;
+            /** @description The replacement of the pattern (SIMPLE; empty if absent) */
+            modifierReplacement?: string | null;
+        };
+        /** @description Definition of a diagnostic */
+        DiagnosticRequest: {
+            /** @description The name */
+            name: string;
+            /** @description SIMPLE, JAVASCRIPT or PYTHON (it can't change) */
+            type: components["schemas"]["DiagnosticType"];
+            /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
+            resultType: components["schemas"]["DiagnosticResultType"];
+            /** @description Whether the diagnostic is run (false if absent) */
+            enabled?: boolean | null;
+            /** @description The target group: its ID, or an object with its ID (such as the one read) */
+            targetGroup?: components["schemas"]["RefId"] | null;
+            /** @description The script (JAVASCRIPT and PYTHON) */
+            script?: string | null;
+            /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
+            deviceDriver?: string | null;
+            /** @description The CLI mode the command is run in (SIMPLE) */
+            cliMode?: string | null;
+            /** @description The CLI command (SIMPLE) */
+            command?: string | null;
+            /** @description The regular expression replaced in the output (SIMPLE; none if absent) */
+            modifierPattern?: string | null;
+            /** @description The replacement of the pattern (SIMPLE; empty if absent) */
+            modifierReplacement?: string | null;
+        };
+        /** @description Result of a diagnostic on a device */
+        DiagnosticResult: {
+            /** @description The name of the diagnostic */
+            display: string;
+            /** @description The diagnostic */
+            diagnostic: components["schemas"]["DiagnosticBrief"] | null;
+            /** @description The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY */
+            type: components["schemas"]["DiagnosticResultType"];
+            /** @description The value (a string, a number or a boolean) */
+            value: unknown;
+            /**
+             * Format: date-time
+             * @description When the diagnostic first gave this value
+             */
+            creationDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the diagnostic last gave this value
+             */
+            lastCheckDate: Date | null;
+        };
+        /** @description Brief view of DiagnosticResult (the default view of the lists, and the form of a reference) */
+        DiagnosticResultBrief: {
+            /** @description The name of the diagnostic */
+            display: string;
+            /** @description The diagnostic */
+            diagnostic: components["schemas"]["DiagnosticBrief"] | null;
+            /** @description The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY */
+            type: components["schemas"]["DiagnosticResultType"];
+            /** @description The value (a string, a number or a boolean) */
+            value: unknown;
+        };
+        /** @enum {string} */
+        DiagnosticResultType: "TEXT" | "LONGTEXT" | "NUMERIC" | "BINARY";
+        /** @enum {string} */
+        DiagnosticType: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
+        /** @description Options of a run of the diagnostics of a device */
+        DiagnosticsRunRequest: {
+            /** @description Whether to skip the compliance check after the diagnostics */
+            dontCheckCompliance?: boolean | null;
+            /** @description The comments of the task */
+            comments?: string | null;
+            /** @description The type of schedule (ASAP by default) */
+            scheduleType?: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference?: Date | null;
+            /**
+             * Format: int32
+             * @description The factor of the recurrence
+             */
+            scheduleFactor?: number | null;
+            /**
+             * Format: int32
+             * @description The priority, from 1 to 9 (5 by default)
+             */
+            priority?: number | null;
+            /** @description Whether to record a debug log of the execution */
+            debugEnabled?: boolean | null;
+        };
+        /** @description Device domain */
+        Domain: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the domain */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description The description */
+            description: string | null;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
+            server4Address: string | null;
+            /** @description The IPv6 address of Netshot as seen by the devices of the domain */
+            server6Address: string | null;
+        };
+        /** @description Brief view of Domain (the default view of the lists, and the form of a reference) */
+        DomainBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the domain */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description The description */
+            description: string | null;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
+            server4Address: string | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of DomainRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        DomainPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description The description (none if absent) */
+            description?: string | null;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
+            server4Address?: string;
+        };
+        /** @description Definition of a device domain */
+        DomainRequest: {
+            /** @description The name */
+            name: string;
+            /** @description The description (none if absent) */
+            description?: string | null;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
+            server4Address: string;
+        };
+        /** @enum {string} */
+        DriverLocationType: "EMBEDDED" | "FILE";
+        /** @enum {string} */
+        DriverProtocol: "TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS";
+        /** @enum {string} */
+        DriverValueType: "TEXT" | "BOOLEAN";
+        /** @description Exemption of a device from a compliance rule */
+        Exemption: {
+            /** @description The exempted device */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /**
+             * Format: date-time
+             * @description When the exemption ends
+             */
+            expirationDate: Date | null;
+        };
+        /** @description Exemption of a device from a compliance rule */
+        ExemptionRequest: {
+            /** @description The ID of the exempted device (the object of a previous read is accepted too) */
+            device: components["schemas"]["RefId"];
+            /**
+             * Format: date-time
+             * @description When the exemption ends
+             */
+            expirationDate: Date;
+        };
+        /** @description Set of exemptions of a compliance rule */
+        ExemptionsRequest: {
+            /** @description The exemptions (an empty list removes them all) */
+            exemptions: components["schemas"]["ExemptionRequest"][];
+        };
+        /** @description The details by parameter or property, if any */
+        FieldError: {
+            /** @description The name of the query parameter, or the path of the property in the request body */
+            field: string | null;
+            /** @description The description of the error */
+            message: string | null;
+        };
+        /** @description Device group */
+        Group: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the group */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description The folder */
+            folder: string | null;
+            /** @description STATIC or DYNAMIC */
+            type: components["schemas"]["GroupType"];
+            /** @description Whether the group is hidden from the reports */
+            hiddenFromReports: boolean;
+            /** @description The query selecting the devices of a dynamic group (null for a static group) */
+            query: string | null;
+        };
+        /** @description Brief view of Group (the default view of the lists, and the form of a reference) */
+        GroupBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the group */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description The folder */
+            folder: string | null;
+            /** @description STATIC or DYNAMIC */
+            type: components["schemas"]["GroupType"];
+        };
+        /** @description JSON merge patch (RFC 7396) of GroupRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        GroupPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description The folder (none if absent) */
+            folder?: string | null;
+            /** @description STATIC or DYNAMIC (it can't change) */
+            type?: components["schemas"]["GroupType"];
+            /** @description Whether the group is hidden from the reports (false if absent) */
+            hiddenFromReports?: boolean | null;
+            /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
+            query?: string | null;
+            /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
+            devices?: number[] | null;
+        };
+        /** @description Definition of a device group */
+        GroupRequest: {
+            /** @description The name */
+            name: string;
+            /** @description The folder (none if absent) */
+            folder?: string | null;
+            /** @description STATIC or DYNAMIC (it can't change) */
+            type: components["schemas"]["GroupType"];
+            /** @description Whether the group is hidden from the reports (false if absent) */
+            hiddenFromReports?: boolean | null;
+            /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
+            query?: string | null;
+            /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
+            devices?: number[] | null;
+        };
+        /** @enum {string} */
+        GroupType: "STATIC" | "DYNAMIC";
+        /** @description Hardware compliance rule */
+        HardwareRule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The part number of the modules */
+            partNumber: string | null;
+            /**
+             * Format: date-time
+             * @description The end-of-sale date of the matching modules
+             */
+            endOfSale: Date | null;
+            /**
+             * Format: date-time
+             * @description The end-of-life date of the matching modules
+             */
+            endOfLife: Date | null;
+            /** @description The group the rule applies to (null for all the devices) */
+            group: components["schemas"]["GroupBrief"] | null;
+            /** @description The name of the driver of the devices (null for any) */
+            driver: string | null;
+            /** @description The family of the devices (empty for any) */
+            family: string | null;
+            /** @description Whether the family is a regular expression */
+            familyRegExp: boolean;
+            /** @description Whether the part number is a regular expression */
+            partNumberRegExp: boolean;
+        };
+        /** @description Brief view of HardwareRule (the default view of the lists, and the form of a reference) */
+        HardwareRuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The part number of the modules */
+            partNumber: string | null;
+            /**
+             * Format: date-time
+             * @description The end-of-sale date of the matching modules
+             */
+            endOfSale: Date | null;
+            /**
+             * Format: date-time
+             * @description The end-of-life date of the matching modules
+             */
+            endOfLife: Date | null;
+            /** @description The group the rule applies to (null for all the devices) */
+            group: components["schemas"]["GroupBrief"] | null;
+            /** @description The name of the driver of the devices (null for any) */
+            driver: string | null;
+            /** @description The family of the devices (empty for any) */
+            family: string | null;
+            /** @description Whether the family is a regular expression */
+            familyRegExp: boolean;
+            /** @description Whether the part number is a regular expression */
+            partNumberRegExp: boolean;
+        };
+        /** @description JSON merge patch (RFC 7396) of HardwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        HardwareRulePatch: {
+            /** @description The part number of the modules (any if absent) */
+            partNumber?: string | null;
+            /**
+             * Format: date-time
+             * @description The end-of-sale date of the matching modules (none if absent)
+             */
+            endOfSale?: Date | null;
+            /**
+             * Format: date-time
+             * @description The end-of-life date of the matching modules (none if absent)
+             */
+            endOfLife?: Date | null;
+            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            group?: components["schemas"]["RefId"] | null;
+            /** @description The name of the driver of the devices (any if absent) */
+            driver?: string | null;
+            /** @description The family of the devices (any if absent) */
+            family?: string | null;
+            /** @description Whether the family is a regular expression (false if absent) */
+            familyRegExp?: boolean | null;
+            /** @description Whether the part number is a regular expression (false if absent) */
+            partNumberRegExp?: boolean | null;
+        };
+        /** @description Definition of a hardware compliance rule */
+        HardwareRuleRequest: {
+            /** @description The part number of the modules (any if absent) */
+            partNumber?: string | null;
+            /**
+             * Format: date-time
+             * @description The end-of-sale date of the matching modules (none if absent)
+             */
+            endOfSale?: Date | null;
+            /**
+             * Format: date-time
+             * @description The end-of-life date of the matching modules (none if absent)
+             */
+            endOfLife?: Date | null;
+            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            group?: components["schemas"]["RefId"] | null;
+            /** @description The name of the driver of the devices (any if absent) */
+            driver?: string | null;
+            /** @description The family of the devices (any if absent) */
+            family?: string | null;
+            /** @description Whether the family is a regular expression (false if absent) */
+            familyRegExp?: boolean | null;
+            /** @description Whether the part number is a regular expression (false if absent) */
+            partNumberRegExp?: boolean | null;
+        };
+        /** @description Liveness and readiness of the server */
+        Health: {
+            /**
+             * @description UP if all the services of the server are running and healthy, DOWN otherwise
+             * @enum {string|null}
+             */
+            status: "UP" | "DOWN" | null;
+        };
+        /** @description Hook (action run when an event occurs) */
+        Hook: {
+            /** @description The type */
+            type: string;
+        } & components["schemas"]["WebHook"];
+        /** @description Brief view of Hook */
+        HookBrief: components["schemas"]["WebHookBrief"];
+        /** @description JSON merge patch (RFC 7396) of HookRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        HookPatch: components["schemas"]["WebHookPatch"];
+        /** @description Definition of a hook */
+        HookRequest: {
+            /** @description The type */
+            type: string;
+        } & components["schemas"]["WebHookRequest"];
+        /** @description Event which triggers a hook */
+        HookTrigger: {
+            /** @description The kind of event (POST_TASK: a task has finished) */
+            type: components["schemas"]["HookTriggerType"];
+            /** @description What the event is about (for POST_TASK: the type of task, such as TakeSnapshotTask) */
+            item: string | null;
+        };
+        /** @enum {string} */
+        HookTriggerType: "POST_TASK";
+        /** @enum {string} */
+        HttpsCaTrustMode: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA";
+        /** @description The IP addresses (IPv4 first) */
+        IpAddress: {
+            /** @description The address */
+            ip: string | null;
+            /**
+             * Format: int32
+             * @description The prefix length
+             */
+            prefixLength: number;
+            /**
+             * Format: int32
+             * @description The IP version (4 or 6)
+             */
+            version: number;
+            /** @description The usage of the address */
+            usage: components["schemas"]["IpAddressUsage"] | null;
+        };
+        /** @enum {string} */
+        IpAddressUsage: "PRIMARY" | "SECONDARY" | "VRRP" | "HSRP" | "SECONDARYVRRP" | "SECONDARYHSRP";
+        /** @description Compliance rule checked by a JavaScript script */
+        JavaScriptRule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "JAVASCRIPT";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+            /** @description The script */
+            script: string | null;
+        };
+        /** @description Brief view of JavaScriptRule (the default view of the lists, and the form of a reference) */
+        JavaScriptRuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "JAVASCRIPT";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of JavaScriptRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        JavaScriptRulePatch: {
+            /**
+             * @description The type
+             * @enum {string}
+             */
+            type?: "JAVASCRIPT";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The script (the template script if absent) */
+            script?: string | null;
+        };
+        /** @description Definition of a JavaScript compliance rule */
+        JavaScriptRuleRequest: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "JAVASCRIPT";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The script (the template script if absent) */
+            script?: string | null;
+        };
+        /** @description The (indentation-based) hierarchy of the original lines the difference is in */
+        LineWithPosition: {
+            /** @description The line */
+            line: string | null;
+            /**
+             * Format: int32
+             * @description The position
+             */
+            position: number;
         };
         ListResponseApiToken: {
             /**
@@ -1694,237 +3390,71 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["ApiToken"][] | null;
         };
-        /** @description The principal (user or API token) a request is authenticated as */
-        CurrentUser: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            readonly kind: string | null;
-            readonly authMethod: string | null;
-            readonly username: string | null;
-            readonly local: boolean | null;
-            /** Format: int32 */
-            readonly level: number;
-            readonly role: string | null;
-        };
-        /** @description Change of the password of the current user */
-        PasswordChangeRequest: {
-            /** Format: password */
-            currentPassword: string;
-            /** Format: password */
-            newPassword: string;
-        };
-        /** @description A user session (cookie-authenticated) */
-        Session: {
-            readonly url: string | null;
-            /** Format: date-time */
-            readonly creationDate: Date | null;
-            /** Format: int32 */
-            readonly maxIdleTime: number;
-            user: components["schemas"]["CurrentUser"] | null;
-        };
-        /** @description Credentials to log in: username and password, or OIDC authorization code */
-        SessionRequest: {
-            username?: string | null;
-            /** Format: password */
-            password?: string | null;
-            /** Format: password */
-            newPassword?: string | null;
-            /** Format: password */
-            authorizationCode?: string | null;
-            redirectUri?: string | null;
-        };
-        /** @description Counts of objects, by field values and/or by time bucket */
-        Stats: {
-            /** Format: int64 */
-            count: number | null;
-            groupBy: string[] | null;
-            interval: string | null;
-            on: string | null;
-            /** Format: date-time */
-            from: Date | null;
-            /** Format: date-time */
-            to: Date | null;
-            timeZone: string | null;
-            results: {
-                [key: string]: unknown;
-            }[] | null;
-        };
-        /** @description Device credential set (secrets are never returned) */
-        CredentialSet: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: int64 */
-            readonly version: number;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            name: string | null;
-            /** @enum {string|null} */
-            type: "SSH" | "SSH_KEY" | "TELNET" | "HTTP" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3" | null;
-            mgmtDomain: components["schemas"]["Domain"] | null;
-            readonly deviceSpecific: boolean;
-            username: string | null;
-            usernameVault: components["schemas"]["VaultSecret"] | null;
-            readonly hasPassword: boolean | null;
-            passwordVault: components["schemas"]["VaultSecret"] | null;
-            readonly hasSuperPassword: boolean | null;
-            superPasswordVault: components["schemas"]["VaultSecret"] | null;
-            readonly hasPrivateKey: boolean | null;
-            privateKeyVault: components["schemas"]["VaultSecret"] | null;
-            readonly hasCommunity: boolean | null;
-            communityVault: components["schemas"]["VaultSecret"] | null;
-            /** @enum {string|null} */
-            authType: "NONE" | "MD5" | "SHA" | "HMAC128SHA224" | "HMAC192SHA256" | "HMAC256SHA384" | "HMAC384SHA512" | null;
-            readonly hasAuthKey: boolean | null;
-            authKeyVault: components["schemas"]["VaultSecret"] | null;
-            /** @enum {string|null} */
-            privType: "NONE" | "DES" | "DES3" | "AES128" | "AES192" | "AES256" | null;
-            readonly hasPrivKey: boolean | null;
-            privKeyVault: components["schemas"]["VaultSecret"] | null;
-        };
-        /** @description Device (network or security equipment) */
-        Device: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number | null;
-            /** Format: date-time */
-            changeDate: Date | null;
-            /** Format: date-time */
-            createdDate: Date | null;
-            creator: string | null;
-            name: string | null;
-            mgmtAddress: string | null;
-            /** @enum {string|null} */
-            status: "DISABLED" | "INPRODUCTION" | "PREPRODUCTION" | null;
-            mgmtDomain: components["schemas"]["Domain"] | null;
-            family: string | null;
-            driver: string | null;
-            driverDescription: string | null;
-            /** @enum {string|null} */
-            networkClass: "FIREWALL" | "LOADBALANCER" | "ROUTER" | "SERVER" | "SWITCH" | "SWITCHROUTER" | "ACCESSPOINT" | "WIRELESSCONTROLLER" | "CONSOLESERVER" | "UNKNOWN" | "VOICEGATEWAY" | null;
-            softwareVersion: string | null;
-            /** @enum {string|null} */
-            softwareLevel: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN" | null;
-            serialNumber: string | null;
-            location: string | null;
-            contact: string | null;
-            comments: string | null;
-            cachedIpAddress: string | null;
-            compliant: boolean | null;
-            endOfLife: boolean | null;
-            endOfSale: boolean | null;
-            /** Format: date-time */
-            eolDate: Date | null;
-            eolModule: components["schemas"]["Module"] | null;
-            /** Format: date-time */
-            eosDate: Date | null;
-            eosModule: components["schemas"]["Module"] | null;
-            /** Format: date-time */
-            lastSnapshotSuccessDate: Date | null;
-            /** Format: date-time */
-            lastSnapshotFailureDate: Date | null;
-            tags: string[] | null;
-            virtualDevices: string[] | null;
-            vrfInstances: string[] | null;
-            options: {
-                [key: string]: unknown;
-            } | null;
-            attributes: components["schemas"]["DeviceAttribute"][] | null;
-            accesses: components["schemas"]["DeviceAccess"][] | null;
-            ownerGroups: components["schemas"]["Group"][] | null;
-        };
-        /** @description Per-access settings of a device */
-        DeviceAccess: {
-            accessName: string | null;
-            address: string | null;
-            /** Format: int32 */
-            port: number | null;
-            globalCredentialSet: components["schemas"]["CredentialSet"] | null;
-            specificCredentialSet: components["schemas"]["CredentialSet"] | null;
-            /** @enum {string|null} */
-            sshHostKeyVerification: "TRUST_ANY" | "TRUST_KNOWN" | null;
-            sshTrustedHostKeys: string | null;
-            /** Format: date-time */
-            sshTrustedHostKeysSince: Date | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate: string | null;
-        };
-        /** @description Device attribute collected by the driver */
-        DeviceAttribute: {
-            name: string | null;
-            type: string | null;
-            value: unknown;
-        };
-        /** @description Compliance state of a device for a rule */
-        DeviceComplianceResult: {
-            device: components["schemas"]["Device"] | null;
-            rule: Omit<components["schemas"]["Rule"], "type"> | null;
-            policy: components["schemas"]["Policy"] | null;
-            /** @enum {string|null} */
-            result: "CONFORMING" | "EXEMPTED" | "INVALIDRULE" | "DISABLED" | "NONCONFORMING" | "NOTAPPLICABLE" | null;
-            comment: string | null;
-            /** Format: date-time */
-            checkDate: Date | null;
-            /** Format: date-time */
-            exemptionExpirationDate: Date | null;
-        };
-        /** @description Device domain */
-        Domain: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: int64 */
-            readonly version: number;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            name: string | null;
-            description: string | null;
-            server4Address: string | null;
-            readonly server6Address: string | null;
-        };
-        /** @description Device group */
-        Group: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            name: string | null;
-            folder: string | null;
-            type: string | null;
-            hiddenFromReports: boolean;
-            query: string | null;
-        };
-        /** @description Compliance rule checked by a JavaScript script */
-        JavaScriptRule: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
+        ListResponseClusterMember: {
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
              */
-            type: "JAVASCRIPT";
-            name: string | null;
-            enabled: boolean;
-            policy: components["schemas"]["Policy"] | null;
-            script: string | null;
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["ClusterMember"][] | null;
+        };
+        ListResponseConfig: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Config"][] | null;
+        };
+        ListResponseCredentialSet: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["CredentialSet"][] | null;
+        };
+        ListResponseDevice: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Device"][] | null;
+            /** @description The search query of a device list, as it is applied (canonical form); absent without query */
+            query?: string | null;
         };
         ListResponseDeviceComplianceResult: {
             /**
@@ -1942,155 +3472,165 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["DeviceComplianceResult"][] | null;
         };
-        /** @description Device module */
-        Module: {
-            /** Format: int64 */
-            id: number;
-            slot: string | null;
-            partNumber: string | null;
-            serialNumber: string | null;
-            /** Format: date-time */
-            firstSeenDate: Date | null;
-            /** Format: date-time */
-            lastSeenDate: Date | null;
-            removed: boolean;
-        };
-        /** @description Compliance policy */
-        Policy: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            name: string | null;
-            targetGroups: components["schemas"]["Group"][] | null;
-        };
-        /** @description Compliance rule checked by a Python script */
-        PythonRule: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
+        ListResponseDeviceDriver: {
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
              */
-            type: "PYTHON";
-            name: string | null;
-            enabled: boolean;
-            policy: components["schemas"]["Policy"] | null;
-            script: string | null;
-        };
-        /** @description Compliance rule */
-        Rule: {
-            type: string;
-        } & (components["schemas"]["TextRule"] | components["schemas"]["JavaScriptRule"] | components["schemas"]["PythonRule"]);
-        /** @description Compliance rule matching a text */
-        TextRule: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
+            count?: number;
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
              */
-            type: "TEXT";
-            name: string | null;
-            enabled: boolean;
-            policy: components["schemas"]["Policy"] | null;
-            field: string | null;
-            context: string | null;
-            text: string | null;
-            regExp: boolean;
-            invert: boolean;
-            anyBlock: boolean;
-            matchAll: boolean;
-            normalize: boolean;
-            deviceDriver: string | null;
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceDriver"][] | null;
         };
-        /** @description Vault instance, an external secret store (secrets are never returned) */
-        VaultInstance: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: int64 */
-            readonly version: number;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            name: string | null;
-            /** @enum {string|null} */
-            type: "HASHICORP_KV2" | null;
-            baseUrl: string | null;
-            namespace: string | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate: string | null;
-            kvMountPath: string | null;
-            /** @enum {string|null} */
-            authMethod: "APPROLE" | "JWT" | null;
-            appRoleMountPath: string | null;
-            appRoleId: string | null;
-            readonly hasAppRoleSecretId: boolean;
-            jwtMountPath: string | null;
-            jwtIdpTokenEndpoint: string | null;
-            jwtClientId: string | null;
-            readonly hasJwtClientSecret: boolean;
-            jwtVaultRole: string | null;
-            jwtScope: string | null;
-            nonAdminUse: boolean;
+        ListResponseDeviceFamily: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceFamily"][] | null;
         };
-        /** @description Location of a secret in a Vault instance */
-        VaultSecret: {
-            vaultInstance: components["schemas"]["VaultInstance"] | null;
-            path: string | null;
+        ListResponseDeviceInterface: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceInterface"][] | null;
         };
-        /** @description Hardware compliance rule */
-        HardwareRule: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            partNumber: string | null;
-            /** Format: date-time */
-            endOfSale: Date | null;
-            /** Format: date-time */
-            endOfLife: Date | null;
-            group: components["schemas"]["Group"] | null;
-            driver: string | null;
-            family: string | null;
-            familyRegExp: boolean;
-            partNumberRegExp: boolean;
+        ListResponseDeviceModule: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceModule"][] | null;
         };
-        /** @description Definition of a hardware compliance rule */
-        HardwareRuleRequest: {
-            partNumber?: string | null;
-            /** Format: date-time */
-            endOfSale?: Date | null;
-            /** Format: date-time */
-            endOfLife?: Date | null;
-            /** Format: int64 */
-            group?: number | null;
-            driver?: string | null;
-            family?: string | null;
-            familyRegExp?: boolean | null;
-            partNumberRegExp?: boolean | null;
+        ListResponseDeviceTag: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DeviceTag"][] | null;
+        };
+        ListResponseDiagnostic: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Diagnostic"][] | null;
+        };
+        ListResponseDiagnosticResult: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["DiagnosticResult"][] | null;
+        };
+        ListResponseDomain: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Domain"][] | null;
+        };
+        ListResponseExemption: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Exemption"][] | null;
+        };
+        ListResponseGroup: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Group"][] | null;
         };
         ListResponseHardwareRule: {
             /**
@@ -2108,11 +3648,37 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["HardwareRule"][] | null;
         };
-        JsonNode: Record<string, never>;
-        /** @description Definition of a compliance policy */
-        PolicyRequest: {
-            name: string;
-            targetGroups?: number[] | null;
+        ListResponseHook: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["Hook"][] | null;
+        };
+        ListResponsePartNumber: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["PartNumber"][] | null;
         };
         ListResponsePolicy: {
             /**
@@ -2146,1048 +3712,6 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["Rule"][] | null;
         };
-        /** @description Definition of a JavaScript compliance rule */
-        JavaScriptRuleRequest: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "JAVASCRIPT";
-            name?: string | null;
-            enabled?: boolean | null;
-            /** Format: int64 */
-            policy?: number | null;
-            script?: string | null;
-        };
-        /** @description Definition of a Python compliance rule */
-        PythonRuleRequest: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "PYTHON";
-            name?: string | null;
-            enabled?: boolean | null;
-            /** Format: int64 */
-            policy?: number | null;
-            script?: string | null;
-        };
-        /** @description Definition of a compliance rule */
-        RuleRequest: {
-            type: string;
-        } & (components["schemas"]["TextRuleRequest"] | components["schemas"]["JavaScriptRuleRequest"] | components["schemas"]["PythonRuleRequest"]);
-        /** @description Definition of a text compliance rule */
-        TextRuleRequest: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "TEXT";
-            name?: string | null;
-            enabled?: boolean | null;
-            /** Format: int64 */
-            policy?: number | null;
-            field?: string | null;
-            context?: string | null;
-            text?: string | null;
-            regExp?: boolean | null;
-            invert?: boolean | null;
-            anyBlock?: boolean | null;
-            matchAll?: boolean | null;
-            normalize?: boolean | null;
-            deviceDriver?: string | null;
-        };
-        /** @description Exemption of a device from a compliance rule */
-        Exemption: {
-            device: components["schemas"]["Device"] | null;
-            /** Format: date-time */
-            expirationDate: Date | null;
-        };
-        ListResponseExemption: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Exemption"][] | null;
-        };
-        /** @description Exemption of a device from a compliance rule */
-        ExemptionRequest: {
-            /** Format: int64 */
-            device: number;
-            /** Format: date-time */
-            expirationDate: Date;
-        };
-        /** @description Set of exemptions of a compliance rule */
-        ExemptionsRequest: {
-            exemptions: components["schemas"]["ExemptionRequest"][];
-        };
-        /** @description Result of the test of a compliance rule */
-        RuleTestResult: {
-            /** @enum {string|null} */
-            result: "CONFORMING" | "EXEMPTED" | "INVALIDRULE" | "DISABLED" | "NONCONFORMING" | "NOTAPPLICABLE" | null;
-            log: string | null;
-            comment: string | null;
-        };
-        /** @description Test of a compliance rule definition against a device */
-        RuleTestRequest: {
-            rule: components["schemas"]["RuleRequest"];
-            /** Format: int64 */
-            device: number;
-        };
-        /** @description Software compliance rule */
-        SoftwareRule: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            /** Format: int32 */
-            priority: number;
-            /** @enum {string|null} */
-            level: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN" | null;
-            group: components["schemas"]["Group"] | null;
-            driver: string | null;
-            family: string | null;
-            familyRegExp: boolean;
-            softwareVersion: string | null;
-            softwareVersionRegExp: boolean;
-            partNumber: string | null;
-            partNumberRegExp: boolean;
-        };
-        /** @description Definition of a software compliance rule */
-        SoftwareRuleRequest: {
-            /** Format: int32 */
-            priority?: number | null;
-            /** @enum {string} */
-            level: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN";
-            /** Format: int64 */
-            group?: number | null;
-            driver?: string | null;
-            family?: string | null;
-            familyRegExp?: boolean | null;
-            softwareVersion?: string | null;
-            softwareVersionRegExp?: boolean | null;
-            partNumber?: string | null;
-            partNumberRegExp?: boolean | null;
-        };
-        ListResponseSoftwareRule: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["SoftwareRule"][] | null;
-        };
-        Binary: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "BINARY";
-            name: string | null;
-            assumption: boolean | null;
-        };
-        BinaryFile: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "BINARYFILE";
-            name: string | null;
-            originalName: string | null;
-            /** Format: int64 */
-            fileSize: number;
-            checksum: string | null;
-            url: string | null;
-        };
-        /** @description Device configuration */
-        Config: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number | null;
-            device: components["schemas"]["Device"] | null;
-            /** Format: date-time */
-            changeDate: Date | null;
-            author: string | null;
-            customHash: string | null;
-            attributes: components["schemas"]["ConfigAttribute"][] | null;
-        };
-        /** @description Attribute of a configuration */
-        ConfigAttribute: {
-            type: string;
-        } & (components["schemas"]["Numeric"] | components["schemas"]["Text"] | components["schemas"]["LongText"] | components["schemas"]["Binary"] | components["schemas"]["BinaryFile"]);
-        LongText: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "LONGTEXT";
-            name: string | null;
-            url: string | null;
-        };
-        Numeric: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "NUMERIC";
-            name: string | null;
-            /** Format: double */
-            number: number | null;
-        };
-        Text: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "TEXT";
-            name: string | null;
-            text: string | null;
-        };
-        /** @description Differences between two configurations */
-        ConfigDiff: {
-            original: components["schemas"]["Config"] | null;
-            revised: components["schemas"]["Config"] | null;
-            /** Format: date-time */
-            originalDate: Date | null;
-            /** Format: date-time */
-            revisedDate: Date | null;
-            deltas: {
-                [key: string]: components["schemas"]["Delta"][];
-            } | null;
-        };
-        Delta: {
-            /** @enum {string|null} */
-            type: "CHANGE" | "DELETE" | "INSERT" | null;
-            /** Format: int32 */
-            originalPosition: number;
-            /** Format: int32 */
-            revisedPosition: number;
-            originalLines: string[] | null;
-            revisedLines: string[] | null;
-            preContext: string[] | null;
-            postContext: string[] | null;
-            hierarchy: components["schemas"]["LineWithPosition"][] | null;
-        };
-        LineWithPosition: {
-            line: string | null;
-            /** Format: int32 */
-            position: number;
-        };
-        ListResponseConfig: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Config"][] | null;
-        };
-        /** @description Definition of a global credential set */
-        CredentialSetRequest: {
-            name: string;
-            /** @enum {string} */
-            type: "SSH" | "SSH_KEY" | "TELNET" | "HTTP" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3";
-            /** Format: int64 */
-            mgmtDomain?: number | null;
-            username?: string | null;
-            usernameVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            password?: string | null;
-            passwordVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            superPassword?: string | null;
-            superPasswordVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            privateKey?: string | null;
-            privateKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            community?: string | null;
-            communityVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @enum {string|null} */
-            authType?: "NONE" | "MD5" | "SHA" | "HMAC128SHA224" | "HMAC192SHA256" | "HMAC256SHA384" | "HMAC384SHA512" | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            authKey?: string | null;
-            authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @enum {string|null} */
-            privType?: "NONE" | "DES" | "DES3" | "AES128" | "AES192" | "AES256" | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            privKey?: string | null;
-            privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-        };
-        /** @description Location of a secret in a Vault instance */
-        VaultSecretRequest: {
-            /** Format: int64 */
-            vaultInstance: number;
-            path: string;
-        };
-        ListResponseCredentialSet: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["CredentialSet"][] | null;
-        };
-        Access: {
-            name: string | null;
-            /** @enum {string|null} */
-            protocol: "TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS" | null;
-            description: string | null;
-            /** Format: int32 */
-            defaultPort: number;
-            group: string | null;
-            /** Format: int32 */
-            priority: number;
-        };
-        Attribute: {
-            name: string | null;
-            title: string | null;
-            /** @enum {string|null} */
-            type: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM" | null;
-            /** @enum {string|null} */
-            level: "DEVICE" | "CONFIG" | null;
-            comparable: boolean;
-            searchable: boolean;
-            checkable: boolean;
-        };
-        /** @description Device driver loaded by the server */
-        DeviceDriver: {
-            name: string | null;
-            description: string | null;
-            version: string | null;
-            author: string | null;
-            /** Format: int32 */
-            priority: number;
-            protocols: ("TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS")[] | null;
-            cliMainModes: string[] | null;
-            sourceHash: string | null;
-            location: components["schemas"]["Location"] | null;
-            attributes: components["schemas"]["Attribute"][] | null;
-            options: components["schemas"]["Option"][] | null;
-            accesses: components["schemas"]["Access"][] | null;
-        };
-        ListResponseDeviceDriver: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceDriver"][] | null;
-        };
-        Location: {
-            /** @enum {string|null} */
-            type: "EMBEDDED" | "FILE" | null;
-            fileName: string | null;
-        };
-        Option: {
-            name: string | null;
-            title: string | null;
-            /** @enum {string|null} */
-            type: "TEXT" | "BOOLEAN" | null;
-            choices: string[] | null;
-            defaultValue: unknown;
-        };
-        /** @description Device family (driver and family) with its number of devices */
-        DeviceFamily: {
-            driver: string | null;
-            family: string | null;
-            /** Format: int64 */
-            deviceCount: number;
-        };
-        ListResponseDeviceFamily: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceFamily"][] | null;
-        };
-        /** @description Network interface of a device */
-        DeviceInterface: {
-            /** Format: int64 */
-            id: number;
-            display: string | null;
-            name: string | null;
-            description: string | null;
-            enabled: boolean;
-            level3: boolean;
-            vrf: string | null;
-            virtualDevice: string | null;
-            macAddress: string | null;
-            ipAddresses: components["schemas"]["IpAddress"][] | null;
-        };
-        IpAddress: {
-            ip: string | null;
-            /** Format: int32 */
-            prefixLength: number;
-            /** Format: int32 */
-            version: number;
-            /** @enum {string|null} */
-            usage: "PRIMARY" | "SECONDARY" | "VRRP" | "HSRP" | "SECONDARYVRRP" | "SECONDARYHSRP" | null;
-        };
-        ListResponseDeviceInterface: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceInterface"][] | null;
-        };
-        /** @description Hardware module of a device */
-        DeviceModule: {
-            /** Format: int64 */
-            id: number;
-            display: string | null;
-            slot: string | null;
-            partNumber: string | null;
-            serialNumber: string | null;
-            /** Format: date-time */
-            firstSeenDate: Date | null;
-            /** Format: date-time */
-            lastSeenDate: Date | null;
-            removed: boolean;
-        };
-        ListResponseDeviceModule: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceModule"][] | null;
-        };
-        /** @description Task */
-        Task: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number | null;
-            type: string | null;
-            /** @enum {string|null} */
-            status: "CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED" | null;
-            description: string | null;
-            target: string | null;
-            author: string | null;
-            comments: string | null;
-            device: components["schemas"]["Device"] | null;
-            group: components["schemas"]["Group"] | null;
-            parentTask: components["schemas"]["Task"] | null;
-            /** Format: int32 */
-            childOrder: number | null;
-            /** Format: int32 */
-            priority: number | null;
-            /** @enum {string|null} */
-            scheduleType: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: int32 */
-            scheduleFactor: number | null;
-            /** Format: date-time */
-            scheduleReference: Date | null;
-            /** Format: date-time */
-            nextExecutionDate: Date | null;
-            repeating: boolean | null;
-            /** @enum {string|null} */
-            scheduleMode: "PARALLEL" | "SEQUENTIAL" | null;
-            stopOnFailure: boolean | null;
-            /** Format: date-time */
-            creationDate: Date | null;
-            /** Format: date-time */
-            changeDate: Date | null;
-            /** Format: date-time */
-            executionDate: Date | null;
-            runnerId: string | null;
-            debugEnabled: boolean | null;
-            cancelRequested: boolean | null;
-            log: string | null;
-            /** @description Parameters of the type of task */
-            parameters: {
-                [key: string]: unknown;
-            } | null;
-        };
-        /** @description Settings of one access of a device */
-        DeviceAccessRequest: {
-            accessName: string;
-            address?: string | null;
-            /** Format: int32 */
-            port?: number | null;
-            /** Format: int64 */
-            globalCredentialSet?: number | null;
-            specificCredentialSet?: components["schemas"]["DeviceCredentialSetRequest"] | null;
-            /** @enum {string|null} */
-            sshHostKeyVerification?: "TRUST_ANY" | "TRUST_KNOWN" | null;
-            sshTrustedHostKeys?: string | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode?: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate?: string | null;
-        };
-        /** @description Device to add */
-        DeviceCreationRequest: {
-            mgmtAddress: string;
-            /** Format: int64 */
-            mgmtDomain: number;
-            /** @description Name of the device driver; if absent, the driver is auto discovered */
-            driver?: string | null;
-            comments?: string | null;
-            tags?: string[] | null;
-            options?: {
-                [key: string]: unknown;
-            } | null;
-            accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
-        };
-        /** @description Credential set specific to one access of a device */
-        DeviceCredentialSetRequest: {
-            /** @enum {string} */
-            type: "SSH" | "SSH_KEY" | "TELNET" | "HTTP" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3";
-            username?: string | null;
-            usernameVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            password?: string | null;
-            passwordVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            superPassword?: string | null;
-            superPasswordVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            privateKey?: string | null;
-            privateKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            community?: string | null;
-            communityVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @enum {string|null} */
-            authType?: "NONE" | "MD5" | "SHA" | "HMAC128SHA224" | "HMAC192SHA256" | "HMAC256SHA384" | "HMAC384SHA512" | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            authKey?: string | null;
-            authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @enum {string|null} */
-            privType?: "NONE" | "DES" | "DES3" | "AES128" | "AES192" | "AES256" | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            privKey?: string | null;
-            privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-        };
-        /** @description Options of a compliance check of a device */
-        ComplianceCheckRequest: {
-            comments?: string | null;
-            /** @enum {string|null} */
-            scheduleType?: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: date-time */
-            scheduleReference?: Date | null;
-            /** Format: int32 */
-            scheduleFactor?: number | null;
-            /** Format: int32 */
-            priority?: number | null;
-            debugEnabled?: boolean | null;
-        };
-        ListResponseDevice: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Device"][] | null;
-            /** @description The search query of a device list, as it is applied (canonical form); absent without query */
-            query?: string | null;
-        };
-        /** @description Editable properties of a device */
-        DeviceRequest: {
-            mgmtAddress: string;
-            /** Format: int64 */
-            mgmtDomain: number;
-            /** @enum {string|null} */
-            status?: "DISABLED" | "INPRODUCTION" | "PREPRODUCTION" | null;
-            comments?: string | null;
-            tags?: string[] | null;
-            options?: {
-                [key: string]: unknown;
-            } | null;
-            accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
-        };
-        /** @description Options of a run of the diagnostics of a device */
-        DiagnosticsRunRequest: {
-            dontCheckCompliance?: boolean | null;
-            comments?: string | null;
-            /** @enum {string|null} */
-            scheduleType?: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: date-time */
-            scheduleReference?: Date | null;
-            /** Format: int32 */
-            scheduleFactor?: number | null;
-            /** Format: int32 */
-            priority?: number | null;
-            debugEnabled?: boolean | null;
-        };
-        /** @description Script to run on a device */
-        ScriptRunRequest: {
-            /** Format: int64 */
-            savedScript?: number | null;
-            script?: string | null;
-            deviceDriver?: string | null;
-            userInputValues?: {
-                [key: string]: string;
-            } | null;
-            secretInputs?: {
-                [key: string]: components["schemas"]["SecretInputReference"];
-            } | null;
-            runSnapshot?: boolean | null;
-            runDiagnostics?: boolean | null;
-            checkCompliance?: boolean | null;
-            comments?: string | null;
-            /** @enum {string|null} */
-            scheduleType?: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: date-time */
-            scheduleReference?: Date | null;
-            /** Format: int32 */
-            scheduleFactor?: number | null;
-            /** Format: int32 */
-            priority?: number | null;
-            debugEnabled?: boolean | null;
-        };
-        /** @description Location of the value of a secret script input in a Vault instance */
-        SecretInputReference: {
-            /** Format: int64 */
-            vaultInstanceId: number;
-            vaultPath: string;
-        };
-        /** @description Options of a snapshot of a device */
-        SnapshotRequest: {
-            dontRunDiagnostics?: boolean | null;
-            dontCheckCompliance?: boolean | null;
-            comments?: string | null;
-            /** @enum {string|null} */
-            scheduleType?: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: date-time */
-            scheduleReference?: Date | null;
-            /** Format: int32 */
-            scheduleFactor?: number | null;
-            /** Format: int32 */
-            priority?: number | null;
-            debugEnabled?: boolean | null;
-        };
-        /** @description Device tag with its number of devices */
-        DeviceTag: {
-            name: string | null;
-            /** Format: int64 */
-            deviceCount: number;
-        };
-        ListResponseDeviceTag: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceTag"][] | null;
-        };
-        ListResponsePartNumber: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["PartNumber"][] | null;
-        };
-        /** @description Part number of modules with its number of modules */
-        PartNumber: {
-            partNumber: string | null;
-            /** Format: int64 */
-            moduleCount: number;
-        };
-        ListResponseSoftwareVersion: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["SoftwareVersion"][] | null;
-        };
-        /** @description Software version with its number of devices */
-        SoftwareVersion: {
-            version: string | null;
-            /** Format: int64 */
-            deviceCount: number;
-        };
-        /** @description Diagnostic (data collected from devices) */
-        Diagnostic: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            name: string | null;
-            type: string | null;
-            resultType: string | null;
-            enabled: boolean;
-            targetGroup: components["schemas"]["Group"] | null;
-            script: string | null;
-            deviceDriver: string | null;
-            deviceDriverDescription: string | null;
-            cliMode: string | null;
-            command: string | null;
-            modifierPattern: string | null;
-            modifierReplacement: string | null;
-        };
-        /** @description Definition of a diagnostic */
-        DiagnosticRequest: {
-            name: string;
-            /** @enum {string} */
-            type: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
-            /** @enum {string} */
-            resultType: "TEXT" | "LONGTEXT" | "NUMERIC" | "BINARY";
-            enabled?: boolean | null;
-            /**
-             * Format: int64
-             * @description The target group: its ID, or an object with its ID (such as the one read)
-             */
-            targetGroup?: number | null;
-            script?: string | null;
-            deviceDriver?: string | null;
-            cliMode?: string | null;
-            command?: string | null;
-            modifierPattern?: string | null;
-            modifierReplacement?: string | null;
-        };
-        ListResponseDiagnostic: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Diagnostic"][] | null;
-        };
-        /** @description Result of a diagnostic on a device */
-        DiagnosticResult: {
-            display: string | null;
-            diagnostic: components["schemas"]["Diagnostic"] | null;
-            type: string | null;
-            value: unknown;
-            /** Format: date-time */
-            creationDate: Date | null;
-            /** Format: date-time */
-            lastCheckDate: Date | null;
-        };
-        ListResponseDiagnosticResult: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DiagnosticResult"][] | null;
-        };
-        /** @description Definition of a device domain */
-        DomainRequest: {
-            name: string;
-            description?: string | null;
-            server4Address: string;
-        };
-        ListResponseDomain: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Domain"][] | null;
-        };
-        /** @description Definition of a device group */
-        GroupRequest: {
-            name: string;
-            folder?: string | null;
-            /** @enum {string} */
-            type: "STATIC" | "DYNAMIC";
-            hiddenFromReports?: boolean | null;
-            query?: string | null;
-            /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
-            devices?: number[] | null;
-        };
-        ListResponseGroup: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Group"][] | null;
-        };
-        /** @description Hook (action run when an event occurs) */
-        Hook: {
-            type: string;
-        } & components["schemas"]["WebHook"];
-        /** @description Event which triggers a hook */
-        HookTrigger: {
-            /** @enum {string|null} */
-            type: "POST_TASK" | null;
-            item: string | null;
-        };
-        /** @description Hook calling a URL */
-        WebHook: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: int64 */
-            readonly version: number;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "WEB";
-            name: string | null;
-            enabled: boolean;
-            triggers: components["schemas"]["HookTrigger"][] | null;
-            /** @enum {string|null} */
-            action: "POST_XML" | "POST_JSON" | "POST_YAML" | null;
-            targetUrl: string | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate: string | null;
-        };
-        /** @description Definition of a hook */
-        HookRequest: {
-            type: string;
-        } & components["schemas"]["WebHookRequest"];
-        /** @description Definition of a hook calling a URL */
-        WebHookRequest: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            type: "WEB";
-            name?: string | null;
-            enabled?: boolean | null;
-            triggers?: components["schemas"]["HookTrigger"][] | null;
-            /** @enum {string|null} */
-            action?: "POST_XML" | "POST_JSON" | "POST_YAML" | null;
-            targetUrl?: string | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode?: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate?: string | null;
-        };
-        ListResponseHook: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Hook"][] | null;
-        };
-        /** @description Command script */
-        Script: {
-            /** Format: int64 */
-            id: number;
-            url: string | null;
-            display: string | null;
-            /** Format: int64 */
-            version: number;
-            /** Format: date-time */
-            changeDate: Date | null;
-            name: string | null;
-            folder: string | null;
-            deviceDriver: string | null;
-            deviceDriverDescription: string | null;
-            author: string | null;
-            script: string | null;
-            userInputDefinitions: {
-                [key: string]: components["schemas"]["UserInputDefinition"];
-            } | null;
-        };
-        /** @description User input of a command script */
-        UserInputDefinition: {
-            name: string | null;
-            /** @enum {string|null} */
-            type: "TEXT" | "BOOLEAN" | null;
-            label: string | null;
-            description: string | null;
-            choices: string[] | null;
-            defaultValue: string | null;
-            optional: boolean;
-            secret: boolean;
-        };
-        /** @description Definition of a command script */
-        ScriptRequest: {
-            name: string;
-            folder?: string | null;
-            deviceDriver: string;
-            script: string;
-        };
         ListResponseScript: {
             /**
              * Format: int64
@@ -3203,63 +3727,6 @@ export interface components {
             next: string | null;
             /** @description The items of the page */
             results: components["schemas"]["Script"][] | null;
-        };
-        /** @description Liveness and readiness of the server */
-        Health: {
-            status: string | null;
-        };
-        /** @description Mastership status of the server in the high availability cluster */
-        ClusterMaster: {
-            clusterEnabled: boolean;
-            master: boolean;
-            currentMasterId: string | null;
-        };
-        /** @description General information about the Netshot server */
-        SystemInfo: {
-            readonly version: string | null;
-            /** Format: date-time */
-            readonly serverTime: Date | null;
-            /** Format: int32 */
-            readonly sessionMaxIdleTime: number;
-        };
-        /** @description Member of the high availability cluster */
-        ClusterMember: {
-            readonly instanceId: string | null;
-            readonly display: string | null;
-            local: boolean;
-            hostname: string | null;
-            /** Format: int32 */
-            clusteringVersion: number;
-            /** Format: int32 */
-            masterPriority: number;
-            /** Format: int32 */
-            runnerPriority: number;
-            /** Format: int32 */
-            runnerWeight: number;
-            appVersion: string | null;
-            jvmVersion: string | null;
-            driverHash: string | null;
-            status: string | null;
-            /** Format: date-time */
-            lastStatusChangeDate: Date | null;
-            /** Format: date-time */
-            lastSeenDate: Date | null;
-        };
-        ListResponseClusterMember: {
-            /**
-             * Format: int64
-             * @description Total number of matching items; absent unless count=true
-             */
-            count?: number;
-            /**
-             * Format: int32
-             * @description Maximum number of items of the page (0: all the items)
-             */
-            limit: number;
-            /** @description Path of the next page (with its cursor); null on the last page */
-            next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["ClusterMember"][] | null;
         };
         ListResponseService: {
             /**
@@ -3277,16 +3744,37 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["Service"][] | null;
         };
-        /** @description Service of the Netshot server */
-        Service: {
-            readonly display: string | null;
-            name: string | null;
-            state: string | null;
-            healthy: boolean;
-            error: string | null;
-            stats: {
-                [key: string]: unknown;
-            } | null;
+        ListResponseSoftwareRule: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["SoftwareRule"][] | null;
+        };
+        ListResponseSoftwareVersion: {
+            /**
+             * Format: int64
+             * @description Total number of matching items; absent unless count=true
+             */
+            count?: number;
+            /**
+             * Format: int32
+             * @description Maximum number of items of the page (0: all the items)
+             */
+            limit: number;
+            /** @description Path of the next page (with its cursor); null on the last page */
+            next: string | null;
+            /** @description The items of the page */
+            results: components["schemas"]["SoftwareVersion"][] | null;
         };
         ListResponseTask: {
             /**
@@ -3304,71 +3792,6 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["Task"][] | null;
         };
-        /** @description Task to create */
-        TaskRequest: {
-            type: string;
-            /** Format: int64 */
-            device?: number | null;
-            /** Format: int64 */
-            group?: number | null;
-            deviceList?: number[] | null;
-            /** @description Parameters of the type of task */
-            parameters?: {
-                [key: string]: unknown;
-            } | null;
-            comments?: string | null;
-            /** @enum {string|null} */
-            scheduleType?: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY" | null;
-            /** Format: date-time */
-            scheduleReference?: Date | null;
-            /** Format: int32 */
-            scheduleFactor?: number | null;
-            /** Format: int32 */
-            priority?: number | null;
-            debugEnabled?: boolean | null;
-            /** @enum {string|null} */
-            scheduleMode?: "PARALLEL" | "SEQUENTIAL" | null;
-            stopOnFailure?: boolean | null;
-        };
-        /** @description Number of tasks by status */
-        TaskStatusCounts: {
-            countByStatus: {
-                [key: string]: number;
-            } | null;
-            /** Format: int32 */
-            threadCount: number;
-        };
-        /** @description Netshot user */
-        User: {
-            /** Format: int64 */
-            readonly id: number;
-            readonly url: string | null;
-            readonly display: string | null;
-            /** Format: int64 */
-            readonly version: number;
-            /** Format: date-time */
-            readonly changeDate: Date | null;
-            username: string | null;
-            local: boolean;
-            /** Format: int32 */
-            level: number;
-            readonly role: string | null;
-            readonly hasPassword: boolean;
-            /** Format: date-time */
-            readonly lastPasswordChangeDate: Date | null;
-        };
-        /** @description Definition of a Netshot user */
-        UserRequest: {
-            username: string;
-            local: boolean;
-            /** Format: int32 */
-            level: number;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            password?: string | null;
-        };
         ListResponseUser: {
             /**
              * Format: int64
@@ -3384,38 +3807,6 @@ export interface components {
             next: string | null;
             /** @description The items of the page */
             results: components["schemas"]["User"][] | null;
-        };
-        /** @description Definition of a Vault instance */
-        VaultInstanceRequest: {
-            name: string;
-            /** @enum {string} */
-            type: "HASHICORP_KV2";
-            baseUrl: string;
-            namespace?: string | null;
-            /** @enum {string|null} */
-            httpsCaTrustMode?: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA" | null;
-            httpsCustomCaCertificate?: string | null;
-            kvMountPath?: string | null;
-            /** @enum {string} */
-            authMethod: "APPROLE" | "JWT";
-            appRoleMountPath?: string | null;
-            appRoleId?: string | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            appRoleSecretId?: string | null;
-            jwtMountPath?: string | null;
-            jwtIdpTokenEndpoint?: string | null;
-            jwtClientId?: string | null;
-            /**
-             * Format: password
-             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
-             */
-            jwtClientSecret?: string | null;
-            jwtVaultRole?: string | null;
-            jwtScope?: string | null;
-            nonAdminUse?: boolean | null;
         };
         ListResponseVaultInstance: {
             /**
@@ -3433,16 +3824,1569 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["VaultInstance"][] | null;
         };
+        /** @description Where the driver comes from */
+        Location: {
+            /** @description The type of location */
+            type: components["schemas"]["DriverLocationType"] | null;
+            /** @description The name of the file */
+            fileName: string | null;
+        };
+        LongText: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "LONGTEXT";
+            /** @description The name */
+            name: string | null;
+            /** @description The path to download the text */
+            url: string | null;
+        };
+        /** @description Device module */
+        Module: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The slot */
+            slot: string | null;
+            /** @description The part number */
+            partNumber: string | null;
+            /** @description The serial number */
+            serialNumber: string | null;
+            /**
+             * Format: date-time
+             * @description When the module was first seen
+             */
+            firstSeenDate: Date | null;
+            /**
+             * Format: date-time
+             * @description When the module was last seen
+             */
+            lastSeenDate: Date | null;
+            /** @description Whether the module isn't in the device anymore */
+            removed: boolean;
+        };
+        Numeric: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "NUMERIC";
+            /** @description The name */
+            name: string | null;
+            /**
+             * Format: double
+             * @description The value
+             */
+            number: number | null;
+        };
+        /** @description The options the driver declares */
+        Option: {
+            /** @description The name */
+            name: string | null;
+            /** @description The title */
+            title: string | null;
+            /** @description The type of the values */
+            type: components["schemas"]["DriverValueType"] | null;
+            /** @description The valid choices of a text option */
+            choices: string[] | null;
+            /** @description The default value */
+            defaultValue: unknown;
+        };
+        /** @description Part number of modules with its number of modules */
+        PartNumber: {
+            /** @description The part number (empty for the modules which have none) */
+            partNumber: string | null;
+            /**
+             * Format: int64
+             * @description The number of modules with this part number, the ones removed from their device included
+             */
+            moduleCount: number;
+        };
+        /** @description Change of the password of the current user */
+        PasswordChangeRequest: {
+            /**
+             * Format: password
+             * @description The current password
+             */
+            currentPassword: string;
+            /**
+             * Format: password
+             * @description The new password, which must comply with the password policy
+             */
+            newPassword: string;
+        };
+        /** @description Compliance policy */
+        Policy: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the policy */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description The groups whose devices the policy applies to */
+            targetGroups: components["schemas"]["GroupBrief"][] | null;
+        };
+        /** @description Brief view of Policy (the default view of the lists, and the form of a reference) */
+        PolicyBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the policy */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+        };
+        /** @description JSON merge patch (RFC 7396) of PolicyRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        PolicyPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted */
+            targetGroups?: components["schemas"]["RefId"][] | null;
+        };
+        /** @description Definition of a compliance policy */
+        PolicyRequest: {
+            /** @description The name */
+            name: string;
+            /** @description The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted */
+            targetGroups?: components["schemas"]["RefId"][] | null;
+        };
+        /** @description Error (RFC 9457 problem details) */
+        Problem: {
+            /** @description The URI of the kind of problem (urn:netshot:error:duplicate-domain..., or about:blank for a plain HTTP error) */
+            type: string;
+            /** @description The short description of the kind of problem */
+            title: string | null;
+            /**
+             * Format: int32
+             * @description The HTTP status
+             */
+            status: number;
+            /** @description The description of this occurrence of the problem */
+            detail: string | null;
+            /** @description The path of the request */
+            instance: string | null;
+            /** @description The name of the Netshot error code (null for a plain HTTP error) */
+            code: string | null;
+            /**
+             * Format: int32
+             * @description The numeric Netshot error code (null for a plain HTTP error)
+             */
+            errorCode: number | null;
+            /** @description The details by parameter or property, if any */
+            errors: components["schemas"]["FieldError"][] | null;
+        };
+        /** @description Compliance rule checked by a Python script */
+        PythonRule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "PYTHON";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+            /** @description The script */
+            script: string | null;
+        };
+        /** @description Brief view of PythonRule (the default view of the lists, and the form of a reference) */
+        PythonRuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "PYTHON";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of PythonRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        PythonRulePatch: {
+            /**
+             * @description The type
+             * @enum {string}
+             */
+            type?: "PYTHON";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The script (the template script if absent) */
+            script?: string | null;
+        };
+        /** @description Definition of a Python compliance rule */
+        PythonRuleRequest: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "PYTHON";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The script (the template script if absent) */
+            script?: string | null;
+        };
+        /** @description Reference to another object: its ID, or an object with its ID (such as the one read) */
+        RefId: number | components["schemas"]["RefObject"];
+        /** @description A reference to an object by its ID */
+        RefObject: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+        };
+        /** @description Compliance rule */
+        Rule: {
+            /** @description The type */
+            type: string;
+        } & (components["schemas"]["TextRule"] | components["schemas"]["JavaScriptRule"] | components["schemas"]["PythonRule"]);
+        /** @description Brief view of Rule */
+        RuleBrief: components["schemas"]["TextRuleBrief"] | components["schemas"]["JavaScriptRuleBrief"] | components["schemas"]["PythonRuleBrief"];
+        /** @description JSON merge patch (RFC 7396) of RuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        RulePatch: components["schemas"]["TextRulePatch"] | components["schemas"]["JavaScriptRulePatch"] | components["schemas"]["PythonRulePatch"];
+        /** @description Definition of a compliance rule */
+        RuleRequest: {
+            /** @description The type */
+            type: string;
+        } & (components["schemas"]["TextRuleRequest"] | components["schemas"]["JavaScriptRuleRequest"] | components["schemas"]["PythonRuleRequest"]);
+        /** @description Test of a compliance rule definition against a device */
+        RuleTestRequest: {
+            /** @description The definition of the rule to test (not stored; its name, policy and enabled flag are not used) */
+            rule: Omit<components["schemas"]["RuleRequest"], "type">;
+            /** @description The ID of the device to check the rule against */
+            device: components["schemas"]["RefId"];
+        };
+        /** @description Result of the test of a compliance rule */
+        RuleTestResult: {
+            /** @description The result of the check */
+            result: components["schemas"]["ComplianceResultValue"] | null;
+            /** @description What the check logged (including the script errors), null if the check did not run */
+            log: string | null;
+            /** @description The comment of the check */
+            comment: string | null;
+        };
+        /** @description Command script */
+        Script: {
+            /**
+             * Format: int64
+             * @description The ID (0 for a script validated but not saved)
+             */
+            id: number;
+            /** @description The path of the script (null for a script validated but not saved) */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag; 0 for a script validated but not saved)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change (null for a script validated but not saved)
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /** @description The folder */
+            folder: string | null;
+            /** @description The name of the device driver the script is written for */
+            deviceDriver: string | null;
+            /** @description The description of the driver */
+            deviceDriverDescription: string | null;
+            /** @description The author */
+            author: string | null;
+            /** @description The JavaScript code */
+            script: string | null;
+            /** @description The user inputs the script asks for, by name (null if they couldn't be extracted) */
+            userInputDefinitions: {
+                [key: string]: components["schemas"]["UserInputDefinition"];
+            } | null;
+        };
+        /** @description Brief view of Script (the default view of the lists, and the form of a reference) */
+        ScriptBrief: {
+            /**
+             * Format: int64
+             * @description The ID (0 for a script validated but not saved)
+             */
+            id: number;
+            /** @description The path of the script (null for a script validated but not saved) */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /** @description The folder */
+            folder: string | null;
+            /** @description The name of the device driver the script is written for */
+            deviceDriver: string | null;
+            /** @description The description of the driver */
+            deviceDriverDescription: string | null;
+            /** @description The author */
+            author: string | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of ScriptRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        ScriptPatch: {
+            /** @description The name */
+            name?: string;
+            /** @description The folder (the root folder if absent) */
+            folder?: string | null;
+            /** @description The name of the device driver the script is written for */
+            deviceDriver?: string;
+            /** @description The JavaScript code */
+            script?: string;
+        };
+        /** @description Definition of a command script */
+        ScriptRequest: {
+            /** @description The name */
+            name: string;
+            /** @description The folder (the root folder if absent) */
+            folder?: string | null;
+            /** @description The name of the device driver the script is written for */
+            deviceDriver: string;
+            /** @description The JavaScript code */
+            script: string;
+        };
+        /** @description Script to run on a device */
+        ScriptRunRequest: {
+            /** @description The saved script to run (instead of script and deviceDriver) */
+            savedScript?: components["schemas"]["RefId"] | null;
+            /** @description The text of the script to run */
+            script?: string | null;
+            /** @description The name of the driver the script is written for */
+            deviceDriver?: string | null;
+            /** @description The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends) */
+            userInputValues?: {
+                [key: string]: string;
+            } | null;
+            /** @description Where to read the values of secret inputs from (Vault references), by input name */
+            secretInputs?: {
+                [key: string]: components["schemas"]["SecretInputReference"];
+            } | null;
+            /** @description Whether to take a snapshot after the script succeeds */
+            runSnapshot?: boolean | null;
+            /** @description Whether to run the diagnostics after the script succeeds */
+            runDiagnostics?: boolean | null;
+            /** @description Whether to check the compliance after the script succeeds */
+            checkCompliance?: boolean | null;
+            /** @description The comments of the task */
+            comments?: string | null;
+            /** @description The type of schedule (ASAP by default) */
+            scheduleType?: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference?: Date | null;
+            /**
+             * Format: int32
+             * @description The factor of the recurrence
+             */
+            scheduleFactor?: number | null;
+            /**
+             * Format: int32
+             * @description The priority, from 1 to 9 (5 by default)
+             */
+            priority?: number | null;
+            /** @description Whether to record a debug log of the execution */
+            debugEnabled?: boolean | null;
+        };
+        /** @description Location of the value of a secret script input in a Vault instance */
+        SecretInputReference: {
+            /**
+             * Format: int64
+             * @description The ID of the Vault instance
+             */
+            vaultInstanceId: number;
+            /** @description The path and key of the secret in the Vault instance (app/creds/password) */
+            vaultPath: string;
+        };
+        /** @description Service of the Netshot server */
+        Service: {
+            /** @description The name of the service, for display (e.g. Syslog server) */
+            display: string;
+            /** @description The identifier of the service, stable (e.g. syslog-server) */
+            name: string;
+            /** @description The state (NEW, STARTING, RUNNING, STOPPING, STOPPED or FAILED) */
+            state: components["schemas"]["ServiceState"] | null;
+            /** @description Whether the service is running and works as expected */
+            healthy: boolean;
+            /** @description The error which made the service fail (null if none) */
+            error: string | null;
+            /** @description The statistics of the service (free-form, they depend on the service) */
+            stats: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** @description Brief view of Service (the default view of the lists, and the form of a reference) */
+        ServiceBrief: {
+            /** @description The name of the service, for display (e.g. Syslog server) */
+            display: string;
+        };
+        /** @enum {string} */
+        ServiceState: "NEW" | "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "FAILED";
+        /** @description A user session (cookie-authenticated) */
+        Session: {
+            /** @description The path of the session */
+            url: string | null;
+            /**
+             * Format: date-time
+             * @description When the session was created (the login)
+             */
+            creationDate: Date | null;
+            /**
+             * Format: int32
+             * @description The number of seconds of inactivity after which the session expires
+             */
+            maxIdleTime: number;
+            /** @description The user of the session */
+            user: components["schemas"]["CurrentUser"] | null;
+        };
+        /** @description Credentials to log in: username and password, or OIDC authorization code */
+        SessionRequest: {
+            /** @description The user name (with the password) */
+            username?: string | null;
+            /**
+             * Format: password
+             * @description The password (with the user name)
+             */
+            password?: string | null;
+            /**
+             * Format: password
+             * @description The new password, to change the password while logging in (required when the password of the user has expired)
+             */
+            newPassword?: string | null;
+            /**
+             * Format: password
+             * @description The OIDC authorization code (with the redirect URI)
+             */
+            authorizationCode?: string | null;
+            /** @description The redirect URI the authorization code was obtained with */
+            redirectUri?: string | null;
+        };
+        /** @description Options of a snapshot of a device */
+        SnapshotRequest: {
+            /** @description Whether to skip the diagnostics after the snapshot */
+            dontRunDiagnostics?: boolean | null;
+            /** @description Whether to skip the compliance check after the snapshot */
+            dontCheckCompliance?: boolean | null;
+            /** @description The comments of the task */
+            comments?: string | null;
+            /** @description The type of schedule (ASAP by default) */
+            scheduleType?: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference?: Date | null;
+            /**
+             * Format: int32
+             * @description The factor of the recurrence
+             */
+            scheduleFactor?: number | null;
+            /**
+             * Format: int32
+             * @description The priority, from 1 to 9 (5 by default)
+             */
+            priority?: number | null;
+            /** @description Whether to record a debug log of the execution */
+            debugEnabled?: boolean | null;
+        };
+        /** @enum {string} */
+        SnmpV3AuthProtocol: "NONE" | "MD5" | "SHA" | "HMAC128SHA224" | "HMAC192SHA256" | "HMAC256SHA384" | "HMAC384SHA512";
+        /** @enum {string} */
+        SnmpV3PrivProtocol: "NONE" | "DES" | "DES3" | "AES128" | "AES192" | "AES256";
+        /** @description Software compliance rule */
+        SoftwareRule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * Format: int32
+             * @description The position of the rule among the software rules, from 1 (checked first)
+             */
+            priority: number;
+            /** @description The conformance level of the matching devices */
+            level: components["schemas"]["ConformanceLevel"] | null;
+            /** @description The group the rule applies to (null for all the devices) */
+            group: components["schemas"]["GroupBrief"] | null;
+            /** @description The name of the driver of the devices (null for any) */
+            driver: string | null;
+            /** @description The family of the devices (empty for any) */
+            family: string | null;
+            /** @description Whether the family is a regular expression */
+            familyRegExp: boolean;
+            /** @description The software version of the devices (empty for any) */
+            softwareVersion: string | null;
+            /** @description Whether the software version is a regular expression */
+            softwareVersionRegExp: boolean;
+            /** @description The part number of a module of the devices (empty for any) */
+            partNumber: string | null;
+            /** @description Whether the part number is a regular expression */
+            partNumberRegExp: boolean;
+        };
+        /** @description Brief view of SoftwareRule (the default view of the lists, and the form of a reference) */
+        SoftwareRuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int32
+             * @description The position of the rule among the software rules, from 1 (checked first)
+             */
+            priority: number;
+            /** @description The conformance level of the matching devices */
+            level: components["schemas"]["ConformanceLevel"] | null;
+            /** @description The group the rule applies to (null for all the devices) */
+            group: components["schemas"]["GroupBrief"] | null;
+            /** @description The name of the driver of the devices (null for any) */
+            driver: string | null;
+            /** @description The family of the devices (empty for any) */
+            family: string | null;
+            /** @description Whether the family is a regular expression */
+            familyRegExp: boolean;
+            /** @description The software version of the devices (empty for any) */
+            softwareVersion: string | null;
+            /** @description Whether the software version is a regular expression */
+            softwareVersionRegExp: boolean;
+            /** @description The part number of a module of the devices (empty for any) */
+            partNumber: string | null;
+            /** @description Whether the part number is a regular expression */
+            partNumberRegExp: boolean;
+        };
+        /** @description JSON merge patch (RFC 7396) of SoftwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        SoftwareRulePatch: {
+            /**
+             * Format: int32
+             * @description The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule
+             */
+            priority?: number | null;
+            /** @description The conformance level of the matching devices */
+            level?: components["schemas"]["ConformanceLevel"];
+            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            group?: components["schemas"]["RefId"] | null;
+            /** @description The name of the driver of the devices (any if absent) */
+            driver?: string | null;
+            /** @description The family of the devices (any if absent) */
+            family?: string | null;
+            /** @description Whether the family is a regular expression (false if absent) */
+            familyRegExp?: boolean | null;
+            /** @description The software version of the devices (any if absent) */
+            softwareVersion?: string | null;
+            /** @description Whether the software version is a regular expression (false if absent) */
+            softwareVersionRegExp?: boolean | null;
+            /** @description The part number of a module of the devices (any if absent) */
+            partNumber?: string | null;
+            /** @description Whether the part number is a regular expression (false if absent) */
+            partNumberRegExp?: boolean | null;
+        };
+        /** @description Definition of a software compliance rule */
+        SoftwareRuleRequest: {
+            /**
+             * Format: int32
+             * @description The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule
+             */
+            priority?: number | null;
+            /** @description The conformance level of the matching devices */
+            level: components["schemas"]["ConformanceLevel"];
+            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            group?: components["schemas"]["RefId"] | null;
+            /** @description The name of the driver of the devices (any if absent) */
+            driver?: string | null;
+            /** @description The family of the devices (any if absent) */
+            family?: string | null;
+            /** @description Whether the family is a regular expression (false if absent) */
+            familyRegExp?: boolean | null;
+            /** @description The software version of the devices (any if absent) */
+            softwareVersion?: string | null;
+            /** @description Whether the software version is a regular expression (false if absent) */
+            softwareVersionRegExp?: boolean | null;
+            /** @description The part number of a module of the devices (any if absent) */
+            partNumber?: string | null;
+            /** @description Whether the part number is a regular expression (false if absent) */
+            partNumberRegExp?: boolean | null;
+        };
+        /** @description Software version with its number of devices */
+        SoftwareVersion: {
+            /** @description The software version */
+            version: string | null;
+            /**
+             * Format: int64
+             * @description The number of devices running it
+             */
+            deviceCount: number;
+        };
+        /** @enum {string} */
+        SshHostKeyVerification: "TRUST_ANY" | "TRUST_KNOWN";
+        /** @description Counts of objects, by field values and/or by time bucket */
+        Stats: {
+            /**
+             * Format: int64
+             * @description The number of matching objects (an object can be counted in several rows when grouped by a multivalued field, like the groups or the tags of a device)
+             */
+            count: number | null;
+            /** @description The grouped fields */
+            groupBy: string[] | null;
+            /**
+             * @description The size of the time buckets (null without time buckets)
+             * @enum {string|null}
+             */
+            interval: "hour" | "day" | "week" | "month" | null;
+            /** @description The date field of the time buckets */
+            on: string | null;
+            /**
+             * Format: date-time
+             * @description The start of the range (included)
+             */
+            from: Date | null;
+            /**
+             * Format: date-time
+             * @description The end of the range (excluded)
+             */
+            to: Date | null;
+            /** @description The time zone of the buckets */
+            timeZone: string | null;
+            /** @description The rows: start (with time buckets), the value of each grouped field (a reference for a reference field) and count */
+            results: {
+                [key: string]: unknown;
+            }[] | null;
+        };
+        /** @description General information about the Netshot server */
+        SystemInfo: {
+            /** @description The version of Netshot */
+            version: string;
+            /**
+             * Format: date-time
+             * @description The current time of the server
+             */
+            serverTime: Date | null;
+            /**
+             * Format: int32
+             * @description The number of seconds of inactivity after which a user session expires
+             */
+            sessionMaxIdleTime: number;
+        };
+        /** @description Task */
+        Task: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the task */
+            url: string | null;
+            /** @description The display name (the description of the type and the target) */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /** @description The type (TakeSnapshotTask, RunDeviceScriptTask...) */
+            type: string;
+            /** @description The status */
+            status: components["schemas"]["TaskStatus"];
+            /** @description The description of the type */
+            description: string | null;
+            /** @description The description of the target */
+            target: string | null;
+            /** @description The user who created the task */
+            author: string | null;
+            /** @description The comments */
+            comments: string | null;
+            /** @description The target device (of a device task) */
+            device: components["schemas"]["DeviceBrief"] | null;
+            /** @description The target group (of a group task) */
+            group: components["schemas"]["GroupBrief"] | null;
+            /** @description The parent task (of a per-device child of a group task) */
+            parentTask: components["schemas"]["TaskBrief"] | null;
+            /**
+             * Format: int32
+             * @description The position among the children of the parent task
+             */
+            childOrder: number | null;
+            /**
+             * Format: int32
+             * @description The priority (1 to 9)
+             */
+            priority: number | null;
+            /** @description The type of schedule */
+            scheduleType: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: int32
+             * @description The factor of the schedule (every n days...)
+             */
+            scheduleFactor: number | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference: Date | null;
+            /**
+             * Format: date-time
+             * @description The date of the next execution (null for as soon as possible)
+             */
+            nextExecutionDate: Date | null;
+            /** @description Whether the task is repeated */
+            repeating: boolean | null;
+            /** @description How the child tasks run */
+            scheduleMode: components["schemas"]["TaskScheduleMode"] | null;
+            /** @description Whether the sequential child tasks stop on the first failure */
+            stopOnFailure: boolean | null;
+            /**
+             * Format: date-time
+             * @description The creation date
+             */
+            creationDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The date of the (last) execution
+             */
+            executionDate: Date | null;
+            /** @description The cluster member running the task */
+            runnerId: string | null;
+            /** @description Whether the debug log is kept */
+            debugEnabled: boolean | null;
+            /** @description Whether the cancellation was requested while the task runs */
+            cancelRequested: boolean | null;
+            /** @description The log of the last run */
+            log: string | null;
+            /** @description Parameters of the type of task */
+            parameters: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** @description Brief view of Task (the default view of the lists, and the form of a reference) */
+        TaskBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the task */
+            url: string | null;
+            /** @description The display name (the description of the type and the target) */
+            display: string;
+            /** @description The type (TakeSnapshotTask, RunDeviceScriptTask...) */
+            type: string;
+            /** @description The status */
+            status: components["schemas"]["TaskStatus"];
+        };
+        /** @description Task to create */
+        TaskRequest: {
+            /** @description The type of task (see the type of a task) */
+            type: string;
+            /** @description The target device, for a task on a device */
+            device?: components["schemas"]["RefId"] | null;
+            /** @description The target group, for a task on a group */
+            group?: components["schemas"]["RefId"] | null;
+            /** @description The ordered devices to work on, for a task on a group, instead of a group */
+            deviceList?: components["schemas"]["RefId"][] | null;
+            /** @description Parameters of the type of task */
+            parameters?: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The comments */
+            comments?: string | null;
+            /** @description The type of schedule (ASAP by default) */
+            scheduleType?: components["schemas"]["TaskScheduleType"] | null;
+            /**
+             * Format: date-time
+             * @description The reference date of the schedule
+             */
+            scheduleReference?: Date | null;
+            /**
+             * Format: int32
+             * @description The factor of the recurrence
+             */
+            scheduleFactor?: number | null;
+            /**
+             * Format: int32
+             * @description The priority, from 1 to 9 (5 by default)
+             */
+            priority?: number | null;
+            /** @description Whether to record a debug log of the execution */
+            debugEnabled?: boolean | null;
+            /** @description How the tasks of the devices of a group are run (in parallel by default) */
+            scheduleMode?: components["schemas"]["TaskScheduleMode"] | null;
+            /** @description Whether to stop running the tasks of the devices of a group after a failure (sequential mode only) */
+            stopOnFailure?: boolean | null;
+        };
+        /** @enum {string} */
+        TaskScheduleMode: "PARALLEL" | "SEQUENTIAL";
+        /** @enum {string} */
+        TaskScheduleType: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY";
+        /** @enum {string} */
+        TaskStatus: "CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED";
+        /** @description Number of tasks by status */
+        TaskStatusCounts: {
+            /** @description The number of tasks by status (every status is given, 0 included) */
+            countByStatus: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Format: int32
+             * @description The number of task threads
+             */
+            threadCount: number;
+        };
+        Text: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "TEXT";
+            /** @description The name */
+            name: string | null;
+            /** @description The value */
+            text: string | null;
+        };
+        /** @description Compliance rule matching a text */
+        TextRule: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "TEXT";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+            /** @description The field to match the text in */
+            field: string | null;
+            /** @description The context (the blocks of the field to look in, as a regular expression) */
+            context: string | null;
+            /** @description The text to look for */
+            text: string | null;
+            /** @description Whether the text is a regular expression */
+            regExp: boolean;
+            /** @description Whether the result is inverted */
+            invert: boolean;
+            /** @description Whether one block of the context matching is enough */
+            anyBlock: boolean;
+            /** @description Whether the text must match all the content (instead of a part) */
+            matchAll: boolean;
+            /** @description Whether the white spaces of the field are normalized first */
+            normalize: boolean;
+            /** @description The name of the driver the rule applies to (null for any) */
+            deviceDriver: string | null;
+        };
+        /** @description Brief view of TextRule (the default view of the lists, and the form of a reference) */
+        TextRuleBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the rule */
+            url: string | null;
+            /** @description The display name */
+            display: string;
+            /**
+             * @description The kind of rule (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "TEXT";
+            /** @description The name */
+            name: string;
+            /** @description Whether the rule is checked */
+            enabled: boolean;
+            /** @description The policy of the rule */
+            policy: components["schemas"]["PolicyBrief"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of TextRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        TextRulePatch: {
+            /**
+             * @description The type
+             * @enum {string}
+             */
+            type?: "TEXT";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The field to match the text in */
+            field?: string | null;
+            /** @description The context (the blocks of the field to look in, as a regular expression) */
+            context?: string | null;
+            /** @description The text to look for */
+            text?: string | null;
+            /** @description Whether the text is a regular expression (false if absent) */
+            regExp?: boolean | null;
+            /** @description Whether to invert the result (false if absent) */
+            invert?: boolean | null;
+            /** @description Whether one block of the context matching is enough (false if absent) */
+            anyBlock?: boolean | null;
+            /** @description Whether the text must match all the content (false if absent) */
+            matchAll?: boolean | null;
+            /** @description Whether to normalize the white spaces of the field first (false if absent) */
+            normalize?: boolean | null;
+            /** @description The name of the driver the rule applies to (any if absent) */
+            deviceDriver?: string | null;
+        };
+        /** @description Definition of a text compliance rule */
+        TextRuleRequest: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "TEXT";
+            /** @description The name */
+            name?: string | null;
+            /** @description Whether the rule is checked (false if absent) */
+            enabled?: boolean | null;
+            /** @description The ID of the policy (required to create a rule, can't change) */
+            policy?: components["schemas"]["RefId"] | null;
+            /** @description The field to match the text in */
+            field?: string | null;
+            /** @description The context (the blocks of the field to look in, as a regular expression) */
+            context?: string | null;
+            /** @description The text to look for */
+            text?: string | null;
+            /** @description Whether the text is a regular expression (false if absent) */
+            regExp?: boolean | null;
+            /** @description Whether to invert the result (false if absent) */
+            invert?: boolean | null;
+            /** @description Whether one block of the context matching is enough (false if absent) */
+            anyBlock?: boolean | null;
+            /** @description Whether the text must match all the content (false if absent) */
+            matchAll?: boolean | null;
+            /** @description Whether to normalize the white spaces of the field first (false if absent) */
+            normalize?: boolean | null;
+            /** @description The name of the driver the rule applies to (any if absent) */
+            deviceDriver?: string | null;
+        };
+        /** @description Netshot user */
+        User: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the user */
+            url: string | null;
+            /** @description The user name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The user name */
+            username: string;
+            /** @description Whether the user is a local one */
+            local: boolean;
+            /**
+             * Format: int32
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
+             */
+            level: number;
+            /** @description The name of the highest role the level gives */
+            role: string | null;
+            /** @description Whether the user has a password (local users only) */
+            hasPassword: boolean;
+            /**
+             * Format: date-time
+             * @description When the password was last changed (null for a user without password)
+             */
+            lastPasswordChangeDate: Date | null;
+        };
+        /** @description Brief view of User (the default view of the lists, and the form of a reference) */
+        UserBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the user */
+            url: string | null;
+            /** @description The user name */
+            display: string;
+            /** @description The user name */
+            username: string;
+            /** @description Whether the user is a local one */
+            local: boolean;
+            /**
+             * Format: int32
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
+             */
+            level: number;
+        };
+        /** @description User input of a command script */
+        UserInputDefinition: {
+            /** @description The name of the input */
+            name: string;
+            /** @description The type of value */
+            type: components["schemas"]["DriverValueType"];
+            /** @description The label shown to the user */
+            label: string | null;
+            /** @description The description */
+            description: string | null;
+            /** @description The valid choices restricting a text input, or null */
+            choices: string[] | null;
+            /** @description The default value, as a raw string */
+            defaultValue: string | null;
+            /** @description Whether the input can be left without value */
+            optional: boolean;
+            /** @description Whether the value is a secret (a text input): stored encrypted, erased when the task ends, and never returned; it may be read from a Vault instance instead */
+            secret: boolean;
+        };
+        /** @description JSON merge patch (RFC 7396) of UserRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        UserPatch: {
+            /** @description The user name */
+            username?: string;
+            /** @description Whether the user is a local one (authenticated by its password) or a remote one */
+            local?: boolean;
+            /**
+             * Format: int32
+             * @description The permission level
+             */
+            level?: number;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            password?: string | null;
+        };
+        /** @description Definition of a Netshot user */
+        UserRequest: {
+            /** @description The user name */
+            username: string;
+            /** @description Whether the user is a local one (authenticated by its password) or a remote one */
+            local: boolean;
+            /**
+             * Format: int32
+             * @description The permission level
+             */
+            level: number;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            password?: string | null;
+        };
+        /** @enum {string} */
+        VaultAuthMethod: "APPROLE" | "JWT";
         /** @description Outcome of a test of the connection to a Vault server */
         VaultConnectionTest: {
+            /** @description Whether Netshot could log in */
             success: boolean;
+            /** @description Why it couldn't, or null on success */
             message: string | null;
         };
+        /** @description Vault instance, an external secret store (secrets are never returned) */
+        VaultInstance: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the Vault instance */
+            url: string | null;
+            /** @description The name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, changed at each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /** @description The name */
+            name: string;
+            /**
+             * @description The type of Vault instance (HASHICORP_KV2)
+             * @enum {string}
+             */
+            type: "HASHICORP_KV2";
+            /** @description The base URL of the server */
+            baseUrl: string | null;
+            /** @description The namespace (Vault Enterprise) */
+            namespace: string | null;
+            /** @description How the HTTPS certificate of the server is trusted */
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
+            httpsCustomCaCertificate: string | null;
+            /** @description The mount path of the KV v2 secrets engine */
+            kvMountPath: string | null;
+            /** @description The authentication method (APPROLE or JWT) */
+            authMethod: components["schemas"]["VaultAuthMethod"] | null;
+            /** @description The mount path of the AppRole authentication */
+            appRoleMountPath: string | null;
+            /** @description The AppRole role ID */
+            appRoleId: string | null;
+            /** @description Whether an AppRole secret ID is set (the secret is never returned) */
+            hasAppRoleSecretId: boolean;
+            /** @description The mount path of the JWT authentication */
+            jwtMountPath: string | null;
+            /** @description The token endpoint of the identity provider issuing the JWT */
+            jwtIdpTokenEndpoint: string | null;
+            /** @description The client ID at the identity provider */
+            jwtClientId: string | null;
+            /** @description Whether a client secret is set (the secret is never returned) */
+            hasJwtClientSecret: boolean;
+            /** @description The Vault role to log in with */
+            jwtVaultRole: string | null;
+            /** @description The scope to request */
+            jwtScope: string | null;
+            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances */
+            nonAdminUse: boolean;
+        };
+        /** @description Brief view of VaultInstance (the default view of the lists, and the form of a reference) */
+        VaultInstanceBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the Vault instance */
+            url: string | null;
+            /** @description The name */
+            display: string;
+            /** @description The name */
+            name: string;
+            /**
+             * @description The type of Vault instance (HASHICORP_KV2)
+             * @enum {string}
+             */
+            type: "HASHICORP_KV2";
+            /** @description The base URL of the server */
+            baseUrl: string | null;
+            /** @description How the HTTPS certificate of the server is trusted */
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The authentication method (APPROLE or JWT) */
+            authMethod: components["schemas"]["VaultAuthMethod"] | null;
+            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances */
+            nonAdminUse: boolean;
+        };
+        /** @description JSON merge patch (RFC 7396) of VaultInstanceRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        VaultInstancePatch: {
+            /** @description The name */
+            name?: string;
+            /**
+             * @description The type of Vault instance (HASHICORP_KV2)
+             * @enum {string}
+             */
+            type?: "HASHICORP_KV2";
+            /** @description The base URL of the server (http or https) */
+            baseUrl?: string;
+            /** @description The namespace (Vault Enterprise) */
+            namespace?: string | null;
+            /** @description How the HTTPS certificate of the server is trusted (SYSTEM_TRUSTSTORE if absent) */
+            httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
+            httpsCustomCaCertificate?: string | null;
+            /** @description The mount path of the KV v2 secrets engine ("secret" if absent) */
+            kvMountPath?: string | null;
+            /** @description The authentication method */
+            authMethod?: components["schemas"]["VaultAuthMethod"];
+            /** @description The mount path of the AppRole authentication ("approle" if absent) */
+            appRoleMountPath?: string | null;
+            /** @description The AppRole role ID (required with APPROLE) */
+            appRoleId?: string | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            appRoleSecretId?: string | null;
+            /** @description The mount path of the JWT authentication ("jwt" if absent) */
+            jwtMountPath?: string | null;
+            /** @description The token endpoint of the identity provider (required with JWT) */
+            jwtIdpTokenEndpoint?: string | null;
+            /** @description The client ID at the identity provider (required with JWT) */
+            jwtClientId?: string | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            jwtClientSecret?: string | null;
+            /** @description The Vault role to log in with (required with JWT) */
+            jwtVaultRole?: string | null;
+            /** @description The scope to request */
+            jwtScope?: string | null;
+            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) (false if absent) */
+            nonAdminUse?: boolean | null;
+        };
+        /** @description Definition of a Vault instance */
+        VaultInstanceRequest: {
+            /** @description The name */
+            name: string;
+            /**
+             * @description The type of Vault instance (HASHICORP_KV2)
+             * @enum {string}
+             */
+            type: "HASHICORP_KV2";
+            /** @description The base URL of the server (http or https) */
+            baseUrl: string;
+            /** @description The namespace (Vault Enterprise) */
+            namespace?: string | null;
+            /** @description How the HTTPS certificate of the server is trusted (SYSTEM_TRUSTSTORE if absent) */
+            httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
+            httpsCustomCaCertificate?: string | null;
+            /** @description The mount path of the KV v2 secrets engine ("secret" if absent) */
+            kvMountPath?: string | null;
+            /** @description The authentication method */
+            authMethod: components["schemas"]["VaultAuthMethod"];
+            /** @description The mount path of the AppRole authentication ("approle" if absent) */
+            appRoleMountPath?: string | null;
+            /** @description The AppRole role ID (required with APPROLE) */
+            appRoleId?: string | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            appRoleSecretId?: string | null;
+            /** @description The mount path of the JWT authentication ("jwt" if absent) */
+            jwtMountPath?: string | null;
+            /** @description The token endpoint of the identity provider (required with JWT) */
+            jwtIdpTokenEndpoint?: string | null;
+            /** @description The client ID at the identity provider (required with JWT) */
+            jwtClientId?: string | null;
+            /**
+             * Format: password
+             * @description Write-only secret: absent leaves the stored value unchanged, null clears it
+             */
+            jwtClientSecret?: string | null;
+            /** @description The Vault role to log in with (required with JWT) */
+            jwtVaultRole?: string | null;
+            /** @description The scope to request */
+            jwtScope?: string | null;
+            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) (false if absent) */
+            nonAdminUse?: boolean | null;
+        };
+        /** @description Location of a secret in a Vault instance */
+        VaultSecret: {
+            /** @description The Vault instance */
+            vaultInstance: components["schemas"]["VaultInstanceBrief"] | null;
+            /** @description The path and key of the secret in the Vault instance */
+            path: string | null;
+        };
+        /** @description Location of a secret in a Vault instance */
+        VaultSecretRequest: {
+            /** @description The Vault instance (its ID, or an object with its ID) */
+            vaultInstance: components["schemas"]["RefId"];
+            /** @description The path and key of the secret in the Vault instance (app/creds/password) */
+            path: string;
+        };
+        /** @description Hook calling a URL */
+        WebHook: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the hook */
+            url: string | null;
+            /** @description The name */
+            display: string;
+            /**
+             * Format: int64
+             * @description The version, incremented on each change (the ETag)
+             */
+            version: number;
+            /**
+             * Format: date-time
+             * @description The date of the last change
+             */
+            changeDate: Date | null;
+            /**
+             * @description The kind of hook (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "WEB";
+            /** @description The name */
+            name: string;
+            /** @description Whether the hook is enabled */
+            enabled: boolean;
+            /** @description The events which trigger the hook */
+            triggers: components["schemas"]["HookTrigger"][] | null;
+            /** @description The way the payload is posted */
+            action: components["schemas"]["WebHookAction"] | null;
+            /** @description The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials */
+            targetUrl: string | null;
+            /** @description How the certificate of the target is trusted */
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM trust anchors, for the CUSTOM_CA trust mode */
+            httpsCustomCaCertificate: string | null;
+        };
+        /** @enum {string} */
+        WebHookAction: "POST_XML" | "POST_JSON" | "POST_YAML";
+        /** @description Brief view of WebHook (the default view of the lists, and the form of a reference) */
+        WebHookBrief: {
+            /**
+             * Format: int64
+             * @description The ID
+             */
+            id: number;
+            /** @description The path of the hook */
+            url: string | null;
+            /** @description The name */
+            display: string;
+            /**
+             * @description The kind of hook (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "WEB";
+            /** @description The name */
+            name: string;
+            /** @description Whether the hook is enabled */
+            enabled: boolean;
+            /** @description The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials */
+            targetUrl: string | null;
+            /** @description How the certificate of the target is trusted */
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+        };
+        /** @description JSON merge patch (RFC 7396) of WebHookRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
+        WebHookPatch: {
+            /**
+             * @description The type
+             * @enum {string}
+             */
+            type?: "WEB";
+            /** @description The name (unique) */
+            name?: string | null;
+            /** @description Whether the hook is enabled (true if absent) */
+            enabled?: boolean | null;
+            /** @description The events which trigger the hook (none if absent) */
+            triggers?: components["schemas"]["HookTrigger"][] | null;
+            /** @description The way the payload is posted */
+            action?: components["schemas"]["WebHookAction"] | null;
+            /** @description The URL called (HTTP or HTTPS) */
+            targetUrl?: string | null;
+            /** @description How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent) */
+            httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM trust anchors, required for the CUSTOM_CA trust mode */
+            httpsCustomCaCertificate?: string | null;
+        };
+        /** @description Definition of a hook calling a URL */
+        WebHookRequest: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "WEB";
+            /** @description The name (unique) */
+            name?: string | null;
+            /** @description Whether the hook is enabled (true if absent) */
+            enabled?: boolean | null;
+            /** @description The events which trigger the hook (none if absent) */
+            triggers?: components["schemas"]["HookTrigger"][] | null;
+            /** @description The way the payload is posted */
+            action?: components["schemas"]["WebHookAction"] | null;
+            /** @description The URL called (HTTP or HTTPS) */
+            targetUrl?: string | null;
+            /** @description How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent) */
+            httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
+            /** @description The PEM trust anchors, required for the CUSTOM_CA trust mode */
+            httpsCustomCaCertificate?: string | null;
+        };
     };
-    responses: never;
-    parameters: never;
+    responses: {
+        /** @description Invalid request: syntax, parameter, property or validation */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Authentication required, or failed */
+        Unauthorized: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Insufficient permission */
+        Forbidden: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Unknown object */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Conflict: duplicate, object in use, or change which can't apply in the current state */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The object was changed meanwhile: it isn't at the version given by If-Match anymore */
+        PreconditionFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+                "application/problem+xml": components["schemas"]["Problem"];
+                "application/yaml": components["schemas"]["Problem"];
+            };
+        };
+    };
+    parameters: {
+        /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+        IfMatch: string;
+        /** @description The version (ETag) the client has: 304 if the object is still at it */
+        IfNoneMatch: string;
+    };
     requestBodies: never;
-    headers: never;
+    headers: {
+        /** @description Path of the new object (201), or of the task doing the work (202) */
+        Location: string;
+        /** @description Version of the object, as a strong ETag ("3"): to give in If-Match or If-None-Match */
+        ETag: string;
+        /** @description CSV or Excel export with a limit: the next rows (<...cursor=...>; rel="next"), absent on the last rows */
+        Link: string;
+        /** @description CSV or Excel export with count=true: the number of matching items */
+        "X-Total-Count": number;
+    };
     pathItems: never;
 }
 export type $defs = Record<string, never>;
@@ -3473,13 +5417,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: description equal to */
@@ -3513,13 +5457,13 @@ export interface operations {
                 /** @description Filter: level not equal to */
                 level__n?: number[];
                 /** @description Filter: level lower than */
-                level__lt?: number[];
+                level__lt?: number;
                 /** @description Filter: level lower than or equal to */
-                level__lte?: number[];
+                level__lte?: number;
                 /** @description Filter: level greater than */
-                level__gt?: number[];
+                level__gt?: number;
                 /** @description Filter: level greater than or equal to */
-                level__gte?: number[];
+                level__gte?: number;
                 /** @description Filter: level is empty (null, or an empty string) for true, isn't for false */
                 level__empty?: boolean;
             };
@@ -3529,17 +5473,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseApiToken"];
                     "application/xml": components["schemas"]["ListResponseApiToken"];
                     "application/yaml": components["schemas"]["ListResponseApiToken"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     createApiToken: {
@@ -3558,7 +5509,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ApiTokenRequest"];
                 "application/xml": components["schemas"]["ApiTokenRequest"];
@@ -3566,9 +5517,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3577,6 +5529,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["ApiTokenCreated"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getApiToken: {
@@ -3600,8 +5556,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3611,6 +5567,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["ApiToken"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     deleteApiToken: {
@@ -3625,15 +5585,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getMe: {
@@ -3654,8 +5617,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3665,6 +5628,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["CurrentUser"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     changePassword: {
@@ -3683,7 +5648,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["PasswordChangeRequest"];
                 "application/xml": components["schemas"]["PasswordChangeRequest"];
@@ -3691,8 +5656,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3702,6 +5667,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["CurrentUser"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
         };
     };
     getSession: {
@@ -3722,8 +5690,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3733,6 +5701,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["Session"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     login: {
@@ -3751,7 +5722,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["SessionRequest"];
                 "application/xml": components["schemas"]["SessionRequest"];
@@ -3759,9 +5730,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -3770,6 +5742,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["Session"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     logout: {
@@ -3781,15 +5756,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     getResultStats: {
@@ -3797,12 +5771,12 @@ export interface operations {
             query?: {
                 /** @description Free text search (as in the list) */
                 q?: string;
-                /** @description Fields to count by (up to two), comma-separated; fields: device, domain, group, rule, policy, result */
-                groupBy?: string;
+                /** @description Fields to count by (up to two), comma-separated */
+                groupBy?: ("device" | "domain" | "group" | "rule" | "policy" | "result")[];
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
-                /** @description Date field of the time buckets; fields: checkDate, exemptionExpirationDate */
-                on?: string;
+                /** @description Date field of the time buckets */
+                on?: "checkDate" | "exemptionExpirationDate";
                 /** @description Start of the range (included) */
                 from?: Date;
                 /** @description End of the range (excluded) */
@@ -3813,14 +5787,6 @@ export interface operations {
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: deviceName equal to */
@@ -3853,14 +5819,6 @@ export interface operations {
                 domain?: number[];
                 /** @description Filter: domain not equal to */
                 domain__n?: number[];
-                /** @description Filter: domain lower than */
-                domain__lt?: number[];
-                /** @description Filter: domain lower than or equal to */
-                domain__lte?: number[];
-                /** @description Filter: domain greater than */
-                domain__gt?: number[];
-                /** @description Filter: domain greater than or equal to */
-                domain__gte?: number[];
                 /** @description Filter: domain is empty (null, or an empty string) for true, isn't for false */
                 domain__empty?: boolean;
                 /** @description Filter: group equal to */
@@ -3871,14 +5829,6 @@ export interface operations {
                 rule?: number[];
                 /** @description Filter: rule not equal to */
                 rule__n?: number[];
-                /** @description Filter: rule lower than */
-                rule__lt?: number[];
-                /** @description Filter: rule lower than or equal to */
-                rule__lte?: number[];
-                /** @description Filter: rule greater than */
-                rule__gt?: number[];
-                /** @description Filter: rule greater than or equal to */
-                rule__gte?: number[];
                 /** @description Filter: rule is empty (null, or an empty string) for true, isn't for false */
                 rule__empty?: boolean;
                 /** @description Filter: ruleName equal to */
@@ -3911,14 +5861,6 @@ export interface operations {
                 policy?: number[];
                 /** @description Filter: policy not equal to */
                 policy__n?: number[];
-                /** @description Filter: policy lower than */
-                policy__lt?: number[];
-                /** @description Filter: policy lower than or equal to */
-                policy__lte?: number[];
-                /** @description Filter: policy greater than */
-                policy__gt?: number[];
-                /** @description Filter: policy greater than or equal to */
-                policy__gte?: number[];
                 /** @description Filter: policy is empty (null, or an empty string) for true, isn't for false */
                 policy__empty?: boolean;
                 /** @description Filter: policyName equal to */
@@ -3958,13 +5900,13 @@ export interface operations {
                 /** @description Filter: checkDate not equal to */
                 checkDate__n?: string[];
                 /** @description Filter: checkDate lower than */
-                checkDate__lt?: string[];
+                checkDate__lt?: string;
                 /** @description Filter: checkDate lower than or equal to */
-                checkDate__lte?: string[];
+                checkDate__lte?: string;
                 /** @description Filter: checkDate greater than */
-                checkDate__gt?: string[];
+                checkDate__gt?: string;
                 /** @description Filter: checkDate greater than or equal to */
-                checkDate__gte?: string[];
+                checkDate__gte?: string;
                 /** @description Filter: checkDate is empty (null, or an empty string) for true, isn't for false */
                 checkDate__empty?: boolean;
                 /** @description Filter: exemptionExpirationDate equal to */
@@ -3972,13 +5914,13 @@ export interface operations {
                 /** @description Filter: exemptionExpirationDate not equal to */
                 exemptionExpirationDate__n?: string[];
                 /** @description Filter: exemptionExpirationDate lower than */
-                exemptionExpirationDate__lt?: string[];
+                exemptionExpirationDate__lt?: string;
                 /** @description Filter: exemptionExpirationDate lower than or equal to */
-                exemptionExpirationDate__lte?: string[];
+                exemptionExpirationDate__lte?: string;
                 /** @description Filter: exemptionExpirationDate greater than */
-                exemptionExpirationDate__gt?: string[];
+                exemptionExpirationDate__gt?: string;
                 /** @description Filter: exemptionExpirationDate greater than or equal to */
-                exemptionExpirationDate__gte?: string[];
+                exemptionExpirationDate__gte?: string;
                 /** @description Filter: exemptionExpirationDate is empty (null, or an empty string) for true, isn't for false */
                 exemptionExpirationDate__empty?: boolean;
             };
@@ -3988,8 +5930,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3999,6 +5941,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["Stats"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listResults: {
@@ -4026,14 +5970,6 @@ export interface operations {
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: deviceName equal to */
@@ -4066,14 +6002,6 @@ export interface operations {
                 domain?: number[];
                 /** @description Filter: domain not equal to */
                 domain__n?: number[];
-                /** @description Filter: domain lower than */
-                domain__lt?: number[];
-                /** @description Filter: domain lower than or equal to */
-                domain__lte?: number[];
-                /** @description Filter: domain greater than */
-                domain__gt?: number[];
-                /** @description Filter: domain greater than or equal to */
-                domain__gte?: number[];
                 /** @description Filter: domain is empty (null, or an empty string) for true, isn't for false */
                 domain__empty?: boolean;
                 /** @description Filter: group equal to */
@@ -4084,14 +6012,6 @@ export interface operations {
                 rule?: number[];
                 /** @description Filter: rule not equal to */
                 rule__n?: number[];
-                /** @description Filter: rule lower than */
-                rule__lt?: number[];
-                /** @description Filter: rule lower than or equal to */
-                rule__lte?: number[];
-                /** @description Filter: rule greater than */
-                rule__gt?: number[];
-                /** @description Filter: rule greater than or equal to */
-                rule__gte?: number[];
                 /** @description Filter: rule is empty (null, or an empty string) for true, isn't for false */
                 rule__empty?: boolean;
                 /** @description Filter: ruleName equal to */
@@ -4124,14 +6044,6 @@ export interface operations {
                 policy?: number[];
                 /** @description Filter: policy not equal to */
                 policy__n?: number[];
-                /** @description Filter: policy lower than */
-                policy__lt?: number[];
-                /** @description Filter: policy lower than or equal to */
-                policy__lte?: number[];
-                /** @description Filter: policy greater than */
-                policy__gt?: number[];
-                /** @description Filter: policy greater than or equal to */
-                policy__gte?: number[];
                 /** @description Filter: policy is empty (null, or an empty string) for true, isn't for false */
                 policy__empty?: boolean;
                 /** @description Filter: policyName equal to */
@@ -4171,13 +6083,13 @@ export interface operations {
                 /** @description Filter: checkDate not equal to */
                 checkDate__n?: string[];
                 /** @description Filter: checkDate lower than */
-                checkDate__lt?: string[];
+                checkDate__lt?: string;
                 /** @description Filter: checkDate lower than or equal to */
-                checkDate__lte?: string[];
+                checkDate__lte?: string;
                 /** @description Filter: checkDate greater than */
-                checkDate__gt?: string[];
+                checkDate__gt?: string;
                 /** @description Filter: checkDate greater than or equal to */
-                checkDate__gte?: string[];
+                checkDate__gte?: string;
                 /** @description Filter: checkDate is empty (null, or an empty string) for true, isn't for false */
                 checkDate__empty?: boolean;
                 /** @description Filter: exemptionExpirationDate equal to */
@@ -4185,13 +6097,13 @@ export interface operations {
                 /** @description Filter: exemptionExpirationDate not equal to */
                 exemptionExpirationDate__n?: string[];
                 /** @description Filter: exemptionExpirationDate lower than */
-                exemptionExpirationDate__lt?: string[];
+                exemptionExpirationDate__lt?: string;
                 /** @description Filter: exemptionExpirationDate lower than or equal to */
-                exemptionExpirationDate__lte?: string[];
+                exemptionExpirationDate__lte?: string;
                 /** @description Filter: exemptionExpirationDate greater than */
-                exemptionExpirationDate__gt?: string[];
+                exemptionExpirationDate__gt?: string;
                 /** @description Filter: exemptionExpirationDate greater than or equal to */
-                exemptionExpirationDate__gte?: string[];
+                exemptionExpirationDate__gte?: string;
                 /** @description Filter: exemptionExpirationDate is empty (null, or an empty string) for true, isn't for false */
                 exemptionExpirationDate__empty?: boolean;
             };
@@ -4201,20 +6113,26 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceComplianceResult"];
                     "application/xml": components["schemas"]["ListResponseDeviceComplianceResult"];
                     "application/yaml": components["schemas"]["ListResponseDeviceComplianceResult"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
-    listResults_1: {
+    listDeviceComplianceResults: {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
@@ -4239,14 +6157,6 @@ export interface operations {
                 rule?: number[];
                 /** @description Filter: rule not equal to */
                 rule__n?: number[];
-                /** @description Filter: rule lower than */
-                rule__lt?: number[];
-                /** @description Filter: rule lower than or equal to */
-                rule__lte?: number[];
-                /** @description Filter: rule greater than */
-                rule__gt?: number[];
-                /** @description Filter: rule greater than or equal to */
-                rule__gte?: number[];
                 /** @description Filter: rule is empty (null, or an empty string) for true, isn't for false */
                 rule__empty?: boolean;
                 /** @description Filter: ruleName equal to */
@@ -4279,14 +6189,6 @@ export interface operations {
                 policy?: number[];
                 /** @description Filter: policy not equal to */
                 policy__n?: number[];
-                /** @description Filter: policy lower than */
-                policy__lt?: number[];
-                /** @description Filter: policy lower than or equal to */
-                policy__lte?: number[];
-                /** @description Filter: policy greater than */
-                policy__gt?: number[];
-                /** @description Filter: policy greater than or equal to */
-                policy__gte?: number[];
                 /** @description Filter: policy is empty (null, or an empty string) for true, isn't for false */
                 policy__empty?: boolean;
                 /** @description Filter: policyName equal to */
@@ -4326,13 +6228,13 @@ export interface operations {
                 /** @description Filter: checkDate not equal to */
                 checkDate__n?: string[];
                 /** @description Filter: checkDate lower than */
-                checkDate__lt?: string[];
+                checkDate__lt?: string;
                 /** @description Filter: checkDate lower than or equal to */
-                checkDate__lte?: string[];
+                checkDate__lte?: string;
                 /** @description Filter: checkDate greater than */
-                checkDate__gt?: string[];
+                checkDate__gt?: string;
                 /** @description Filter: checkDate greater than or equal to */
-                checkDate__gte?: string[];
+                checkDate__gte?: string;
                 /** @description Filter: checkDate is empty (null, or an empty string) for true, isn't for false */
                 checkDate__empty?: boolean;
                 /** @description Filter: exemptionExpirationDate equal to */
@@ -4340,13 +6242,13 @@ export interface operations {
                 /** @description Filter: exemptionExpirationDate not equal to */
                 exemptionExpirationDate__n?: string[];
                 /** @description Filter: exemptionExpirationDate lower than */
-                exemptionExpirationDate__lt?: string[];
+                exemptionExpirationDate__lt?: string;
                 /** @description Filter: exemptionExpirationDate lower than or equal to */
-                exemptionExpirationDate__lte?: string[];
+                exemptionExpirationDate__lte?: string;
                 /** @description Filter: exemptionExpirationDate greater than */
-                exemptionExpirationDate__gt?: string[];
+                exemptionExpirationDate__gt?: string;
                 /** @description Filter: exemptionExpirationDate greater than or equal to */
-                exemptionExpirationDate__gte?: string[];
+                exemptionExpirationDate__gte?: string;
                 /** @description Filter: exemptionExpirationDate is empty (null, or an empty string) for true, isn't for false */
                 exemptionExpirationDate__empty?: boolean;
             };
@@ -4359,17 +6261,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceComplianceResult"];
                     "application/xml": components["schemas"]["ListResponseDeviceComplianceResult"];
                     "application/yaml": components["schemas"]["ListResponseDeviceComplianceResult"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listHardwareRules: {
@@ -4398,27 +6307,19 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
                 group__n?: number[];
-                /** @description Filter: group lower than */
-                group__lt?: number[];
-                /** @description Filter: group lower than or equal to */
-                group__lte?: number[];
-                /** @description Filter: group greater than */
-                group__gt?: number[];
-                /** @description Filter: group greater than or equal to */
-                group__gte?: number[];
                 /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
                 group__empty?: boolean;
                 /** @description Filter: driver equal to */
@@ -4508,13 +6409,13 @@ export interface operations {
                 /** @description Filter: endOfSale not equal to */
                 endOfSale__n?: string[];
                 /** @description Filter: endOfSale lower than */
-                endOfSale__lt?: string[];
+                endOfSale__lt?: string;
                 /** @description Filter: endOfSale lower than or equal to */
-                endOfSale__lte?: string[];
+                endOfSale__lte?: string;
                 /** @description Filter: endOfSale greater than */
-                endOfSale__gt?: string[];
+                endOfSale__gt?: string;
                 /** @description Filter: endOfSale greater than or equal to */
-                endOfSale__gte?: string[];
+                endOfSale__gte?: string;
                 /** @description Filter: endOfSale is empty (null, or an empty string) for true, isn't for false */
                 endOfSale__empty?: boolean;
                 /** @description Filter: endOfLife equal to */
@@ -4522,13 +6423,13 @@ export interface operations {
                 /** @description Filter: endOfLife not equal to */
                 endOfLife__n?: string[];
                 /** @description Filter: endOfLife lower than */
-                endOfLife__lt?: string[];
+                endOfLife__lt?: string;
                 /** @description Filter: endOfLife lower than or equal to */
-                endOfLife__lte?: string[];
+                endOfLife__lte?: string;
                 /** @description Filter: endOfLife greater than */
-                endOfLife__gt?: string[];
+                endOfLife__gt?: string;
                 /** @description Filter: endOfLife greater than or equal to */
-                endOfLife__gte?: string[];
+                endOfLife__gte?: string;
                 /** @description Filter: endOfLife is empty (null, or an empty string) for true, isn't for false */
                 endOfLife__empty?: boolean;
             };
@@ -4538,17 +6439,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseHardwareRule"];
                     "application/xml": components["schemas"]["ListResponseHardwareRule"];
                     "application/yaml": components["schemas"]["ListResponseHardwareRule"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createHardwareRule: {
@@ -4567,7 +6474,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["HardwareRuleRequest"];
                 "application/xml": components["schemas"]["HardwareRuleRequest"];
@@ -4575,9 +6482,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4586,6 +6495,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getHardwareRule: {
@@ -4600,7 +6513,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Hardware rule ID */
                 id: number;
@@ -4609,9 +6525,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4620,6 +6537,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceHardwareRule: {
@@ -4634,14 +6562,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hardware rule ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["HardwareRuleRequest"];
                 "application/xml": components["schemas"]["HardwareRuleRequest"];
@@ -4649,9 +6580,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4660,12 +6592,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteHardwareRule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hardware rule ID */
                 id: number;
@@ -4674,15 +6615,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateHardwareRule: {
@@ -4697,7 +6642,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hardware rule ID */
                 id: number;
@@ -4705,18 +6653,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["HardwareRulePatch"];
+                "application/json": components["schemas"]["HardwareRulePatch"];
+                "application/xml": components["schemas"]["HardwareRulePatch"];
+                "application/yaml": components["schemas"]["HardwareRulePatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4725,6 +6674,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listPolicies: {
@@ -4753,13 +6708,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -4799,17 +6754,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponsePolicy"];
                     "application/xml": components["schemas"]["ListResponsePolicy"];
                     "application/yaml": components["schemas"]["ListResponsePolicy"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createPolicy: {
@@ -4828,7 +6789,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["PolicyRequest"];
                 "application/xml": components["schemas"]["PolicyRequest"];
@@ -4836,9 +6797,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4847,6 +6810,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Policy"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getPolicy: {
@@ -4861,7 +6828,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Policy ID */
                 id: number;
@@ -4870,9 +6840,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4881,6 +6852,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Policy"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replacePolicy: {
@@ -4895,14 +6877,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Policy ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["PolicyRequest"];
                 "application/xml": components["schemas"]["PolicyRequest"];
@@ -4910,9 +6895,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4921,12 +6907,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Policy"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deletePolicy: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Policy ID */
                 id: number;
@@ -4935,15 +6930,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updatePolicy: {
@@ -4958,7 +6957,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Policy ID */
                 id: number;
@@ -4966,18 +6968,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["PolicyPatch"];
+                "application/json": components["schemas"]["PolicyPatch"];
+                "application/xml": components["schemas"]["PolicyPatch"];
+                "application/yaml": components["schemas"]["PolicyPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -4986,6 +6989,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Policy"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listPolicyRules: {
@@ -5012,13 +7021,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -5055,20 +7064,6 @@ export interface operations {
                 type__empty?: boolean;
                 /** @description Filter: enabled equal to */
                 enabled?: boolean[];
-                /** @description Filter: policy equal to */
-                policy?: number[];
-                /** @description Filter: policy not equal to */
-                policy__n?: number[];
-                /** @description Filter: policy lower than */
-                policy__lt?: number[];
-                /** @description Filter: policy lower than or equal to */
-                policy__lte?: number[];
-                /** @description Filter: policy greater than */
-                policy__gt?: number[];
-                /** @description Filter: policy greater than or equal to */
-                policy__gte?: number[];
-                /** @description Filter: policy is empty (null, or an empty string) for true, isn't for false */
-                policy__empty?: boolean;
                 /** @description Filter: field equal to */
                 field?: string[];
                 /** @description Filter: field not equal to */
@@ -5157,17 +7152,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseRule"];
                     "application/xml": components["schemas"]["ListResponseRule"];
                     "application/yaml": components["schemas"]["ListResponseRule"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listRules: {
@@ -5196,13 +7198,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -5243,14 +7245,6 @@ export interface operations {
                 policy?: number[];
                 /** @description Filter: policy not equal to */
                 policy__n?: number[];
-                /** @description Filter: policy lower than */
-                policy__lt?: number[];
-                /** @description Filter: policy lower than or equal to */
-                policy__lte?: number[];
-                /** @description Filter: policy greater than */
-                policy__gt?: number[];
-                /** @description Filter: policy greater than or equal to */
-                policy__gte?: number[];
                 /** @description Filter: policy is empty (null, or an empty string) for true, isn't for false */
                 policy__empty?: boolean;
                 /** @description Filter: field equal to */
@@ -5338,17 +7332,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseRule"];
                     "application/xml": components["schemas"]["ListResponseRule"];
                     "application/yaml": components["schemas"]["ListResponseRule"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createRule: {
@@ -5367,7 +7367,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["RuleRequest"];
                 "application/xml": components["schemas"]["RuleRequest"];
@@ -5375,9 +7375,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5386,6 +7388,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Rule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getRule: {
@@ -5400,7 +7406,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Rule ID */
                 id: number;
@@ -5409,9 +7418,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5420,6 +7430,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Rule"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceRule: {
@@ -5434,14 +7455,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Rule ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["RuleRequest"];
                 "application/xml": components["schemas"]["RuleRequest"];
@@ -5449,9 +7473,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5460,12 +7485,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Rule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteRule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Rule ID */
                 id: number;
@@ -5474,15 +7508,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateRule: {
@@ -5497,7 +7535,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Rule ID */
                 id: number;
@@ -5505,18 +7546,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["RulePatch"];
+                "application/json": components["schemas"]["RulePatch"];
+                "application/xml": components["schemas"]["RulePatch"];
+                "application/yaml": components["schemas"]["RulePatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5525,6 +7567,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Rule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listExemptions: {
@@ -5548,32 +7596,10 @@ export interface operations {
                 omit?: string;
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
-                /** @description Filter: rule equal to */
-                rule?: number[];
-                /** @description Filter: rule not equal to */
-                rule__n?: number[];
-                /** @description Filter: rule lower than */
-                rule__lt?: number[];
-                /** @description Filter: rule lower than or equal to */
-                rule__lte?: number[];
-                /** @description Filter: rule greater than */
-                rule__gt?: number[];
-                /** @description Filter: rule greater than or equal to */
-                rule__gte?: number[];
-                /** @description Filter: rule is empty (null, or an empty string) for true, isn't for false */
-                rule__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: expirationDate equal to */
@@ -5581,13 +7607,13 @@ export interface operations {
                 /** @description Filter: expirationDate not equal to */
                 expirationDate__n?: string[];
                 /** @description Filter: expirationDate lower than */
-                expirationDate__lt?: string[];
+                expirationDate__lt?: string;
                 /** @description Filter: expirationDate lower than or equal to */
-                expirationDate__lte?: string[];
+                expirationDate__lte?: string;
                 /** @description Filter: expirationDate greater than */
-                expirationDate__gt?: string[];
+                expirationDate__gt?: string;
                 /** @description Filter: expirationDate greater than or equal to */
-                expirationDate__gte?: string[];
+                expirationDate__gte?: string;
                 /** @description Filter: expirationDate is empty (null, or an empty string) for true, isn't for false */
                 expirationDate__empty?: boolean;
             };
@@ -5600,17 +7626,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseExemption"];
                     "application/xml": components["schemas"]["ListResponseExemption"];
                     "application/yaml": components["schemas"]["ListResponseExemption"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceExemptions: {
@@ -5634,32 +7667,10 @@ export interface operations {
                 omit?: string;
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
-                /** @description Filter: rule equal to */
-                rule?: number[];
-                /** @description Filter: rule not equal to */
-                rule__n?: number[];
-                /** @description Filter: rule lower than */
-                rule__lt?: number[];
-                /** @description Filter: rule lower than or equal to */
-                rule__lte?: number[];
-                /** @description Filter: rule greater than */
-                rule__gt?: number[];
-                /** @description Filter: rule greater than or equal to */
-                rule__gte?: number[];
-                /** @description Filter: rule is empty (null, or an empty string) for true, isn't for false */
-                rule__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: expirationDate equal to */
@@ -5667,24 +7678,27 @@ export interface operations {
                 /** @description Filter: expirationDate not equal to */
                 expirationDate__n?: string[];
                 /** @description Filter: expirationDate lower than */
-                expirationDate__lt?: string[];
+                expirationDate__lt?: string;
                 /** @description Filter: expirationDate lower than or equal to */
-                expirationDate__lte?: string[];
+                expirationDate__lte?: string;
                 /** @description Filter: expirationDate greater than */
-                expirationDate__gt?: string[];
+                expirationDate__gt?: string;
                 /** @description Filter: expirationDate greater than or equal to */
-                expirationDate__gte?: string[];
+                expirationDate__gte?: string;
                 /** @description Filter: expirationDate is empty (null, or an empty string) for true, isn't for false */
                 expirationDate__empty?: boolean;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Rule ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ExemptionsRequest"];
                 "application/xml": components["schemas"]["ExemptionsRequest"];
@@ -5692,8 +7706,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5703,6 +7717,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["ListResponseExemption"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     testRule: {
@@ -5721,7 +7741,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["RuleTestRequest"];
                 "application/xml": components["schemas"]["RuleTestRequest"];
@@ -5729,8 +7749,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5740,6 +7760,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["RuleTestResult"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listSoftwareRules: {
@@ -5768,13 +7793,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: priority equal to */
@@ -5782,27 +7807,19 @@ export interface operations {
                 /** @description Filter: priority not equal to */
                 priority__n?: number[];
                 /** @description Filter: priority lower than */
-                priority__lt?: number[];
+                priority__lt?: number;
                 /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
+                priority__lte?: number;
                 /** @description Filter: priority greater than */
-                priority__gt?: number[];
+                priority__gt?: number;
                 /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
+                priority__gte?: number;
                 /** @description Filter: priority is empty (null, or an empty string) for true, isn't for false */
                 priority__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
                 group__n?: number[];
-                /** @description Filter: group lower than */
-                group__lt?: number[];
-                /** @description Filter: group lower than or equal to */
-                group__lte?: number[];
-                /** @description Filter: group greater than */
-                group__gt?: number[];
-                /** @description Filter: group greater than or equal to */
-                group__gte?: number[];
                 /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
                 group__empty?: boolean;
                 /** @description Filter: driver equal to */
@@ -5928,17 +7945,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseSoftwareRule"];
                     "application/xml": components["schemas"]["ListResponseSoftwareRule"];
                     "application/yaml": components["schemas"]["ListResponseSoftwareRule"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createSoftwareRule: {
@@ -5957,7 +7980,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["SoftwareRuleRequest"];
                 "application/xml": components["schemas"]["SoftwareRuleRequest"];
@@ -5965,9 +7988,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5976,6 +8001,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getSoftwareRule: {
@@ -5990,7 +8019,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Software rule ID */
                 id: number;
@@ -5999,9 +8031,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6010,6 +8043,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceSoftwareRule: {
@@ -6024,14 +8068,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Software rule ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["SoftwareRuleRequest"];
                 "application/xml": components["schemas"]["SoftwareRuleRequest"];
@@ -6039,9 +8086,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6050,12 +8098,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteSoftwareRule: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Software rule ID */
                 id: number;
@@ -6064,15 +8121,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateSoftwareRule: {
@@ -6087,7 +8148,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Software rule ID */
                 id: number;
@@ -6095,18 +8159,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["SoftwareRulePatch"];
+                "application/json": components["schemas"]["SoftwareRulePatch"];
+                "application/xml": components["schemas"]["SoftwareRulePatch"];
+                "application/yaml": components["schemas"]["SoftwareRulePatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6115,6 +8180,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     getConfig: {
@@ -6138,8 +8209,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6149,6 +8220,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["Config"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getConfigDiff: {
@@ -6174,8 +8248,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6185,6 +8259,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["ConfigDiff"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getConfigItem: {
@@ -6201,16 +8278,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": unknown;
-                    "application/octet-stream": unknown;
+                    "text/plain": string;
+                    "application/octet-stream": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getConfigStats: {
@@ -6218,12 +8298,12 @@ export interface operations {
             query?: {
                 /** @description Free text search (as in the list) */
                 q?: string;
-                /** @description Fields to count by (up to two), comma-separated; fields: device, author */
-                groupBy?: string;
+                /** @description Fields to count by (up to two), comma-separated */
+                groupBy?: ("device" | "author")[];
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
-                /** @description Date field of the time buckets; fields: changeDate */
-                on?: string;
+                /** @description Date field of the time buckets */
+                on?: "changeDate";
                 /** @description Start of the range (included) */
                 from?: Date;
                 /** @description End of the range (excluded) */
@@ -6235,27 +8315,19 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -6263,13 +8335,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: author equal to */
@@ -6313,8 +8385,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6324,6 +8396,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["Stats"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listConfigs: {
@@ -6352,27 +8426,19 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -6380,13 +8446,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: author equal to */
@@ -6430,17 +8496,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseConfig"];
                     "application/xml": components["schemas"]["ListResponseConfig"];
                     "application/yaml": components["schemas"]["ListResponseConfig"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listDeviceConfigs: {
@@ -6467,41 +8539,27 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
-                /** @description Filter: device equal to */
-                device?: number[];
-                /** @description Filter: device not equal to */
-                device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
-                /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
-                device__empty?: boolean;
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: author equal to */
@@ -6548,17 +8606,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseConfig"];
                     "application/xml": components["schemas"]["ListResponseConfig"];
                     "application/yaml": components["schemas"]["ListResponseConfig"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listCredentialSets: {
@@ -6587,13 +8652,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -6632,14 +8697,6 @@ export interface operations {
                 mgmtDomain?: number[];
                 /** @description Filter: mgmtDomain not equal to */
                 mgmtDomain__n?: number[];
-                /** @description Filter: mgmtDomain lower than */
-                mgmtDomain__lt?: number[];
-                /** @description Filter: mgmtDomain lower than or equal to */
-                mgmtDomain__lte?: number[];
-                /** @description Filter: mgmtDomain greater than */
-                mgmtDomain__gt?: number[];
-                /** @description Filter: mgmtDomain greater than or equal to */
-                mgmtDomain__gte?: number[];
                 /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
                 mgmtDomain__empty?: boolean;
                 /** @description Filter: deviceSpecific equal to */
@@ -6675,13 +8732,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
             };
@@ -6691,17 +8748,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseCredentialSet"];
                     "application/xml": components["schemas"]["ListResponseCredentialSet"];
                     "application/yaml": components["schemas"]["ListResponseCredentialSet"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createCredentialSet: {
@@ -6720,7 +8783,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["CredentialSetRequest"];
                 "application/xml": components["schemas"]["CredentialSetRequest"];
@@ -6728,9 +8791,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6739,6 +8804,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getCredentialSet: {
@@ -6753,7 +8822,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Credential set ID */
                 id: number;
@@ -6762,9 +8834,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6773,6 +8846,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceCredentialSet: {
@@ -6787,14 +8871,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Credential set ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["CredentialSetRequest"];
                 "application/xml": components["schemas"]["CredentialSetRequest"];
@@ -6802,9 +8889,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6813,12 +8901,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteCredentialSet: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Credential set ID */
                 id: number;
@@ -6827,15 +8924,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateCredentialSet: {
@@ -6850,7 +8951,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Credential set ID */
                 id: number;
@@ -6858,18 +8962,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["CredentialSetPatch"];
+                "application/json": components["schemas"]["CredentialSetPatch"];
+                "application/xml": components["schemas"]["CredentialSetPatch"];
+                "application/yaml": components["schemas"]["CredentialSetPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6878,6 +8983,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listDeviceDrivers: {
@@ -6986,13 +9097,13 @@ export interface operations {
                 /** @description Filter: priority not equal to */
                 priority__n?: number[];
                 /** @description Filter: priority lower than */
-                priority__lt?: number[];
+                priority__lt?: number;
                 /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
+                priority__lte?: number;
                 /** @description Filter: priority greater than */
-                priority__gt?: number[];
+                priority__gt?: number;
                 /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
+                priority__gte?: number;
             };
             header?: never;
             path?: never;
@@ -7000,17 +9111,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceDriver"];
                     "application/xml": components["schemas"]["ListResponseDeviceDriver"];
                     "application/yaml": components["schemas"]["ListResponseDeviceDriver"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     reloadDeviceDrivers: {
@@ -7022,15 +9139,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     listDeviceFamilies: {
@@ -7099,13 +9218,13 @@ export interface operations {
                 /** @description Filter: deviceCount not equal to */
                 deviceCount__n?: number[];
                 /** @description Filter: deviceCount lower than */
-                deviceCount__lt?: number[];
+                deviceCount__lt?: number;
                 /** @description Filter: deviceCount lower than or equal to */
-                deviceCount__lte?: number[];
+                deviceCount__lte?: number;
                 /** @description Filter: deviceCount greater than */
-                deviceCount__gt?: number[];
+                deviceCount__gt?: number;
                 /** @description Filter: deviceCount greater than or equal to */
-                deviceCount__gte?: number[];
+                deviceCount__gte?: number;
             };
             header?: never;
             path?: never;
@@ -7113,17 +9232,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceFamily"];
                     "application/xml": components["schemas"]["ListResponseDeviceFamily"];
                     "application/yaml": components["schemas"]["ListResponseDeviceFamily"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listDeviceInterfaces: {
@@ -7150,13 +9275,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -7287,17 +9412,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceInterface"];
                     "application/xml": components["schemas"]["ListResponseDeviceInterface"];
                     "application/yaml": components["schemas"]["ListResponseDeviceInterface"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDeviceModules: {
@@ -7324,13 +9456,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: slot equal to */
@@ -7416,13 +9548,13 @@ export interface operations {
                 /** @description Filter: firstSeenDate not equal to */
                 firstSeenDate__n?: string[];
                 /** @description Filter: firstSeenDate lower than */
-                firstSeenDate__lt?: string[];
+                firstSeenDate__lt?: string;
                 /** @description Filter: firstSeenDate lower than or equal to */
-                firstSeenDate__lte?: string[];
+                firstSeenDate__lte?: string;
                 /** @description Filter: firstSeenDate greater than */
-                firstSeenDate__gt?: string[];
+                firstSeenDate__gt?: string;
                 /** @description Filter: firstSeenDate greater than or equal to */
-                firstSeenDate__gte?: string[];
+                firstSeenDate__gte?: string;
                 /** @description Filter: firstSeenDate is empty (null, or an empty string) for true, isn't for false */
                 firstSeenDate__empty?: boolean;
                 /** @description Filter: lastSeenDate equal to */
@@ -7430,13 +9562,13 @@ export interface operations {
                 /** @description Filter: lastSeenDate not equal to */
                 lastSeenDate__n?: string[];
                 /** @description Filter: lastSeenDate lower than */
-                lastSeenDate__lt?: string[];
+                lastSeenDate__lt?: string;
                 /** @description Filter: lastSeenDate lower than or equal to */
-                lastSeenDate__lte?: string[];
+                lastSeenDate__lte?: string;
                 /** @description Filter: lastSeenDate greater than */
-                lastSeenDate__gt?: string[];
+                lastSeenDate__gt?: string;
                 /** @description Filter: lastSeenDate greater than or equal to */
-                lastSeenDate__gte?: string[];
+                lastSeenDate__gte?: string;
                 /** @description Filter: lastSeenDate is empty (null, or an empty string) for true, isn't for false */
                 lastSeenDate__empty?: boolean;
                 /** @description Filter: removed equal to */
@@ -7451,17 +9583,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceModule"];
                     "application/xml": components["schemas"]["ListResponseDeviceModule"];
                     "application/yaml": components["schemas"]["ListResponseDeviceModule"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDevices: {
@@ -7494,13 +9633,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -7565,14 +9704,6 @@ export interface operations {
                 mgmtDomain?: number[];
                 /** @description Filter: mgmtDomain not equal to */
                 mgmtDomain__n?: number[];
-                /** @description Filter: mgmtDomain lower than */
-                mgmtDomain__lt?: number[];
-                /** @description Filter: mgmtDomain lower than or equal to */
-                mgmtDomain__lte?: number[];
-                /** @description Filter: mgmtDomain greater than */
-                mgmtDomain__gt?: number[];
-                /** @description Filter: mgmtDomain greater than or equal to */
-                mgmtDomain__gte?: number[];
                 /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
                 mgmtDomain__empty?: boolean;
                 /** @description Filter: family equal to */
@@ -7808,13 +9939,13 @@ export interface operations {
                 /** @description Filter: createdDate not equal to */
                 createdDate__n?: string[];
                 /** @description Filter: createdDate lower than */
-                createdDate__lt?: string[];
+                createdDate__lt?: string;
                 /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string[];
+                createdDate__lte?: string;
                 /** @description Filter: createdDate greater than */
-                createdDate__gt?: string[];
+                createdDate__gt?: string;
                 /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string[];
+                createdDate__gte?: string;
                 /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
                 createdDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -7822,13 +9953,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: eolDate equal to */
@@ -7836,13 +9967,13 @@ export interface operations {
                 /** @description Filter: eolDate not equal to */
                 eolDate__n?: string[];
                 /** @description Filter: eolDate lower than */
-                eolDate__lt?: string[];
+                eolDate__lt?: string;
                 /** @description Filter: eolDate lower than or equal to */
-                eolDate__lte?: string[];
+                eolDate__lte?: string;
                 /** @description Filter: eolDate greater than */
-                eolDate__gt?: string[];
+                eolDate__gt?: string;
                 /** @description Filter: eolDate greater than or equal to */
-                eolDate__gte?: string[];
+                eolDate__gte?: string;
                 /** @description Filter: eolDate is empty (null, or an empty string) for true, isn't for false */
                 eolDate__empty?: boolean;
                 /** @description Filter: eosDate equal to */
@@ -7850,13 +9981,13 @@ export interface operations {
                 /** @description Filter: eosDate not equal to */
                 eosDate__n?: string[];
                 /** @description Filter: eosDate lower than */
-                eosDate__lt?: string[];
+                eosDate__lt?: string;
                 /** @description Filter: eosDate lower than or equal to */
-                eosDate__lte?: string[];
+                eosDate__lte?: string;
                 /** @description Filter: eosDate greater than */
-                eosDate__gt?: string[];
+                eosDate__gt?: string;
                 /** @description Filter: eosDate greater than or equal to */
-                eosDate__gte?: string[];
+                eosDate__gte?: string;
                 /** @description Filter: eosDate is empty (null, or an empty string) for true, isn't for false */
                 eosDate__empty?: boolean;
                 /** @description Filter: lastSnapshotSuccessDate equal to */
@@ -7864,13 +9995,13 @@ export interface operations {
                 /** @description Filter: lastSnapshotSuccessDate not equal to */
                 lastSnapshotSuccessDate__n?: string[];
                 /** @description Filter: lastSnapshotSuccessDate lower than */
-                lastSnapshotSuccessDate__lt?: string[];
+                lastSnapshotSuccessDate__lt?: string;
                 /** @description Filter: lastSnapshotSuccessDate lower than or equal to */
-                lastSnapshotSuccessDate__lte?: string[];
+                lastSnapshotSuccessDate__lte?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than */
-                lastSnapshotSuccessDate__gt?: string[];
+                lastSnapshotSuccessDate__gt?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than or equal to */
-                lastSnapshotSuccessDate__gte?: string[];
+                lastSnapshotSuccessDate__gte?: string;
                 /** @description Filter: lastSnapshotSuccessDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotSuccessDate__empty?: boolean;
                 /** @description Filter: lastSnapshotFailureDate equal to */
@@ -7878,13 +10009,13 @@ export interface operations {
                 /** @description Filter: lastSnapshotFailureDate not equal to */
                 lastSnapshotFailureDate__n?: string[];
                 /** @description Filter: lastSnapshotFailureDate lower than */
-                lastSnapshotFailureDate__lt?: string[];
+                lastSnapshotFailureDate__lt?: string;
                 /** @description Filter: lastSnapshotFailureDate lower than or equal to */
-                lastSnapshotFailureDate__lte?: string[];
+                lastSnapshotFailureDate__lte?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than */
-                lastSnapshotFailureDate__gt?: string[];
+                lastSnapshotFailureDate__gt?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than or equal to */
-                lastSnapshotFailureDate__gte?: string[];
+                lastSnapshotFailureDate__gte?: string;
                 /** @description Filter: lastSnapshotFailureDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotFailureDate__empty?: boolean;
                 /** @description Filter: group equal to */
@@ -7918,17 +10049,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDevice"];
                     "application/xml": components["schemas"]["ListResponseDevice"];
                     "application/yaml": components["schemas"]["ListResponseDevice"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     addDevice: {
@@ -7947,7 +10084,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DeviceCreationRequest"];
                 "application/xml": components["schemas"]["DeviceCreationRequest"];
@@ -7955,9 +10092,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7966,6 +10104,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     checkCompliance: {
@@ -7995,9 +10137,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8006,6 +10149,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getDevice: {
@@ -8020,7 +10168,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Device ID */
                 id: number;
@@ -8029,9 +10180,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8040,6 +10192,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Device"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceDevice: {
@@ -8054,14 +10217,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Device ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DeviceRequest"];
                 "application/xml": components["schemas"]["DeviceRequest"];
@@ -8069,9 +10235,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8080,12 +10247,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Device"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteDevice: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Device ID */
                 id: number;
@@ -8094,15 +10270,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateDevice: {
@@ -8117,7 +10297,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Device ID */
                 id: number;
@@ -8125,18 +10308,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["DevicePatch"];
+                "application/json": components["schemas"]["DevicePatch"];
+                "application/xml": components["schemas"]["DevicePatch"];
+                "application/yaml": components["schemas"]["DevicePatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8145,6 +10329,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Device"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     getDeviceStats: {
@@ -8154,12 +10344,12 @@ export interface operations {
                 query?: string;
                 /** @description Free text search (as in the list) */
                 q?: string;
-                /** @description Fields to count by (up to two), comma-separated; fields: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant */
-                groupBy?: string;
+                /** @description Fields to count by (up to two), comma-separated */
+                groupBy?: ("status" | "mgmtDomain" | "family" | "driver" | "networkClass" | "softwareVersion" | "softwareLevel" | "location" | "eolDate" | "eosDate" | "group" | "tag" | "compliant")[];
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
-                /** @description Date field of the time buckets; fields: createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
-                on?: string;
+                /** @description Date field of the time buckets */
+                on?: "createdDate" | "changeDate" | "eolDate" | "eosDate" | "lastSnapshotSuccessDate" | "lastSnapshotFailureDate";
                 /** @description Start of the range (included) */
                 from?: Date;
                 /** @description End of the range (excluded) */
@@ -8171,13 +10361,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -8242,14 +10432,6 @@ export interface operations {
                 mgmtDomain?: number[];
                 /** @description Filter: mgmtDomain not equal to */
                 mgmtDomain__n?: number[];
-                /** @description Filter: mgmtDomain lower than */
-                mgmtDomain__lt?: number[];
-                /** @description Filter: mgmtDomain lower than or equal to */
-                mgmtDomain__lte?: number[];
-                /** @description Filter: mgmtDomain greater than */
-                mgmtDomain__gt?: number[];
-                /** @description Filter: mgmtDomain greater than or equal to */
-                mgmtDomain__gte?: number[];
                 /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
                 mgmtDomain__empty?: boolean;
                 /** @description Filter: family equal to */
@@ -8485,13 +10667,13 @@ export interface operations {
                 /** @description Filter: createdDate not equal to */
                 createdDate__n?: string[];
                 /** @description Filter: createdDate lower than */
-                createdDate__lt?: string[];
+                createdDate__lt?: string;
                 /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string[];
+                createdDate__lte?: string;
                 /** @description Filter: createdDate greater than */
-                createdDate__gt?: string[];
+                createdDate__gt?: string;
                 /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string[];
+                createdDate__gte?: string;
                 /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
                 createdDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -8499,13 +10681,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: eolDate equal to */
@@ -8513,13 +10695,13 @@ export interface operations {
                 /** @description Filter: eolDate not equal to */
                 eolDate__n?: string[];
                 /** @description Filter: eolDate lower than */
-                eolDate__lt?: string[];
+                eolDate__lt?: string;
                 /** @description Filter: eolDate lower than or equal to */
-                eolDate__lte?: string[];
+                eolDate__lte?: string;
                 /** @description Filter: eolDate greater than */
-                eolDate__gt?: string[];
+                eolDate__gt?: string;
                 /** @description Filter: eolDate greater than or equal to */
-                eolDate__gte?: string[];
+                eolDate__gte?: string;
                 /** @description Filter: eolDate is empty (null, or an empty string) for true, isn't for false */
                 eolDate__empty?: boolean;
                 /** @description Filter: eosDate equal to */
@@ -8527,13 +10709,13 @@ export interface operations {
                 /** @description Filter: eosDate not equal to */
                 eosDate__n?: string[];
                 /** @description Filter: eosDate lower than */
-                eosDate__lt?: string[];
+                eosDate__lt?: string;
                 /** @description Filter: eosDate lower than or equal to */
-                eosDate__lte?: string[];
+                eosDate__lte?: string;
                 /** @description Filter: eosDate greater than */
-                eosDate__gt?: string[];
+                eosDate__gt?: string;
                 /** @description Filter: eosDate greater than or equal to */
-                eosDate__gte?: string[];
+                eosDate__gte?: string;
                 /** @description Filter: eosDate is empty (null, or an empty string) for true, isn't for false */
                 eosDate__empty?: boolean;
                 /** @description Filter: lastSnapshotSuccessDate equal to */
@@ -8541,13 +10723,13 @@ export interface operations {
                 /** @description Filter: lastSnapshotSuccessDate not equal to */
                 lastSnapshotSuccessDate__n?: string[];
                 /** @description Filter: lastSnapshotSuccessDate lower than */
-                lastSnapshotSuccessDate__lt?: string[];
+                lastSnapshotSuccessDate__lt?: string;
                 /** @description Filter: lastSnapshotSuccessDate lower than or equal to */
-                lastSnapshotSuccessDate__lte?: string[];
+                lastSnapshotSuccessDate__lte?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than */
-                lastSnapshotSuccessDate__gt?: string[];
+                lastSnapshotSuccessDate__gt?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than or equal to */
-                lastSnapshotSuccessDate__gte?: string[];
+                lastSnapshotSuccessDate__gte?: string;
                 /** @description Filter: lastSnapshotSuccessDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotSuccessDate__empty?: boolean;
                 /** @description Filter: lastSnapshotFailureDate equal to */
@@ -8555,13 +10737,13 @@ export interface operations {
                 /** @description Filter: lastSnapshotFailureDate not equal to */
                 lastSnapshotFailureDate__n?: string[];
                 /** @description Filter: lastSnapshotFailureDate lower than */
-                lastSnapshotFailureDate__lt?: string[];
+                lastSnapshotFailureDate__lt?: string;
                 /** @description Filter: lastSnapshotFailureDate lower than or equal to */
-                lastSnapshotFailureDate__lte?: string[];
+                lastSnapshotFailureDate__lte?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than */
-                lastSnapshotFailureDate__gt?: string[];
+                lastSnapshotFailureDate__gt?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than or equal to */
-                lastSnapshotFailureDate__gte?: string[];
+                lastSnapshotFailureDate__gte?: string;
                 /** @description Filter: lastSnapshotFailureDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotFailureDate__empty?: boolean;
                 /** @description Filter: group equal to */
@@ -8595,8 +10777,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8606,6 +10788,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["Stats"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     runDiagnostics: {
@@ -8635,9 +10819,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8646,6 +10831,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     runScript: {
@@ -8667,7 +10857,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ScriptRunRequest"];
                 "application/xml": components["schemas"]["ScriptRunRequest"];
@@ -8675,9 +10865,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8686,6 +10877,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     takeSnapshot: {
@@ -8715,9 +10911,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8726,6 +10923,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listDeviceTags: {
@@ -8774,13 +10976,13 @@ export interface operations {
                 /** @description Filter: deviceCount not equal to */
                 deviceCount__n?: number[];
                 /** @description Filter: deviceCount lower than */
-                deviceCount__lt?: number[];
+                deviceCount__lt?: number;
                 /** @description Filter: deviceCount lower than or equal to */
-                deviceCount__lte?: number[];
+                deviceCount__lte?: number;
                 /** @description Filter: deviceCount greater than */
-                deviceCount__gt?: number[];
+                deviceCount__gt?: number;
                 /** @description Filter: deviceCount greater than or equal to */
-                deviceCount__gte?: number[];
+                deviceCount__gte?: number;
             };
             header?: never;
             path?: never;
@@ -8788,17 +10990,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDeviceTag"];
                     "application/xml": components["schemas"]["ListResponseDeviceTag"];
                     "application/yaml": components["schemas"]["ListResponseDeviceTag"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listPartNumbers: {
@@ -8847,13 +11055,13 @@ export interface operations {
                 /** @description Filter: moduleCount not equal to */
                 moduleCount__n?: number[];
                 /** @description Filter: moduleCount lower than */
-                moduleCount__lt?: number[];
+                moduleCount__lt?: number;
                 /** @description Filter: moduleCount lower than or equal to */
-                moduleCount__lte?: number[];
+                moduleCount__lte?: number;
                 /** @description Filter: moduleCount greater than */
-                moduleCount__gt?: number[];
+                moduleCount__gt?: number;
                 /** @description Filter: moduleCount greater than or equal to */
-                moduleCount__gte?: number[];
+                moduleCount__gte?: number;
             };
             header?: never;
             path?: never;
@@ -8861,17 +11069,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponsePartNumber"];
                     "application/xml": components["schemas"]["ListResponsePartNumber"];
                     "application/yaml": components["schemas"]["ListResponsePartNumber"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listSoftwareVersions: {
@@ -8920,13 +11134,13 @@ export interface operations {
                 /** @description Filter: deviceCount not equal to */
                 deviceCount__n?: number[];
                 /** @description Filter: deviceCount lower than */
-                deviceCount__lt?: number[];
+                deviceCount__lt?: number;
                 /** @description Filter: deviceCount lower than or equal to */
-                deviceCount__lte?: number[];
+                deviceCount__lte?: number;
                 /** @description Filter: deviceCount greater than */
-                deviceCount__gt?: number[];
+                deviceCount__gt?: number;
                 /** @description Filter: deviceCount greater than or equal to */
-                deviceCount__gte?: number[];
+                deviceCount__gte?: number;
             };
             header?: never;
             path?: never;
@@ -8934,17 +11148,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseSoftwareVersion"];
                     "application/xml": components["schemas"]["ListResponseSoftwareVersion"];
                     "application/yaml": components["schemas"]["ListResponseSoftwareVersion"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listDiagnostics: {
@@ -8973,13 +11193,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -9026,14 +11246,6 @@ export interface operations {
                 targetGroup?: number[];
                 /** @description Filter: targetGroup not equal to */
                 targetGroup__n?: number[];
-                /** @description Filter: targetGroup lower than */
-                targetGroup__lt?: number[];
-                /** @description Filter: targetGroup lower than or equal to */
-                targetGroup__lte?: number[];
-                /** @description Filter: targetGroup greater than */
-                targetGroup__gt?: number[];
-                /** @description Filter: targetGroup greater than or equal to */
-                targetGroup__gte?: number[];
                 /** @description Filter: targetGroup is empty (null, or an empty string) for true, isn't for false */
                 targetGroup__empty?: boolean;
                 /** @description Filter: deviceDriver equal to */
@@ -9069,17 +11281,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDiagnostic"];
                     "application/xml": components["schemas"]["ListResponseDiagnostic"];
                     "application/yaml": components["schemas"]["ListResponseDiagnostic"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createDiagnostic: {
@@ -9098,7 +11316,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DiagnosticRequest"];
                 "application/xml": components["schemas"]["DiagnosticRequest"];
@@ -9106,9 +11324,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9117,6 +11337,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getDiagnostic: {
@@ -9131,7 +11355,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Diagnostic ID */
                 id: number;
@@ -9140,9 +11367,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9151,6 +11379,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceDiagnostic: {
@@ -9165,14 +11404,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Diagnostic ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DiagnosticRequest"];
                 "application/xml": components["schemas"]["DiagnosticRequest"];
@@ -9180,9 +11422,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9191,12 +11434,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteDiagnostic: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Diagnostic ID */
                 id: number;
@@ -9205,15 +11457,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateDiagnostic: {
@@ -9228,7 +11484,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Diagnostic ID */
                 id: number;
@@ -9236,18 +11495,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["DiagnosticPatch"];
+                "application/json": components["schemas"]["DiagnosticPatch"];
+                "application/xml": components["schemas"]["DiagnosticPatch"];
+                "application/yaml": components["schemas"]["DiagnosticPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9256,6 +11516,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listDiagnosticResults: {
@@ -9282,41 +11548,19 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
-                /** @description Filter: device equal to */
-                device?: number[];
-                /** @description Filter: device not equal to */
-                device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
-                /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
-                device__empty?: boolean;
                 /** @description Filter: diagnostic equal to */
                 diagnostic?: number[];
                 /** @description Filter: diagnostic not equal to */
                 diagnostic__n?: number[];
-                /** @description Filter: diagnostic lower than */
-                diagnostic__lt?: number[];
-                /** @description Filter: diagnostic lower than or equal to */
-                diagnostic__lte?: number[];
-                /** @description Filter: diagnostic greater than */
-                diagnostic__gt?: number[];
-                /** @description Filter: diagnostic greater than or equal to */
-                diagnostic__gte?: number[];
                 /** @description Filter: diagnostic is empty (null, or an empty string) for true, isn't for false */
                 diagnostic__empty?: boolean;
                 /** @description Filter: diagnosticName equal to */
@@ -9356,13 +11600,13 @@ export interface operations {
                 /** @description Filter: creationDate not equal to */
                 creationDate__n?: string[];
                 /** @description Filter: creationDate lower than */
-                creationDate__lt?: string[];
+                creationDate__lt?: string;
                 /** @description Filter: creationDate lower than or equal to */
-                creationDate__lte?: string[];
+                creationDate__lte?: string;
                 /** @description Filter: creationDate greater than */
-                creationDate__gt?: string[];
+                creationDate__gt?: string;
                 /** @description Filter: creationDate greater than or equal to */
-                creationDate__gte?: string[];
+                creationDate__gte?: string;
                 /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
                 creationDate__empty?: boolean;
                 /** @description Filter: lastCheckDate equal to */
@@ -9370,13 +11614,13 @@ export interface operations {
                 /** @description Filter: lastCheckDate not equal to */
                 lastCheckDate__n?: string[];
                 /** @description Filter: lastCheckDate lower than */
-                lastCheckDate__lt?: string[];
+                lastCheckDate__lt?: string;
                 /** @description Filter: lastCheckDate lower than or equal to */
-                lastCheckDate__lte?: string[];
+                lastCheckDate__lte?: string;
                 /** @description Filter: lastCheckDate greater than */
-                lastCheckDate__gt?: string[];
+                lastCheckDate__gt?: string;
                 /** @description Filter: lastCheckDate greater than or equal to */
-                lastCheckDate__gte?: string[];
+                lastCheckDate__gte?: string;
                 /** @description Filter: lastCheckDate is empty (null, or an empty string) for true, isn't for false */
                 lastCheckDate__empty?: boolean;
             };
@@ -9389,17 +11633,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDiagnosticResult"];
                     "application/xml": components["schemas"]["ListResponseDiagnosticResult"];
                     "application/yaml": components["schemas"]["ListResponseDiagnosticResult"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listDomains: {
@@ -9428,13 +11679,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -9502,13 +11753,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
             };
@@ -9518,17 +11769,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDomain"];
                     "application/xml": components["schemas"]["ListResponseDomain"];
                     "application/yaml": components["schemas"]["ListResponseDomain"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createDomain: {
@@ -9547,7 +11804,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DomainRequest"];
                 "application/xml": components["schemas"]["DomainRequest"];
@@ -9555,9 +11812,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9566,6 +11825,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Domain"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getDomain: {
@@ -9580,7 +11843,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Domain ID */
                 id: number;
@@ -9589,9 +11855,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9600,6 +11867,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Domain"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceDomain: {
@@ -9614,14 +11892,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Domain ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["DomainRequest"];
                 "application/xml": components["schemas"]["DomainRequest"];
@@ -9629,9 +11910,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9640,12 +11922,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Domain"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteDomain: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Domain ID */
                 id: number;
@@ -9654,15 +11945,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateDomain: {
@@ -9677,7 +11972,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Domain ID */
                 id: number;
@@ -9685,18 +11983,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["DomainPatch"];
+                "application/json": components["schemas"]["DomainPatch"];
+                "application/xml": components["schemas"]["DomainPatch"];
+                "application/yaml": components["schemas"]["DomainPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9705,6 +12004,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Domain"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listGroups: {
@@ -9733,13 +12038,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -9833,13 +12138,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: device equal to */
@@ -9853,17 +12158,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseGroup"];
                     "application/xml": components["schemas"]["ListResponseGroup"];
                     "application/yaml": components["schemas"]["ListResponseGroup"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createGroup: {
@@ -9882,7 +12193,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["GroupRequest"];
                 "application/xml": components["schemas"]["GroupRequest"];
@@ -9890,9 +12201,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9901,6 +12214,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Group"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getGroup: {
@@ -9915,7 +12232,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Group ID */
                 id: number;
@@ -9924,9 +12244,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9935,6 +12256,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Group"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceGroup: {
@@ -9949,14 +12281,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Group ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["GroupRequest"];
                 "application/xml": components["schemas"]["GroupRequest"];
@@ -9964,9 +12299,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9975,12 +12311,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Group"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteGroup: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Group ID */
                 id: number;
@@ -9989,15 +12334,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateGroup: {
@@ -10012,7 +12361,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Group ID */
                 id: number;
@@ -10020,18 +12372,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["GroupPatch"];
+                "application/json": components["schemas"]["GroupPatch"];
+                "application/xml": components["schemas"]["GroupPatch"];
+                "application/yaml": components["schemas"]["GroupPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10040,6 +12393,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Group"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listGroupDevices: {
@@ -10068,13 +12427,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -10139,14 +12498,6 @@ export interface operations {
                 mgmtDomain?: number[];
                 /** @description Filter: mgmtDomain not equal to */
                 mgmtDomain__n?: number[];
-                /** @description Filter: mgmtDomain lower than */
-                mgmtDomain__lt?: number[];
-                /** @description Filter: mgmtDomain lower than or equal to */
-                mgmtDomain__lte?: number[];
-                /** @description Filter: mgmtDomain greater than */
-                mgmtDomain__gt?: number[];
-                /** @description Filter: mgmtDomain greater than or equal to */
-                mgmtDomain__gte?: number[];
                 /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
                 mgmtDomain__empty?: boolean;
                 /** @description Filter: family equal to */
@@ -10382,13 +12733,13 @@ export interface operations {
                 /** @description Filter: createdDate not equal to */
                 createdDate__n?: string[];
                 /** @description Filter: createdDate lower than */
-                createdDate__lt?: string[];
+                createdDate__lt?: string;
                 /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string[];
+                createdDate__lte?: string;
                 /** @description Filter: createdDate greater than */
-                createdDate__gt?: string[];
+                createdDate__gt?: string;
                 /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string[];
+                createdDate__gte?: string;
                 /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
                 createdDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -10396,13 +12747,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: eolDate equal to */
@@ -10410,13 +12761,13 @@ export interface operations {
                 /** @description Filter: eolDate not equal to */
                 eolDate__n?: string[];
                 /** @description Filter: eolDate lower than */
-                eolDate__lt?: string[];
+                eolDate__lt?: string;
                 /** @description Filter: eolDate lower than or equal to */
-                eolDate__lte?: string[];
+                eolDate__lte?: string;
                 /** @description Filter: eolDate greater than */
-                eolDate__gt?: string[];
+                eolDate__gt?: string;
                 /** @description Filter: eolDate greater than or equal to */
-                eolDate__gte?: string[];
+                eolDate__gte?: string;
                 /** @description Filter: eolDate is empty (null, or an empty string) for true, isn't for false */
                 eolDate__empty?: boolean;
                 /** @description Filter: eosDate equal to */
@@ -10424,13 +12775,13 @@ export interface operations {
                 /** @description Filter: eosDate not equal to */
                 eosDate__n?: string[];
                 /** @description Filter: eosDate lower than */
-                eosDate__lt?: string[];
+                eosDate__lt?: string;
                 /** @description Filter: eosDate lower than or equal to */
-                eosDate__lte?: string[];
+                eosDate__lte?: string;
                 /** @description Filter: eosDate greater than */
-                eosDate__gt?: string[];
+                eosDate__gt?: string;
                 /** @description Filter: eosDate greater than or equal to */
-                eosDate__gte?: string[];
+                eosDate__gte?: string;
                 /** @description Filter: eosDate is empty (null, or an empty string) for true, isn't for false */
                 eosDate__empty?: boolean;
                 /** @description Filter: lastSnapshotSuccessDate equal to */
@@ -10438,13 +12789,13 @@ export interface operations {
                 /** @description Filter: lastSnapshotSuccessDate not equal to */
                 lastSnapshotSuccessDate__n?: string[];
                 /** @description Filter: lastSnapshotSuccessDate lower than */
-                lastSnapshotSuccessDate__lt?: string[];
+                lastSnapshotSuccessDate__lt?: string;
                 /** @description Filter: lastSnapshotSuccessDate lower than or equal to */
-                lastSnapshotSuccessDate__lte?: string[];
+                lastSnapshotSuccessDate__lte?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than */
-                lastSnapshotSuccessDate__gt?: string[];
+                lastSnapshotSuccessDate__gt?: string;
                 /** @description Filter: lastSnapshotSuccessDate greater than or equal to */
-                lastSnapshotSuccessDate__gte?: string[];
+                lastSnapshotSuccessDate__gte?: string;
                 /** @description Filter: lastSnapshotSuccessDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotSuccessDate__empty?: boolean;
                 /** @description Filter: lastSnapshotFailureDate equal to */
@@ -10452,19 +12803,15 @@ export interface operations {
                 /** @description Filter: lastSnapshotFailureDate not equal to */
                 lastSnapshotFailureDate__n?: string[];
                 /** @description Filter: lastSnapshotFailureDate lower than */
-                lastSnapshotFailureDate__lt?: string[];
+                lastSnapshotFailureDate__lt?: string;
                 /** @description Filter: lastSnapshotFailureDate lower than or equal to */
-                lastSnapshotFailureDate__lte?: string[];
+                lastSnapshotFailureDate__lte?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than */
-                lastSnapshotFailureDate__gt?: string[];
+                lastSnapshotFailureDate__gt?: string;
                 /** @description Filter: lastSnapshotFailureDate greater than or equal to */
-                lastSnapshotFailureDate__gte?: string[];
+                lastSnapshotFailureDate__gte?: string;
                 /** @description Filter: lastSnapshotFailureDate is empty (null, or an empty string) for true, isn't for false */
                 lastSnapshotFailureDate__empty?: boolean;
-                /** @description Filter: group equal to */
-                group?: number[];
-                /** @description Filter: group not equal to */
-                group__n?: number[];
                 /** @description Filter: tag equal to */
                 tag?: string[];
                 /** @description Filter: tag not equal to */
@@ -10495,17 +12842,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseDevice"];
                     "application/xml": components["schemas"]["ListResponseDevice"];
                     "application/yaml": components["schemas"]["ListResponseDevice"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     listHooks: {
@@ -10534,13 +12888,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -10630,17 +12984,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseHook"];
                     "application/xml": components["schemas"]["ListResponseHook"];
                     "application/yaml": components["schemas"]["ListResponseHook"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     createHook: {
@@ -10659,7 +13020,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["HookRequest"];
                 "application/xml": components["schemas"]["HookRequest"];
@@ -10667,9 +13028,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10678,6 +13041,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Hook"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getHook: {
@@ -10692,7 +13059,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Hook ID */
                 id: number;
@@ -10701,9 +13071,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10712,6 +13083,18 @@ export interface operations {
                     "application/yaml": components["schemas"]["Hook"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceHook: {
@@ -10726,14 +13109,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hook ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["HookRequest"];
                 "application/xml": components["schemas"]["HookRequest"];
@@ -10741,9 +13127,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10752,12 +13139,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Hook"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteHook: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hook ID */
                 id: number;
@@ -10766,15 +13162,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateHook: {
@@ -10789,7 +13189,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Hook ID */
                 id: number;
@@ -10797,18 +13200,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["HookPatch"];
+                "application/json": components["schemas"]["HookPatch"];
+                "application/xml": components["schemas"]["HookPatch"];
+                "application/yaml": components["schemas"]["HookPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10817,6 +13221,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Hook"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listScripts: {
@@ -10845,13 +13255,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -10965,17 +13375,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseScript"];
                     "application/xml": components["schemas"]["ListResponseScript"];
                     "application/yaml": components["schemas"]["ListResponseScript"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     createScript: {
@@ -10994,7 +13411,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ScriptRequest"];
                 "application/xml": components["schemas"]["ScriptRequest"];
@@ -11002,9 +13419,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11013,6 +13432,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getScript: {
@@ -11027,7 +13450,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Script ID */
                 id: number;
@@ -11036,9 +13462,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11047,6 +13474,18 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceScript: {
@@ -11061,14 +13500,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Script ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ScriptRequest"];
                 "application/xml": components["schemas"]["ScriptRequest"];
@@ -11076,9 +13518,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11087,12 +13530,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteScript: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Script ID */
                 id: number;
@@ -11101,15 +13553,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateScript: {
@@ -11124,7 +13580,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Script ID */
                 id: number;
@@ -11132,18 +13591,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["ScriptPatch"];
+                "application/json": components["schemas"]["ScriptPatch"];
+                "application/xml": components["schemas"]["ScriptPatch"];
+                "application/yaml": components["schemas"]["ScriptPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11152,6 +13612,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     validateScript: {
@@ -11170,7 +13636,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["ScriptRequest"];
                 "application/xml": components["schemas"]["ScriptRequest"];
@@ -11178,9 +13644,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11189,6 +13656,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getHealth: {
@@ -11209,8 +13680,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Health"];
+                    "application/xml": components["schemas"]["Health"];
+                    "application/yaml": components["schemas"]["Health"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11240,8 +13723,20 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClusterMaster"];
+                    "application/xml": components["schemas"]["ClusterMaster"];
+                    "application/yaml": components["schemas"]["ClusterMaster"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            /** @description Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11265,15 +13760,19 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11282,6 +13781,16 @@ export interface operations {
                     "application/yaml": components["schemas"]["SystemInfo"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listClusterMembers: {
@@ -11302,8 +13811,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11313,6 +13822,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["ListResponseClusterMember"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listServices: {
@@ -11333,8 +13845,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11344,6 +13856,9 @@ export interface operations {
                     "application/yaml": components["schemas"]["ListResponseService"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     listDeviceTasks: {
@@ -11370,13 +13885,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
@@ -11474,13 +13989,13 @@ export interface operations {
                 /** @description Filter: priority not equal to */
                 priority__n?: number[];
                 /** @description Filter: priority lower than */
-                priority__lt?: number[];
+                priority__lt?: number;
                 /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
+                priority__lte?: number;
                 /** @description Filter: priority greater than */
-                priority__gt?: number[];
+                priority__gt?: number;
                 /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
+                priority__gte?: number;
                 /** @description Filter: priority is empty (null, or an empty string) for true, isn't for false */
                 priority__empty?: boolean;
                 /** @description Filter: scheduleType equal to */
@@ -11494,13 +14009,13 @@ export interface operations {
                 /** @description Filter: scheduleReference not equal to */
                 scheduleReference__n?: string[];
                 /** @description Filter: scheduleReference lower than */
-                scheduleReference__lt?: string[];
+                scheduleReference__lt?: string;
                 /** @description Filter: scheduleReference lower than or equal to */
-                scheduleReference__lte?: string[];
+                scheduleReference__lte?: string;
                 /** @description Filter: scheduleReference greater than */
-                scheduleReference__gt?: string[];
+                scheduleReference__gt?: string;
                 /** @description Filter: scheduleReference greater than or equal to */
-                scheduleReference__gte?: string[];
+                scheduleReference__gte?: string;
                 /** @description Filter: scheduleReference is empty (null, or an empty string) for true, isn't for false */
                 scheduleReference__empty?: boolean;
                 /** @description Filter: creationDate equal to */
@@ -11508,13 +14023,13 @@ export interface operations {
                 /** @description Filter: creationDate not equal to */
                 creationDate__n?: string[];
                 /** @description Filter: creationDate lower than */
-                creationDate__lt?: string[];
+                creationDate__lt?: string;
                 /** @description Filter: creationDate lower than or equal to */
-                creationDate__lte?: string[];
+                creationDate__lte?: string;
                 /** @description Filter: creationDate greater than */
-                creationDate__gt?: string[];
+                creationDate__gt?: string;
                 /** @description Filter: creationDate greater than or equal to */
-                creationDate__gte?: string[];
+                creationDate__gte?: string;
                 /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
                 creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -11522,13 +14037,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: executionDate equal to */
@@ -11536,13 +14051,13 @@ export interface operations {
                 /** @description Filter: executionDate not equal to */
                 executionDate__n?: string[];
                 /** @description Filter: executionDate lower than */
-                executionDate__lt?: string[];
+                executionDate__lt?: string;
                 /** @description Filter: executionDate lower than or equal to */
-                executionDate__lte?: string[];
+                executionDate__lte?: string;
                 /** @description Filter: executionDate greater than */
-                executionDate__gt?: string[];
+                executionDate__gt?: string;
                 /** @description Filter: executionDate greater than or equal to */
-                executionDate__gte?: string[];
+                executionDate__gte?: string;
                 /** @description Filter: executionDate is empty (null, or an empty string) for true, isn't for false */
                 executionDate__empty?: boolean;
                 /** @description Filter: date equal to */
@@ -11550,13 +14065,13 @@ export interface operations {
                 /** @description Filter: date not equal to */
                 date__n?: string[];
                 /** @description Filter: date lower than */
-                date__lt?: string[];
+                date__lt?: string;
                 /** @description Filter: date lower than or equal to */
-                date__lte?: string[];
+                date__lte?: string;
                 /** @description Filter: date greater than */
-                date__gt?: string[];
+                date__gt?: string;
                 /** @description Filter: date greater than or equal to */
-                date__gte?: string[];
+                date__gte?: string;
                 /** @description Filter: date is empty (null, or an empty string) for true, isn't for false */
                 date__empty?: boolean;
                 /** @description Filter: activity equal to */
@@ -11564,55 +14079,25 @@ export interface operations {
                 /** @description Filter: activity not equal to */
                 activity__n?: number[];
                 /** @description Filter: activity lower than */
-                activity__lt?: number[];
+                activity__lt?: number;
                 /** @description Filter: activity lower than or equal to */
-                activity__lte?: number[];
+                activity__lte?: number;
                 /** @description Filter: activity greater than */
-                activity__gt?: number[];
+                activity__gt?: number;
                 /** @description Filter: activity greater than or equal to */
-                activity__gte?: number[];
+                activity__gte?: number;
                 /** @description Filter: activity is empty (null, or an empty string) for true, isn't for false */
                 activity__empty?: boolean;
-                /** @description Filter: device equal to */
-                device?: number[];
-                /** @description Filter: device not equal to */
-                device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
-                /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
-                device__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
                 group__n?: number[];
-                /** @description Filter: group lower than */
-                group__lt?: number[];
-                /** @description Filter: group lower than or equal to */
-                group__lte?: number[];
-                /** @description Filter: group greater than */
-                group__gt?: number[];
-                /** @description Filter: group greater than or equal to */
-                group__gte?: number[];
                 /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
                 group__empty?: boolean;
                 /** @description Filter: parentTask equal to */
                 parentTask?: number[];
                 /** @description Filter: parentTask not equal to */
                 parentTask__n?: number[];
-                /** @description Filter: parentTask lower than */
-                parentTask__lt?: number[];
-                /** @description Filter: parentTask lower than or equal to */
-                parentTask__lte?: number[];
-                /** @description Filter: parentTask greater than */
-                parentTask__gt?: number[];
-                /** @description Filter: parentTask greater than or equal to */
-                parentTask__gte?: number[];
                 /** @description Filter: parentTask is empty (null, or an empty string) for true, isn't for false */
                 parentTask__empty?: boolean;
                 /** @description Filter: childOrder equal to */
@@ -11620,13 +14105,13 @@ export interface operations {
                 /** @description Filter: childOrder not equal to */
                 childOrder__n?: number[];
                 /** @description Filter: childOrder lower than */
-                childOrder__lt?: number[];
+                childOrder__lt?: number;
                 /** @description Filter: childOrder lower than or equal to */
-                childOrder__lte?: number[];
+                childOrder__lte?: number;
                 /** @description Filter: childOrder greater than */
-                childOrder__gt?: number[];
+                childOrder__gt?: number;
                 /** @description Filter: childOrder greater than or equal to */
-                childOrder__gte?: number[];
+                childOrder__gte?: number;
                 /** @description Filter: childOrder is empty (null, or an empty string) for true, isn't for false */
                 childOrder__empty?: boolean;
                 /** @description Filter: runnerId equal to */
@@ -11667,17 +14152,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseTask"];
                     "application/xml": components["schemas"]["ListResponseTask"];
                     "application/yaml": components["schemas"]["ListResponseTask"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     cancelTask: {
@@ -11701,9 +14193,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11712,6 +14205,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     listTasks: {
@@ -11740,13 +14238,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
@@ -11844,13 +14342,13 @@ export interface operations {
                 /** @description Filter: priority not equal to */
                 priority__n?: number[];
                 /** @description Filter: priority lower than */
-                priority__lt?: number[];
+                priority__lt?: number;
                 /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
+                priority__lte?: number;
                 /** @description Filter: priority greater than */
-                priority__gt?: number[];
+                priority__gt?: number;
                 /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
+                priority__gte?: number;
                 /** @description Filter: priority is empty (null, or an empty string) for true, isn't for false */
                 priority__empty?: boolean;
                 /** @description Filter: scheduleType equal to */
@@ -11864,13 +14362,13 @@ export interface operations {
                 /** @description Filter: scheduleReference not equal to */
                 scheduleReference__n?: string[];
                 /** @description Filter: scheduleReference lower than */
-                scheduleReference__lt?: string[];
+                scheduleReference__lt?: string;
                 /** @description Filter: scheduleReference lower than or equal to */
-                scheduleReference__lte?: string[];
+                scheduleReference__lte?: string;
                 /** @description Filter: scheduleReference greater than */
-                scheduleReference__gt?: string[];
+                scheduleReference__gt?: string;
                 /** @description Filter: scheduleReference greater than or equal to */
-                scheduleReference__gte?: string[];
+                scheduleReference__gte?: string;
                 /** @description Filter: scheduleReference is empty (null, or an empty string) for true, isn't for false */
                 scheduleReference__empty?: boolean;
                 /** @description Filter: creationDate equal to */
@@ -11878,13 +14376,13 @@ export interface operations {
                 /** @description Filter: creationDate not equal to */
                 creationDate__n?: string[];
                 /** @description Filter: creationDate lower than */
-                creationDate__lt?: string[];
+                creationDate__lt?: string;
                 /** @description Filter: creationDate lower than or equal to */
-                creationDate__lte?: string[];
+                creationDate__lte?: string;
                 /** @description Filter: creationDate greater than */
-                creationDate__gt?: string[];
+                creationDate__gt?: string;
                 /** @description Filter: creationDate greater than or equal to */
-                creationDate__gte?: string[];
+                creationDate__gte?: string;
                 /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
                 creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -11892,13 +14390,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: executionDate equal to */
@@ -11906,13 +14404,13 @@ export interface operations {
                 /** @description Filter: executionDate not equal to */
                 executionDate__n?: string[];
                 /** @description Filter: executionDate lower than */
-                executionDate__lt?: string[];
+                executionDate__lt?: string;
                 /** @description Filter: executionDate lower than or equal to */
-                executionDate__lte?: string[];
+                executionDate__lte?: string;
                 /** @description Filter: executionDate greater than */
-                executionDate__gt?: string[];
+                executionDate__gt?: string;
                 /** @description Filter: executionDate greater than or equal to */
-                executionDate__gte?: string[];
+                executionDate__gte?: string;
                 /** @description Filter: executionDate is empty (null, or an empty string) for true, isn't for false */
                 executionDate__empty?: boolean;
                 /** @description Filter: date equal to */
@@ -11920,13 +14418,13 @@ export interface operations {
                 /** @description Filter: date not equal to */
                 date__n?: string[];
                 /** @description Filter: date lower than */
-                date__lt?: string[];
+                date__lt?: string;
                 /** @description Filter: date lower than or equal to */
-                date__lte?: string[];
+                date__lte?: string;
                 /** @description Filter: date greater than */
-                date__gt?: string[];
+                date__gt?: string;
                 /** @description Filter: date greater than or equal to */
-                date__gte?: string[];
+                date__gte?: string;
                 /** @description Filter: date is empty (null, or an empty string) for true, isn't for false */
                 date__empty?: boolean;
                 /** @description Filter: activity equal to */
@@ -11934,55 +14432,31 @@ export interface operations {
                 /** @description Filter: activity not equal to */
                 activity__n?: number[];
                 /** @description Filter: activity lower than */
-                activity__lt?: number[];
+                activity__lt?: number;
                 /** @description Filter: activity lower than or equal to */
-                activity__lte?: number[];
+                activity__lte?: number;
                 /** @description Filter: activity greater than */
-                activity__gt?: number[];
+                activity__gt?: number;
                 /** @description Filter: activity greater than or equal to */
-                activity__gte?: number[];
+                activity__gte?: number;
                 /** @description Filter: activity is empty (null, or an empty string) for true, isn't for false */
                 activity__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
                 group__n?: number[];
-                /** @description Filter: group lower than */
-                group__lt?: number[];
-                /** @description Filter: group lower than or equal to */
-                group__lte?: number[];
-                /** @description Filter: group greater than */
-                group__gt?: number[];
-                /** @description Filter: group greater than or equal to */
-                group__gte?: number[];
                 /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
                 group__empty?: boolean;
                 /** @description Filter: parentTask equal to */
                 parentTask?: number[];
                 /** @description Filter: parentTask not equal to */
                 parentTask__n?: number[];
-                /** @description Filter: parentTask lower than */
-                parentTask__lt?: number[];
-                /** @description Filter: parentTask lower than or equal to */
-                parentTask__lte?: number[];
-                /** @description Filter: parentTask greater than */
-                parentTask__gt?: number[];
-                /** @description Filter: parentTask greater than or equal to */
-                parentTask__gte?: number[];
                 /** @description Filter: parentTask is empty (null, or an empty string) for true, isn't for false */
                 parentTask__empty?: boolean;
                 /** @description Filter: childOrder equal to */
@@ -11990,13 +14464,13 @@ export interface operations {
                 /** @description Filter: childOrder not equal to */
                 childOrder__n?: number[];
                 /** @description Filter: childOrder lower than */
-                childOrder__lt?: number[];
+                childOrder__lt?: number;
                 /** @description Filter: childOrder lower than or equal to */
-                childOrder__lte?: number[];
+                childOrder__lte?: number;
                 /** @description Filter: childOrder greater than */
-                childOrder__gt?: number[];
+                childOrder__gt?: number;
                 /** @description Filter: childOrder greater than or equal to */
-                childOrder__gte?: number[];
+                childOrder__gte?: number;
                 /** @description Filter: childOrder is empty (null, or an empty string) for true, isn't for false */
                 childOrder__empty?: boolean;
                 /** @description Filter: runnerId equal to */
@@ -12034,17 +14508,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseTask"];
                     "application/xml": components["schemas"]["ListResponseTask"];
                     "application/yaml": components["schemas"]["ListResponseTask"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createTask: {
@@ -12063,7 +14543,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["TaskRequest"];
                 "application/xml": components["schemas"]["TaskRequest"];
@@ -12071,9 +14551,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
                 headers: {
+                    Location: components["headers"]["Location"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12082,6 +14563,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getTask: {
@@ -12096,7 +14581,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Task ID */
                 id: number;
@@ -12105,9 +14593,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12116,6 +14605,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     getTaskDebugLog: {
@@ -12130,8 +14630,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12139,6 +14639,10 @@ export interface operations {
                     "text/plain": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getTaskStats: {
@@ -12146,12 +14650,12 @@ export interface operations {
             query?: {
                 /** @description Free text search (as in the list) */
                 q?: string;
-                /** @description Fields to count by (up to two), comma-separated; fields: type, status, author, scheduleType, device, group, runnerId */
-                groupBy?: string;
+                /** @description Fields to count by (up to two), comma-separated */
+                groupBy?: ("type" | "status" | "author" | "scheduleType" | "device" | "group" | "runnerId")[];
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
-                /** @description Date field of the time buckets; fields: scheduleReference, creationDate, changeDate, executionDate, date */
-                on?: string;
+                /** @description Date field of the time buckets */
+                on?: "scheduleReference" | "creationDate" | "changeDate" | "executionDate" | "date";
                 /** @description Start of the range (included) */
                 from?: Date;
                 /** @description End of the range (excluded) */
@@ -12163,13 +14667,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
@@ -12267,13 +14771,13 @@ export interface operations {
                 /** @description Filter: priority not equal to */
                 priority__n?: number[];
                 /** @description Filter: priority lower than */
-                priority__lt?: number[];
+                priority__lt?: number;
                 /** @description Filter: priority lower than or equal to */
-                priority__lte?: number[];
+                priority__lte?: number;
                 /** @description Filter: priority greater than */
-                priority__gt?: number[];
+                priority__gt?: number;
                 /** @description Filter: priority greater than or equal to */
-                priority__gte?: number[];
+                priority__gte?: number;
                 /** @description Filter: priority is empty (null, or an empty string) for true, isn't for false */
                 priority__empty?: boolean;
                 /** @description Filter: scheduleType equal to */
@@ -12287,13 +14791,13 @@ export interface operations {
                 /** @description Filter: scheduleReference not equal to */
                 scheduleReference__n?: string[];
                 /** @description Filter: scheduleReference lower than */
-                scheduleReference__lt?: string[];
+                scheduleReference__lt?: string;
                 /** @description Filter: scheduleReference lower than or equal to */
-                scheduleReference__lte?: string[];
+                scheduleReference__lte?: string;
                 /** @description Filter: scheduleReference greater than */
-                scheduleReference__gt?: string[];
+                scheduleReference__gt?: string;
                 /** @description Filter: scheduleReference greater than or equal to */
-                scheduleReference__gte?: string[];
+                scheduleReference__gte?: string;
                 /** @description Filter: scheduleReference is empty (null, or an empty string) for true, isn't for false */
                 scheduleReference__empty?: boolean;
                 /** @description Filter: creationDate equal to */
@@ -12301,13 +14805,13 @@ export interface operations {
                 /** @description Filter: creationDate not equal to */
                 creationDate__n?: string[];
                 /** @description Filter: creationDate lower than */
-                creationDate__lt?: string[];
+                creationDate__lt?: string;
                 /** @description Filter: creationDate lower than or equal to */
-                creationDate__lte?: string[];
+                creationDate__lte?: string;
                 /** @description Filter: creationDate greater than */
-                creationDate__gt?: string[];
+                creationDate__gt?: string;
                 /** @description Filter: creationDate greater than or equal to */
-                creationDate__gte?: string[];
+                creationDate__gte?: string;
                 /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
                 creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
@@ -12315,13 +14819,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: executionDate equal to */
@@ -12329,13 +14833,13 @@ export interface operations {
                 /** @description Filter: executionDate not equal to */
                 executionDate__n?: string[];
                 /** @description Filter: executionDate lower than */
-                executionDate__lt?: string[];
+                executionDate__lt?: string;
                 /** @description Filter: executionDate lower than or equal to */
-                executionDate__lte?: string[];
+                executionDate__lte?: string;
                 /** @description Filter: executionDate greater than */
-                executionDate__gt?: string[];
+                executionDate__gt?: string;
                 /** @description Filter: executionDate greater than or equal to */
-                executionDate__gte?: string[];
+                executionDate__gte?: string;
                 /** @description Filter: executionDate is empty (null, or an empty string) for true, isn't for false */
                 executionDate__empty?: boolean;
                 /** @description Filter: date equal to */
@@ -12343,13 +14847,13 @@ export interface operations {
                 /** @description Filter: date not equal to */
                 date__n?: string[];
                 /** @description Filter: date lower than */
-                date__lt?: string[];
+                date__lt?: string;
                 /** @description Filter: date lower than or equal to */
-                date__lte?: string[];
+                date__lte?: string;
                 /** @description Filter: date greater than */
-                date__gt?: string[];
+                date__gt?: string;
                 /** @description Filter: date greater than or equal to */
-                date__gte?: string[];
+                date__gte?: string;
                 /** @description Filter: date is empty (null, or an empty string) for true, isn't for false */
                 date__empty?: boolean;
                 /** @description Filter: activity equal to */
@@ -12357,55 +14861,31 @@ export interface operations {
                 /** @description Filter: activity not equal to */
                 activity__n?: number[];
                 /** @description Filter: activity lower than */
-                activity__lt?: number[];
+                activity__lt?: number;
                 /** @description Filter: activity lower than or equal to */
-                activity__lte?: number[];
+                activity__lte?: number;
                 /** @description Filter: activity greater than */
-                activity__gt?: number[];
+                activity__gt?: number;
                 /** @description Filter: activity greater than or equal to */
-                activity__gte?: number[];
+                activity__gte?: number;
                 /** @description Filter: activity is empty (null, or an empty string) for true, isn't for false */
                 activity__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
                 device__n?: number[];
-                /** @description Filter: device lower than */
-                device__lt?: number[];
-                /** @description Filter: device lower than or equal to */
-                device__lte?: number[];
-                /** @description Filter: device greater than */
-                device__gt?: number[];
-                /** @description Filter: device greater than or equal to */
-                device__gte?: number[];
                 /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
                 device__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
                 group__n?: number[];
-                /** @description Filter: group lower than */
-                group__lt?: number[];
-                /** @description Filter: group lower than or equal to */
-                group__lte?: number[];
-                /** @description Filter: group greater than */
-                group__gt?: number[];
-                /** @description Filter: group greater than or equal to */
-                group__gte?: number[];
                 /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
                 group__empty?: boolean;
                 /** @description Filter: parentTask equal to */
                 parentTask?: number[];
                 /** @description Filter: parentTask not equal to */
                 parentTask__n?: number[];
-                /** @description Filter: parentTask lower than */
-                parentTask__lt?: number[];
-                /** @description Filter: parentTask lower than or equal to */
-                parentTask__lte?: number[];
-                /** @description Filter: parentTask greater than */
-                parentTask__gt?: number[];
-                /** @description Filter: parentTask greater than or equal to */
-                parentTask__gte?: number[];
                 /** @description Filter: parentTask is empty (null, or an empty string) for true, isn't for false */
                 parentTask__empty?: boolean;
                 /** @description Filter: childOrder equal to */
@@ -12413,13 +14893,13 @@ export interface operations {
                 /** @description Filter: childOrder not equal to */
                 childOrder__n?: number[];
                 /** @description Filter: childOrder lower than */
-                childOrder__lt?: number[];
+                childOrder__lt?: number;
                 /** @description Filter: childOrder lower than or equal to */
-                childOrder__lte?: number[];
+                childOrder__lte?: number;
                 /** @description Filter: childOrder greater than */
-                childOrder__gt?: number[];
+                childOrder__gt?: number;
                 /** @description Filter: childOrder greater than or equal to */
-                childOrder__gte?: number[];
+                childOrder__gte?: number;
                 /** @description Filter: childOrder is empty (null, or an empty string) for true, isn't for false */
                 childOrder__empty?: boolean;
                 /** @description Filter: runnerId equal to */
@@ -12457,8 +14937,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12468,6 +14948,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["Stats"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     getTaskStatusCounts: {
@@ -12490,8 +14972,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12501,6 +14983,8 @@ export interface operations {
                     "application/yaml": components["schemas"]["TaskStatusCounts"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     listUsers: {
@@ -12529,13 +15013,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: username equal to */
@@ -12571,13 +15055,13 @@ export interface operations {
                 /** @description Filter: level not equal to */
                 level__n?: number[];
                 /** @description Filter: level lower than */
-                level__lt?: number[];
+                level__lt?: number;
                 /** @description Filter: level lower than or equal to */
-                level__lte?: number[];
+                level__lte?: number;
                 /** @description Filter: level greater than */
-                level__gt?: number[];
+                level__gt?: number;
                 /** @description Filter: level greater than or equal to */
-                level__gte?: number[];
+                level__gte?: number;
                 /** @description Filter: level is empty (null, or an empty string) for true, isn't for false */
                 level__empty?: boolean;
             };
@@ -12587,17 +15071,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseUser"];
                     "application/xml": components["schemas"]["ListResponseUser"];
                     "application/yaml": components["schemas"]["ListResponseUser"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     createUser: {
@@ -12616,7 +15107,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["UserRequest"];
                 "application/xml": components["schemas"]["UserRequest"];
@@ -12624,9 +15115,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12635,6 +15128,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["User"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getUser: {
@@ -12649,7 +15146,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description User ID */
                 id: number;
@@ -12658,9 +15158,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12669,6 +15170,18 @@ export interface operations {
                     "application/yaml": components["schemas"]["User"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceUser: {
@@ -12683,14 +15196,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description User ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["UserRequest"];
                 "application/xml": components["schemas"]["UserRequest"];
@@ -12698,9 +15214,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12709,12 +15226,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["User"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteUser: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description User ID */
                 id: number;
@@ -12723,15 +15249,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateUser: {
@@ -12746,7 +15276,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description User ID */
                 id: number;
@@ -12754,18 +15287,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["UserPatch"];
+                "application/json": components["schemas"]["UserPatch"];
+                "application/xml": components["schemas"]["UserPatch"];
+                "application/yaml": components["schemas"]["UserPatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12774,6 +15308,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["User"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     listVaultInstances: {
@@ -12802,13 +15342,13 @@ export interface operations {
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
-                id__lt?: number[];
+                id__lt?: number;
                 /** @description Filter: id lower than or equal to */
-                id__lte?: number[];
+                id__lte?: number;
                 /** @description Filter: id greater than */
-                id__gt?: number[];
+                id__gt?: number;
                 /** @description Filter: id greater than or equal to */
-                id__gte?: number[];
+                id__gte?: number;
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: name equal to */
@@ -12906,13 +15446,13 @@ export interface operations {
                 /** @description Filter: changeDate not equal to */
                 changeDate__n?: string[];
                 /** @description Filter: changeDate lower than */
-                changeDate__lt?: string[];
+                changeDate__lt?: string;
                 /** @description Filter: changeDate lower than or equal to */
-                changeDate__lte?: string[];
+                changeDate__lte?: string;
                 /** @description Filter: changeDate greater than */
-                changeDate__gt?: string[];
+                changeDate__gt?: string;
                 /** @description Filter: changeDate greater than or equal to */
-                changeDate__gte?: string[];
+                changeDate__gte?: string;
                 /** @description Filter: changeDate is empty (null, or an empty string) for true, isn't for false */
                 changeDate__empty?: boolean;
                 /** @description Filter: nonAdminUse equal to */
@@ -12924,17 +15464,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    Link: components["headers"]["Link"];
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseVaultInstance"];
                     "application/xml": components["schemas"]["ListResponseVaultInstance"];
                     "application/yaml": components["schemas"]["ListResponseVaultInstance"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
         };
     };
     createVaultInstance: {
@@ -12953,7 +15499,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["VaultInstanceRequest"];
                 "application/xml": components["schemas"]["VaultInstanceRequest"];
@@ -12961,9 +15507,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description Created (Location: the new object) */
+            201: {
                 headers: {
+                    Location: components["headers"]["Location"];
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12972,6 +15520,10 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
     getVaultInstance: {
@@ -12986,7 +15538,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
+            };
             path: {
                 /** @description Vault instance ID */
                 id: number;
@@ -12995,9 +15550,10 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13006,6 +15562,17 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
             };
+            /** @description Not modified: the object is still at the version given by If-None-Match */
+            304: {
+                headers: {
+                    ETag: components["headers"]["ETag"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
         };
     };
     replaceVaultInstance: {
@@ -13020,14 +15587,17 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Vault instance ID */
                 id: number;
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["VaultInstanceRequest"];
                 "application/xml": components["schemas"]["VaultInstanceRequest"];
@@ -13035,9 +15605,10 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13046,12 +15617,21 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     deleteVaultInstance: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Vault instance ID */
                 id: number;
@@ -13060,15 +15640,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description No content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "*/*": unknown;
-                };
+                content?: never;
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     updateVaultInstance: {
@@ -13083,7 +15667,10 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: never;
+            header?: {
+                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                "If-Match"?: components["parameters"]["IfMatch"];
+            };
             path: {
                 /** @description Vault instance ID */
                 id: number;
@@ -13091,18 +15678,19 @@ export interface operations {
             cookie?: never;
         };
         /** @description The properties to change */
-        requestBody?: {
+        requestBody: {
             content: {
-                "application/merge-patch+json": components["schemas"]["JsonNode"];
-                "application/json": components["schemas"]["JsonNode"];
-                "application/xml": components["schemas"]["JsonNode"];
-                "application/yaml": components["schemas"]["JsonNode"];
+                "application/merge-patch+json": components["schemas"]["VaultInstancePatch"];
+                "application/json": components["schemas"]["VaultInstancePatch"];
+                "application/xml": components["schemas"]["VaultInstancePatch"];
+                "application/yaml": components["schemas"]["VaultInstancePatch"];
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13111,6 +15699,12 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
         };
     };
     testVaultInstance: {
@@ -13134,8 +15728,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13145,6 +15739,11 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultConnectionTest"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     testVaultInstanceDefinition: {
@@ -13163,7 +15762,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": components["schemas"]["VaultInstanceRequest"];
                 "application/xml": components["schemas"]["VaultInstanceRequest"];
@@ -13171,8 +15770,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description default response */
-            default: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13182,46 +15781,81 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultConnectionTest"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
         };
     };
 }
 
 /** The brief view of each representation (the default view of the lists). */
 export interface briefs {
-    ApiTokenCreated: Pick<components["schemas"]["ApiTokenCreated"], "id" | "url" | "display">;
-    ApiToken: Pick<components["schemas"]["ApiToken"], "id" | "url" | "display" | "description" | "level">;
-    CurrentUser: Pick<components["schemas"]["CurrentUser"], "id" | "url" | "display">;
-    Session: Pick<components["schemas"]["Session"], "url">;
-    CredentialSet: Pick<components["schemas"]["CredentialSet"], "id" | "url" | "display" | "name" | "type" | "mgmtDomain">;
-    Device: Pick<components["schemas"]["Device"], "id" | "url" | "display" | "name" | "mgmtAddress" | "status" | "family" | "driver" | "driverDescription" | "networkClass" | "softwareLevel" | "compliant" | "endOfLife" | "endOfSale">;
-    DeviceComplianceResult: Pick<components["schemas"]["DeviceComplianceResult"], "device" | "rule" | "policy" | "result" | "checkDate">;
-    Domain: Pick<components["schemas"]["Domain"], "id" | "url" | "display" | "name" | "description" | "server4Address">;
-    Group: Pick<components["schemas"]["Group"], "id" | "url" | "display" | "name" | "folder" | "type">;
-    JavaScriptRule: Pick<components["schemas"]["JavaScriptRule"], "id" | "url" | "display" | "type" | "name" | "enabled" | "policy">;
-    Module: Pick<components["schemas"]["Module"], "id">;
-    Policy: Pick<components["schemas"]["Policy"], "id" | "url" | "display" | "name">;
-    PythonRule: Pick<components["schemas"]["PythonRule"], "id" | "url" | "display" | "type" | "name" | "enabled" | "policy">;
-    TextRule: Pick<components["schemas"]["TextRule"], "id" | "url" | "display" | "type" | "name" | "enabled" | "policy">;
-    VaultInstance: Pick<components["schemas"]["VaultInstance"], "id" | "url" | "display" | "name" | "type" | "baseUrl" | "httpsCaTrustMode" | "authMethod" | "nonAdminUse">;
-    HardwareRule: Pick<components["schemas"]["HardwareRule"], "id" | "url" | "display" | "partNumber" | "endOfSale" | "endOfLife" | "group" | "driver" | "family" | "familyRegExp" | "partNumberRegExp">;
-    Exemption: Pick<components["schemas"]["Exemption"], "device" | "expirationDate">;
-    SoftwareRule: Pick<components["schemas"]["SoftwareRule"], "id" | "url" | "display" | "priority" | "level" | "group" | "driver" | "family" | "familyRegExp" | "softwareVersion" | "softwareVersionRegExp" | "partNumber" | "partNumberRegExp">;
-    BinaryFile: Pick<components["schemas"]["BinaryFile"], "url">;
-    Config: Pick<components["schemas"]["Config"], "id" | "url" | "display" | "device" | "changeDate" | "author">;
-    LongText: Pick<components["schemas"]["LongText"], "url">;
-    DeviceDriver: Pick<components["schemas"]["DeviceDriver"], "name" | "description" | "version">;
-    DeviceFamily: Pick<components["schemas"]["DeviceFamily"], "driver" | "family" | "deviceCount">;
-    DeviceInterface: Pick<components["schemas"]["DeviceInterface"], "id" | "display" | "name" | "description" | "enabled">;
-    DeviceModule: Pick<components["schemas"]["DeviceModule"], "id" | "display" | "slot" | "partNumber" | "serialNumber">;
-    Task: Pick<components["schemas"]["Task"], "id" | "url" | "display" | "type" | "status">;
-    DeviceTag: Pick<components["schemas"]["DeviceTag"], "name" | "deviceCount">;
-    PartNumber: Pick<components["schemas"]["PartNumber"], "partNumber" | "moduleCount">;
-    SoftwareVersion: Pick<components["schemas"]["SoftwareVersion"], "version" | "deviceCount">;
-    Diagnostic: Pick<components["schemas"]["Diagnostic"], "id" | "url" | "display" | "name" | "type" | "resultType" | "enabled" | "targetGroup">;
-    DiagnosticResult: Pick<components["schemas"]["DiagnosticResult"], "display" | "diagnostic" | "type" | "value">;
-    WebHook: Pick<components["schemas"]["WebHook"], "id" | "url" | "display" | "type" | "name" | "enabled" | "targetUrl" | "httpsCaTrustMode">;
-    Script: Pick<components["schemas"]["Script"], "id" | "url" | "display" | "name" | "folder" | "deviceDriver" | "deviceDriverDescription" | "author">;
-    ClusterMember: Pick<components["schemas"]["ClusterMember"], "display">;
-    Service: Pick<components["schemas"]["Service"], "display">;
-    User: Pick<components["schemas"]["User"], "id" | "url" | "display" | "username" | "local" | "level">;
+    Access: components["schemas"]["Access"];
+    ApiToken: components["schemas"]["ApiTokenBrief"];
+    ApiTokenCreated: components["schemas"]["ApiTokenCreated"];
+    Attribute: components["schemas"]["Attribute"];
+    Binary: components["schemas"]["Binary"];
+    BinaryFile: components["schemas"]["BinaryFile"];
+    ClusterMaster: components["schemas"]["ClusterMaster"];
+    ClusterMember: components["schemas"]["ClusterMemberBrief"];
+    Config: components["schemas"]["ConfigBrief"];
+    ConfigAttribute: components["schemas"]["ConfigAttribute"];
+    ConfigDiff: components["schemas"]["ConfigDiff"];
+    CredentialSet: components["schemas"]["CredentialSetBrief"];
+    CurrentUser: components["schemas"]["CurrentUser"];
+    Delta: components["schemas"]["Delta"];
+    Device: components["schemas"]["DeviceBrief"];
+    DeviceAccess: components["schemas"]["DeviceAccess"];
+    DeviceAttribute: components["schemas"]["DeviceAttribute"];
+    DeviceComplianceResult: components["schemas"]["DeviceComplianceResultBrief"];
+    DeviceDriver: components["schemas"]["DeviceDriverBrief"];
+    DeviceFamily: components["schemas"]["DeviceFamily"];
+    DeviceInterface: components["schemas"]["DeviceInterfaceBrief"];
+    DeviceModule: components["schemas"]["DeviceModuleBrief"];
+    DeviceTag: components["schemas"]["DeviceTag"];
+    Diagnostic: components["schemas"]["DiagnosticBrief"];
+    DiagnosticResult: components["schemas"]["DiagnosticResultBrief"];
+    Domain: components["schemas"]["DomainBrief"];
+    Exemption: components["schemas"]["Exemption"];
+    FieldError: components["schemas"]["FieldError"];
+    Group: components["schemas"]["GroupBrief"];
+    HardwareRule: components["schemas"]["HardwareRuleBrief"];
+    Health: components["schemas"]["Health"];
+    Hook: components["schemas"]["HookBrief"];
+    HookTrigger: components["schemas"]["HookTrigger"];
+    IpAddress: components["schemas"]["IpAddress"];
+    JavaScriptRule: components["schemas"]["JavaScriptRuleBrief"];
+    LineWithPosition: components["schemas"]["LineWithPosition"];
+    Location: components["schemas"]["Location"];
+    LongText: components["schemas"]["LongText"];
+    Module: components["schemas"]["Module"];
+    Numeric: components["schemas"]["Numeric"];
+    Option: components["schemas"]["Option"];
+    PartNumber: components["schemas"]["PartNumber"];
+    Policy: components["schemas"]["PolicyBrief"];
+    Problem: components["schemas"]["Problem"];
+    PythonRule: components["schemas"]["PythonRuleBrief"];
+    RefId: components["schemas"]["RefId"];
+    RefObject: components["schemas"]["RefObject"];
+    Rule: components["schemas"]["RuleBrief"];
+    RuleTestResult: components["schemas"]["RuleTestResult"];
+    Script: components["schemas"]["ScriptBrief"];
+    SecretInputReference: components["schemas"]["SecretInputReference"];
+    Service: components["schemas"]["ServiceBrief"];
+    Session: components["schemas"]["Session"];
+    SoftwareRule: components["schemas"]["SoftwareRuleBrief"];
+    SoftwareVersion: components["schemas"]["SoftwareVersion"];
+    Stats: components["schemas"]["Stats"];
+    SystemInfo: components["schemas"]["SystemInfo"];
+    Task: components["schemas"]["TaskBrief"];
+    TaskStatusCounts: components["schemas"]["TaskStatusCounts"];
+    Text: components["schemas"]["Text"];
+    TextRule: components["schemas"]["TextRuleBrief"];
+    User: components["schemas"]["UserBrief"];
+    UserInputDefinition: components["schemas"]["UserInputDefinition"];
+    VaultConnectionTest: components["schemas"]["VaultConnectionTest"];
+    VaultInstance: components["schemas"]["VaultInstanceBrief"];
+    VaultSecret: components["schemas"]["VaultSecret"];
+    WebHook: components["schemas"]["WebHookBrief"];
 }

@@ -30,6 +30,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
+import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.feature.system.ServiceHealthService;
 
@@ -67,6 +68,7 @@ public class HealthResource {
 		+ "and orchestrators. Not authenticated, and it gives nothing but the status (no version, no detail): 200 with "
 		+ "status UP when all the services of the server are running and healthy, 503 with status DOWN otherwise (while "
 		+ "starting or stopping, or when a service fails). The services are detailed by GET /system/services.")
+	@V1OtherStatuses(alternates = 503)
 	public HealthDto getHealth() {
 		boolean healthy = this.serviceHealthService.isHealthy();
 		if (!healthy) {

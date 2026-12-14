@@ -99,7 +99,7 @@ public class GroupRepository {
 		.bool("hiddenFromReports", DEVICE_GROUP.HIDDEN_FROM_REPORTS)
 		.string("query", DEVICE_GROUP.QUERY, Option.SEARCHABLE)
 		.date("changeDate", DEVICE_GROUP.CHANGE_DATE, Option.SORTABLE)
-		.custom("device", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("device", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE_GROUP_CACHED_DEVICES)
 				.where(DEVICE_GROUP_CACHED_DEVICES.OWNER_GROUPS.eq(DEVICE_GROUP.ID))
 				.and(DEVICE_GROUP_CACHED_DEVICES.CACHED_DEVICES.in(values.stream().map(Long.class::cast).toList()))))

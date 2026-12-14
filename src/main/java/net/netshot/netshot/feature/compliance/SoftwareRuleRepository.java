@@ -56,7 +56,7 @@ public class SoftwareRuleRepository {
 	/** The fields the software rule lists can be filtered and sorted on ({@code priority} is the rank). */
 	static final QueryMapping LIST = QueryMapping.builder(SOFTWARE_RULE.ID)
 		.integer("priority", RANK, Option.SORTABLE)
-		.integer("group", SOFTWARE_RULE.TARGET_GROUP)
+		.reference("group", SOFTWARE_RULE.TARGET_GROUP)
 		.string("driver", SOFTWARE_RULE.DRIVER, Option.SORTABLE)
 		.string("family", SOFTWARE_RULE.FAMILY, Option.SORTABLE, Option.SEARCHABLE)
 		.bool("familyRegExp", SOFTWARE_RULE.FAMILY_REG_EXP)

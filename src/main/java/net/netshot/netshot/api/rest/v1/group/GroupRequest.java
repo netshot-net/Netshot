@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
  * The definition of a device group, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
@@ -40,10 +41,14 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "GroupRequest", description = "Definition of a device group")
 @ReadOnlyFrom(GroupDto.class)
 public record GroupRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "The folder (none if absent)")
 	String folder,
-	@JsonProperty(required = true) @Schema(allowableValues = {"STATIC", "DYNAMIC"}) String type,
+	@JsonProperty(required = true) @Schema(description = "STATIC or DYNAMIC (it can't change)", implementation = DeviceGroup.Type.class) String type,
+	@Schema(description = "Whether the group is hidden from the reports (false if absent)")
 	boolean hiddenFromReports,
+	@Schema(description = "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)")
 	String query,
 	@Schema(description = "IDs of the devices of a static group (write-only: absent means unchanged)") List<Long> devices) {
 }

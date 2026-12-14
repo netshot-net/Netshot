@@ -34,6 +34,8 @@ import net.netshot.netshot.api.rest.v1.device.DeviceDto;
  */
 @Schema(name = "Exemption", description = "Exemption of a device from a compliance rule")
 public record ExemptionDto(
+	@Schema(description = "The exempted device")
 	@Brief @Ref DeviceDto device,
+	@Schema(description = "When the exemption ends")
 	@Brief Instant expirationDate) {
 }

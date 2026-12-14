@@ -31,5 +31,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "ExemptionsRequest", description = "Set of exemptions of a compliance rule")
 public record ExemptionsRequest(
+	@Schema(description = "The exemptions (an empty list removes them all)")
 	@JsonProperty(required = true) List<ExemptionRequest> exemptions) {
 }

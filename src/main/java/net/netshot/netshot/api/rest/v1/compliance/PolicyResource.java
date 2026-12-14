@@ -40,7 +40,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -51,6 +50,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.compliance.Policy;
 import net.netshot.netshot.feature.compliance.PolicyDefinition;
@@ -155,7 +155,7 @@ public class PolicyResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the rules of a policy", description = "Lists the rules of a policy, "
 		+ "as the rule list filtered on the policy (same parameters).")
-	@ListFilters(ListSchema.RULES)
+	@ListFilters(value = ListSchema.RULES, scope = "policy")
 	public ListResponse<RuleDto> listPolicyRules(@PathParam("id") @Parameter(description = "Policy ID") long id) {
 		this.policyService.get(id);
 		return RuleResource.list(this.lists, this.ruleMapper, this.ruleService, this.refs, this.request, this.uriInfo, new Criterion("policy", Lookup.EXACT, List.of(id)));
@@ -172,10 +172,11 @@ public class PolicyResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a compliance policy", description = "Creates a compliance policy, without rules.")
+	@V1Success(201)
 	public PolicyDto createPolicy(PolicyRequest policyRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Policy policy = this.policyService.create(this.policyMapper.toDefinition(policyRequest));
-		V1Response.created(this.request, this.links.of(PolicyMapper.PATH, policy.id()));
+		V1Response.location(this.request, this.links.of(PolicyMapper.PATH, policy.id()));
 		return this.respond(policy);
 	}
 
@@ -234,7 +235,6 @@ public class PolicyResource {
 	public void deletePolicy(@PathParam("id") @Parameter(description = "Policy ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.policyService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	private PolicyDto respond(Policy policy) {

@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.device;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
 
@@ -41,15 +42,25 @@ import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
  */
 @Schema(name = "DeviceInterface", description = "Network interface of a device")
 public record DeviceInterfaceDto(
+	@Schema(description = "The ID")
 	long id,
-	String display,
-	@Brief String name,
+	@Schema(description = "The display name (the name of the interface)")
+	@Nonnull String display,
+	@Schema(description = "The name of the interface")
+	@Brief @Nonnull String name,
+	@Schema(description = "The description")
 	@Brief String description,
+	@Schema(description = "Whether the interface is enabled")
 	@Brief boolean enabled,
+	@Schema(description = "Whether the interface is a level 3 one")
 	boolean level3,
+	@Schema(description = "The VRF the interface belongs to (empty for the default one)")
 	String vrf,
+	@Schema(description = "The virtual device the interface belongs to (empty if none)")
 	String virtualDevice,
+	@Schema(description = "The MAC address (00:11:22:33:44:55)")
 	String macAddress,
+	@Schema(description = "The IP addresses (IPv4 first)")
 	List<IpAddress> ipAddresses) {
 
 	/**
@@ -60,6 +71,14 @@ public record DeviceInterfaceDto(
 	 * @param version the IP version (4 or 6)
 	 * @param usage the usage of the address
 	 */
-	public record IpAddress(String ip, int prefixLength, int version, AddressUsage usage) {
+	public record IpAddress(
+	@Schema(description = "The address")
+	String ip,
+	@Schema(description = "The prefix length")
+	int prefixLength,
+	@Schema(description = "The IP version (4 or 6)")
+	int version,
+	@Schema(description = "The usage of the address")
+	AddressUsage usage) {
 	}
 }

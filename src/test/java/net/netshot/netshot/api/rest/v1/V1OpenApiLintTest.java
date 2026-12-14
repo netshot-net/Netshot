@@ -1,0 +1,147 @@
+/**
+ * Copyright 2013-present Netshot
+ * 
+ * This file is part of Netshot project.
+ * 
+ * Netshot is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * Netshot is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with Netshot.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package net.netshot.netshot.api.rest.v1;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponse;
+import net.netshot.netshot.testing.UnitTest;
+
+/**
+ * Checks the OpenAPI document of the v1 API against the rules a clean document follows, which the generated clients
+ * (and the web UI types) rely on.
+ */
+@UnitTest
+@DisplayName("v1 OpenAPI document lint")
+class V1OpenApiLintTest {
+
+	/** An operation ID made unique by swagger (a duplicate method name). */
+	private static final Pattern DEDUPLICATED_ID = Pattern.compile(".*_\\d+$");
+
+	private static OpenAPI openApi;
+
+	@BeforeAll
+	static void build() {
+		openApi = V1OpenApiSnapshotTest.document();
+	}
+
+	private static void forEachOperation(BiConsumer<String, Operation> consumer) {
+		for (Map.Entry<String, PathItem> path : openApi.getPaths().entrySet()) {
+			for (Map.Entry<PathItem.HttpMethod, Operation> operation : path.getValue().readOperationsMap().entrySet()) {
+				consumer.accept(operation.getKey() + " " + path.getKey(), operation.getValue());
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("Operations: a summary, a unique and plain ID, explicit status codes")
+	void operations() {
+		List<String> errors = new ArrayList<>();
+		Set<String> ids = new HashSet<>();
+		forEachOperation((name, operation) -> {
+			if (operation.getSummary() == null || operation.getSummary().isBlank()) {
+				errors.add(name + ": no summary");
+			}
+			String id = operation.getOperationId();
+			if (id == null || DEDUPLICATED_ID.matcher(id).matches() || !ids.add(id)) {
+				errors.add(name + ": operation ID " + id + " missing, duplicate or deduplicated (rename the method)");
+			}
+			if (operation.getResponses() == null || operation.getResponses().containsKey("default")) {
+				errors.add(name + ": a default response instead of explicit status codes");
+			}
+			else if (operation.getResponses().keySet().stream().noneMatch(code -> code.startsWith("2"))) {
+				errors.add(name + ": no success status");
+			}
+		});
+		Assertions.assertEquals(List.of(), errors);
+	}
+
+	@Test
+	@DisplayName("Answers: a schema per content, no content on 204")
+	void answers() {
+		List<String> errors = new ArrayList<>();
+		forEachOperation((name, operation) -> {
+			for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
+				ApiResponse answer = response.getValue();
+				if (answer.get$ref() != null) {
+					continue;
+				}
+				if (answer.getDescription() == null || answer.getDescription().isBlank()) {
+					errors.add(name + " " + response.getKey() + ": no description");
+				}
+				if (("204".equals(response.getKey()) || "304".equals(response.getKey())) && answer.getContent() != null) {
+					errors.add(name + " " + response.getKey() + ": content in an empty answer");
+				}
+				if (answer.getContent() != null) {
+					answer.getContent().forEach((type, media) -> {
+						if (media.getSchema() == null) {
+							errors.add(name + " " + response.getKey() + " " + type + ": no schema");
+						}
+						if ("*/*".equals(type)) {
+							errors.add(name + " " + response.getKey() + ": undefined media type");
+						}
+					});
+				}
+			}
+			if (operation.getRequestBody() != null && operation.getRequestBody().getRequired() == null) {
+				errors.add(name + ": request body neither required nor optional");
+			}
+		});
+		Assertions.assertEquals(List.of(), errors);
+	}
+
+	@Test
+	@DisplayName("Schemas: described properties, no generic Jackson type")
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	void schemas() {
+		List<String> errors = new ArrayList<>();
+		for (Map.Entry<String, Schema> schema : openApi.getComponents().getSchemas().entrySet()) {
+			String name = schema.getKey();
+			if (name.startsWith("Json") || name.startsWith("ObjectNode")) {
+				errors.add(name + ": a Jackson type");
+			}
+			Map<String, Schema> properties = schema.getValue().getProperties();
+			if (properties == null) {
+				continue;
+			}
+			properties.forEach((property, value) -> {
+				boolean described = value.getDescription() != null && !value.getDescription().isBlank();
+				if (!described) {
+					errors.add(name + "." + property + ": no description");
+				}
+			});
+		}
+		Assertions.assertEquals(List.of(), errors);
+	}
+}

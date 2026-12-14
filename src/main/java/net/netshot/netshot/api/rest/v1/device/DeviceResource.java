@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v1.device;
 
+import jakarta.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -49,7 +50,6 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.feature.aaa.user.User;
@@ -64,6 +64,7 @@ import net.netshot.netshot.api.rest.v1.StatsParams;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.export.ExportFormat;
 import net.netshot.netshot.api.rest.v1.export.ExportTable;
@@ -317,7 +318,7 @@ public class DeviceResource {
 		ListQuery listQuery = lists.parse(uriInfo, ListSchema.DEVICES.schema(), known);
 		Selection selection = Selection.of(params, DeviceDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, DeviceDto.class);
-		ListQuery scoped = scope == null ? listQuery : listQuery.and(scope);
+		ListQuery scoped = ListParams.scoped(listQuery, scope);
 		String formattedQuery = searchService.formatQuery(query);
 		if (selection.onlyIncludes(DeviceDto.SUMMARY_PROPERTIES)) {
 			return ListResponse.of(uriInfo, listQuery, searchService.listDeviceSummaries(scoped, query), deviceRefs::toDto)
@@ -364,6 +365,7 @@ public class DeviceResource {
 		+ "whose location is in the Location header. Without a driver, a task discovers the type of the device and the device "
 		+ "is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created "
 		+ "immediately and a task takes its first snapshot.")
+	@V1Success(202)
 	public TaskDto addDevice(DeviceCreationRequest deviceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		User user = (User) this.securityContext.getUserPrincipal();
@@ -430,7 +432,6 @@ public class DeviceResource {
 	public void deleteDevice(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.deviceService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	/**
@@ -447,7 +448,8 @@ public class DeviceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Take a snapshot of a device", description = "Creates a task which takes a snapshot of the device "
 		+ "(as soon as possible by default). Answers 202 with the task, whose location is in the Location header.")
-	public TaskDto takeSnapshot(@PathParam("id") @Parameter(description = "Device ID") long id, SnapshotRequest snapshotRequest) {
+	@V1Success(202)
+	public TaskDto takeSnapshot(@PathParam("id") @Parameter(description = "Device ID") long id, @Nullable SnapshotRequest snapshotRequest) {
 		SnapshotRequest options = snapshotRequest == null ? new SnapshotRequest(null, null, null, null, null, null, null, null)
 			: snapshotRequest;
 		Map<String, Object> parameters = new LinkedHashMap<>();
@@ -471,8 +473,9 @@ public class DeviceResource {
 	@Operation(summary = "Check the compliance of a device", description = "Creates a task which checks the configuration "
 		+ "compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the "
 		+ "Location header.")
+	@V1Success(202)
 	public TaskDto checkCompliance(@PathParam("id") @Parameter(description = "Device ID") long id,
-		ComplianceCheckRequest complianceCheckRequest) {
+		@Nullable ComplianceCheckRequest complianceCheckRequest) {
 		ComplianceCheckRequest options = complianceCheckRequest == null ? new ComplianceCheckRequest(null, null, null, null, null, null)
 			: complianceCheckRequest;
 		return this.createTask(id, "CheckComplianceTask", Map.of(), options);
@@ -492,8 +495,9 @@ public class DeviceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Run the diagnostics of a device", description = "Creates a task which runs the diagnostics of the "
 		+ "device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.")
+	@V1Success(202)
 	public TaskDto runDiagnostics(@PathParam("id") @Parameter(description = "Device ID") long id,
-		DiagnosticsRunRequest diagnosticsRunRequest) {
+		@Nullable DiagnosticsRunRequest diagnosticsRunRequest) {
 		DiagnosticsRunRequest options = diagnosticsRunRequest == null ? new DiagnosticsRunRequest(null, null, null, null, null, null, null)
 			: diagnosticsRunRequest;
 		return this.createTask(id, "RunDiagnosticsTask", Map.of("dontCheckCompliance", Boolean.TRUE.equals(options.dontCheckCompliance())),
@@ -515,6 +519,7 @@ public class DeviceResource {
 	@Operation(summary = "Run a script on a device", description = "Creates a task which runs a script on the device (as soon as "
 		+ "possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for "
 		+ "(script and deviceDriver). Answers 202 with the task, whose location is in the Location header.")
+	@V1Success(202)
 	public TaskDto runScript(@PathParam("id") @Parameter(description = "Device ID") long id, ScriptRunRequest scriptRunRequest) {
 		if (scriptRunRequest == null) {
 			throw NetshotException.invalidParameter(null, "A script to run is required.");

@@ -40,11 +40,18 @@ import net.netshot.netshot.feature.inventory.compliance.CheckResult;
  */
 @Schema(name = "DeviceComplianceResult", description = "Compliance state of a device for a rule")
 public record DeviceComplianceResultDto(
+	@Schema(description = "The device")
 	@Brief @Ref DeviceDto device,
+	@Schema(description = "The rule")
 	@Brief @Ref RuleDto rule,
+	@Schema(description = "The policy of the rule")
 	@Brief @Ref PolicyDto policy,
+	@Schema(description = "The result of the last check, or null if the device has not been checked")
 	@Brief CheckResult.ResultOption result,
+	@Schema(description = "The comment of the last check")
 	String comment,
+	@Schema(description = "The date of the last check")
 	@Brief Instant checkDate,
+	@Schema(description = "When the exemption of the device from the rule ends, or null if it isn't exempted")
 	Instant exemptionExpirationDate) {
 }

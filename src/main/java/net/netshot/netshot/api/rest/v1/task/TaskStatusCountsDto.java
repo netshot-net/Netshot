@@ -33,7 +33,9 @@ import net.netshot.netshot.feature.task.TaskOverview;
  */
 @Schema(name = "TaskStatusCounts", description = "Number of tasks by status")
 public record TaskStatusCountsDto(
+	@Schema(description = "The number of tasks by status (every status is given, 0 included)")
 	Map<Task.Status, Long> countByStatus,
+	@Schema(description = "The number of task threads")
 	int threadCount) {
 
 	/**

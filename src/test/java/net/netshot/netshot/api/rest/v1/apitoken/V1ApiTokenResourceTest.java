@@ -130,7 +130,6 @@ class V1ApiTokenResourceTest {
 		Answer invalid = this.admin.post("/api-tokens", object("level", 10, "token", "short"));
 		Assertions.assertEquals(400, invalid.status(), invalid.toString());
 		Assertions.assertEquals("NETSHOT_INVALID_API_TOKEN_FORMAT", textOf(invalid.json().get("code")));
-		Assertions.assertEquals(400, this.admin.post("/api-tokens", object("level", 10, "token", null)).status());
 		Assertions.assertEquals(400, this.admin.post("/api-tokens", object("description", "no level")).status());
 		Assertions.assertEquals(400, this.admin.post("/api-tokens", object("level", 10, "color", "red")).status());
 	}

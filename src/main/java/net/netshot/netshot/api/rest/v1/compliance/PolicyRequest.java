@@ -37,7 +37,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "PolicyRequest", description = "Definition of a compliance policy")
 @ReadOnlyFrom(PolicyDto.class)
 public record PolicyRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	
+	@Schema(description = "The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted")
 	List<RefId> targetGroups) {
 }

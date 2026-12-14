@@ -275,7 +275,8 @@ class V1ConventionSweepTest {
 	@TestFactory
 	@DisplayName("OpenAPI: each documented filter is accepted")
 	Stream<DynamicTest> documentedFilters() throws Exception {
-		JsonNode paths = this.anonymous.get("/openapi.json").json().get("paths");
+		JsonNode document = this.anonymous.get("/openapi.json").json();
+		JsonNode paths = document.get("paths");
 		return V1Resources.endpoints().stream().filter(e -> (e.isList() && !e.isUnpaged()) || e.isStats())
 			.map(endpoint -> DynamicTest.dynamicTest(endpoint.key(), () -> {
 				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
@@ -297,13 +298,17 @@ class V1ConventionSweepTest {
 	@TestFactory
 	@DisplayName("OpenAPI: each GET endpoint documents the common parameters it accepts, and only them")
 	Stream<DynamicTest> documentedParameters() throws Exception {
-		JsonNode paths = this.anonymous.get("/openapi.json").json().get("paths");
+		JsonNode document = this.anonymous.get("/openapi.json").json();
+		JsonNode paths = document.get("paths");
+		JsonNode sharedParameters = document.get("components").get("parameters");
 		return V1Resources.endpoints().stream().filter(e -> "GET".equals(e.httpMethod()) && !PUBLIC.contains(e.key()))
 			.map(endpoint -> DynamicTest.dynamicTest(endpoint.key(), () -> {
 				JsonNode operation = paths.get(endpoint.template()).get("get");
 				Set<String> documented = new TreeSet<>();
 				if (operation.has("parameters")) {
-					operation.get("parameters").forEach(p -> documented.add(textOf(p.get("name"))));
+					// A shared parameter (If-None-Match...) is a reference to the components
+					operation.get("parameters").forEach(p -> documented.add(textOf((p.has("$ref")
+						? sharedParameters.get(textOf(p.get("$ref")).substring("#/components/parameters/".length())) : p).get("name"))));
 				}
 				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
 				for (String parameter : COMMON_PARAMETERS) {

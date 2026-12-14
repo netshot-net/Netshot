@@ -84,7 +84,7 @@ public class DeviceComplianceResultResource {
 		+ "(through its groups) with the result of their last check (none if never checked) and the exemption of the device. "
 		+ "(unlike the list across devices, which only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate.")
 	@ListFilters(ListSchema.DEVICE_COMPLIANCE_RESULTS)
-	public ListResponse<DeviceComplianceResultDto> listResults(@PathParam("id") @Parameter(description = "Device ID") long id) {
+	public ListResponse<DeviceComplianceResultDto> listDeviceComplianceResults(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_COMPLIANCE_RESULTS.schema());
 		return ComplianceResultResource.respond(this.refs, this.request, this.uriInfo, query, this.ruleService.listDeviceResults(id, query));
 	}

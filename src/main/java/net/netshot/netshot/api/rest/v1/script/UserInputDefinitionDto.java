@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.script;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.feature.driver.DriverValueType;
 
 /**
@@ -38,12 +39,20 @@ import net.netshot.netshot.feature.driver.DriverValueType;
  */
 @Schema(name = "UserInputDefinition", description = "User input of a command script")
 public record UserInputDefinitionDto(
-	String name,
-	DriverValueType type,
+	@Schema(description = "The name of the input")
+	@Nonnull String name,
+	@Schema(description = "The type of value")
+	@Nonnull DriverValueType type,
+	@Schema(description = "The label shown to the user")
 	String label,
+	@Schema(description = "The description")
 	String description,
+	@Schema(description = "The valid choices restricting a text input, or null")
 	List<String> choices,
+	@Schema(description = "The default value, as a raw string")
 	String defaultValue,
+	@Schema(description = "Whether the input can be left without value")
 	boolean optional,
+	@Schema(description = "Whether the value is a secret (a text input): stored encrypted, erased when the task ends, and never returned; it may be read from a Vault instance instead")
 	boolean secret) {
 }

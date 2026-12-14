@@ -28,6 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import io.swagger.v3.core.util.Json;
+import io.swagger.v3.oas.models.OpenAPI;
 import net.netshot.netshot.api.rest.ApiEndpoint;
 import net.netshot.netshot.api.rest.RestServer;
 import net.netshot.netshot.testing.UnitTest;
@@ -46,9 +47,12 @@ class V1OpenApiSnapshotTest {
 	/** The snapshot, in the web UI sources. */
 	static final Path SNAPSHOT = Path.of("src/main/resources/webui/src/api/openapi.json");
 
-	@Test
-	@DisplayName("The snapshot used by the web UI is the current OpenAPI document")
-	void snapshotIsCurrent() throws Exception {
+	/**
+	 * Builds the OpenAPI document of the v1 API, as the server serves it.
+	 *
+	 * @return the document
+	 */
+	static OpenAPI document() {
 		// The default path of the API (netshot.http.apipath) and name of the session cookie
 		ApiEndpoint api = RestServer.Settings.from(TestConfig.store().current()).api();
 		V1Links links = new V1Links(api.path());
@@ -58,7 +62,13 @@ class V1OpenApiSnapshotTest {
 				// No service: the document is built from the resource classes only
 			}
 		}, api);
-		String document = Json.pretty().writeValueAsString(V1OpenApiResource.build(application, api, links)) + "\n";
+		return V1OpenApiResource.build(application, api, links);
+	}
+
+	@Test
+	@DisplayName("The snapshot used by the web UI is the current OpenAPI document")
+	void snapshotIsCurrent() throws Exception {
+		String document = Json.pretty().writeValueAsString(document()) + "\n";
 		if (Golden.isUpdateMode()) {
 			Files.createDirectories(SNAPSHOT.getParent());
 			Files.writeString(SNAPSHOT, document, StandardCharsets.UTF_8);

@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
@@ -39,11 +40,18 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  */
 @Schema(name = "Policy", description = "Compliance policy")
 public record PolicyDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the policy")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
-	@Brief String name,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "The groups whose devices the policy applies to")
 	@Ref List<GroupDto> targetGroups) {
 }

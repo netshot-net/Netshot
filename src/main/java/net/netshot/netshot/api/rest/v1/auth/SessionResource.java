@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v1.auth;
 
+import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,6 +47,7 @@ import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.aaa.auth.LoginAttempt;
 import net.netshot.netshot.feature.aaa.auth.LoginService;
 import net.netshot.netshot.feature.aaa.auth.Oidc;
@@ -117,6 +119,8 @@ public class SessionResource {
 		+ "the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. "
 		+ "An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not "
 		+ "comply with the password policy is a 400. Useless when using API tokens.")
+	@V1Success(201)
+	@V1OtherStatuses(errors = {401, 403})
 	public SessionDto login(SessionRequest credentials) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		LoginAttempt attempt = toAttempt(credentials, this.clientAddress.of(this.request));
@@ -137,7 +141,7 @@ public class SessionResource {
 		int maxIdleTime = this.loginService.sessionMaxIdleTime();
 		httpSession.setMaxInactiveInterval(maxIdleTime);
 		httpSession.setAttribute(SessionAuthenticator.USER_ATTRIBUTE, user);
-		V1Response.created(this.request, this.links.of(AuthMapper.AUTH_PATH, "session"));
+		V1Response.location(this.request, this.links.of(AuthMapper.AUTH_PATH, "session"));
 		return this.authMapper.toSessionDto(user, httpSession.getCreationTime(), maxIdleTime);
 	}
 
@@ -153,6 +157,7 @@ public class SessionResource {
 		+ "its user, when it was created and its idle timeout. Answers 401 if the request is not authenticated, and 404 if "
 		+ "it is authenticated otherwise than by a session (API token, JWT access token): use GET /auth/me for the "
 		+ "principal of any request.")
+	@V1OtherStatuses(errors = 404)
 	public SessionDto getSession() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		HttpSession httpSession = this.request.getSession(false);
@@ -174,6 +179,7 @@ public class SessionResource {
 		+ "204, even without a session (the operation is idempotent). For a user who logged in through an identity "
 		+ "provider (not a local user), when OIDC is available, the X-OIDC-EndSessionEndpoint header gives the IdP "
 		+ "endpoint the client can send the user to, to end the session there too.")
+	@V1Success(204)
 	public Response logout() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		HttpSession httpSession = this.request.getSession(false);

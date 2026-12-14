@@ -59,7 +59,7 @@ public class PolicyRepository {
 	/** The fields the policy lists can be filtered and sorted on. */
 	static final QueryMapping LIST = QueryMapping.builder(POLICY.ID)
 		.string("name", POLICY.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.custom("targetGroup", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("targetGroup", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(POLICY_TARGET_GROUPS)
 				.where(POLICY_TARGET_GROUPS.POLICY.eq(POLICY.ID))
 				.and(POLICY_TARGET_GROUPS.TARGET_GROUPS.in(values.stream().map(Long.class::cast).toList()))))

@@ -43,11 +43,18 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @ReadOnlyFrom(WebHookDto.class)
 @JsonTypeName("WEB")
 public record WebHookRequest(
+	@Schema(description = "The name (unique)")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "Whether the hook is enabled (true if absent)")
 	Boolean enabled,
+	@Schema(description = "The events which trigger the hook (none if absent)")
 	List<HookTriggerDto> triggers,
+	@Schema(description = "The way the payload is posted")
 	@JsonProperty(required = true) Action action,
+	@Schema(description = "The URL called (HTTP or HTTPS)")
 	@JsonProperty(required = true) String targetUrl,
+	@Schema(description = "How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent)")
 	HttpsCaTrustMode httpsCaTrustMode,
+	@Schema(description = "The PEM trust anchors, required for the CUSTOM_CA trust mode")
 	String httpsCustomCaCertificate) implements HookRequest {
 }

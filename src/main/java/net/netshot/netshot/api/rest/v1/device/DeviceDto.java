@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.domain.DomainDto;
@@ -76,43 +77,81 @@ import net.netshot.netshot.feature.inventory.device.Device;
  */
 @Schema(name = "Device", description = "Device (network or security equipment)")
 public record DeviceDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the device")
 	String url,
-	String display,
-	Long version,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
+	@Nonnull Long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
+	@Schema(description = "The creation date")
 	Instant createdDate,
+	@Schema(description = "The user who added the device")
 	String creator,
-	@Brief String name,
-	@Brief String mgmtAddress,
-	@Brief Device.Status status,
-	@Ref DomainDto mgmtDomain,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "The management address (IP address or host name)")
+	@Brief @Nonnull String mgmtAddress,
+	@Schema(description = "The status")
+	@Brief @Nonnull Device.Status status,
+	@Schema(description = "The management domain")
+	@Ref @Nonnull DomainDto mgmtDomain,
+	@Schema(description = "The family (model range)")
 	@Brief String family,
+	@Schema(description = "The name of the driver")
 	@Brief String driver,
+	@Schema(description = "The description of the driver")
 	@Brief String driverDescription,
+	@Schema(description = "The network class")
 	@Brief Device.NetworkClass networkClass,
+	@Schema(description = "The software version")
 	String softwareVersion,
+	@Schema(description = "The software compliance level")
 	@Brief ConformanceLevel softwareLevel,
+	@Schema(description = "The serial number")
 	String serialNumber,
+	@Schema(description = "The location")
 	String location,
+	@Schema(description = "The contact")
 	String contact,
+	@Schema(description = "The comments")
 	String comments,
+	@Schema(description = "The IP address the management address last resolved to")
 	String cachedIpAddress,
+	@Schema(description = "Whether the device has no non-conforming configuration compliance result")
 	@Brief Boolean compliant,
+	@Schema(description = "Whether the device is past its end of life date")
 	@Brief Boolean endOfLife,
+	@Schema(description = "Whether the device is past its end of sale date")
 	@Brief Boolean endOfSale,
+	@Schema(description = "The end of life date")
 	Instant eolDate,
+	@Schema(description = "The module responsible for the end of life")
 	ModuleDto eolModule,
+	@Schema(description = "The end of sale date")
 	Instant eosDate,
+	@Schema(description = "The module responsible for the end of sale")
 	ModuleDto eosModule,
+	@Schema(description = "When the last snapshot succeeded (null if never)")
 	Instant lastSnapshotSuccessDate,
+	@Schema(description = "When the last snapshot failed (null if never)")
 	Instant lastSnapshotFailureDate,
+	@Schema(description = "The tags")
 	Set<String> tags,
+	@Schema(description = "The names of the virtual devices")
 	Set<String> virtualDevices,
+	@Schema(description = "The names of the VRF instances")
 	Set<String> vrfInstances,
+	@Schema(description = "The values of the driver options")
 	Map<String, Object> options,
+	@Schema(description = "The attributes collected by the driver")
 	List<DeviceAttributeDto> attributes,
+	@Schema(description = "The per-access settings")
 	List<DeviceAccessDto> accesses,
+	@Schema(description = "The groups the device belongs to")
 	@Ref List<GroupDto> ownerGroups) {
 
 	/** The properties a device summary (the light list query) can fill. */

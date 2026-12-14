@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.diagnostic;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
@@ -49,21 +50,36 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  */
 @Schema(name = "Diagnostic", description = "Diagnostic (data collected from devices)")
 public record DiagnosticDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the diagnostic")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
-	@Brief String name,
-	@Brief String type,
-	@Brief String resultType,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Brief @Schema(description = "SIMPLE (CLI command), JAVASCRIPT or PYTHON", implementation = DiagnosticType.class) @Nonnull String type,
+	@Brief @Schema(description = "The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) String resultType,
+	@Schema(description = "Whether the diagnostic is run")
 	@Brief boolean enabled,
+	@Schema(description = "The group of devices the diagnostic is run on (null for none)")
 	@Brief @Ref GroupDto targetGroup,
+	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
+	@Schema(description = "The name of the driver the command is for, empty for any (SIMPLE)")
 	String deviceDriver,
+	@Schema(description = "The description of the driver (SIMPLE)")
 	String deviceDriverDescription,
+	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
+	@Schema(description = "The CLI command (SIMPLE)")
 	String command,
+	@Schema(description = "The regular expression replaced in the output (SIMPLE)")
 	String modifierPattern,
+	@Schema(description = "The replacement of the pattern (SIMPLE)")
 	String modifierReplacement) {
 }

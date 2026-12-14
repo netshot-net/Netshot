@@ -36,8 +36,12 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "ScriptRequest", description = "Definition of a command script")
 @ReadOnlyFrom(ScriptDto.class)
 public record ScriptRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "The folder (the root folder if absent)")
 	String folder,
+	@Schema(description = "The name of the device driver the script is written for")
 	@JsonProperty(required = true) String deviceDriver,
+	@Schema(description = "The JavaScript code")
 	@JsonProperty(required = true) String script) {
 }

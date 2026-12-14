@@ -195,7 +195,7 @@ class V1ConfigResourceTest {
 	void get() throws Exception {
 		Answer answer = this.reader.get("/configs/" + this.second);
 		Assertions.assertEquals(200, answer.status(), answer.toString());
-		Assertions.assertNotNull(answer.header("ETag"));
+		Assertions.assertNull(answer.header("ETag"), "no ETag: a configuration doesn't change");
 		JsonNode config = answer.json();
 		Assertions.assertEquals(this.second, longOf(config.get("id")));
 		Assertions.assertEquals("bob", textOf(config.get("author")));

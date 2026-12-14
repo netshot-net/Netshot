@@ -71,8 +71,8 @@ public class DiagnosticResultRepository {
 
 	/** The fields the lists of results can be filtered and sorted on. */
 	public static final QueryMapping LIST = QueryMapping.builder(DIAGNOSTIC_RESULT.ID)
-		.integer("device", DIAGNOSTIC_RESULT.DEVICE)
-		.integer("diagnostic", DIAGNOSTIC_RESULT.DIAGNOSTIC)
+		.reference("device", DIAGNOSTIC_RESULT.DEVICE)
+		.reference("diagnostic", DIAGNOSTIC_RESULT.DIAGNOSTIC)
 		.string("diagnosticName", DIAGNOSTIC.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.enumeration("type", TYPE_NAME, List.of("TEXT", "LONGTEXT", "NUMERIC", "BINARY"), Option.SORTABLE)
 		.date("creationDate", DIAGNOSTIC_RESULT.CREATION_DATE, Option.SORTABLE)

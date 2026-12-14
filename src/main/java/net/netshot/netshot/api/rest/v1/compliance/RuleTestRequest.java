@@ -31,6 +31,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
  */
 @Schema(name = "RuleTestRequest", description = "Test of a compliance rule definition against a device")
 public record RuleTestRequest(
+	@Schema(description = "The definition of the rule to test (not stored; its name, policy and enabled flag are not used)")
 	@JsonProperty(required = true) RuleRequest rule,
+	@Schema(description = "The ID of the device to check the rule against")
 	@JsonProperty(required = true) RefId device) {
 }

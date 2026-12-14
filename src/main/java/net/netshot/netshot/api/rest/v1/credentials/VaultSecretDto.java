@@ -29,5 +29,9 @@ import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
  * @param path the path and key of the secret in the Vault instance
  */
 @Schema(name = "VaultSecret", description = "Location of a secret in a Vault instance")
-public record VaultSecretDto(@Ref VaultInstanceDto vaultInstance, String path) {
+public record VaultSecretDto(
+	@Schema(description = "The Vault instance")
+	@Ref VaultInstanceDto vaultInstance,
+	@Schema(description = "The path and key of the secret in the Vault instance")
+	String path) {
 }

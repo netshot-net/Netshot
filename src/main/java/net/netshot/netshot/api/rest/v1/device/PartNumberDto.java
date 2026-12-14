@@ -29,5 +29,9 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param moduleCount the number of modules with this part number, the ones removed from their device included
  */
 @Schema(name = "PartNumber", description = "Part number of modules with its number of modules")
-public record PartNumberDto(@Brief String partNumber, @Brief long moduleCount) {
+public record PartNumberDto(
+	@Schema(description = "The part number (empty for the modules which have none)")
+	@Brief String partNumber,
+	@Schema(description = "The number of modules with this part number, the ones removed from their device included")
+	@Brief long moduleCount) {
 }

@@ -131,7 +131,7 @@ public final class TaskResponses {
 	public TaskDto accepted(HttpServletRequest request, UriInfo uriInfo, Task task) {
 		Selection selection = Selection.of(uriInfo.getQueryParameters(), TaskDto.class, Selection.View.FULL);
 		V1Response.select(request, selection, TaskDto.class);
-		V1Response.accepted(request, this.links.of(TaskMapper.PATH, task.id()));
+		V1Response.location(request, this.links.of(TaskMapper.PATH, task.id()));
 		return this.map(selection, task);
 	}
 

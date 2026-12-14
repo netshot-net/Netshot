@@ -30,6 +30,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "PasswordChangeRequest", description = "Change of the password of the current user")
 public record PasswordChangeRequest(
-	@JsonProperty(required = true) @Schema(format = "password") String currentPassword,
-	@JsonProperty(required = true) @Schema(format = "password") String newPassword) {
+	@JsonProperty(required = true) @Schema(description = "The current password", format = "password") String currentPassword,
+	@JsonProperty(required = true) @Schema(description = "The new password, which must comply with the password policy", format = "password") String newPassword) {
 }

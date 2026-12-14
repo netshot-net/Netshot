@@ -175,7 +175,7 @@ final class ListCursor {
 			return null;
 		}
 		Object value = switch (type) {
-			case INTEGER -> node.isIntegralNumber() ? node.asLong() : null;
+			case INTEGER, REFERENCE -> node.isIntegralNumber() ? node.asLong() : null;
 			case STRING, ENUM -> node.isTextual() ? node.asText() : null;
 			case BOOLEAN -> node.isBoolean() ? node.asBoolean() : null;
 			case DATE -> {

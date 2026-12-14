@@ -95,7 +95,7 @@ public class DeviceConfigResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the configurations of a device", description = "Lists the configurations of a device, "
 		+ "as the configuration list filtered on the device (same parameters), the latest first.")
-	@ListFilters(ListSchema.CONFIGS)
+	@ListFilters(value = ListSchema.CONFIGS, scope = "device")
 	public ListResponse<ConfigDto> listDeviceConfigs(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		this.deviceCatalogService.checkDevice(id);
 		return ConfigResource.list(this.lists, this.configMapper, this.configService, this.deviceRefs, this.request, this.uriInfo,

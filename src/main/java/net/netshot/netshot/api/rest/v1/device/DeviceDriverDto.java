@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.device;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeLevel;
 import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
@@ -47,17 +48,29 @@ import net.netshot.netshot.feature.driver.DriverValueType;
  */
 @Schema(name = "DeviceDriver", description = "Device driver loaded by the server")
 public record DeviceDriverDto(
-	@Brief String name,
+	@Schema(description = "The name of the driver")
+	@Brief @Nonnull String name,
+	@Schema(description = "The description of the driver")
 	@Brief String description,
+	@Schema(description = "The version of the driver")
 	@Brief String version,
+	@Schema(description = "The author of the driver")
 	String author,
+	@Schema(description = "The priority of the driver for autodiscovery")
 	int priority,
+	@Schema(description = "The protocols the driver provides")
 	List<DriverProtocol> protocols,
+	@Schema(description = "The main CLI modes the driver supports")
 	List<String> cliMainModes,
+	@Schema(description = "The hash of the source of the driver")
 	String sourceHash,
+	@Schema(description = "Where the driver comes from")
 	Location location,
+	@Schema(description = "The attributes the driver collects")
 	List<Attribute> attributes,
+	@Schema(description = "The options the driver declares")
 	List<Option> options,
+	@Schema(description = "The accesses the driver declares")
 	List<Access> accesses) {
 
 	/**
@@ -72,13 +85,20 @@ public record DeviceDriverDto(
 	 * @param checkable whether the values can be checked by compliance rules
 	 */
 	public record Attribute(
-		String name,
-		String title,
-		AttributeType type,
-		AttributeLevel level,
-		boolean comparable,
-		boolean searchable,
-		boolean checkable) {
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The title")
+	String title,
+	@Schema(description = "The type of the values")
+	AttributeType type,
+	@Schema(description = "The level (device or configuration)")
+	AttributeLevel level,
+	@Schema(description = "Whether the values can be compared")
+	boolean comparable,
+	@Schema(description = "Whether the values can be searched")
+	boolean searchable,
+	@Schema(description = "Whether the values can be checked by compliance rules")
+	boolean checkable) {
 	}
 
 	/**
@@ -91,11 +111,16 @@ public record DeviceDriverDto(
 	 * @param defaultValue the default value
 	 */
 	public record Option(
-		String name,
-		String title,
-		DriverValueType type,
-		List<String> choices,
-		Object defaultValue) {
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The title")
+	String title,
+	@Schema(description = "The type of the values")
+	DriverValueType type,
+	@Schema(description = "The valid choices of a text option")
+	List<String> choices,
+	@Schema(description = "The default value")
+	Object defaultValue) {
 	}
 
 	/**
@@ -104,7 +129,11 @@ public record DeviceDriverDto(
 	 * @param type the type of location
 	 * @param fileName the name of the file
 	 */
-	public record Location(LocationType type, String fileName) {
+	public record Location(
+	@Schema(description = "The type of location")
+	LocationType type,
+	@Schema(description = "The name of the file")
+	String fileName) {
 	}
 
 	/**
@@ -118,11 +147,17 @@ public record DeviceDriverDto(
 	 * @param priority the priority within the group
 	 */
 	public record Access(
-		String name,
-		DriverProtocol protocol,
-		String description,
-		int defaultPort,
-		String group,
-		int priority) {
+	@Schema(description = "The name")
+	String name,
+	@Schema(description = "The protocol")
+	DriverProtocol protocol,
+	@Schema(description = "The description")
+	String description,
+	@Schema(description = "The default port")
+	int defaultPort,
+	@Schema(description = "The group of alternative accesses")
+	String group,
+	@Schema(description = "The priority within the group")
+	int priority) {
 	}
 }

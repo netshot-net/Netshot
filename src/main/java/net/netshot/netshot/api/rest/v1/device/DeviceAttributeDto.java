@@ -28,5 +28,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param value the value (a string, a number or a boolean)
  */
 @Schema(name = "DeviceAttribute", description = "Device attribute collected by the driver")
-public record DeviceAttributeDto(String name, String type, Object value) {
+public record DeviceAttributeDto(
+	@Schema(description = "The name of the attribute (as defined by the driver)")
+	String name,
+	@Schema(description = "TEXT, LONGTEXT, NUMERIC or BINARY")
+	String type,
+	@Schema(description = "The value (a string, a number or a boolean)")
+	Object value) {
 }

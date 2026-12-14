@@ -44,11 +44,18 @@ import net.netshot.netshot.feature.inventory.device.Device;
 @Schema(name = "DeviceRequest", description = "Editable properties of a device")
 @ReadOnlyFrom(DeviceDto.class)
 public record DeviceRequest(
+	@Schema(description = "The management address (IP address or host name)")
 	@JsonProperty(required = true) String mgmtAddress,
+	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
+	@Schema(description = "The status (INPRODUCTION by default)")
 	Device.Status status,
+	@Schema(description = "The comments")
 	String comments,
+	@Schema(description = "The tags")
 	Set<String> tags,
+	@Schema(description = "The values of the options of the driver")
 	Map<String, Object> options,
+	@Schema(description = "The settings of the accesses (an access which is not listed gets its default settings)")
 	List<DeviceAccessRequest> accesses) {
 }

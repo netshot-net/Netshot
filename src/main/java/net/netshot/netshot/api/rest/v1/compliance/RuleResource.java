@@ -20,6 +20,7 @@ package net.netshot.netshot.api.rest.v1.compliance;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -42,8 +43,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
+import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -54,6 +55,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.compliance.Exemption;
 import net.netshot.netshot.feature.compliance.Rule;
 import net.netshot.netshot.feature.compliance.RuleService.Replacement;
@@ -63,6 +65,7 @@ import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
+import net.netshot.netshot.platform.query.Lookup;
 
 /**
  * The compliance rules (v1): list, read, create, replace, update and delete, their exemptions, and the test of a
@@ -122,7 +125,7 @@ public class RuleResource {
 		ListQuery query = lists.parse(uriInfo, ListSchema.RULES.schema());
 		Selection selection = Selection.of(uriInfo.getQueryParameters(), RuleDto.class, Selection.View.BRIEF);
 		V1Response.select(request, selection, RuleDto.class);
-		ListQuery restricted = fixed == null ? query : query.and(fixed);
+		ListQuery restricted = ListParams.scoped(query, fixed);
 		ListResult<Rule> rules = ruleService.list(restricted);
 		var policies = refs.policies(selection, "policy", rules.items().stream().map(Rule::policyId).toList());
 		return ListResponse.of(uriInfo, query, rules, r -> ruleMapper.toDto(r, policies));
@@ -171,13 +174,14 @@ public class RuleResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a compliance rule", description = "Creates a rule in a policy (required). "
 		+ "A script rule without script gets the template script; the rule is disabled unless enabled is true.")
+	@V1Success(201)
 	public RuleDto createRule(RuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		if (ruleRequest.policy() == null) {
 			throw NetshotException.invalidParameter("policy", "The policy is required.");
 		}
 		Rule rule = this.ruleService.create(this.ruleMapper.toRule(ruleRequest));
-		V1Response.created(this.request, this.links.of(RuleMapper.PATH, rule.id()));
+		V1Response.location(this.request, this.links.of(RuleMapper.PATH, rule.id()));
 		return this.respond(rule);
 	}
 
@@ -235,7 +239,6 @@ public class RuleResource {
 	public void deleteRule(@PathParam("id") @Parameter(description = "Rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.ruleService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	/**
@@ -250,12 +253,13 @@ public class RuleResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the exemptions of a rule", description = "Lists the devices exempted from a rule, with the date "
 		+ "their exemption ends. Filters: device, expirationDate.")
-	@ListFilters(ListSchema.EXEMPTIONS)
+	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
 	public ListResponse<ExemptionDto> listExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id) {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.EXEMPTIONS.schema());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), ExemptionDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, ExemptionDto.class);
-		ListResult<Exemption> exemptions = this.ruleService.listExemptions(id, query);
+		// (the rule of the path isn't a filter: the service restricts the list to it)
+		ListResult<Exemption> exemptions = this.ruleService.listExemptions(id, ListParams.scoped(query, new Criterion("rule", Lookup.EXACT, List.of(id))));
 		var devices = this.refs.devices(selection, "device", exemptions.items().stream().map(Exemption::deviceId).toList());
 		return ListResponse.of(this.uriInfo, query, exemptions, e -> new ExemptionDto(devices.apply(e.deviceId()), e.expirationDate()));
 	}
@@ -275,7 +279,7 @@ public class RuleResource {
 	@Operation(summary = "Replace the exemptions of a rule", description = "Replaces the whole set of devices exempted from a rule "
 		+ "(an empty list removes them all), and answers the new set. The exemptions are part of the rule: the version of the rule "
 		+ "is incremented; with If-Match, the rule must still be at the given version (ETag).")
-	@ListFilters(ListSchema.EXEMPTIONS)
+	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
 	public ListResponse<ExemptionDto> replaceExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		ExemptionsRequest exemptionsRequest) {
 		Map<Long, Instant> expirations = new LinkedHashMap<>();
@@ -302,6 +306,7 @@ public class RuleResource {
 	@Operation(summary = "Test a compliance rule", description = "Checks a rule definition (which isn't stored) against a device, "
 		+ "without any side effect, and answers the result, with what the check logged. "
 		+ "A device without configuration gives a NOTAPPLICABLE result.")
+	@V1OtherStatuses(errors = 404)
 	public RuleTestResultDto testRule(RuleTestRequest testRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		RuleTestResult result = this.ruleService.test(testRequest.device().id(), this.ruleMapper.toRule(testRequest.rule(), true));

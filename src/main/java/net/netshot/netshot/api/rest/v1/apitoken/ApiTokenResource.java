@@ -33,7 +33,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -43,6 +42,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.api.rest.v1.auth.AuthMapper;
 import net.netshot.netshot.feature.aaa.user.ApiToken;
 import net.netshot.netshot.feature.aaa.user.ApiTokenService;
@@ -133,14 +133,15 @@ public class ApiTokenResource {
 	@Operation(summary = "Create an API token", description = "Creates an API token, with a random value or the one given "
 		+ "(32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of "
 		+ "it, so it can't be read afterwards.")
+	@V1Success(201)
 	public ApiTokenCreatedDto createApiToken(ApiTokenRequest tokenRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		String value = tokenRequest.token() == null ? ApiToken.generateToken() : tokenRequest.token().value();
+		String value = tokenRequest.token() == null ? ApiToken.generateToken() : tokenRequest.token();
 		if (value == null) {
 			throw NetshotException.invalidParameter("token", "The token value can't be null");
 		}
 		ApiToken token = this.apiTokenService.create(tokenRequest.description(), value, tokenRequest.level());
-		V1Response.created(this.request, this.links.of(AuthMapper.API_TOKENS_PATH, token.id()));
+		V1Response.location(this.request, this.links.of(AuthMapper.API_TOKENS_PATH, token.id()));
 		V1Response.noStore(this.request);
 		return this.apiTokenMapper.toCreatedDto(token, value);
 	}
@@ -157,6 +158,5 @@ public class ApiTokenResource {
 	public void deleteApiToken(@PathParam("id") @Parameter(description = "API token ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.apiTokenService.delete(id);
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 }

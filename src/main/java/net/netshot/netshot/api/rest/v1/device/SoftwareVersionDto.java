@@ -28,5 +28,9 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param deviceCount the number of devices running it
  */
 @Schema(name = "SoftwareVersion", description = "Software version with its number of devices")
-public record SoftwareVersionDto(@Brief String version, @Brief long deviceCount) {
+public record SoftwareVersionDto(
+	@Schema(description = "The software version")
+	@Brief String version,
+	@Schema(description = "The number of devices running it")
+	@Brief long deviceCount) {
 }

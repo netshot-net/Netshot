@@ -45,16 +45,28 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @ReadOnlyFrom(TextRuleDto.class)
 @JsonTypeName("TEXT")
 public record TextRuleRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "Whether the rule is checked (false if absent)")
 	boolean enabled,
+	@Schema(description = "The ID of the policy (required to create a rule, can't change)")
 	RefId policy,
+	@Schema(description = "The field to match the text in")
 	String field,
+	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)")
 	String context,
+	@Schema(description = "The text to look for")
 	String text,
+	@Schema(description = "Whether the text is a regular expression (false if absent)")
 	boolean regExp,
+	@Schema(description = "Whether to invert the result (false if absent)")
 	boolean invert,
+	@Schema(description = "Whether one block of the context matching is enough (false if absent)")
 	boolean anyBlock,
+	@Schema(description = "Whether the text must match all the content (false if absent)")
 	boolean matchAll,
+	@Schema(description = "Whether to normalize the white spaces of the field first (false if absent)")
 	boolean normalize,
+	@Schema(description = "The name of the driver the rule applies to (any if absent)")
 	String deviceDriver) implements RuleRequest {
 }

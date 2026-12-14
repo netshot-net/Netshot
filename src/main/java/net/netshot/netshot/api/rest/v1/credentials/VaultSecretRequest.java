@@ -31,6 +31,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
  */
 @Schema(name = "VaultSecretRequest", description = "Location of a secret in a Vault instance")
 public record VaultSecretRequest(
+	@Schema(description = "The Vault instance (its ID, or an object with its ID)")
 	@JsonProperty(required = true) RefId vaultInstance,
+	@Schema(description = "The path and key of the secret in the Vault instance (app/creds/password)")
 	@JsonProperty(required = true) String path) {
 }

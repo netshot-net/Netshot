@@ -40,11 +40,18 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "DiagnosticsRunRequest", description = "Options of a run of the diagnostics of a device")
 @ReadOnlyFrom(TaskDto.class)
 public record DiagnosticsRunRequest(
+	@Schema(description = "Whether to skip the compliance check after the diagnostics")
 	Boolean dontCheckCompliance,
+	@Schema(description = "The comments of the task")
 	String comments,
+	@Schema(description = "The type of schedule (ASAP by default)")
 	Task.ScheduleType scheduleType,
+	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
+	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
+	@Schema(description = "The priority, from 1 to 9 (5 by default)")
 	Integer priority,
+	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled) implements TaskScheduling {
 }

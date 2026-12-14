@@ -21,6 +21,8 @@ package net.netshot.netshot.api.rest.v1.system;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
+import net.netshot.netshot.platform.lifecycle.ServiceState;
 
 /**
  * A service of the server (task manager, Syslog server, web server...).
@@ -35,10 +37,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "Service", description = "Service of the Netshot server")
 public record ServiceDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	String name,
-	String state,
+	@Schema(description = "The name of the service, for display (e.g. Syslog server)")
+	@Nonnull String display,
+	@Schema(description = "The identifier of the service, stable (e.g. syslog-server)")
+	@Nonnull String name,
+	@Schema(description = "The state (NEW, STARTING, RUNNING, STOPPING, STOPPED or FAILED)", implementation = ServiceState.class) String state,
+	@Schema(description = "Whether the service is running and works as expected")
 	boolean healthy,
-	@Schema(nullable = true) String error,
+	@Schema(description = "The error which made the service fail (null if none)", nullable = true) String error,
+	@Schema(description = "The statistics of the service (free-form, they depend on the service)")
 	Map<String, Object> stats) {
 }

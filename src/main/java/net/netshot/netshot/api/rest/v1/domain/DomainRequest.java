@@ -34,7 +34,10 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "DomainRequest", description = "Definition of a device domain")
 @ReadOnlyFrom(DomainDto.class)
 public record DomainRequest(
+	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
+	@Schema(description = "The description (none if absent)")
 	String description,
+	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
 	@JsonProperty(required = true) String server4Address) {
 }

@@ -52,13 +52,20 @@ import net.netshot.netshot.platform.query.StatsRow;
 @Schema(name = "Stats", description = "Counts of objects, by field values and/or by time bucket")
 @JacksonXmlRootElement(localName = "stats")
 public record StatsResponse(
+	@Schema(description = "The number of matching objects (an object can be counted in several rows when grouped by a multivalued field, like the groups or the tags of a device)")
 	Long count,
+	@Schema(description = "The grouped fields")
 	List<String> groupBy,
-	String interval,
+	@Schema(description = "The size of the time buckets (null without time buckets)", allowableValues = {"hour", "day", "week", "month"}) String interval,
+	@Schema(description = "The date field of the time buckets")
 	String on,
+	@Schema(description = "The start of the range (included)")
 	Instant from,
+	@Schema(description = "The end of the range (excluded)")
 	Instant to,
+	@Schema(description = "The time zone of the buckets")
 	String timeZone,
+	@Schema(description = "The rows: start (with time buckets), the value of each grouped field (a reference for a reference field) and count")
 	List<Map<String, Object>> results) {
 
 	/**

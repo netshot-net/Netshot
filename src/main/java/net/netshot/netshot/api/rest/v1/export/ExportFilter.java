@@ -48,7 +48,7 @@ import net.netshot.netshot.platform.error.NetshotException;
 public class ExportFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
 	/** The header telling how many items match the list (when counted: count=true). */
-	static final String TOTAL_COUNT = "X-Total-Count";
+	public static final String TOTAL_COUNT = "X-Total-Count";
 
 	@Context
 	private HttpServletRequest httpRequest;

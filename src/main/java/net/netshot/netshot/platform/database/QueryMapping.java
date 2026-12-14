@@ -617,6 +617,18 @@ public final class QueryMapping {
 		}
 
 		/**
+		 * Adds a reference to another object, by its ID.
+		 *
+		 * @param name the name of the field
+		 * @param column the column (of the ID of the referenced object)
+		 * @param options the options
+		 * @return this builder
+		 */
+		public Builder reference(String name, Field<? extends Number> column, Option... options) {
+			return this.column(name, FieldType.REFERENCE, column, List.of(), options);
+		}
+
+		/**
 		 * Adds a boolean field.
 		 *
 		 * @param name the name of the field

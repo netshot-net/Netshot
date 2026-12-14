@@ -23,6 +23,7 @@ import java.time.Instant;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 
@@ -51,22 +52,40 @@ import net.netshot.netshot.api.rest.v1.Ref;
 @Schema(name = "TextRule", description = "Compliance rule matching a text")
 @JsonTypeName("TEXT")
 public record TextRuleDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the rule")
 	String url,
-	String display,
+	@Schema(description = "The display name")
+	@Nonnull String display,
+	@Schema(description = "The version, incremented on each change (the ETag)")
 	long version,
+	@Schema(description = "The date of the last change")
 	Instant changeDate,
-	@Brief String type,
-	@Brief String name,
+	@Schema(description = "The kind of rule")
+	@Brief @Nonnull String type,
+	@Schema(description = "The name")
+	@Brief @Nonnull String name,
+	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
+	@Schema(description = "The policy of the rule")
 	@Brief @Ref PolicyDto policy,
+	@Schema(description = "The field to match the text in")
 	String field,
+	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)")
 	String context,
+	@Schema(description = "The text to look for")
 	String text,
+	@Schema(description = "Whether the text is a regular expression")
 	boolean regExp,
+	@Schema(description = "Whether the result is inverted")
 	boolean invert,
+	@Schema(description = "Whether one block of the context matching is enough")
 	boolean anyBlock,
+	@Schema(description = "Whether the text must match all the content (instead of a part)")
 	boolean matchAll,
+	@Schema(description = "Whether the white spaces of the field are normalized first")
 	boolean normalize,
+	@Schema(description = "The name of the driver the rule applies to (null for any)")
 	String deviceDriver) implements RuleDto {
 }

@@ -122,13 +122,13 @@ public class ConfigRepository {
 
 	/** The filters, sort and search of the configuration list. */
 	public static final QueryMapping LIST = QueryMapping.builder(CONFIG.ID)
-		.integer("device", CONFIG.DEVICE, Option.GROUPABLE)
+		.reference("device", CONFIG.DEVICE, Option.GROUPABLE)
 		.date("changeDate", CONFIG.CHANGE_DATE, Option.SORTABLE)
 		.string("author", CONFIG.AUTHOR, Option.SORTABLE, Option.SEARCHABLE, Option.GROUPABLE)
-		.custom("domain", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("domain", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE).where(DEVICE.ID.eq(CONFIG.DEVICE))
 				.and(DEVICE.MGMT_DOMAIN.in(values.stream().map(Long.class::cast).toList()))))
-		.custom("group", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE_GROUP_CACHED_DEVICES)
 				.where(DEVICE_GROUP_CACHED_DEVICES.CACHED_DEVICES.eq(CONFIG.DEVICE))
 				.and(DEVICE_GROUP_CACHED_DEVICES.OWNER_GROUPS.in(values.stream().map(Long.class::cast).toList()))))

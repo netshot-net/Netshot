@@ -537,7 +537,7 @@ public class DeviceRepository {
 		.string("name", DEVICE.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.string("mgmtAddress", DEVICE.MGMT_ADDRESS, Option.SORTABLE, Option.SEARCHABLE)
 		.enumeration("status", DEVICE.STATUS, Device.Status.class, Option.SORTABLE, Option.GROUPABLE)
-		.integer("mgmtDomain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
+		.reference("mgmtDomain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
 		.string("family", DEVICE.FAMILY, Option.SORTABLE, Option.SEARCHABLE, Option.GROUPABLE)
 		.string("driver", DEVICE.DRIVER, Option.SORTABLE, Option.GROUPABLE)
 		.enumeration("networkClass", DEVICE.NETWORK_CLASS, Device.NetworkClass.class, Option.SORTABLE, Option.GROUPABLE)
@@ -555,7 +555,7 @@ public class DeviceRepository {
 		.date("eosDate", DEVICE.EOS_DATE, Option.SORTABLE, Option.GROUPABLE)
 		.date("lastSnapshotSuccessDate", DEVICE.LAST_SNAPSHOT_SUCCESS_DATE, Option.SORTABLE)
 		.date("lastSnapshotFailureDate", DEVICE.LAST_SNAPSHOT_FAILURE_DATE, Option.SORTABLE)
-		.custom("group", FieldType.INTEGER, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE_GROUP_CACHED_DEVICES)
 				.where(DEVICE_GROUP_CACHED_DEVICES.CACHED_DEVICES.eq(DEVICE.ID))
 				.and(DEVICE_GROUP_CACHED_DEVICES.OWNER_GROUPS.in(values.stream().map(Long.class::cast).toList()))))

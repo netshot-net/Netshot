@@ -38,7 +38,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +50,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.vault.VaultInstance;
 import net.netshot.netshot.feature.vault.VaultInstanceChange;
@@ -154,10 +154,11 @@ public class VaultInstanceResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a Vault instance", description = "Creates a Vault instance. The secrets required by "
 		+ "the authentication method must be given.")
+	@V1Success(201)
 	public VaultInstanceDto createVaultInstance(VaultInstanceRequest vaultInstanceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		VaultInstance vaultInstance = this.vaultInstanceService.create(this.vaultInstanceMapper.toChange(vaultInstanceRequest));
-		V1Response.created(this.request, this.links.of(VaultInstanceMapper.PATH, vaultInstance.id()));
+		V1Response.location(this.request, this.links.of(VaultInstanceMapper.PATH, vaultInstance.id()));
 		return this.respond(vaultInstance, Selection.of(this.uriInfo.getQueryParameters(), VaultInstanceDto.class, Selection.View.FULL));
 	}
 
@@ -220,7 +221,6 @@ public class VaultInstanceResource {
 	public void deleteVaultInstance(@PathParam("id") @Parameter(description = "Vault instance ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.vaultInstanceService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	/**

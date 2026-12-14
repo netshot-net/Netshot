@@ -27,5 +27,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param message why it couldn't, or null on success
  */
 @Schema(name = "VaultConnectionTest", description = "Outcome of a test of the connection to a Vault server")
-public record VaultConnectionTestDto(boolean success, String message) {
+public record VaultConnectionTestDto(
+	@Schema(description = "Whether Netshot could log in")
+	boolean success,
+	@Schema(description = "Why it couldn't, or null on success")
+	String message) {
 }

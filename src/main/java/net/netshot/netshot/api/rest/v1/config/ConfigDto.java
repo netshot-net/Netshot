@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
@@ -35,7 +36,6 @@ import net.netshot.netshot.api.rest.v1.device.DeviceDto;
  * @param id the ID
  * @param url the path of the configuration
  * @param display the display name (the ID and the date)
- * @param version the version
  * @param device the device
  * @param changeDate when the configuration was gathered
  * @param author the author of the last change of the configuration, as reported by the device
@@ -44,17 +44,24 @@ import net.netshot.netshot.api.rest.v1.device.DeviceDto;
  */
 @Schema(name = "Config", description = "Device configuration")
 public record ConfigDto(
+	@Schema(description = "The ID")
 	long id,
+	@Schema(description = "The path of the configuration")
 	String url,
-	String display,
-	Long version,
+	@Schema(description = "The display name (the ID and the date)")
+	@Nonnull String display,
+	@Schema(description = "The device")
 	@Brief @Ref DeviceDto device,
+	@Schema(description = "When the configuration was gathered")
 	@Brief Instant changeDate,
+	@Schema(description = "The author of the last change of the configuration, as reported by the device")
 	@Brief String author,
+	@Schema(description = "The hash set by the driver to tell whether the configuration has changed, if any")
 	String customHash,
+	@Schema(description = "The attributes (by name)")
 	List<ConfigAttributeDto> attributes) {
 
 	/** The properties a configuration without its attributes (the light list query) fills. */
-	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "version", "device", "changeDate",
+	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "device", "changeDate",
 		"author", "customHash");
 }

@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.apitoken;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * A newly created API token, with its value. This is the only time the value of the token is given: it can't be read
@@ -37,12 +38,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "ApiTokenCreated", description = "A newly created API token, with its value (only given once)")
 public record ApiTokenCreatedDto(
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) long id,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String url,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) String display,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY) Instant changeDate,
+	@Schema(description = "The ID")
+	long id,
+	@Schema(description = "The path of the API token")
+	String url,
+	@Schema(description = "The description (or a name made of the ID if there is none)")
+	@Nonnull String display,
+	@Schema(description = "The date of the creation of the token (it can't change)")
+	Instant changeDate,
+	@Schema(description = "The description")
 	String description,
+	@Schema(description = "The permission level")
 	int level,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, nullable = true) String role,
-	@Schema(accessMode = Schema.AccessMode.READ_ONLY, format = "password") String token) {
+	@Schema(description = "The name of the highest role the level gives", nullable = true) String role,
+	@Schema(description = "The token value (32 alphanumeric characters), to send in the X-Netshot-API-Token header", format = "password") String token) {
 }

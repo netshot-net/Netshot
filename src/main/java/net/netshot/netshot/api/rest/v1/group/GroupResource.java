@@ -41,7 +41,6 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -52,6 +51,7 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
+import net.netshot.netshot.api.rest.v1.V1Success;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.api.rest.v1.device.DeviceRefs;
 import net.netshot.netshot.api.rest.v1.device.DeviceResource;
@@ -155,7 +155,7 @@ public class GroupResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the devices of a group", description = "Lists the devices of a group, "
 		+ "as the device list filtered on the group (same parameters).")
-	@ListFilters(ListSchema.DEVICES)
+	@ListFilters(value = ListSchema.DEVICES, scope = "group")
 	public ListResponse<DeviceDto> listGroupDevices(@PathParam("id") @Parameter(description = "Group ID") long id,
 		@QueryParam("query") @Parameter(description = "Device search query, in the Netshot query language") String query) {
 		this.groupService.get(id);
@@ -175,10 +175,11 @@ public class GroupResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create a group", description = "Creates a device group: a static group of the given devices, "
 		+ "or a dynamic group of the devices matching the query.")
+	@V1Success(201)
 	public GroupDto createGroup(GroupRequest groupRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		DeviceGroup group = this.groupService.create(this.groupMapper.toDefinition(groupRequest));
-		V1Response.created(this.request, this.links.of(GroupMapper.PATH, group.id()));
+		V1Response.location(this.request, this.links.of(GroupMapper.PATH, group.id()));
 		return this.respond(group);
 	}
 
@@ -237,7 +238,6 @@ public class GroupResource {
 	public void deleteGroup(@PathParam("id") @Parameter(description = "Group ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.groupService.delete(id, V1Response.ifMatch(this.headers));
-		V1Response.status(this.request, Response.Status.NO_CONTENT);
 	}
 
 	private GroupDto respond(DeviceGroup group) {
