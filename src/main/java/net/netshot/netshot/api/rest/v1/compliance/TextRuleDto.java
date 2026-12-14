@@ -33,7 +33,7 @@ import net.netshot.netshot.api.rest.v1.Ref;
  * @param id the ID
  * @param url the path of the rule
  * @param display the display name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param type the kind of rule
  * @param name the name
@@ -47,7 +47,7 @@ import net.netshot.netshot.api.rest.v1.Ref;
  * @param anyBlock whether one block of the context matching is enough
  * @param matchAll whether the text must match all the content (instead of a part)
  * @param normalize whether the white spaces of the field are normalized first
- * @param deviceDriver the name of the driver the rule applies to (null for any)
+ * @param driver the name of the driver the rule applies to (null for any)
  */
 @Schema(name = "TextRule", description = "Compliance rule matching a text")
 @JsonTypeName("TEXT")
@@ -58,8 +58,8 @@ public record TextRuleDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The kind of rule")
@@ -87,5 +87,5 @@ public record TextRuleDto(
 	@Schema(description = "Whether the white spaces of the field are normalized first")
 	boolean normalize,
 	@Schema(description = "The name of the driver the rule applies to (null for any)")
-	String deviceDriver) implements RuleDto {
+	String driver) implements RuleDto {
 }

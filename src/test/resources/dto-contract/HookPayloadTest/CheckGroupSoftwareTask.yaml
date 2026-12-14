@@ -31,6 +31,6 @@
   "stopOnFailure": false,
   "target": "Core routers",
   "taskDescription": "Group software compliance and hardware support check",
-  "type": "CheckGroupSoftwareTask",
+  "type": "CHECK_GROUP_SOFTWARE",
   "userInputValues": null
 }

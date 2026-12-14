@@ -18,12 +18,10 @@
  */
 package net.netshot.netshot.api.rest.v1.task;
 
-import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -57,7 +55,6 @@ import net.netshot.netshot.feature.inventory.search.SearchService;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskService;
 import net.netshot.netshot.feature.task.TaskSummary;
-import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
@@ -239,7 +236,7 @@ public class TaskResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Count the tasks", description = "Counts the tasks matching the filters of the task list, by the values "
-		+ "of up to two fields (groupBy: type, status, author, scheduleType, device, group, runnerId) and/or by time bucket "
+		+ "of up to two fields (groupBy: type, status, creator, scheduleType, device, group, runnerId) and/or by time bucket "
 		+ "(interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, "
 		+ "from/to, timeZone). Without execution date, a task isn't counted by executionDate.")
 	@ListFilters(ListSchema.TASKS)
@@ -249,39 +246,5 @@ public class TaskResource {
 		return StatsResponse.of(parsed.stats(), rows.items(), rows.count(), Map.of(
 			"device", this.deviceMapper.resolver(this.searchService),
 			"group", this.groupMapper.resolver(this.groupService)));
-	}
-
-	/**
-	 * Gets the number of tasks by status.
-	 *
-	 * @return the counts
-	 */
-	@GET
-	@Path("/status-counts")
-	@RolesAllowed(User.ROLE_READONLY)
-	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get the number of tasks by status",
-		description = "Returns the number of tasks in each status (0 included), and the number of task threads.",
-		parameters = {
-			@Parameter(name = "parentTask", in = ParameterIn.QUERY, description = "Only count the child tasks of this parent task ID")
-		})
-	public TaskStatusCountsDto getTaskStatusCounts() {
-		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		ListParams.checkSelectionOnly(params, "parentTask");
-		V1Response.select(this.request, Selection.of(params, TaskStatusCountsDto.class, Selection.View.FULL), TaskStatusCountsDto.class);
-		List<String> parents = params.get("parentTask");
-		Long parent = null;
-		if (parents != null && !parents.isEmpty()) {
-			try {
-				parent = parents.size() == 1 ? Long.parseLong(parents.get(0).trim()) : 0L;
-			}
-			catch (NumberFormatException e) {
-				parent = 0L;
-			}
-			if (parent < 1) {
-				throw NetshotException.invalidParameter("parentTask", "Invalid parameter 'parentTask': a single task ID is expected");
-			}
-		}
-		return TaskStatusCountsDto.of(this.taskService.getOverview(parent));
 	}
 }

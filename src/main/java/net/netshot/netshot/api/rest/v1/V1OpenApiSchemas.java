@@ -42,6 +42,7 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import net.netshot.netshot.api.rest.v1.device.AccessProtocol;
 import net.netshot.netshot.feature.cluster.ClusterMember;
 import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
@@ -87,7 +88,7 @@ final class V1OpenApiSchemas {
 		Map.entry(AttributeDefinition.AttributeLevel.class, "AttributeLevel"),
 		Map.entry(AttributeDefinition.AttributeType.class, "AttributeType"),
 		Map.entry(DeviceAccess.SshHostKeyVerification.class, "SshHostKeyVerification"),
-		Map.entry(DeviceDriver.DriverProtocol.class, "DriverProtocol"),
+		Map.entry(AccessProtocol.class, "DriverProtocol"),
 		Map.entry(DeviceDriver.LocationType.class, "DriverLocationType"),
 		Map.entry(DeviceSnmpv3Community.AuthProtocol.class, "SnmpV3AuthProtocol"),
 		Map.entry(DeviceSnmpv3Community.PrivProtocol.class, "SnmpV3PrivProtocol"),

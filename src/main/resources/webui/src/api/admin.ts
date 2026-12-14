@@ -35,12 +35,12 @@ export type Hook = {
 export type HookRequest = Omit<Hook, "id" | "url" | "display">
 
 /** The ETag (If-Match) of a versioned object. */
-export function etagOf(object: { version?: number } | null | undefined) {
-  return object?.version === undefined || object.version === null ? null : `"${object.version}"`
+export function etagOf(object: { revision?: number } | null | undefined) {
+  return object?.revision === undefined || object.revision === null ? null : `"${object.revision}"`
 }
 
-function ifMatch(version?: number | null) {
-  return version === undefined || version === null ? undefined : { "If-Match": `"${version}"` }
+function ifMatch(revision?: number | null) {
+  return revision === undefined || revision === null ? undefined : { "If-Match": `"${revision}"` }
 }
 
 async function createApiToken(payload: ApiTokenRequest) {
@@ -65,12 +65,12 @@ async function createCredentialSet(payload: CredentialSetRequest) {
   return (await client.post<CredentialSet, CredentialSetRequest>("/credential-sets", payload)) as CredentialSet
 }
 
-async function updateCredentialSet(id: number, payload: CredentialSetRequest, version?: number | null) {
-  return replace<CredentialSet, CredentialSetRequest>(`/credential-sets/${id}`, payload, etagOf({ version: version ?? undefined }))
+async function updateCredentialSet(id: number, payload: CredentialSetRequest, revision?: number | null) {
+  return replace<CredentialSet, CredentialSetRequest>(`/credential-sets/${id}`, payload, etagOf({ revision: revision ?? undefined }))
 }
 
-async function removeCredentialSet(id: number, version?: number | null) {
-  return client.delete(`/credential-sets/${id}`, { headers: ifMatch(version) })
+async function removeCredentialSet(id: number, revision?: number | null) {
+  return client.delete(`/credential-sets/${id}`, { headers: ifMatch(revision) })
 }
 
 /** All the domains (the choices of the domain selectors). */
@@ -87,12 +87,12 @@ async function createDomain(payload: Partial<Domain>) {
   return (await client.post<Domain, Partial<Domain>>("/domains", payload)) as Domain
 }
 
-async function updateDomain(id: number, payload: Partial<Domain>, version?: number | null) {
-  return replace<Domain, Partial<Domain>>(`/domains/${id}`, payload, etagOf({ version: version ?? undefined }))
+async function updateDomain(id: number, payload: Partial<Domain>, revision?: number | null) {
+  return replace<Domain, Partial<Domain>>(`/domains/${id}`, payload, etagOf({ revision: revision ?? undefined }))
 }
 
-async function removeDomain(id: number, version?: number | null) {
-  return client.delete(`/domains/${id}`, { headers: ifMatch(version) })
+async function removeDomain(id: number, revision?: number | null) {
+  return client.delete(`/domains/${id}`, { headers: ifMatch(revision) })
 }
 
 /** A hook in its full view (to edit it). */
@@ -145,12 +145,12 @@ async function createVaultInstance(payload: VaultInstanceRequest) {
   return (await client.post<VaultInstance, VaultInstanceRequest>("/vault-instances", payload)) as VaultInstance
 }
 
-async function updateVaultInstance(id: number, payload: VaultInstanceRequest, version?: number | null) {
-  return replace<VaultInstance, VaultInstanceRequest>(`/vault-instances/${id}`, payload, etagOf({ version: version ?? undefined }))
+async function updateVaultInstance(id: number, payload: VaultInstanceRequest, revision?: number | null) {
+  return replace<VaultInstance, VaultInstanceRequest>(`/vault-instances/${id}`, payload, etagOf({ revision: revision ?? undefined }))
 }
 
-async function removeVaultInstance(id: number, version?: number | null) {
-  return client.delete(`/vault-instances/${id}`, { headers: ifMatch(version) })
+async function removeVaultInstance(id: number, revision?: number | null) {
+  return client.delete(`/vault-instances/${id}`, { headers: ifMatch(revision) })
 }
 
 /** Tries to log in to a Vault instance definition which isn't saved (secrets included). */

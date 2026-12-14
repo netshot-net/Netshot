@@ -17,9 +17,9 @@ export type ScheduleOptions = {
   stopOnFailure?: boolean
 }
 
-/** The ETag (If-Match value) of an object at a version. */
-export function etagOf(version: number | null | undefined) {
-  return version === null || version === undefined ? undefined : `"${version}"`
+/** The ETag (If-Match value) of an object at a revision. */
+export function etagOf(revision: number | null | undefined) {
+  return revision === null || revision === undefined ? undefined : `"${revision}"`
 }
 
 /** The body of a scheduled action. */
@@ -53,9 +53,9 @@ async function create(payload: Schemas["DeviceCreationRequest"]) {
   return (await client.post<Task, Schemas["DeviceCreationRequest"]>("/devices", payload)) as Task
 }
 
-/** Changes some properties of a device (JSON merge patch), if it is still at the given version. */
-async function update(id: number, changes: Partial<Schemas["DeviceRequest"]>, version?: number | null) {
-  return patch<Device, Partial<Schemas["DeviceRequest"]>>(`/devices/${id}`, changes, etagOf(version))
+/** Changes some properties of a device (JSON merge patch), if it is still at the given revision. */
+async function update(id: number, changes: Partial<Schemas["DeviceRequest"]>, revision?: number | null) {
+  return patch<Device, Partial<Schemas["DeviceRequest"]>>(`/devices/${id}`, changes, etagOf(revision))
 }
 
 async function remove(id: number) {
@@ -71,7 +71,7 @@ async function postAction<B>(path: string, body: B) {
  */
 async function takeSnapshot(
   ids: number[],
-  options: { dontRunDiagnostics: boolean; dontCheckCompliance: boolean; debugEnabled: boolean },
+  options: { runDiagnostics: boolean; checkCompliance: boolean; debugEnabled: boolean },
   schedule?: Partial<ScheduleOptions>
 ) {
   const { debugEnabled, ...parameters } = options
@@ -83,14 +83,14 @@ async function takeSnapshot(
 
 async function checkCompliance(ids: number[], schedule?: Partial<ScheduleOptions>) {
   if (ids.length === 1) {
-    return postAction(`/devices/${ids[0]}/compliance-check`, { ...scheduleBody(schedule) })
+    return postAction(`/devices/${ids[0]}/check-compliance`, { ...scheduleBody(schedule) })
   }
   return createTask(TaskType.CheckGroupCompliance, ids, {}, schedule)
 }
 
-async function runDiagnostics(ids: number[], options: { dontCheckCompliance: boolean }, schedule?: Partial<ScheduleOptions>) {
+async function runDiagnostics(ids: number[], options: { checkCompliance: boolean }, schedule?: Partial<ScheduleOptions>) {
   if (ids.length === 1) {
-    return postAction(`/devices/${ids[0]}/diagnostics-run`, { ...options, ...scheduleBody(schedule) })
+    return postAction(`/devices/${ids[0]}/run-diagnostics`, { ...options, ...scheduleBody(schedule) })
   }
   return createTask(TaskType.RunGroupDiagnostic, ids, options, schedule)
 }
@@ -99,10 +99,10 @@ async function runScript(
   ids: number[],
   options: {
     script: string
-    deviceDriver: string
+    driver: string
     userInputValues: Record<string, string>
     /** Where to read the values of secret inputs from (Vault references), by input name. */
-    secretInputs: Record<string, { vaultInstanceId: number; vaultPath: string }>
+    secretInputs: Record<string, { vaultInstance: number; path: string }>
     runSnapshot: boolean
     runDiagnostics: boolean
     checkCompliance: boolean
@@ -112,7 +112,7 @@ async function runScript(
 ) {
   const { debugEnabled, ...parameters } = options
   if (ids.length === 1) {
-    return postAction(`/devices/${ids[0]}/script-runs`, { ...parameters, debugEnabled, ...scheduleBody(schedule) })
+    return postAction(`/devices/${ids[0]}/run-script`, { ...parameters, debugEnabled, ...scheduleBody(schedule) })
   }
   return createTask(TaskType.RunDeviceGroupScript, ids, parameters, schedule, debugEnabled)
 }

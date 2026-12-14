@@ -25,25 +25,25 @@ import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 
 /**
- * What a webhook posts about a finished task. The {@code type} property (the simple class name of
- * the task type, as it always was) tells which subtype it is, and the XML root element is named
+ * What a webhook posts about a finished task. The {@code type} property (the name of the type of
+ * task, see {@link net.netshot.netshot.feature.task.type.TaskType}) tells which subtype it is, and the XML root element is named
  * after the type. Every subtype carries the properties common to all tasks ({@link TaskBasePayload})
  * and the ones specific to its type.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 @JsonSubTypes({
-	@JsonSubTypes.Type(value = TaskPayload.CheckCompliance.class, name = "CheckComplianceTask"),
-	@JsonSubTypes.Type(value = TaskPayload.CheckGroupCompliance.class, name = "CheckGroupComplianceTask"),
-	@JsonSubTypes.Type(value = TaskPayload.CheckGroupSoftware.class, name = "CheckGroupSoftwareTask"),
-	@JsonSubTypes.Type(value = TaskPayload.DiscoverDeviceType.class, name = "DiscoverDeviceTypeTask"),
-	@JsonSubTypes.Type(value = TaskPayload.PurgeDatabase.class, name = "PurgeDatabaseTask"),
-	@JsonSubTypes.Type(value = TaskPayload.RunDeviceGroupScript.class, name = "RunDeviceGroupScriptTask"),
-	@JsonSubTypes.Type(value = TaskPayload.RunDeviceScript.class, name = "RunDeviceScriptTask"),
-	@JsonSubTypes.Type(value = TaskPayload.RunDiagnostics.class, name = "RunDiagnosticsTask"),
-	@JsonSubTypes.Type(value = TaskPayload.RunGroupDiagnostics.class, name = "RunGroupDiagnosticsTask"),
-	@JsonSubTypes.Type(value = TaskPayload.ScanSubnets.class, name = "ScanSubnetsTask"),
-	@JsonSubTypes.Type(value = TaskPayload.TakeGroupSnapshot.class, name = "TakeGroupSnapshotTask"),
-	@JsonSubTypes.Type(value = TaskPayload.TakeSnapshot.class, name = "TakeSnapshotTask"),
+	@JsonSubTypes.Type(value = TaskPayload.CheckCompliance.class, name = "CHECK_COMPLIANCE"),
+	@JsonSubTypes.Type(value = TaskPayload.CheckGroupCompliance.class, name = "CHECK_GROUP_COMPLIANCE"),
+	@JsonSubTypes.Type(value = TaskPayload.CheckGroupSoftware.class, name = "CHECK_GROUP_SOFTWARE"),
+	@JsonSubTypes.Type(value = TaskPayload.DiscoverDeviceType.class, name = "DISCOVER_DEVICE_TYPE"),
+	@JsonSubTypes.Type(value = TaskPayload.PurgeDatabase.class, name = "PURGE_DATABASE"),
+	@JsonSubTypes.Type(value = TaskPayload.RunDeviceGroupScript.class, name = "RUN_DEVICE_GROUP_SCRIPT"),
+	@JsonSubTypes.Type(value = TaskPayload.RunDeviceScript.class, name = "RUN_DEVICE_SCRIPT"),
+	@JsonSubTypes.Type(value = TaskPayload.RunDiagnostics.class, name = "RUN_DIAGNOSTICS"),
+	@JsonSubTypes.Type(value = TaskPayload.RunGroupDiagnostics.class, name = "RUN_GROUP_DIAGNOSTICS"),
+	@JsonSubTypes.Type(value = TaskPayload.ScanSubnets.class, name = "SCAN_SUBNETS"),
+	@JsonSubTypes.Type(value = TaskPayload.TakeGroupSnapshot.class, name = "TAKE_GROUP_SNAPSHOT"),
+	@JsonSubTypes.Type(value = TaskPayload.TakeSnapshot.class, name = "TAKE_SNAPSHOT"),
 })
 public sealed interface TaskPayload {
 
@@ -53,7 +53,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceId the ID of the target device
 	 */
-	@JacksonXmlRootElement(localName = "CheckComplianceTask")
+	@JacksonXmlRootElement(localName = "CHECK_COMPLIANCE")
 	record CheckCompliance(@JsonUnwrapped TaskBasePayload base, long deviceId) implements TaskPayload {
 	}
 
@@ -63,7 +63,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceGroupId the ID of the target group
 	 */
-	@JacksonXmlRootElement(localName = "CheckGroupComplianceTask")
+	@JacksonXmlRootElement(localName = "CHECK_GROUP_COMPLIANCE")
 	record CheckGroupCompliance(@JsonUnwrapped TaskBasePayload base, long deviceGroupId) implements TaskPayload {
 	}
 
@@ -73,7 +73,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceGroupId the ID of the target group
 	 */
-	@JacksonXmlRootElement(localName = "CheckGroupSoftwareTask")
+	@JacksonXmlRootElement(localName = "CHECK_GROUP_SOFTWARE")
 	record CheckGroupSoftware(@JsonUnwrapped TaskBasePayload base, long deviceGroupId) implements TaskPayload {
 	}
 
@@ -87,7 +87,7 @@ public sealed interface TaskPayload {
 	 * @param discoveredDeviceTypeDescription the description of the discovered device type
 	 * @param snapshotTaskId the ID of the snapshot task started after the discovery
 	 */
-	@JacksonXmlRootElement(localName = "DiscoverDeviceTypeTask")
+	@JacksonXmlRootElement(localName = "DISCOVER_DEVICE_TYPE")
 	record DiscoverDeviceType(@JsonUnwrapped TaskBasePayload base, String deviceAddress, long deviceId,
 		DevicePayload discoverResultDevice, String discoveredDeviceTypeDescription, long snapshotTaskId) implements TaskPayload {
 	}
@@ -104,7 +104,7 @@ public sealed interface TaskPayload {
 	 * @param moduleDays the number of days of removed modules to keep
 	 * @param removeOrphanFiles whether the orphan binary attribute files are removed
 	 */
-	@JacksonXmlRootElement(localName = "PurgeDatabaseTask")
+	@JacksonXmlRootElement(localName = "PURGE_DATABASE")
 	record PurgeDatabase(@JsonUnwrapped TaskBasePayload base, int configDays, int configKeepDays, int configSize, int days,
 		long deviceGroupId, int moduleDays, boolean removeOrphanFiles) implements TaskPayload {
 	}
@@ -115,7 +115,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceGroupId the ID of the target group
 	 */
-	@JacksonXmlRootElement(localName = "RunDeviceGroupScriptTask")
+	@JacksonXmlRootElement(localName = "RUN_DEVICE_GROUP_SCRIPT")
 	record RunDeviceGroupScript(@JsonUnwrapped TaskBasePayload base, long deviceGroupId) implements TaskPayload {
 	}
 
@@ -125,7 +125,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceId the ID of the target device
 	 */
-	@JacksonXmlRootElement(localName = "RunDeviceScriptTask")
+	@JacksonXmlRootElement(localName = "RUN_DEVICE_SCRIPT")
 	record RunDeviceScript(@JsonUnwrapped TaskBasePayload base, long deviceId) implements TaskPayload {
 	}
 
@@ -135,7 +135,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceId the ID of the target device
 	 */
-	@JacksonXmlRootElement(localName = "RunDiagnosticsTask")
+	@JacksonXmlRootElement(localName = "RUN_DIAGNOSTICS")
 	record RunDiagnostics(@JsonUnwrapped TaskBasePayload base, long deviceId) implements TaskPayload {
 	}
 
@@ -145,7 +145,7 @@ public sealed interface TaskPayload {
 	 * @param base the common properties
 	 * @param deviceGroupId the ID of the target group
 	 */
-	@JacksonXmlRootElement(localName = "RunGroupDiagnosticsTask")
+	@JacksonXmlRootElement(localName = "RUN_GROUP_DIAGNOSTICS")
 	record RunGroupDiagnostics(@JsonUnwrapped TaskBasePayload base, long deviceGroupId) implements TaskPayload {
 	}
 
@@ -154,7 +154,7 @@ public sealed interface TaskPayload {
 	 *
 	 * @param base the common properties
 	 */
-	@JacksonXmlRootElement(localName = "ScanSubnetsTask")
+	@JacksonXmlRootElement(localName = "SCAN_SUBNETS")
 	record ScanSubnets(@JsonUnwrapped TaskBasePayload base) implements TaskPayload {
 	}
 
@@ -165,7 +165,7 @@ public sealed interface TaskPayload {
 	 * @param deviceGroupId the ID of the target group
 	 * @param limitToOutofdateDeviceHours the devices having a successful snapshot in the last given hours are ignored
 	 */
-	@JacksonXmlRootElement(localName = "TakeGroupSnapshotTask")
+	@JacksonXmlRootElement(localName = "TAKE_GROUP_SNAPSHOT")
 	record TakeGroupSnapshot(@JsonUnwrapped TaskBasePayload base, long deviceGroupId, int limitToOutofdateDeviceHours) implements TaskPayload {
 	}
 
@@ -176,7 +176,7 @@ public sealed interface TaskPayload {
 	 * @param automatic whether the snapshot was automatically started (not by a user)
 	 * @param deviceId the ID of the target device
 	 */
-	@JacksonXmlRootElement(localName = "TakeSnapshotTask")
+	@JacksonXmlRootElement(localName = "TAKE_SNAPSHOT")
 	record TakeSnapshot(@JsonUnwrapped TaskBasePayload base, boolean automatic, long deviceId) implements TaskPayload {
 	}
 }

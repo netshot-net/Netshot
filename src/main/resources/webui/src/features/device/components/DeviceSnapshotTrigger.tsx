@@ -45,8 +45,8 @@ export default function DeviceSnapshotTrigger({ devices, children, ...rest }: De
       api.device.takeSnapshot(
         values.ids,
         {
-          dontRunDiagnostics: !values.runDiagnostic,
-          dontCheckCompliance: !values.checkCompliance,
+          runDiagnostics: values.runDiagnostic,
+          checkCompliance: values.checkCompliance,
           debugEnabled: values.debugEnabled,
         },
         values.schedule

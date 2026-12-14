@@ -72,8 +72,8 @@ final class V1OpenApiResponses {
 	/** The name of the schema of the errors. */
 	static final String PROBLEM_SCHEMA = "Problem";
 
-	/** The property holding the version (ETag) of a versioned object. */
-	static final String VERSION_PROPERTY = "version";
+	/** The property holding the revision (ETag) of a versioned object. */
+	static final String VERSION_PROPERTY = "revision";
 
 	private static final String SCHEMAS = "#/components/schemas/";
 	private static final String RESPONSES = "#/components/responses/";
@@ -93,7 +93,7 @@ final class V1OpenApiResponses {
 		403, new String[] {"Forbidden", "Insufficient permission"},
 		404, new String[] {"NotFound", "Unknown object"},
 		409, new String[] {"Conflict", "Conflict: duplicate, object in use, or change which can't apply in the current state"},
-		412, new String[] {"PreconditionFailed", "The object was changed meanwhile: it isn't at the version given by If-Match anymore"});
+		412, new String[] {"PreconditionFailed", "The object was changed meanwhile: it isn't at the revision given by If-Match anymore"});
 
 	/** The media types of the errors. */
 	private static final List<String> PROBLEM_TYPES = List.of(V1Mappers.APPLICATION_PROBLEM_JSON, V1Mappers.APPLICATION_PROBLEM_XML,
@@ -174,7 +174,7 @@ final class V1OpenApiResponses {
 		}
 		if (versioned && "GET".equals(endpoint.httpMethod())) {
 			addParameter(operation, IF_NONE_MATCH);
-			responses.put(304, new ApiResponse().description("Not modified: the object is still at the version given by If-None-Match")
+			responses.put(304, new ApiResponse().description("Not modified: the object is still at the revision given by If-None-Match")
 				.addHeaderObject(ETAG, new Header().$ref(HEADERS + ETAG)));
 		}
 
@@ -385,8 +385,8 @@ final class V1OpenApiResponses {
 		components.addHeaders(ExportFilter.TOTAL_COUNT, new Header().schema(new IntegerSchema().format("int64"))
 			.description("CSV or Excel export with count=true: the number of matching items"));
 		components.addParameters(IF_MATCH, new Parameter().in("header").name(HttpHeaders.IF_MATCH).required(false)
-			.schema(new StringSchema()).description("The version (ETag, \"3\") the object must still be at, or the change is refused (412)"));
+			.schema(new StringSchema()).description("The revision (ETag, \"3\") the object must still be at, or the change is refused (412)"));
 		components.addParameters(IF_NONE_MATCH, new Parameter().in("header").name(HttpHeaders.IF_NONE_MATCH).required(false)
-			.schema(new StringSchema()).description("The version (ETag) the client has: 304 if the object is still at it"));
+			.schema(new StringSchema()).description("The revision (ETag) the client has: 304 if the object is still at it"));
 	}
 }

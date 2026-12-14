@@ -33,7 +33,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param id the ID
  * @param url the path of the diagnostic
  * @param display the display name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param name the name
  * @param type SIMPLE (CLI command), JAVASCRIPT or PYTHON
@@ -41,8 +41,8 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param enabled whether the diagnostic is run
  * @param targetGroup the group of devices the diagnostic is run on (null for none)
  * @param script the script (JAVASCRIPT and PYTHON)
- * @param deviceDriver the name of the driver the command is for, empty for any (SIMPLE)
- * @param deviceDriverDescription the description of the driver (SIMPLE)
+ * @param driver the name of the driver the command is for, empty for any (SIMPLE)
+ * @param driverDescription the description of the driver (SIMPLE)
  * @param cliMode the CLI mode the command is run in (SIMPLE)
  * @param command the CLI command (SIMPLE)
  * @param modifierPattern the regular expression replaced in the output (SIMPLE)
@@ -56,8 +56,8 @@ public record DiagnosticDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The name")
@@ -71,9 +71,9 @@ public record DiagnosticDto(
 	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
 	@Schema(description = "The name of the driver the command is for, empty for any (SIMPLE)")
-	String deviceDriver,
+	String driver,
 	@Schema(description = "The description of the driver (SIMPLE)")
-	String deviceDriverDescription,
+	String driverDescription,
 	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
 	@Schema(description = "The CLI command (SIMPLE)")

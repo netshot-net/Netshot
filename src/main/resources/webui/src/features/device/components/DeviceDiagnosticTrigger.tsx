@@ -38,7 +38,7 @@ export default function DeviceDiagnosticTrigger({ devices, children, ...rest }: 
   const mutation = useMutation({
     mutationKey: MUTATIONS.TASK_CREATE,
     mutationFn: async (values: { ids: number[] } & Form) =>
-      api.device.runDiagnostics(values.ids, { dontCheckCompliance: !values.checkCompliance }, values.schedule),
+      api.device.runDiagnostics(values.ids, { checkCompliance: values.checkCompliance }, values.schedule),
     onError(err: NetshotError) { toast.error(err) },
   })
 

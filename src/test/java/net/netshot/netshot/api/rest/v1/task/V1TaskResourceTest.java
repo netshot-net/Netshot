@@ -126,15 +126,15 @@ class V1TaskResourceTest {
 		Assertions.assertEquals(List.of(this.deviceTask.id(), this.childTask.id(), this.groupTask.id()), ids(page));
 		JsonNode first = page.get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(first));
-		Assertions.assertEquals("TakeSnapshotTask", textOf(first.get("type")));
+		Assertions.assertEquals("TAKE_SNAPSHOT", textOf(first.get("type")));
 		Assertions.assertTrue(textOf(first.get("display")).startsWith("Device snapshot - "), first.toString());
 
 		Assertions.assertEquals(List.of(this.childTask.id()), this.list("?status=FAILURE"));
-		Assertions.assertEquals(List.of(this.groupTask.id()), this.list("?type=TakeGroupSnapshotTask"));
+		Assertions.assertEquals(List.of(this.groupTask.id()), this.list("?type=TAKE_GROUP_SNAPSHOT"));
 		Assertions.assertEquals(List.of(this.deviceTask.id(), this.childTask.id()), this.list("?device=" + this.router1.id()));
 		Assertions.assertEquals(List.of(this.groupTask.id()), this.list("?group=" + this.core.id()));
 		Assertions.assertEquals(List.of(this.childTask.id()), this.list("?parentTask=" + this.groupTask.id()));
-		Assertions.assertEquals(List.of(this.childTask.id(), this.groupTask.id()), this.list("?author=alice"));
+		Assertions.assertEquals(List.of(this.childTask.id(), this.groupTask.id()), this.list("?creator=alice"));
 		Assertions.assertEquals(List.of(this.deviceTask.id()), this.list("?q=manual"));
 		Assertions.assertEquals(400, this.reader.get("/tasks?type=NothingTask").status());
 		Assertions.assertEquals(400, this.reader.get("/tasks?status=DONE").status());
@@ -150,7 +150,7 @@ class V1TaskResourceTest {
 		Assertions.assertEquals("router00001", textOf(child.get("device").get("name")));
 		Assertions.assertTrue(child.get("group").isNull());
 		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(child.get("parentTask")));
-		Assertions.assertEquals("TakeGroupSnapshotTask", textOf(child.get("parentTask").get("type")));
+		Assertions.assertEquals("TAKE_GROUP_SNAPSHOT", textOf(child.get("parentTask").get("type")));
 
 		JsonNode expanded = this.reader.get("/tasks/%d?expand=device&fields=device".formatted(this.childTask.id())).json();
 		Assertions.assertEquals("Unknown IOS device", textOf(expanded.get("device").get("family")), expanded.toString());
@@ -169,13 +169,13 @@ class V1TaskResourceTest {
 		JsonNode task = answer.json();
 		Assertions.assertEquals("SUCCESS", textOf(task.get("status")));
 		Assertions.assertEquals("Device snapshot", textOf(task.get("description")));
-		Assertions.assertEquals("bob", textOf(task.get("author")));
+		Assertions.assertEquals("bob", textOf(task.get("creator")));
 		Assertions.assertEquals("ASAP", textOf(task.get("scheduleType")));
-		Assertions.assertFalse(boolOf(task.get("parameters").get("dontRunDiagnostics")));
-		Assertions.assertTrue(boolOf(task.get("parameters").get("dontCheckCompliance")));
+		Assertions.assertTrue(boolOf(task.get("parameters").get("runDiagnostics")));
+		Assertions.assertFalse(boolOf(task.get("parameters").get("checkCompliance")));
 		Assertions.assertTrue(task.has("log"));
 
-		JsonNode full = this.reader.get("/tasks?view=full&type=TakeGroupSnapshotTask").json().get("results").get(0);
+		JsonNode full = this.reader.get("/tasks?view=full&type=TAKE_GROUP_SNAPSHOT").json().get("results").get(0);
 		Assertions.assertEquals(0, intOf(full.get("parameters").get("limitToOutofdateDeviceHours")));
 
 		Assertions.assertEquals(404, this.reader.get("/tasks/" + TestServer.UNKNOWN_ID).status());

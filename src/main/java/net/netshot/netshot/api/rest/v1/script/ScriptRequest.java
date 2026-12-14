@@ -25,12 +25,12 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 
 /**
  * The definition of a command script, to create one or validate one. The read-only properties of the
- * representation ({@link ScriptDto}) are ignored: the author is the user, the user inputs are extracted from
+ * representation ({@link ScriptDto}) are ignored: the creator is the user, the user inputs are extracted from
  * the script.
  *
  * @param name the name
  * @param folder the folder (the root folder if absent)
- * @param deviceDriver the name of the device driver the script is written for
+ * @param driver the name of the device driver the script is written for
  * @param script the JavaScript code
  */
 @Schema(name = "ScriptRequest", description = "Definition of a command script")
@@ -41,7 +41,7 @@ public record ScriptRequest(
 	@Schema(description = "The folder (the root folder if absent)")
 	String folder,
 	@Schema(description = "The name of the device driver the script is written for")
-	@JsonProperty(required = true) String deviceDriver,
+	@JsonProperty(required = true) String driver,
 	@Schema(description = "The JavaScript code")
 	@JsonProperty(required = true) String script) {
 }

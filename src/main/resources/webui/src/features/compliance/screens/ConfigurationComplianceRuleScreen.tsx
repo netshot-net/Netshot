@@ -84,8 +84,8 @@ export default function ConfigurationComplianceRuleScreen() {
 
   const fieldDescription = useMemo(() => {
     if (!rule?.field) return t("common.unknownLabel")
-    if (rule.deviceDriver) {
-      const attr = getOptionByDriver(rule.deviceDriver)?.value.attributes.find(
+    if (rule.driver) {
+      const attr = getOptionByDriver(rule.driver)?.value.attributes.find(
         (a) => a.name === rule.field
       )
       if (attr) return attr.title
@@ -226,8 +226,8 @@ export default function ConfigurationComplianceRuleScreen() {
                 <Text color="grey.400">{t("device.driver")}</Text>
               </Box>
               <Skeleton loading={isPending}>
-                {rule?.deviceDriver
-                  ? <Text>{getOptionByDriver(rule.deviceDriver)?.value.description ?? rule.deviceDriver}</Text>
+                {rule?.driver
+                  ? <Text>{getOptionByDriver(rule.driver)?.value.description ?? rule.driver}</Text>
                   : <Badge size="lg" variant="outline" marginTop="-3px" marginBottom="-3px"><LuAsterisk />{t("common.any")}</Badge>
                 }
               </Skeleton>

@@ -198,7 +198,7 @@ public class RuleResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a compliance rule", description = "Replaces the definition of a rule (its type and its policy "
-		+ "can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given version (ETag).")
+		+ "can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given revision (ETag).")
 	public RuleDto replaceRule(@PathParam("id") @Parameter(description = "Rule ID") long id, RuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Rule rule = this.ruleMapper.toRule(ruleRequest);
@@ -218,7 +218,7 @@ public class RuleResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a compliance rule", description = "Changes some properties of a rule (JSON merge patch, RFC 7396). "
-		+ "With If-Match, the rule must still be at the given version (ETag).")
+		+ "With If-Match, the rule must still be at the given revision (ETag).")
 	public RuleDto updateRule(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -235,7 +235,7 @@ public class RuleResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Operation(summary = "Delete a compliance rule", description = "Deletes a rule, with its exemptions and results. With If-Match, "
-		+ "the rule must still be at the given version (ETag).")
+		+ "the rule must still be at the given revision (ETag).")
 	public void deleteRule(@PathParam("id") @Parameter(description = "Rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.ruleService.delete(id, V1Response.ifMatch(this.headers));
@@ -277,8 +277,8 @@ public class RuleResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace the exemptions of a rule", description = "Replaces the whole set of devices exempted from a rule "
-		+ "(an empty list removes them all), and answers the new set. The exemptions are part of the rule: the version of the rule "
-		+ "is incremented; with If-Match, the rule must still be at the given version (ETag).")
+		+ "(an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule "
+		+ "is incremented; with If-Match, the rule must still be at the given revision (ETag).")
 	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
 	public ListResponse<ExemptionDto> replaceExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		ExemptionsRequest exemptionsRequest) {

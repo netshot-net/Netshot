@@ -24,7 +24,7 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
-import net.netshot.netshot.api.rest.v1.task.SecretInputReference;
+import net.netshot.netshot.api.rest.v1.credentials.VaultSecretRequest;
 import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
 import net.netshot.netshot.feature.task.Task;
@@ -32,9 +32,9 @@ import net.netshot.netshot.feature.task.Task;
 /**
  * A script to run on a device: either a saved script, or the text of a script with the driver it is written for.
  *
- * @param savedScript the saved script to run (instead of {@code script} and {@code deviceDriver})
+ * @param savedScript the saved script to run (instead of {@code script} and {@code driver})
  * @param script the text of the script to run
- * @param deviceDriver the name of the driver the script is written for
+ * @param driver the name of the driver the script is written for
  * @param userInputValues the values of the inputs the script asks for (the secret ones included: they are stored
  *        encrypted, and erased when the task ends)
  * @param secretInputs where to read the values of secret inputs from (Vault references), by input name
@@ -51,16 +51,16 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "ScriptRunRequest", description = "Script to run on a device")
 @ReadOnlyFrom(TaskDto.class)
 public record ScriptRunRequest(
-	@Schema(description = "The saved script to run (instead of script and deviceDriver)")
+	@Schema(description = "The saved script to run (instead of script and driver)")
 	RefId savedScript,
 	@Schema(description = "The text of the script to run")
 	String script,
 	@Schema(description = "The name of the driver the script is written for")
-	String deviceDriver,
+	String driver,
 	@Schema(description = "The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends)")
 	Map<String, String> userInputValues,
 	@Schema(description = "Where to read the values of secret inputs from (Vault references), by input name")
-	Map<String, SecretInputReference> secretInputs,
+	Map<String, VaultSecretRequest> secretInputs,
 	@Schema(description = "Whether to take a snapshot after the script succeeds")
 	Boolean runSnapshot,
 	@Schema(description = "Whether to run the diagnostics after the script succeeds")

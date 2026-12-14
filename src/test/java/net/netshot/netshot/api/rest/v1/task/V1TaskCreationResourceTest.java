@@ -118,23 +118,23 @@ class V1TaskCreationResourceTest {
 	@DisplayName("A task on a device: the device is a reference (ID or object)")
 	void deviceTask() throws Exception {
 		Answer answer = this.admin.post("/tasks", object(
-			"type", "TakeSnapshotTask",
+			"type", "TAKE_SNAPSHOT",
 			"device", this.router1.id(),
-			"parameters", object("dontRunDiagnostics", true),
+			"parameters", object("runDiagnostics", false),
 			"comments", "Generic",
 			"priority", 7));
-		Task task = this.accepted(answer, "TakeSnapshotTask");
+		Task task = this.accepted(answer, "TAKE_SNAPSHOT");
 		Assertions.assertEquals(this.router1.id(), ((TakeSnapshotTask) task.spec()).deviceId());
 		Assertions.assertTrue(((TakeSnapshotTask) task.spec()).dontRunDiagnostics());
 		Assertions.assertFalse(((TakeSnapshotTask) task.spec()).dontCheckCompliance());
 		Assertions.assertEquals(7, task.priority());
 		Assertions.assertEquals("Generic", task.comments());
 		Assertions.assertEquals(this.router1.id(), longOf(answer.json().get("device").get("id")));
-		Assertions.assertTrue(boolOf(answer.json().get("parameters").get("dontRunDiagnostics")));
+		Assertions.assertFalse(boolOf(answer.json().get("parameters").get("runDiagnostics")));
 
 		Task asObject = this.accepted(this.admin.post("/tasks", object(
-			"type", "CheckComplianceTask",
-			"device", object("id", this.router2.id(), "name", "ignored"))), "CheckComplianceTask");
+			"type", "CHECK_COMPLIANCE",
+			"device", object("id", this.router2.id(), "name", "ignored"))), "CHECK_COMPLIANCE");
 		Assertions.assertEquals(this.router2.id(), ((CheckComplianceTask) asObject.spec()).deviceId());
 	}
 
@@ -142,12 +142,12 @@ class V1TaskCreationResourceTest {
 	@DisplayName("A task on a group, or on a list of devices")
 	void groupTasks() throws Exception {
 		Answer answer = this.admin.post("/tasks", object(
-			"type", "TakeGroupSnapshotTask",
+			"type", "TAKE_GROUP_SNAPSHOT",
 			"group", this.core.id(),
 			"scheduleMode", "SEQUENTIAL",
 			"stopOnFailure", true,
-			"parameters", object("limitToOutofdateDeviceHours", 12, "dontCheckCompliance", true)));
-		Task task = this.accepted(answer, "TakeGroupSnapshotTask");
+			"parameters", object("limitToOutofdateDeviceHours", 12, "checkCompliance", false)));
+		Task task = this.accepted(answer, "TAKE_GROUP_SNAPSHOT");
 		TakeGroupSnapshotTask spec = (TakeGroupSnapshotTask) task.spec();
 		Assertions.assertEquals(this.core.id(), spec.deviceGroupId());
 		Assertions.assertEquals(12, spec.limitToOutofdateDeviceHours());
@@ -157,23 +157,23 @@ class V1TaskCreationResourceTest {
 		Assertions.assertEquals(this.core.id(), longOf(answer.json().get("group").get("id")));
 
 		Task list = this.accepted(this.admin.post("/tasks", object(
-			"type", "RunGroupDiagnosticsTask",
+			"type", "RUN_GROUP_DIAGNOSTICS",
 			"deviceList", array(this.router2.id(), object("id", this.router1.id())),
-			"parameters", object("dontCheckCompliance", true))), "RunGroupDiagnosticsTask");
+			"parameters", object("checkCompliance", false))), "RUN_GROUP_DIAGNOSTICS");
 		Assertions.assertTrue(((RunGroupDiagnosticsTask) list.spec()).dontCheckCompliance());
 		Assertions.assertEquals(List.of(this.router2.id(), this.router1.id()), TestTasks.deviceListMembers(list.id()).stream().map(m -> m[1]).toList());
 
-		this.accepted(this.admin.post("/tasks", object("type", "CheckGroupComplianceTask", "group", this.core.id())),
-			"CheckGroupComplianceTask");
+		this.accepted(this.admin.post("/tasks", object("type", "CHECK_GROUP_COMPLIANCE", "group", this.core.id())),
+			"CHECK_GROUP_COMPLIANCE");
 		Assertions.assertInstanceOf(CheckGroupComplianceTask.class, TestTasks.all().get(TestTasks.all().size() - 1).spec());
 
 		Task script = this.accepted(this.admin.post("/tasks", object(
-			"type", "RunDeviceGroupScriptTask",
+			"type", "RUN_DEVICE_GROUP_SCRIPT",
 			"group", this.core.id(),
 			"parameters", object(
 				"script", "function run(cli, device) { cli.command('show clock'); }",
-				"deviceDriver", "CiscoIOS12",
-				"runSnapshot", true))), "RunDeviceGroupScriptTask");
+				"driver", "CiscoIOS12",
+				"runSnapshot", true))), "RUN_DEVICE_GROUP_SCRIPT");
 		Assertions.assertTrue(((RunDeviceGroupScriptTask) script.spec()).runSnapshot());
 	}
 
@@ -181,20 +181,20 @@ class V1TaskCreationResourceTest {
 	@DisplayName("Global tasks: scanning subnets and purging the database")
 	void globalTasks() throws Exception {
 		Task scan = this.accepted(this.admin.post("/tasks", later(
-			"type", "ScanSubnetsTask",
-			"parameters", object("domainId", this.domain.id(), "subnets", array("10.0.0.0/30", "10.0.1.0/30")))), "ScanSubnetsTask");
+			"type", "SCAN_SUBNETS",
+			"parameters", object("domainId", this.domain.id(), "subnets", array("10.0.0.0/30", "10.0.1.0/30")))), "SCAN_SUBNETS");
 		Assertions.assertEquals(this.domain.id(), ((ScanSubnetsTask) scan.spec()).domainId());
 		Assertions.assertEquals(2, ((ScanSubnetsTask) scan.spec()).subnets().size());
 		Task purge = this.accepted(this.admin.post("/tasks", later(
-			"type", "PurgeDatabaseTask",
-			"parameters", object("days", 30, "configDays", 60, "configKeepDays", 10, "removeOrphanFiles", true))), "PurgeDatabaseTask");
+			"type", "PURGE_DATABASE",
+			"parameters", object("days", 30, "configDays", 60, "configKeepDays", 10, "removeOrphanFiles", true))), "PURGE_DATABASE");
 		PurgeDatabaseTask spec = (PurgeDatabaseTask) purge.spec();
 		Assertions.assertEquals(30, spec.days());
 		Assertions.assertEquals(60, spec.configDays());
 		Assertions.assertTrue(spec.removeOrphanFiles());
-		Assertions.assertEquals(400, this.admin.post("/tasks", object("type", "PurgeDatabaseTask", "parameters", object("days", 1))).status());
+		Assertions.assertEquals(400, this.admin.post("/tasks", object("type", "PURGE_DATABASE", "parameters", object("days", 1))).status());
 		Assertions.assertEquals(400, this.admin.post("/tasks", object(
-			"type", "ScanSubnetsTask",
+			"type", "SCAN_SUBNETS",
 			"parameters", object("domainId", this.domain.id(), "subnets", array("nothing")))).status());
 	}
 
@@ -203,14 +203,14 @@ class V1TaskCreationResourceTest {
 	void schedule() throws Exception {
 		Instant date = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
 		Task task = this.accepted(this.admin.post("/tasks", object(
-			"type", "CheckComplianceTask",
+			"type", "CHECK_COMPLIANCE",
 			"device", this.router1.id(),
 			"scheduleType", "AT",
-			"scheduleReference", date)), "CheckComplianceTask");
+			"scheduleReference", date)), "CHECK_COMPLIANCE");
 		Assertions.assertEquals(Task.ScheduleType.AT, task.scheduleType());
 		Assertions.assertEquals(date, task.scheduleReference());
 		Answer past = this.admin.post("/tasks", object(
-			"type", "CheckComplianceTask",
+			"type", "CHECK_COMPLIANCE",
 			"device", this.router1.id(),
 			"scheduleType", "AT",
 			"scheduleReference", Instant.now().minus(1, ChronoUnit.DAYS)));
@@ -224,25 +224,25 @@ class V1TaskCreationResourceTest {
 		Map<String, ObjectNode> bodies = Map.ofEntries(
 			Map.entry("no type", object("device", this.router1.id())),
 			Map.entry("unknown type", object("type", "NothingTask", "device", this.router1.id())),
-			Map.entry("not creatable", object("type", "DiscoverDeviceTypeTask")),
-			Map.entry("no device", object("type", "TakeSnapshotTask")),
-			Map.entry("unknown device", object("type", "TakeSnapshotTask", "device", TestServer.UNKNOWN_ID)),
-			Map.entry("no group", object("type", "TakeGroupSnapshotTask")),
-			Map.entry("unknown group", object("type", "TakeGroupSnapshotTask", "group", TestServer.UNKNOWN_ID)),
-			Map.entry("group and list", object("type", "TakeGroupSnapshotTask", "group", this.core.id(), "deviceList", array(this.router1.id()))),
-			Map.entry("unknown parameter", object("type", "TakeSnapshotTask", "device", this.router1.id(), "parameters", object("automatic", true))),
+			Map.entry("not creatable", object("type", "DISCOVER_DEVICE_TYPE")),
+			Map.entry("no device", object("type", "TAKE_SNAPSHOT")),
+			Map.entry("unknown device", object("type", "TAKE_SNAPSHOT", "device", TestServer.UNKNOWN_ID)),
+			Map.entry("no group", object("type", "TAKE_GROUP_SNAPSHOT")),
+			Map.entry("unknown group", object("type", "TAKE_GROUP_SNAPSHOT", "group", TestServer.UNKNOWN_ID)),
+			Map.entry("group and list", object("type", "TAKE_GROUP_SNAPSHOT", "group", this.core.id(), "deviceList", array(this.router1.id()))),
+			Map.entry("unknown parameter", object("type", "TAKE_SNAPSHOT", "device", this.router1.id(), "parameters", object("automatic", true))),
 			Map.entry("wrong parameter type", object(
-				"type", "TakeSnapshotTask",
+				"type", "TAKE_SNAPSHOT",
 				"device", this.router1.id(),
-				"parameters", object("dontRunDiagnostics", "yes"))),
-			Map.entry("bad integer", object("type", "PurgeDatabaseTask", "parameters", object("days", "many"))),
-			Map.entry("bad priority", object("type", "CheckComplianceTask", "device", this.router1.id(), "priority", 0)),
-			Map.entry("bad mode", object("type", "CheckComplianceTask", "device", this.router1.id(), "scheduleMode", "RANDOM")),
+				"parameters", object("runDiagnostics", "yes"))),
+			Map.entry("bad integer", object("type", "PURGE_DATABASE", "parameters", object("days", "many"))),
+			Map.entry("bad priority", object("type", "CHECK_COMPLIANCE", "device", this.router1.id(), "priority", 0)),
+			Map.entry("bad mode", object("type", "CHECK_COMPLIANCE", "device", this.router1.id(), "scheduleMode", "RANDOM")),
 			Map.entry("script without driver", object(
-				"type", "RunDeviceScriptTask",
+				"type", "RUN_DEVICE_SCRIPT",
 				"device", this.router1.id(),
 				"parameters", object("script", "x"))),
-			Map.entry("unknown property", object("type", "CheckComplianceTask", "device", this.router1.id(), "colour", 1)));
+			Map.entry("unknown property", object("type", "CHECK_COMPLIANCE", "device", this.router1.id(), "colour", 1)));
 		for (Map.Entry<String, ObjectNode> body : bodies.entrySet()) {
 			Answer answer = this.admin.post("/tasks", body.getValue());
 			Assertions.assertEquals(400, answer.status(), body.getKey() + " -> " + answer);
@@ -257,13 +257,13 @@ class V1TaskCreationResourceTest {
 		V1Client operator = new V1Client(server, UiUser.LEVEL_OPERATOR);
 		V1Client readWrite = new V1Client(server, UiUser.LEVEL_READWRITE);
 		V1Client executor = new V1Client(server, UiUser.LEVEL_EXECUTEREADWRITE);
-		ObjectNode snapshot = object("type", "TakeSnapshotTask", "device", this.router1.id());
+		ObjectNode snapshot = object("type", "TAKE_SNAPSHOT", "device", this.router1.id());
 		ObjectNode script = object(
-			"type", "RunDeviceScriptTask",
+			"type", "RUN_DEVICE_SCRIPT",
 			"device", this.router1.id(),
-			"parameters", object("script", "function run(cli, device) {}", "deviceDriver", "CiscoIOS12"));
-		ObjectNode scan = later("type", "ScanSubnetsTask", "parameters", object("domainId", this.domain.id(), "subnets", array("10.0.0.0/30")));
-		ObjectNode purge = later("type", "PurgeDatabaseTask", "parameters", object("days", 30));
+			"parameters", object("script", "function run(cli, device) {}", "driver", "CiscoIOS12"));
+		ObjectNode scan = later("type", "SCAN_SUBNETS", "parameters", object("domainId", this.domain.id(), "subnets", array("10.0.0.0/30")));
+		ObjectNode purge = later("type", "PURGE_DATABASE", "parameters", object("days", 30));
 		Assertions.assertEquals(403, reader.post("/tasks", snapshot).status());
 		Assertions.assertEquals(202, operator.post("/tasks", snapshot).status());
 		Assertions.assertEquals(403, operator.post("/tasks", script).status());

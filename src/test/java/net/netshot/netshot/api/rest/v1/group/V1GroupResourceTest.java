@@ -160,7 +160,7 @@ class V1GroupResourceTest {
 		Answer patched = this.admin.patch("/groups/" + id, object("devices", array(this.router2.id())));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		Assertions.assertEquals(List.of("router00002"), this.deviceNames(id));
-		Assertions.assertEquals(2, intOf(patched.json().get("version")));
+		Assertions.assertEquals(2, intOf(patched.json().get("revision")));
 
 		// The type can't change, an unknown device is refused, the version is checked
 		Assertions.assertEquals(400, this.admin.patch("/groups/" + id, object("type", "DYNAMIC")).status());

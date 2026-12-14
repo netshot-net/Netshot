@@ -2543,4 +2543,40 @@
 		<sql>DROP INDEX IF EXISTS ix_config_change_date</sql>
 		<sql>CREATE INDEX ix_config_change_date ON config (change_date DESC, id DESC)</sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_21">
+		<!-- The post-task hook triggers name the type of task as the APIs do (TaskType: TAKE_SNAPSHOT...), rather than by its
+			class name (TakeSnapshotTask), which the tasks keep storing. The hooks whose triggers change get a new version. -->
+		<sql><![CDATA[
+			CREATE TEMPORARY TABLE task_type_names (class_name VARCHAR(255) PRIMARY KEY, type_name VARCHAR(255) NOT NULL)
+		]]></sql>
+		<sql><![CDATA[
+			INSERT INTO task_type_names (class_name, type_name) VALUES
+					('TakeSnapshotTask', 'TAKE_SNAPSHOT'),
+					('RunDiagnosticsTask', 'RUN_DIAGNOSTICS'),
+					('CheckComplianceTask', 'CHECK_COMPLIANCE'),
+					('RunDeviceScriptTask', 'RUN_DEVICE_SCRIPT'),
+					('DiscoverDeviceTypeTask', 'DISCOVER_DEVICE_TYPE'),
+					('ScanSubnetsTask', 'SCAN_SUBNETS'),
+					('PurgeDatabaseTask', 'PURGE_DATABASE'),
+					('TakeGroupSnapshotTask', 'TAKE_GROUP_SNAPSHOT'),
+					('CheckGroupComplianceTask', 'CHECK_GROUP_COMPLIANCE'),
+					('CheckGroupSoftwareTask', 'CHECK_GROUP_SOFTWARE'),
+					('RunGroupDiagnosticsTask', 'RUN_GROUP_DIAGNOSTICS'),
+					('RunDeviceGroupScriptTask', 'RUN_DEVICE_GROUP_SCRIPT')
+		]]></sql>
+		<sql><![CDATA[
+			UPDATE hook h SET
+				version = h.version + 1,
+				change_date = date_trunc('second', now() AT TIME ZONE 'UTC')
+			WHERE EXISTS (
+				SELECT 1 FROM hook_trigger t JOIN task_type_names n ON n.class_name = t.item
+				WHERE t.hook = h.id AND t.type = 'POST_TASK')
+		]]></sql>
+		<sql><![CDATA[
+			UPDATE hook_trigger t SET item = n.type_name
+			FROM task_type_names n
+			WHERE t.type = 'POST_TASK' AND t.item = n.class_name
+		]]></sql>
+		<sql>DROP TABLE task_type_names</sql>
+	</changeSet>
 </databaseChangeLog>

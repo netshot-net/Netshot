@@ -28,6 +28,7 @@ import java.util.Set;
 import net.netshot.netshot.feature.hook.Hook;
 import net.netshot.netshot.feature.hook.HookTrigger;
 import net.netshot.netshot.feature.hook.WebHook;
+import net.netshot.netshot.feature.task.type.TaskType;
 
 /**
  * Maps the hooks between the entities and their REST representation.
@@ -50,10 +51,11 @@ public final class HookMapper {
 		List<HookTriggerDto> triggers = null;
 		if (hook.triggers() != null) {
 			// The triggers are a set: they are listed by type, then item
+			// (the task types by their class names, as the legacy API always named them)
 			triggers = new ArrayList<>(hook.triggers().stream()
-				.sorted(Comparator.comparing(HookTrigger::type, Comparator.nullsFirst(Comparator.naturalOrder()))
-					.thenComparing(HookTrigger::item, Comparator.nullsFirst(Comparator.naturalOrder())))
-				.map(trigger -> new HookTriggerDto(trigger.type(), trigger.item()))
+				.map(trigger -> new HookTriggerDto(trigger.type(), TaskType.typeNameOf(trigger.item())))
+				.sorted(Comparator.comparing(HookTriggerDto::type, Comparator.nullsFirst(Comparator.naturalOrder()))
+					.thenComparing(HookTriggerDto::item, Comparator.nullsFirst(Comparator.naturalOrder())))
 				.toList());
 		}
 		return switch (hook) {
@@ -105,7 +107,7 @@ public final class HookMapper {
 				triggers.add(null);
 				continue;
 			}
-			triggers.add(new HookTrigger(dto.type(), dto.item()));
+			triggers.add(new HookTrigger(dto.type(), TaskType.nameOf(dto.item())));
 		}
 		return triggers;
 	}

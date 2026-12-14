@@ -194,7 +194,7 @@ public class PolicyResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a compliance policy", description = "Replaces the name and the target groups of a policy. "
 		+ "The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must "
-		+ "still be at the given version (ETag).")
+		+ "still be at the given revision (ETag).")
 	public PolicyDto replacePolicy(@PathParam("id") @Parameter(description = "Policy ID") long id, PolicyRequest policyRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		PolicyDefinition definition = this.policyMapper.toDefinition(policyRequest);
@@ -214,7 +214,7 @@ public class PolicyResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a compliance policy", description = "Changes some properties of a policy (JSON merge patch, RFC 7396). "
-		+ "With If-Match, the policy must still be at the given version (ETag).")
+		+ "With If-Match, the policy must still be at the given revision (ETag).")
 	public PolicyDto updatePolicy(@PathParam("id") @Parameter(description = "Policy ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -231,7 +231,7 @@ public class PolicyResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Operation(summary = "Delete a compliance policy", description = "Deletes a policy, with its rules, their exemptions and results. "
-		+ "With If-Match, the policy must still be at the given version (ETag).")
+		+ "With If-Match, the policy must still be at the given revision (ETag).")
 	public void deletePolicy(@PathParam("id") @Parameter(description = "Policy ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.policyService.delete(id, V1Response.ifMatch(this.headers));

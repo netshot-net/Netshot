@@ -79,8 +79,8 @@ class V1HookResourceTest {
 			"action", "POST_JSON",
 			"targetUrl", targetUrl,
 			"triggers", array(
-				object("type", "POST_TASK", "item", "TakeSnapshotTask"),
-				object("type", "POST_TASK", "item", "RunDeviceScriptTask")));
+				object("type", "POST_TASK", "item", "TAKE_SNAPSHOT"),
+				object("type", "POST_TASK", "item", "RUN_DEVICE_SCRIPT")));
 	}
 
 	private long create(JsonNode body) throws Exception {
@@ -109,8 +109,8 @@ class V1HookResourceTest {
 		JsonNode hook = answer.json();
 		long id = longOf(hook.get("id"));
 		Assertions.assertEquals("/api/v1/hooks/" + id, answer.header("Location"));
-		Assertions.assertEquals("\"" + longOf(hook.get("version")) + "\"", answer.header("ETag"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "type", "name", "enabled", "triggers", "action", "targetUrl",
+		Assertions.assertEquals("\"" + longOf(hook.get("revision")) + "\"", answer.header("ETag"));
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "type", "name", "enabled", "triggers", "action", "targetUrl",
 			"httpsCaTrustMode", "httpsCustomCaCertificate"), names(hook));
 		Assertions.assertEquals("/api/v1/hooks/" + id, textOf(hook.get("url")));
 		Assertions.assertEquals("Notify", textOf(hook.get("display")));
@@ -119,7 +119,7 @@ class V1HookResourceTest {
 		Assertions.assertEquals("POST_JSON", textOf(hook.get("action")));
 		Assertions.assertEquals("https://example.com/hook", textOf(hook.get("targetUrl")));
 		Assertions.assertEquals("SYSTEM_TRUSTSTORE", textOf(hook.get("httpsCaTrustMode")));
-		Assertions.assertEquals(List.of("RunDeviceScriptTask", "TakeSnapshotTask"), items(hook));
+		Assertions.assertEquals(List.of("RUN_DEVICE_SCRIPT", "TAKE_SNAPSHOT"), items(hook));
 	}
 
 	@Test
@@ -233,9 +233,9 @@ class V1HookResourceTest {
 		Assertions.assertEquals("Patched", textOf(enabled.json().get("name")));
 		Assertions.assertEquals(2, enabled.json().get("triggers").size());
 
-		Answer triggers = this.admin.patch("/hooks/" + id, object("triggers", array(object("type", "POST_TASK", "item", "CheckComplianceTask"))));
+		Answer triggers = this.admin.patch("/hooks/" + id, object("triggers", array(object("type", "POST_TASK", "item", "CHECK_COMPLIANCE"))));
 		Assertions.assertEquals(200, triggers.status(), triggers.toString());
-		Assertions.assertEquals(List.of("CheckComplianceTask"), items(triggers.json()));
+		Assertions.assertEquals(List.of("CHECK_COMPLIANCE"), items(triggers.json()));
 
 		Answer url = this.admin.patch("/hooks/" + id, object("targetUrl", "ftp://example.com/"));
 		Assertions.assertEquals(400, url.status(), url.toString());

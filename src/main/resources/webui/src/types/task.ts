@@ -14,18 +14,18 @@ export enum SchedulePriority {
 }
 
 export enum TaskType {
-  TakeSnapshot = "TakeSnapshotTask",
-  TakeGroupSnapshot = "TakeGroupSnapshotTask",
-  RunDiagnostic = "RunDiagnosticsTask",
-  RunGroupDiagnostic = "RunGroupDiagnosticsTask",
-  CheckCompliance = "CheckComplianceTask",
-  CheckGroupCompliance = "CheckGroupComplianceTask",
-  CheckGroupSoftware = "CheckGroupSoftwareTask",
-  ScanSubnets = "ScanSubnetsTask",
-  RunDeviceScript = "RunDeviceScriptTask",
-  RunDeviceGroupScript = "RunDeviceGroupScriptTask",
-  PurgeDatabase = "PurgeDatabaseTask",
-  DiscoverDeviceType = "DiscoverDeviceTypeTask",
+  TakeSnapshot = "TAKE_SNAPSHOT",
+  TakeGroupSnapshot = "TAKE_GROUP_SNAPSHOT",
+  RunDiagnostic = "RUN_DIAGNOSTICS",
+  RunGroupDiagnostic = "RUN_GROUP_DIAGNOSTICS",
+  CheckCompliance = "CHECK_COMPLIANCE",
+  CheckGroupCompliance = "CHECK_GROUP_COMPLIANCE",
+  CheckGroupSoftware = "CHECK_GROUP_SOFTWARE",
+  ScanSubnets = "SCAN_SUBNETS",
+  RunDeviceScript = "RUN_DEVICE_SCRIPT",
+  RunDeviceGroupScript = "RUN_DEVICE_GROUP_SCRIPT",
+  PurgeDatabase = "PURGE_DATABASE",
+  DiscoverDeviceType = "DISCOVER_DEVICE_TYPE",
 }
 
 export enum TaskStatus {

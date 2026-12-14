@@ -32,7 +32,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param id the ID
  * @param url the path of the rule
  * @param display the display name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param partNumber the part number of the modules
  * @param endOfSale the end-of-sale date of the matching modules
@@ -51,8 +51,8 @@ public record HardwareRuleDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The part number of the modules")

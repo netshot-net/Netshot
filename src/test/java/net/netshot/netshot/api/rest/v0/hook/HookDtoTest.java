@@ -90,7 +90,7 @@ class HookDtoTest {
 	@Test
 	@DisplayName("A hook has the same JSON and XML representation as the entity, alone and in a list")
 	void representation() throws Exception {
-		WebHook full = webHook(2, "Full", "TakeSnapshotTask", "CheckComplianceTask");
+		WebHook full = webHook(2, "Full", "TAKE_SNAPSHOT", "CHECK_COMPLIANCE");
 		WebHook none = webHook(3, "No trigger");
 		WebHook nullTriggers = webHook(4, "Null triggers").withTriggers(null);
 		// What the former entity had by default

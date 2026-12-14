@@ -100,8 +100,8 @@ class V1DeviceTaskResourceTest {
 		Assertions.assertEquals(List.of(this.other.id()), this.ids(this.router2, ""));
 		Assertions.assertEquals(List.of(this.failed.id()), this.ids(this.router1, "?status=FAILURE"));
 		Assertions.assertEquals(List.of(this.failed.id(), this.succeeded.id()), this.ids(this.router1, "?sort=id"));
-		Assertions.assertEquals(List.of(this.succeeded.id()), this.ids(this.router1, "?author=bob"));
-		Assertions.assertEquals(List.of(), this.ids(this.router1, "?author=carol"));
+		Assertions.assertEquals(List.of(this.succeeded.id()), this.ids(this.router1, "?creator=bob"));
+		Assertions.assertEquals(List.of(), this.ids(this.router1, "?creator=carol"));
 		JsonNode page = this.reader.get("/devices/%d/tasks?limit=1&count=true".formatted(this.router1.id())).json();
 		Assertions.assertEquals(2, intOf(page.get("count")));
 		Assertions.assertFalse(page.get("next").isNull());

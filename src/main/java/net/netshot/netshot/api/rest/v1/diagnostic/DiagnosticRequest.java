@@ -34,7 +34,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param enabled whether the diagnostic is run (false if absent)
  * @param targetGroup the group of devices the diagnostic is run on, by ID (none if absent)
  * @param script the script (JAVASCRIPT and PYTHON)
- * @param deviceDriver the name of the driver the command is for (SIMPLE; any driver if absent)
+ * @param driver the name of the driver the command is for (SIMPLE; any driver if absent)
  * @param cliMode the CLI mode the command is run in (SIMPLE)
  * @param command the CLI command (SIMPLE)
  * @param modifierPattern the regular expression replaced in the output (SIMPLE; none if absent)
@@ -53,7 +53,7 @@ public record DiagnosticRequest(
 	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
 	@Schema(description = "The name of the driver the command is for (SIMPLE; any driver if absent)")
-	String deviceDriver,
+	String driver,
 	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
 	@Schema(description = "The CLI command (SIMPLE)")

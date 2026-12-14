@@ -261,7 +261,7 @@ class V1CredentialSetResourceTest {
 		}
 
 		JsonNode full = this.admin.get("/credential-sets?view=full&name=Alpha%20SSH").json().get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "type", "mgmtDomain", "deviceSpecific",
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "type", "mgmtDomain", "deviceSpecific",
 			"username", "usernameVault", "hasPassword", "passwordVault", "hasSuperPassword", "superPasswordVault", "hasPrivateKey",
 			"privateKeyVault", "hasCommunity", "communityVault", "authType", "hasAuthKey", "authKeyVault", "privType", "hasPrivKey",
 			"privKeyVault"), names(full));
@@ -292,7 +292,7 @@ class V1CredentialSetResourceTest {
 		Assertions.assertEquals(200, renamed.status(), renamed.toString());
 		this.assertNoSecret(renamed);
 		Assertions.assertEquals("Renamed", textOf(renamed.json().get("name")));
-		Assertions.assertEquals(1, intOf(renamed.json().get("version")));
+		Assertions.assertEquals(1, intOf(renamed.json().get("revision")));
 		Assertions.assertEquals("\"1\"", renamed.header("ETag"));
 		DeviceSshKeyAccount stored = (DeviceSshKeyAccount) TestDevices.findCredentialSet(id);
 		Assertions.assertEquals(Secret.local("admin"), stored.username());

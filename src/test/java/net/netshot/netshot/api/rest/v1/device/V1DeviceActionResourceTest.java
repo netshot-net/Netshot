@@ -68,9 +68,9 @@ import net.netshot.netshot.testing.fake.FakeDeviceFactory;
 @ApiTest
 @V1Endpoints({
 	"POST /devices/{id}/snapshot",
-	"POST /devices/{id}/compliance-check",
-	"POST /devices/{id}/diagnostics-run",
-	"POST /devices/{id}/script-runs",
+	"POST /devices/{id}/check-compliance",
+	"POST /devices/{id}/run-diagnostics",
+	"POST /devices/{id}/run-script",
 	"GET /tasks/{id}"
 })
 @DisplayName("v1 device actions")
@@ -120,7 +120,7 @@ class V1DeviceActionResourceTest {
 	@DisplayName("Snapshot: no body means defaults, options are kept in the task")
 	void snapshot() throws Exception {
 		Answer defaults = this.admin.post(this.path("snapshot"), null);
-		Task task = this.accepted(defaults, "TakeSnapshotTask");
+		Task task = this.accepted(defaults, "TAKE_SNAPSHOT");
 		Assertions.assertEquals(5, task.priority());
 		Assertions.assertEquals(Task.ScheduleType.ASAP, task.scheduleType());
 		TakeSnapshotTask spec = (TakeSnapshotTask) task.spec();
@@ -128,15 +128,15 @@ class V1DeviceActionResourceTest {
 		Assertions.assertFalse(spec.dontCheckCompliance());
 		Assertions.assertFalse(spec.automatic());
 		JsonNode parameters = defaults.json().get("parameters");
-		Assertions.assertFalse(boolOf(parameters.get("dontRunDiagnostics")));
+		Assertions.assertTrue(boolOf(parameters.get("runDiagnostics")));
 
 		Answer options = this.admin.post(this.path("snapshot"), object(
-			"dontRunDiagnostics", true,
-			"dontCheckCompliance", true,
+			"runDiagnostics", false,
+			"checkCompliance", false,
 			"comments", "Before upgrade",
 			"priority", 2,
 			"debugEnabled", true));
-		Task custom = this.accepted(options, "TakeSnapshotTask");
+		Task custom = this.accepted(options, "TAKE_SNAPSHOT");
 		TakeSnapshotTask customSpec = (TakeSnapshotTask) custom.spec();
 		Assertions.assertTrue(customSpec.dontRunDiagnostics());
 		Assertions.assertTrue(customSpec.dontCheckCompliance());
@@ -151,12 +151,12 @@ class V1DeviceActionResourceTest {
 	void schedule() throws Exception {
 		Instant date = Instant.now().plus(2, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
 		Answer at = this.admin.post(this.path("snapshot"), object("scheduleType", "AT", "scheduleReference", date));
-		Task task = this.accepted(at, "TakeSnapshotTask");
+		Task task = this.accepted(at, "TAKE_SNAPSHOT");
 		Assertions.assertEquals(Task.ScheduleType.AT, task.scheduleType());
 		Assertions.assertEquals(date, task.scheduleReference());
 		Assertions.assertEquals(Task.Status.SCHEDULED, task.status());
 		Answer daily = this.admin.post(this.path("snapshot"), object("scheduleType", "DAILY", "scheduleFactor", 3, "scheduleReference", date));
-		Task repeating = this.accepted(daily, "TakeSnapshotTask");
+		Task repeating = this.accepted(daily, "TAKE_SNAPSHOT");
 		Assertions.assertEquals(Task.ScheduleType.DAILY, repeating.scheduleType());
 		Assertions.assertEquals(3, repeating.scheduleFactor());
 
@@ -175,38 +175,38 @@ class V1DeviceActionResourceTest {
 	@Test
 	@DisplayName("Compliance check and diagnostics run create their tasks")
 	void complianceAndDiagnostics() throws Exception {
-		Task compliance = this.accepted(this.admin.post(this.path("compliance-check"), object("comments", "Check")), "CheckComplianceTask");
+		Task compliance = this.accepted(this.admin.post(this.path("check-compliance"), object("comments", "Check")), "CHECK_COMPLIANCE");
 		Assertions.assertInstanceOf(CheckComplianceTask.class, compliance.spec());
 		Assertions.assertEquals("Check", compliance.comments());
-		this.accepted(this.admin.post(this.path("compliance-check"), null), "CheckComplianceTask");
+		this.accepted(this.admin.post(this.path("check-compliance"), null), "CHECK_COMPLIANCE");
 
-		Task diagnostics = this.accepted(this.admin.post(this.path("diagnostics-run"), object("dontCheckCompliance", true)), "RunDiagnosticsTask");
+		Task diagnostics = this.accepted(this.admin.post(this.path("run-diagnostics"), object("checkCompliance", false)), "RUN_DIAGNOSTICS");
 		Assertions.assertTrue(((RunDiagnosticsTask) diagnostics.spec()).dontCheckCompliance());
-		Task defaults = this.accepted(this.admin.post(this.path("diagnostics-run"), null), "RunDiagnosticsTask");
+		Task defaults = this.accepted(this.admin.post(this.path("run-diagnostics"), null), "RUN_DIAGNOSTICS");
 		Assertions.assertFalse(((RunDiagnosticsTask) defaults.spec()).dontCheckCompliance());
 	}
 
 	@Test
 	@DisplayName("Script run: a script text with its driver, or a saved script")
 	void scriptRun() throws Exception {
-		Answer text = this.admin.post(this.path("script-runs"), object(
+		Answer text = this.admin.post(this.path("run-script"), object(
 			"script", SCRIPT,
-			"deviceDriver", "CiscoIOS12",
+			"driver", "CiscoIOS12",
 			"runSnapshot", true,
 			"checkCompliance", true,
 			"comments", "Run"));
-		Task task = this.accepted(text, "RunDeviceScriptTask");
+		Task task = this.accepted(text, "RUN_DEVICE_SCRIPT");
 		RunDeviceScriptTask spec = (RunDeviceScriptTask) task.spec();
 		Assertions.assertEquals(SCRIPT, spec.script());
 		Assertions.assertEquals("CiscoIOS12", spec.deviceDriver());
 		Assertions.assertTrue(spec.runSnapshot());
 		Assertions.assertFalse(spec.runDiagnostics());
 		Assertions.assertTrue(spec.checkCompliance());
-		Assertions.assertEquals("CiscoIOS12", textOf(text.json().get("parameters").get("deviceDriver")));
+		Assertions.assertEquals("CiscoIOS12", textOf(text.json().get("parameters").get("driver")));
 
 		ScriptService scripts = new ScriptService(TestWiring.get().core().transactions(), new ScriptRepository(), TestDrivers.registry());
 		DeviceJsScript saved = scripts.create(new ScriptDefinition("Clock-" + System.nanoTime(), "CiscoIOS12", SCRIPT, "tester", "Folder"));
-		Task fromSaved = this.accepted(this.admin.post(this.path("script-runs"), object("savedScript", saved.id())), "RunDeviceScriptTask");
+		Task fromSaved = this.accepted(this.admin.post(this.path("run-script"), object("savedScript", saved.id())), "RUN_DEVICE_SCRIPT");
 		Assertions.assertEquals(SCRIPT, ((RunDeviceScriptTask) fromSaved.spec()).script());
 		Assertions.assertEquals("CiscoIOS12", ((RunDeviceScriptTask) fromSaved.spec()).deviceDriver());
 	}
@@ -216,12 +216,12 @@ class V1DeviceActionResourceTest {
 	void scriptRunInputs() throws Exception {
 		String script = "const Input = {\n  location: { label: \"Location\", regExp: /[A-Z]{2} - .+/ },\n  contact: { optional: true },\n};\n"
 			+ "function run(cli, device) {\n  cli.command('show clock');\n}";
-		ObjectNode base = object("script", script, "deviceDriver", "CiscoIOS12");
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), base).status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"),
+		ObjectNode base = object("script", script, "driver", "CiscoIOS12");
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), base).status());
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"),
 			base.deepCopy().set("userInputValues", object("location", "nowhere"))).status());
-		Answer ok = this.admin.post(this.path("script-runs"), base.deepCopy().set("userInputValues", object("location", "FR - Paris")));
-		Task task = this.accepted(ok, "RunDeviceScriptTask");
+		Answer ok = this.admin.post(this.path("run-script"), base.deepCopy().set("userInputValues", object("location", "FR - Paris")));
+		Task task = this.accepted(ok, "RUN_DEVICE_SCRIPT");
 		Assertions.assertEquals(Map.of("location", "FR - Paris"), ((RunDeviceScriptTask) task.spec()).userInputValues());
 		Assertions.assertEquals("FR - Paris", textOf(ok.json().get("parameters").get("userInputValues").get("location")));
 	}
@@ -234,12 +234,12 @@ class V1DeviceActionResourceTest {
 				.authMethod(HashicorpVaultKv2Instance.AuthMethod.APPROLE).nonAdminUse(true).build()).id());
 		String script = "const Input = {\n  user: {},\n  password: { secret: true },\n  token: { secret: true },\n};\n"
 			+ "function run(cli, device) {\n  cli.command('show clock');\n}";
-		Answer ok = this.admin.post(this.path("script-runs"), object(
+		Answer ok = this.admin.post(this.path("run-script"), object(
 			"script", script,
-			"deviceDriver", "CiscoIOS12",
+			"driver", "CiscoIOS12",
 			"userInputValues", object("user", "admin", "password", "S3cr3t"),
-			"secretInputs", object("token", object("vaultInstanceId", vaultId, "vaultPath", "app/creds/token"))));
-		Task task = this.accepted(ok, "RunDeviceScriptTask");
+			"secretInputs", object("token", object("vaultInstance", vaultId, "path", "app/creds/token"))));
+		Task task = this.accepted(ok, "RUN_DEVICE_SCRIPT");
 		RunDeviceScriptTask spec = (RunDeviceScriptTask) task.spec();
 		Assertions.assertEquals(Map.of("user", "admin"), spec.userInputValues());
 		Assertions.assertEquals(Map.of("password", "S3cr3t"), spec.secretInputs().revealLocalValues());
@@ -250,28 +250,28 @@ class V1DeviceActionResourceTest {
 		Assertions.assertEquals("admin", textOf(parameters.get("userInputValues").get("user")));
 		Assertions.assertFalse(parameters.get("userInputValues").has("password"));
 		Assertions.assertTrue(boolOf(parameters.get("secretInputs").get("password").get("valueStored")));
-		Assertions.assertEquals(vaultId, longOf(parameters.get("secretInputs").get("token").get("vaultInstanceId")));
-		Assertions.assertEquals("app/creds/token", textOf(parameters.get("secretInputs").get("token").get("vaultPath")));
+		Assertions.assertEquals(vaultId, longOf(parameters.get("secretInputs").get("token").get("vaultInstance").get("id")));
+		Assertions.assertEquals("app/creds/token", textOf(parameters.get("secretInputs").get("token").get("path")));
 
 		// Through the task resource too
 		Answer created = this.admin.post("/tasks", object(
-			"type", "RunDeviceScriptTask",
+			"type", "RUN_DEVICE_SCRIPT",
 			"device", this.router1.id(),
 			"parameters", object(
 				"script", script,
-				"deviceDriver", "CiscoIOS12",
+				"driver", "CiscoIOS12",
 				"userInputValues", object("user", "admin"),
 				"secretInputs", object(
-					"password", object("vaultInstanceId", vaultId, "vaultPath", "app/creds/password"),
-					"token", object("vaultInstanceId", vaultId, "vaultPath", "app/creds/token")))));
+					"password", object("vaultInstance", vaultId, "path", "app/creds/password"),
+					"token", object("vaultInstance", vaultId, "path", "app/creds/token")))));
 		Assertions.assertEquals(202, created.status(), created.toString());
-		Assertions.assertEquals("app/creds/password", textOf(created.json().get("parameters").get("secretInputs").get("password").get("vaultPath")));
+		Assertions.assertEquals("app/creds/password", textOf(created.json().get("parameters").get("secretInputs").get("password").get("path")));
 		Assertions.assertEquals(400, this.admin.post("/tasks", object(
-			"type", "RunDeviceScriptTask",
+			"type", "RUN_DEVICE_SCRIPT",
 			"device", this.router1.id(),
 			"parameters", object(
 				"script", script,
-				"deviceDriver", "CiscoIOS12",
+				"driver", "CiscoIOS12",
 				"userInputValues", object("user", "admin"),
 				"secretInputs", object("password", "S3cr3t")))).status());
 	}
@@ -279,15 +279,15 @@ class V1DeviceActionResourceTest {
 	@Test
 	@DisplayName("Script run: validation errors")
 	void scriptRunValidation() throws Exception {
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), null).status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), object()).status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), object("script", SCRIPT)).status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), object("script", SCRIPT, "deviceDriver", "Nothing")).status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"), object("script", "function run( {", "deviceDriver", "CiscoIOS12"))
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), null).status());
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), object()).status());
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), object("script", SCRIPT)).status());
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), object("script", SCRIPT, "driver", "Nothing")).status());
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"), object("script", "function run( {", "driver", "CiscoIOS12"))
 			.status());
-		Assertions.assertEquals(400, this.admin.post(this.path("script-runs"),
-			object("savedScript", 1, "script", SCRIPT, "deviceDriver", "CiscoIOS12")).status());
-		Answer unknownSaved = this.admin.post(this.path("script-runs"), object("savedScript", TestServer.UNKNOWN_ID));
+		Assertions.assertEquals(400, this.admin.post(this.path("run-script"),
+			object("savedScript", 1, "script", SCRIPT, "driver", "CiscoIOS12")).status());
+		Answer unknownSaved = this.admin.post(this.path("run-script"), object("savedScript", TestServer.UNKNOWN_ID));
 		Assertions.assertEquals(400, unknownSaved.status(), unknownSaved.toString());
 		Assertions.assertEquals(0, TestTasks.all().size());
 	}
@@ -295,13 +295,13 @@ class V1DeviceActionResourceTest {
 	@Test
 	@DisplayName("Unknown device: 404 for every action")
 	void unknownDevice() throws Exception {
-		for (String action : new String[] {"snapshot", "compliance-check", "diagnostics-run"}) {
+		for (String action : new String[] {"snapshot", "check-compliance", "run-diagnostics"}) {
 			Answer answer = this.admin.post("/devices/" + TestServer.UNKNOWN_ID + "/" + action, null);
 			Assertions.assertEquals(404, answer.status(), action + " " + answer);
 			Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", textOf(answer.json().get("code")));
 		}
-		Assertions.assertEquals(404, this.admin.post("/devices/" + TestServer.UNKNOWN_ID + "/script-runs",
-			object("script", "x", "deviceDriver", "CiscoIOS12")).status());
+		Assertions.assertEquals(404, this.admin.post("/devices/" + TestServer.UNKNOWN_ID + "/run-script",
+			object("script", "x", "driver", "CiscoIOS12")).status());
 	}
 
 	@Test
@@ -311,14 +311,14 @@ class V1DeviceActionResourceTest {
 		V1Client operator = new V1Client(server, UiUser.LEVEL_OPERATOR);
 		V1Client readWrite = new V1Client(server, UiUser.LEVEL_READWRITE);
 		V1Client executor = new V1Client(server, UiUser.LEVEL_EXECUTEREADWRITE);
-		for (String action : new String[] {"snapshot", "compliance-check", "diagnostics-run"}) {
+		for (String action : new String[] {"snapshot", "check-compliance", "run-diagnostics"}) {
 			Assertions.assertEquals(403, reader.post(this.path(action), null).status(), action);
 			Assertions.assertEquals(202, operator.post(this.path(action), null).status(), action);
 		}
-		ObjectNode script = object("script", SCRIPT, "deviceDriver", "CiscoIOS12");
-		Assertions.assertEquals(403, operator.post(this.path("script-runs"), script).status());
-		Assertions.assertEquals(403, readWrite.post(this.path("script-runs"), script).status());
-		Assertions.assertEquals(202, executor.post(this.path("script-runs"), script).status());
+		ObjectNode script = object("script", SCRIPT, "driver", "CiscoIOS12");
+		Assertions.assertEquals(403, operator.post(this.path("run-script"), script).status());
+		Assertions.assertEquals(403, readWrite.post(this.path("run-script"), script).status());
+		Assertions.assertEquals(202, executor.post(this.path("run-script"), script).status());
 		Assertions.assertEquals(401, new V1Client(server, null).post(this.path("snapshot"), null).status());
 	}
 }

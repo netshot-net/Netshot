@@ -25,7 +25,6 @@ import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeLevel;
 import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
-import net.netshot.netshot.feature.driver.DeviceDriver.DriverProtocol;
 import net.netshot.netshot.feature.driver.DeviceDriver.LocationType;
 import net.netshot.netshot.feature.driver.DriverValueType;
 
@@ -59,7 +58,7 @@ public record DeviceDriverDto(
 	@Schema(description = "The priority of the driver for autodiscovery")
 	int priority,
 	@Schema(description = "The protocols the driver provides")
-	List<DriverProtocol> protocols,
+	List<AccessProtocol> protocols,
 	@Schema(description = "The main CLI modes the driver supports")
 	List<String> cliMainModes,
 	@Schema(description = "The hash of the source of the driver")
@@ -84,6 +83,7 @@ public record DeviceDriverDto(
 	 * @param searchable whether the values can be searched
 	 * @param checkable whether the values can be checked by compliance rules
 	 */
+	@Schema(name = "DriverAttribute", description = "Attribute a driver declares (of the devices or of their configurations)")
 	public record Attribute(
 	@Schema(description = "The name")
 	String name,
@@ -110,6 +110,7 @@ public record DeviceDriverDto(
 	 * @param choices the valid choices of a text option
 	 * @param defaultValue the default value
 	 */
+	@Schema(name = "DriverOption", description = "Option a driver declares (set per device)")
 	public record Option(
 	@Schema(description = "The name")
 	String name,
@@ -129,6 +130,7 @@ public record DeviceDriverDto(
 	 * @param type the type of location
 	 * @param fileName the name of the file
 	 */
+	@Schema(name = "DriverLocation", description = "Where a driver is loaded from")
 	public record Location(
 	@Schema(description = "The type of location")
 	LocationType type,
@@ -146,11 +148,12 @@ public record DeviceDriverDto(
 	 * @param group the group of alternative accesses
 	 * @param priority the priority within the group
 	 */
+	@Schema(name = "DriverAccess", description = "Access (connection method) a driver declares")
 	public record Access(
 	@Schema(description = "The name")
 	String name,
 	@Schema(description = "The protocol")
-	DriverProtocol protocol,
+	AccessProtocol protocol,
 	@Schema(description = "The description")
 	String description,
 	@Schema(description = "The default port")

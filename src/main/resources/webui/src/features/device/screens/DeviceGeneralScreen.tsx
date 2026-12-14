@@ -136,7 +136,7 @@ export default function DeviceGeneralScreen() {
               <Text color="grey.400">{t("time.creationDate")}</Text>
             </Box>
             <Skeleton loading={!!isLoading}>
-              <Text>{device?.createdDate ? formatDateTime(device?.createdDate) : t("common.nA")}</Text>
+              <Text>{device?.creationDate ? formatDateTime(device?.creationDate) : t("common.nA")}</Text>
             </Skeleton>
           </Flex>
           <Flex alignItems="center">

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<DiscoverDeviceTypeTask type="DiscoverDeviceTypeTask">
+<DISCOVER_DEVICE_TYPE type="DISCOVER_DEVICE_TYPE">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038452000</changeDate>
@@ -127,4 +127,4 @@
   <target>10.1.1.1</target>
   <taskDescription>Device autodiscovery</taskDescription>
   <userInputValues/>
-</DiscoverDeviceTypeTask>
+</DISCOVER_DEVICE_TYPE>

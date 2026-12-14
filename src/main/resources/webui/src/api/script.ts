@@ -16,7 +16,7 @@ async function create(payload: Schemas["ScriptRequest"]) {
 
 /** Checks a script without saving it, and gives the user inputs it asks for. */
 async function validate(payload: Schemas["ScriptRequest"]) {
-  return (await client.post<Script, Schemas["ScriptRequest"]>("/scripts/validation", payload)) as Script
+  return (await client.post<Script, Schemas["ScriptRequest"]>("/scripts/validate", payload)) as Script
 }
 
 async function remove(id: number) {

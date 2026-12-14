@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<PurgeDatabaseTask type="PurgeDatabaseTask">
+<PURGE_DATABASE type="PURGE_DATABASE">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>&lt;now&gt;</changeDate>
@@ -39,4 +39,4 @@
   <target>Global</target>
   <taskDescription>Database purge</taskDescription>
   <userInputValues/>
-</PurgeDatabaseTask>
+</PURGE_DATABASE>

@@ -73,7 +73,7 @@ public class RuleRepository {
 		.bool("enabled", RULE.ENABLED, Option.SORTABLE)
 		.reference("policy", RULE.POLICY)
 		.string("field", RULE.FIELD, Option.SORTABLE)
-		.string("deviceDriver", RULE.DEVICE_DRIVER, Option.SORTABLE)
+		.string("driver", RULE.DEVICE_DRIVER, Option.SORTABLE)
 		.string("text", RULE.TEXT, Option.SEARCHABLE)
 		.build();
 

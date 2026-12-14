@@ -39,7 +39,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param anyBlock whether one block of the context matching is enough (false if absent)
  * @param matchAll whether the text must match all the content (false if absent)
  * @param normalize whether to normalize the white spaces of the field first (false if absent)
- * @param deviceDriver the name of the driver the rule applies to (any if absent)
+ * @param driver the name of the driver the rule applies to (any if absent)
  */
 @Schema(name = "TextRuleRequest", description = "Definition of a text compliance rule")
 @ReadOnlyFrom(TextRuleDto.class)
@@ -68,5 +68,5 @@ public record TextRuleRequest(
 	@Schema(description = "Whether to normalize the white spaces of the field first (false if absent)")
 	boolean normalize,
 	@Schema(description = "The name of the driver the rule applies to (any if absent)")
-	String deviceDriver) implements RuleRequest {
+	String driver) implements RuleRequest {
 }

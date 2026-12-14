@@ -193,20 +193,20 @@ export interface paths {
         get: operations["getHardwareRule"];
         /**
          * Replace a hardware rule
-         * @description Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given version (ETag).
+         * @description Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceHardwareRule"];
         post?: never;
         /**
          * Delete a hardware rule
-         * @description Deletes a hardware rule. With If-Match, the rule must still be at the given version (ETag).
+         * @description Deletes a hardware rule. With If-Match, the rule must still be at the given revision (ETag).
          */
         delete: operations["deleteHardwareRule"];
         options?: never;
         head?: never;
         /**
          * Update a hardware rule
-         * @description Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given version (ETag).
+         * @description Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).
          */
         patch: operations["updateHardwareRule"];
         trace?: never;
@@ -246,20 +246,20 @@ export interface paths {
         get: operations["getPolicy"];
         /**
          * Replace a compliance policy
-         * @description Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given version (ETag).
+         * @description Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given revision (ETag).
          */
         put: operations["replacePolicy"];
         post?: never;
         /**
          * Delete a compliance policy
-         * @description Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given version (ETag).
+         * @description Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given revision (ETag).
          */
         delete: operations["deletePolicy"];
         options?: never;
         head?: never;
         /**
          * Update a compliance policy
-         * @description Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given version (ETag).
+         * @description Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given revision (ETag).
          */
         patch: operations["updatePolicy"];
         trace?: never;
@@ -319,20 +319,20 @@ export interface paths {
         get: operations["getRule"];
         /**
          * Replace a compliance rule
-         * @description Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given version (ETag).
+         * @description Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceRule"];
         post?: never;
         /**
          * Delete a compliance rule
-         * @description Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given version (ETag).
+         * @description Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given revision (ETag).
          */
         delete: operations["deleteRule"];
         options?: never;
         head?: never;
         /**
          * Update a compliance rule
-         * @description Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given version (ETag).
+         * @description Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).
          */
         patch: operations["updateRule"];
         trace?: never;
@@ -351,7 +351,7 @@ export interface paths {
         get: operations["listExemptions"];
         /**
          * Replace the exemptions of a rule
-         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the version of the rule is incremented; with If-Match, the rule must still be at the given version (ETag).
+         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule is incremented; with If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceExemptions"];
         post?: never;
@@ -416,20 +416,20 @@ export interface paths {
         get: operations["getSoftwareRule"];
         /**
          * Replace a software rule
-         * @description Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given version (ETag).
+         * @description Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceSoftwareRule"];
         post?: never;
         /**
          * Delete a software rule
-         * @description Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given version (ETag).
+         * @description Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given revision (ETag).
          */
         delete: operations["deleteSoftwareRule"];
         options?: never;
         head?: never;
         /**
          * Update a software rule
-         * @description Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given version (ETag).
+         * @description Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given revision (ETag).
          */
         patch: operations["updateSoftwareRule"];
         trace?: never;
@@ -592,20 +592,20 @@ export interface paths {
         get: operations["getCredentialSet"];
         /**
          * Replace a credential set
-         * @description Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given version (ETag).
+         * @description Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given revision (ETag).
          */
         put: operations["replaceCredentialSet"];
         post?: never;
         /**
          * Delete a credential set
-         * @description Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given version (ETag).
+         * @description Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag).
          */
         delete: operations["deleteCredentialSet"];
         options?: never;
         head?: never;
         /**
          * Update a credential set
-         * @description Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given version (ETag).
+         * @description Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given revision (ETag).
          */
         patch: operations["updateCredentialSet"];
         trace?: never;
@@ -734,7 +734,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/devices/{id}/compliance-check": {
+    "/devices/{id}/check-compliance": {
         parameters: {
             query?: never;
             header?: never;
@@ -765,20 +765,20 @@ export interface paths {
         get: operations["getDevice"];
         /**
          * Replace a device
-         * @description Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given version (ETag).
+         * @description Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given revision (ETag).
          */
         put: operations["replaceDevice"];
         post?: never;
         /**
          * Delete a device
-         * @description Deletes a device, with its configurations and results. With If-Match, the device must still be at the given version (ETag).
+         * @description Deletes a device, with its configurations and results. With If-Match, the device must still be at the given revision (ETag).
          */
         delete: operations["deleteDevice"];
         options?: never;
         head?: never;
         /**
          * Update a device
-         * @description Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given version (ETag).
+         * @description Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given revision (ETag).
          */
         patch: operations["updateDevice"];
         trace?: never;
@@ -792,7 +792,7 @@ export interface paths {
         };
         /**
          * Count the devices
-         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week or month, on createdDate, changeDate, eolDate or eosDate, from/to, timeZone).
+         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week or month, on creationDate, changeDate, eolDate or eosDate, from/to, timeZone).
          */
         get: operations["getDeviceStats"];
         put?: never;
@@ -803,7 +803,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/devices/{id}/diagnostics-run": {
+    "/devices/{id}/run-diagnostics": {
         parameters: {
             query?: never;
             header?: never;
@@ -823,7 +823,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/devices/{id}/script-runs": {
+    "/devices/{id}/run-script": {
         parameters: {
             query?: never;
             header?: never;
@@ -834,7 +834,7 @@ export interface paths {
         put?: never;
         /**
          * Run a script on a device
-         * @description Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and deviceDriver). Answers 202 with the task, whose location is in the Location header.
+         * @description Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and driver). Answers 202 with the task, whose location is in the Location header.
          */
         post: operations["runScript"];
         delete?: never;
@@ -958,20 +958,20 @@ export interface paths {
         get: operations["getDiagnostic"];
         /**
          * Replace a diagnostic
-         * @description Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given version (ETag).
+         * @description Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given revision (ETag).
          */
         put: operations["replaceDiagnostic"];
         post?: never;
         /**
          * Delete a diagnostic
-         * @description Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given version (ETag).
+         * @description Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given revision (ETag).
          */
         delete: operations["deleteDiagnostic"];
         options?: never;
         head?: never;
         /**
          * Update a diagnostic
-         * @description Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given version (ETag).
+         * @description Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given revision (ETag).
          */
         patch: operations["updateDiagnostic"];
         trace?: never;
@@ -1028,20 +1028,20 @@ export interface paths {
         get: operations["getDomain"];
         /**
          * Replace a domain
-         * @description Replaces the definition of a domain. With If-Match, the domain must still be at the given version (ETag).
+         * @description Replaces the definition of a domain. With If-Match, the domain must still be at the given revision (ETag).
          */
         put: operations["replaceDomain"];
         post?: never;
         /**
          * Delete a domain
-         * @description Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given version (ETag).
+         * @description Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given revision (ETag).
          */
         delete: operations["deleteDomain"];
         options?: never;
         head?: never;
         /**
          * Update a domain
-         * @description Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given version (ETag).
+         * @description Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given revision (ETag).
          */
         patch: operations["updateDomain"];
         trace?: never;
@@ -1081,20 +1081,20 @@ export interface paths {
         get: operations["getGroup"];
         /**
          * Replace a group
-         * @description Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given version (ETag).
+         * @description Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given revision (ETag).
          */
         put: operations["replaceGroup"];
         post?: never;
         /**
          * Delete a group
-         * @description Deletes a group (not its devices). With If-Match, the group must still be at the given version (ETag).
+         * @description Deletes a group (not its devices). With If-Match, the group must still be at the given revision (ETag).
          */
         delete: operations["deleteGroup"];
         options?: never;
         head?: never;
         /**
          * Update a group
-         * @description Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given version (ETag).
+         * @description Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given revision (ETag).
          */
         patch: operations["updateGroup"];
         trace?: never;
@@ -1154,7 +1154,7 @@ export interface paths {
         get: operations["getHook"];
         /**
          * Replace a hook
-         * @description Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given version (ETag).
+         * @description Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given revision (ETag).
          */
         put: operations["replaceHook"];
         post?: never;
@@ -1167,7 +1167,7 @@ export interface paths {
         head?: never;
         /**
          * Update a hook
-         * @description Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given version (ETag).
+         * @description Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given revision (ETag).
          */
         patch: operations["updateHook"];
         trace?: never;
@@ -1187,7 +1187,7 @@ export interface paths {
         put?: never;
         /**
          * Create a script
-         * @description Validates and creates a command script, the author being the user.
+         * @description Validates and creates a command script, the creator being the user.
          */
         post: operations["createScript"];
         delete?: never;
@@ -1207,25 +1207,25 @@ export interface paths {
         get: operations["getScript"];
         /**
          * Replace a script
-         * @description Validates and replaces the definition of a command script (the author is kept). With If-Match, the script must still be at the given version (ETag).
+         * @description Validates and replaces the definition of a command script (the creator is kept). With If-Match, the script must still be at the given revision (ETag).
          */
         put: operations["replaceScript"];
         post?: never;
         /**
          * Delete a script
-         * @description Deletes a command script. With If-Match, the script must still be at the given version (ETag).
+         * @description Deletes a command script. With If-Match, the script must still be at the given revision (ETag).
          */
         delete: operations["deleteScript"];
         options?: never;
         head?: never;
         /**
          * Update a script
-         * @description Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the author is kept). With If-Match, the script must still be at the given version (ETag).
+         * @description Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the creator is kept). With If-Match, the script must still be at the given revision (ETag).
          */
         patch: operations["updateScript"];
         trace?: never;
     };
-    "/scripts/validation": {
+    "/scripts/validate": {
         parameters: {
             query?: never;
             header?: never;
@@ -1455,29 +1455,9 @@ export interface paths {
         };
         /**
          * Count the tasks
-         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy: type, status, author, scheduleType, device, group, runnerId) and/or by time bucket (interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, from/to, timeZone). Without execution date, a task isn't counted by executionDate.
+         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy: type, status, creator, scheduleType, device, group, runnerId) and/or by time bucket (interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, from/to, timeZone). Without execution date, a task isn't counted by executionDate.
          */
         get: operations["getTaskStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/tasks/status-counts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get the number of tasks by status
-         * @description Returns the number of tasks in each status (0 included), and the number of task threads.
-         */
-        get: operations["getTaskStatusCounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1521,20 +1501,20 @@ export interface paths {
         get: operations["getUser"];
         /**
          * Replace a user
-         * @description Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given version (ETag).
+         * @description Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).
          */
         put: operations["replaceUser"];
         post?: never;
         /**
          * Delete a user
-         * @description Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given version (ETag).
+         * @description Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given revision (ETag).
          */
         delete: operations["deleteUser"];
         options?: never;
         head?: never;
         /**
          * Update a user
-         * @description Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given version (ETag).
+         * @description Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).
          */
         patch: operations["updateUser"];
         trace?: never;
@@ -1577,20 +1557,20 @@ export interface paths {
         get: operations["getVaultInstance"];
         /**
          * Replace a Vault instance
-         * @description Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given version (ETag).
+         * @description Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given revision (ETag).
          */
         put: operations["replaceVaultInstance"];
         post?: never;
         /**
          * Delete a Vault instance
-         * @description Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given version (ETag).
+         * @description Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given revision (ETag).
          */
         delete: operations["deleteVaultInstance"];
         options?: never;
         head?: never;
         /**
          * Update a Vault instance
-         * @description Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given version (ETag).
+         * @description Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given revision (ETag).
          */
         patch: operations["updateVaultInstance"];
         trace?: never;
@@ -1639,27 +1619,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description The accesses the driver declares */
-        Access: {
-            /** @description The name */
-            name: string | null;
-            /** @description The protocol */
-            protocol: components["schemas"]["DriverProtocol"] | null;
-            /** @description The description */
-            description: string | null;
-            /**
-             * Format: int32
-             * @description The default port
-             */
-            defaultPort: number;
-            /** @description The group of alternative accesses */
-            group: string | null;
-            /**
-             * Format: int32
-             * @description The priority within the group
-             */
-            priority: number;
-        };
         /** @description API token (the value of the token is not part of it) */
         ApiToken: {
             /**
@@ -1748,58 +1707,10 @@ export interface components {
             /** @description The token value to register (32 alphanumeric characters), if it isn't to be generated: only given at creation, and never returned afterwards */
             token?: string | null;
         };
-        /** @description The attributes the driver collects */
-        Attribute: {
-            /** @description The name */
-            name: string | null;
-            /** @description The title */
-            title: string | null;
-            /** @description The type of the values */
-            type: components["schemas"]["AttributeType"] | null;
-            /** @description The level (device or configuration) */
-            level: components["schemas"]["AttributeLevel"] | null;
-            /** @description Whether the values can be compared */
-            comparable: boolean;
-            /** @description Whether the values can be searched */
-            searchable: boolean;
-            /** @description Whether the values can be checked by compliance rules */
-            checkable: boolean;
-        };
         /** @enum {string} */
         AttributeLevel: "DEVICE" | "CONFIG";
         /** @enum {string} */
         AttributeType: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM";
-        Binary: {
-            /**
-             * @description The type (enum property replaced by openapi-typescript)
-             * @enum {string}
-             */
-            type: "BINARY";
-            /** @description The name */
-            name: string | null;
-            /** @description The value */
-            assumption: boolean | null;
-        };
-        BinaryFile: {
-            /**
-             * @description The type (enum property replaced by openapi-typescript)
-             * @enum {string}
-             */
-            type: "BINARYFILE";
-            /** @description The name */
-            name: string | null;
-            /** @description The original name of the file */
-            originalName: string | null;
-            /**
-             * Format: int64
-             * @description The size of the file, in bytes
-             */
-            fileSize: number;
-            /** @description The checksum of the file (sha256:) */
-            checksum: string | null;
-            /** @description The path to download the file */
-            url: string | null;
-        };
         /** @description Mastership status of the server in the high availability cluster */
         ClusterMaster: {
             /** @description Whether clustering is enabled */
@@ -1920,7 +1831,40 @@ export interface components {
         ConfigAttribute: {
             /** @description The type */
             type: string;
-        } & (components["schemas"]["Numeric"] | components["schemas"]["Text"] | components["schemas"]["LongText"] | components["schemas"]["Binary"] | components["schemas"]["BinaryFile"]);
+        } & (components["schemas"]["ConfigNumericAttribute"] | components["schemas"]["ConfigTextAttribute"] | components["schemas"]["ConfigLongTextAttribute"] | components["schemas"]["ConfigBinaryAttribute"] | components["schemas"]["ConfigBinaryFileAttribute"]);
+        /** @description Binary (true/false) attribute of a configuration */
+        ConfigBinaryAttribute: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "BINARY";
+            /** @description The name */
+            name: string | null;
+            /** @description The value */
+            assumption: boolean | null;
+        };
+        /** @description File attribute of a configuration (downloaded apart) */
+        ConfigBinaryFileAttribute: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "BINARYFILE";
+            /** @description The name */
+            name: string | null;
+            /** @description The original name of the file */
+            originalName: string | null;
+            /**
+             * Format: int64
+             * @description The size of the file, in bytes
+             */
+            fileSize: number;
+            /** @description The checksum of the file (sha256:) */
+            checksum: string | null;
+            /** @description The path to download the file */
+            url: string | null;
+        };
         /** @description Brief view of Config (the default view of the lists, and the form of a reference) */
         ConfigBrief: {
             /**
@@ -1942,6 +1886,31 @@ export interface components {
             /** @description The author of the last change of the configuration, as reported by the device */
             author: string | null;
         };
+        /** @description Difference between two configurations, in an item */
+        ConfigDelta: {
+            /** @description The type of difference */
+            type: components["schemas"]["ConfigDeltaType"] | null;
+            /**
+             * Format: int32
+             * @description The position (line index) of the difference in the original lines
+             */
+            originalPosition: number;
+            /**
+             * Format: int32
+             * @description The position (line index) of the difference in the revised lines
+             */
+            revisedPosition: number;
+            /** @description The original lines */
+            originalLines: string[] | null;
+            /** @description The revised lines */
+            revisedLines: string[] | null;
+            /** @description The (up to 3) original lines before the difference */
+            preContext: string[] | null;
+            /** @description The (up to 3) original lines after the difference */
+            postContext: string[] | null;
+            /** @description The (indentation-based) hierarchy of the original lines the difference is in */
+            hierarchy: components["schemas"]["ConfigDiffLine"][] | null;
+        };
         /** @enum {string} */
         ConfigDeltaType: "CHANGE" | "DELETE" | "INSERT";
         /** @description Differences between two configurations */
@@ -1962,8 +1931,57 @@ export interface components {
             revisedDate: Date | null;
             /** @description The differences, by title of the compared item of the driver (none for an item which didn't change) */
             deltas: {
-                [key: string]: components["schemas"]["Delta"][];
+                [key: string]: components["schemas"]["ConfigDelta"][];
             } | null;
+        };
+        /** @description Line of a configuration, with its position */
+        ConfigDiffLine: {
+            /** @description The line */
+            line: string | null;
+            /**
+             * Format: int32
+             * @description The position
+             */
+            position: number;
+        };
+        /** @description Long text attribute of a configuration (downloaded apart) */
+        ConfigLongTextAttribute: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "LONGTEXT";
+            /** @description The name */
+            name: string | null;
+            /** @description The path to download the text */
+            url: string | null;
+        };
+        /** @description Numeric attribute of a configuration */
+        ConfigNumericAttribute: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "NUMERIC";
+            /** @description The name */
+            name: string | null;
+            /**
+             * Format: double
+             * @description The value
+             */
+            number: number | null;
+        };
+        /** @description Text attribute of a configuration */
+        ConfigTextAttribute: {
+            /**
+             * @description The type (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            type: "TEXT";
+            /** @description The name */
+            name: string | null;
+            /** @description The value */
+            text: string | null;
         };
         /** @enum {string} */
         ConformanceLevel: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN";
@@ -1980,9 +1998,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -2200,31 +2218,6 @@ export interface components {
             /** @description The name of the highest role the level gives (null if the level is below the lowest one) */
             role: string | null;
         };
-        /** @description The differences, by title of the compared item of the driver (none for an item which didn't change) */
-        Delta: {
-            /** @description The type of difference */
-            type: components["schemas"]["ConfigDeltaType"] | null;
-            /**
-             * Format: int32
-             * @description The position (line index) of the difference in the original lines
-             */
-            originalPosition: number;
-            /**
-             * Format: int32
-             * @description The position (line index) of the difference in the revised lines
-             */
-            revisedPosition: number;
-            /** @description The original lines */
-            originalLines: string[] | null;
-            /** @description The revised lines */
-            revisedLines: string[] | null;
-            /** @description The (up to 3) original lines before the difference */
-            preContext: string[] | null;
-            /** @description The (up to 3) original lines after the difference */
-            postContext: string[] | null;
-            /** @description The (indentation-based) hierarchy of the original lines the difference is in */
-            hierarchy: components["schemas"]["LineWithPosition"][] | null;
-        };
         /** @description Device (network or security equipment) */
         Device: {
             /**
@@ -2238,9 +2231,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -2250,7 +2243,7 @@ export interface components {
              * Format: date-time
              * @description The creation date
              */
-            createdDate: Date | null;
+            creationDate: Date | null;
             /** @description The user who added the device */
             creator: string | null;
             /** @description The name */
@@ -2295,14 +2288,14 @@ export interface components {
              */
             eolDate: Date | null;
             /** @description The module responsible for the end of life */
-            eolModule: components["schemas"]["Module"] | null;
+            eolModule: components["schemas"]["DeviceModule"] | null;
             /**
              * Format: date-time
              * @description The end of sale date
              */
             eosDate: Date | null;
             /** @description The module responsible for the end of sale */
-            eosModule: components["schemas"]["Module"] | null;
+            eosModule: components["schemas"]["DeviceModule"] | null;
             /**
              * Format: date-time
              * @description When the last snapshot succeeded (null if never)
@@ -2561,13 +2554,13 @@ export interface components {
             /** @description The hash of the source of the driver */
             sourceHash: string | null;
             /** @description Where the driver comes from */
-            location: components["schemas"]["Location"] | null;
+            location: components["schemas"]["DriverLocation"] | null;
             /** @description The attributes the driver collects */
-            attributes: components["schemas"]["Attribute"][] | null;
+            attributes: components["schemas"]["DriverAttribute"][] | null;
             /** @description The options the driver declares */
-            options: components["schemas"]["Option"][] | null;
+            options: components["schemas"]["DriverOption"][] | null;
             /** @description The accesses the driver declares */
-            accesses: components["schemas"]["Access"][] | null;
+            accesses: components["schemas"]["DriverAccess"][] | null;
         };
         /** @description Brief view of DeviceDriver (the default view of the lists, and the form of a reference) */
         DeviceDriverBrief: {
@@ -2741,9 +2734,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -2762,9 +2755,9 @@ export interface components {
             /** @description The script (JAVASCRIPT and PYTHON) */
             script: string | null;
             /** @description The name of the driver the command is for, empty for any (SIMPLE) */
-            deviceDriver: string | null;
+            driver: string | null;
             /** @description The description of the driver (SIMPLE) */
-            deviceDriverDescription: string | null;
+            driverDescription: string | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode: string | null;
             /** @description The CLI command (SIMPLE) */
@@ -2811,7 +2804,7 @@ export interface components {
             /** @description The script (JAVASCRIPT and PYTHON) */
             script?: string | null;
             /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
-            deviceDriver?: string | null;
+            driver?: string | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE) */
@@ -2836,7 +2829,7 @@ export interface components {
             /** @description The script (JAVASCRIPT and PYTHON) */
             script?: string | null;
             /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
-            deviceDriver?: string | null;
+            driver?: string | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE) */
@@ -2884,8 +2877,8 @@ export interface components {
         DiagnosticType: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
         /** @description Options of a run of the diagnostics of a device */
         DiagnosticsRunRequest: {
-            /** @description Whether to skip the compliance check after the diagnostics */
-            dontCheckCompliance?: boolean | null;
+            /** @description Whether to check the compliance after the diagnostics (true if absent) */
+            checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
             /** @description The type of schedule (ASAP by default) */
@@ -2921,9 +2914,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -2974,10 +2967,68 @@ export interface components {
             /** @description The IPv4 address of Netshot as seen by the devices of the domain */
             server4Address: string;
         };
+        /** @description Access (connection method) a driver declares */
+        DriverAccess: {
+            /** @description The name */
+            name: string | null;
+            /** @description The protocol */
+            protocol: components["schemas"]["DriverProtocol"] | null;
+            /** @description The description */
+            description: string | null;
+            /**
+             * Format: int32
+             * @description The default port
+             */
+            defaultPort: number;
+            /** @description The group of alternative accesses */
+            group: string | null;
+            /**
+             * Format: int32
+             * @description The priority within the group
+             */
+            priority: number;
+        };
+        /** @description Attribute a driver declares (of the devices or of their configurations) */
+        DriverAttribute: {
+            /** @description The name */
+            name: string | null;
+            /** @description The title */
+            title: string | null;
+            /** @description The type of the values */
+            type: components["schemas"]["AttributeType"] | null;
+            /** @description The level (device or configuration) */
+            level: components["schemas"]["AttributeLevel"] | null;
+            /** @description Whether the values can be compared */
+            comparable: boolean;
+            /** @description Whether the values can be searched */
+            searchable: boolean;
+            /** @description Whether the values can be checked by compliance rules */
+            checkable: boolean;
+        };
+        /** @description Where a driver is loaded from */
+        DriverLocation: {
+            /** @description The type of location */
+            type: components["schemas"]["DriverLocationType"] | null;
+            /** @description The name of the file */
+            fileName: string | null;
+        };
         /** @enum {string} */
         DriverLocationType: "EMBEDDED" | "FILE";
+        /** @description Option a driver declares (set per device) */
+        DriverOption: {
+            /** @description The name */
+            name: string | null;
+            /** @description The title */
+            title: string | null;
+            /** @description The type of the values */
+            type: components["schemas"]["DriverValueType"] | null;
+            /** @description The valid choices of a text option */
+            choices: string[] | null;
+            /** @description The default value */
+            defaultValue: unknown;
+        };
         /** @enum {string} */
-        DriverProtocol: "TELNET" | "SSH" | "SNMPV1" | "SNMPV2C" | "SNMPV3" | "HTTP" | "HTTPS";
+        DriverProtocol: "TELNET" | "SSH" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3" | "HTTP" | "HTTPS";
         /** @enum {string} */
         DriverValueType: "TEXT" | "BOOLEAN";
         /** @description Exemption of a device from a compliance rule */
@@ -3025,9 +3076,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -3107,9 +3158,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -3248,7 +3299,7 @@ export interface components {
         HookTrigger: {
             /** @description The kind of event (POST_TASK: a task has finished) */
             type: components["schemas"]["HookTriggerType"];
-            /** @description What the event is about (for POST_TASK: the type of task, such as TakeSnapshotTask) */
+            /** @description What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT) */
             item: string | null;
         };
         /** @enum {string} */
@@ -3287,9 +3338,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -3363,16 +3414,6 @@ export interface components {
             policy?: components["schemas"]["RefId"] | null;
             /** @description The script (the template script if absent) */
             script?: string | null;
-        };
-        /** @description The (indentation-based) hierarchy of the original lines the difference is in */
-        LineWithPosition: {
-            /** @description The line */
-            line: string | null;
-            /**
-             * Format: int32
-             * @description The position
-             */
-            position: number;
         };
         ListResponseApiToken: {
             /**
@@ -3824,77 +3865,6 @@ export interface components {
             /** @description The items of the page */
             results: components["schemas"]["VaultInstance"][] | null;
         };
-        /** @description Where the driver comes from */
-        Location: {
-            /** @description The type of location */
-            type: components["schemas"]["DriverLocationType"] | null;
-            /** @description The name of the file */
-            fileName: string | null;
-        };
-        LongText: {
-            /**
-             * @description The type (enum property replaced by openapi-typescript)
-             * @enum {string}
-             */
-            type: "LONGTEXT";
-            /** @description The name */
-            name: string | null;
-            /** @description The path to download the text */
-            url: string | null;
-        };
-        /** @description Device module */
-        Module: {
-            /**
-             * Format: int64
-             * @description The ID
-             */
-            id: number;
-            /** @description The slot */
-            slot: string | null;
-            /** @description The part number */
-            partNumber: string | null;
-            /** @description The serial number */
-            serialNumber: string | null;
-            /**
-             * Format: date-time
-             * @description When the module was first seen
-             */
-            firstSeenDate: Date | null;
-            /**
-             * Format: date-time
-             * @description When the module was last seen
-             */
-            lastSeenDate: Date | null;
-            /** @description Whether the module isn't in the device anymore */
-            removed: boolean;
-        };
-        Numeric: {
-            /**
-             * @description The type (enum property replaced by openapi-typescript)
-             * @enum {string}
-             */
-            type: "NUMERIC";
-            /** @description The name */
-            name: string | null;
-            /**
-             * Format: double
-             * @description The value
-             */
-            number: number | null;
-        };
-        /** @description The options the driver declares */
-        Option: {
-            /** @description The name */
-            name: string | null;
-            /** @description The title */
-            title: string | null;
-            /** @description The type of the values */
-            type: components["schemas"]["DriverValueType"] | null;
-            /** @description The valid choices of a text option */
-            choices: string[] | null;
-            /** @description The default value */
-            defaultValue: unknown;
-        };
         /** @description Part number of modules with its number of modules */
         PartNumber: {
             /** @description The part number (empty for the modules which have none) */
@@ -3931,9 +3901,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -4010,9 +3980,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -4140,9 +4110,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag; 0 for a script validated but not saved)
+             * @description The revision, incremented on each change (the ETag; 0 for a script validated but not saved)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change (null for a script validated but not saved)
@@ -4153,11 +4123,11 @@ export interface components {
             /** @description The folder */
             folder: string | null;
             /** @description The name of the device driver the script is written for */
-            deviceDriver: string | null;
+            driver: string | null;
             /** @description The description of the driver */
-            deviceDriverDescription: string | null;
-            /** @description The author */
-            author: string | null;
+            driverDescription: string | null;
+            /** @description The user who created the script */
+            creator: string | null;
             /** @description The JavaScript code */
             script: string | null;
             /** @description The user inputs the script asks for, by name (null if they couldn't be extracted) */
@@ -4181,11 +4151,11 @@ export interface components {
             /** @description The folder */
             folder: string | null;
             /** @description The name of the device driver the script is written for */
-            deviceDriver: string | null;
+            driver: string | null;
             /** @description The description of the driver */
-            deviceDriverDescription: string | null;
-            /** @description The author */
-            author: string | null;
+            driverDescription: string | null;
+            /** @description The user who created the script */
+            creator: string | null;
         };
         /** @description JSON merge patch (RFC 7396) of ScriptRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         ScriptPatch: {
@@ -4194,7 +4164,7 @@ export interface components {
             /** @description The folder (the root folder if absent) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
-            deviceDriver?: string;
+            driver?: string;
             /** @description The JavaScript code */
             script?: string;
         };
@@ -4205,25 +4175,25 @@ export interface components {
             /** @description The folder (the root folder if absent) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
-            deviceDriver: string;
+            driver: string;
             /** @description The JavaScript code */
             script: string;
         };
         /** @description Script to run on a device */
         ScriptRunRequest: {
-            /** @description The saved script to run (instead of script and deviceDriver) */
+            /** @description The saved script to run (instead of script and driver) */
             savedScript?: components["schemas"]["RefId"] | null;
             /** @description The text of the script to run */
             script?: string | null;
             /** @description The name of the driver the script is written for */
-            deviceDriver?: string | null;
+            driver?: string | null;
             /** @description The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends) */
             userInputValues?: {
                 [key: string]: string;
             } | null;
             /** @description Where to read the values of secret inputs from (Vault references), by input name */
             secretInputs?: {
-                [key: string]: components["schemas"]["SecretInputReference"];
+                [key: string]: components["schemas"]["VaultSecretRequest"];
             } | null;
             /** @description Whether to take a snapshot after the script succeeds */
             runSnapshot?: boolean | null;
@@ -4252,16 +4222,6 @@ export interface components {
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
             debugEnabled?: boolean | null;
-        };
-        /** @description Location of the value of a secret script input in a Vault instance */
-        SecretInputReference: {
-            /**
-             * Format: int64
-             * @description The ID of the Vault instance
-             */
-            vaultInstanceId: number;
-            /** @description The path and key of the secret in the Vault instance (app/creds/password) */
-            vaultPath: string;
         };
         /** @description Service of the Netshot server */
         Service: {
@@ -4328,10 +4288,10 @@ export interface components {
         };
         /** @description Options of a snapshot of a device */
         SnapshotRequest: {
-            /** @description Whether to skip the diagnostics after the snapshot */
-            dontRunDiagnostics?: boolean | null;
-            /** @description Whether to skip the compliance check after the snapshot */
-            dontCheckCompliance?: boolean | null;
+            /** @description Whether to run the diagnostics after the snapshot (true if absent) */
+            runDiagnostics?: boolean | null;
+            /** @description Whether to check the compliance after the snapshot (true if absent) */
+            checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
             /** @description The type of schedule (ASAP by default) */
@@ -4371,9 +4331,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -4563,11 +4523,11 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
-            /** @description The type (TakeSnapshotTask, RunDeviceScriptTask...) */
-            type: string;
+            revision: number;
+            /** @description The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...) */
+            type: components["schemas"]["TaskType"];
             /** @description The status */
             status: components["schemas"]["TaskStatus"];
             /** @description The description of the type */
@@ -4575,7 +4535,7 @@ export interface components {
             /** @description The description of the target */
             target: string | null;
             /** @description The user who created the task */
-            author: string | null;
+            creator: string | null;
             /** @description The comments */
             comments: string | null;
             /** @description The target device (of a device task) */
@@ -4656,15 +4616,15 @@ export interface components {
             url: string | null;
             /** @description The display name (the description of the type and the target) */
             display: string;
-            /** @description The type (TakeSnapshotTask, RunDeviceScriptTask...) */
-            type: string;
+            /** @description The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...) */
+            type: components["schemas"]["TaskType"];
             /** @description The status */
             status: components["schemas"]["TaskStatus"];
         };
         /** @description Task to create */
         TaskRequest: {
-            /** @description The type of task (see the type of a task) */
-            type: string;
+            /** @description The type of task (see the type of a task; DISCOVER_DEVICE_TYPE can't be created) */
+            type: components["schemas"]["TaskType"];
             /** @description The target device, for a task on a device */
             device?: components["schemas"]["RefId"] | null;
             /** @description The target group, for a task on a group */
@@ -4707,29 +4667,8 @@ export interface components {
         TaskScheduleType: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY";
         /** @enum {string} */
         TaskStatus: "CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED";
-        /** @description Number of tasks by status */
-        TaskStatusCounts: {
-            /** @description The number of tasks by status (every status is given, 0 included) */
-            countByStatus: {
-                [key: string]: number;
-            } | null;
-            /**
-             * Format: int32
-             * @description The number of task threads
-             */
-            threadCount: number;
-        };
-        Text: {
-            /**
-             * @description The type (enum property replaced by openapi-typescript)
-             * @enum {string}
-             */
-            type: "TEXT";
-            /** @description The name */
-            name: string | null;
-            /** @description The value */
-            text: string | null;
-        };
+        /** @enum {string} */
+        TaskType: "TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT";
         /** @description Compliance rule matching a text */
         TextRule: {
             /**
@@ -4743,9 +4682,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -4779,7 +4718,7 @@ export interface components {
             /** @description Whether the white spaces of the field are normalized first */
             normalize: boolean;
             /** @description The name of the driver the rule applies to (null for any) */
-            deviceDriver: string | null;
+            driver: string | null;
         };
         /** @description Brief view of TextRule (the default view of the lists, and the form of a reference) */
         TextRuleBrief: {
@@ -4834,7 +4773,7 @@ export interface components {
             /** @description Whether to normalize the white spaces of the field first (false if absent) */
             normalize?: boolean | null;
             /** @description The name of the driver the rule applies to (any if absent) */
-            deviceDriver?: string | null;
+            driver?: string | null;
         };
         /** @description Definition of a text compliance rule */
         TextRuleRequest: {
@@ -4866,7 +4805,7 @@ export interface components {
             /** @description Whether to normalize the white spaces of the field first (false if absent) */
             normalize?: boolean | null;
             /** @description The name of the driver the rule applies to (any if absent) */
-            deviceDriver?: string | null;
+            driver?: string | null;
         };
         /** @description Netshot user */
         User: {
@@ -4881,9 +4820,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -5004,9 +4943,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, changed at each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -5202,9 +5141,9 @@ export interface components {
             display: string;
             /**
              * Format: int64
-             * @description The version, incremented on each change (the ETag)
+             * @description The revision, incremented on each change (the ETag)
              */
-            version: number;
+            revision: number;
             /**
              * Format: date-time
              * @description The date of the last change
@@ -5358,7 +5297,7 @@ export interface components {
                 "application/yaml": components["schemas"]["Problem"];
             };
         };
-        /** @description The object was changed meanwhile: it isn't at the version given by If-Match anymore */
+        /** @description The object was changed meanwhile: it isn't at the revision given by If-Match anymore */
         PreconditionFailed: {
             headers: {
                 [name: string]: unknown;
@@ -5371,9 +5310,9 @@ export interface components {
         };
     };
     parameters: {
-        /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+        /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
         IfMatch: string;
-        /** @description The version (ETag) the client has: 304 if the object is still at it */
+        /** @description The revision (ETag) the client has: 304 if the object is still at it */
         IfNoneMatch: string;
     };
     requestBodies: never;
@@ -6514,7 +6453,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -6537,7 +6476,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -6563,7 +6502,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -6604,7 +6543,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -6643,7 +6582,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -6829,7 +6768,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -6852,7 +6791,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Policy"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -6878,7 +6817,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -6919,7 +6858,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -6958,7 +6897,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -7004,7 +6943,7 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
                 /** @description Free text search; fields: name, text */
                 q?: string;
@@ -7090,32 +7029,32 @@ export interface operations {
                 field__iregex?: string[];
                 /** @description Filter: field is empty (null, or an empty string) for true, isn't for false */
                 field__empty?: boolean;
-                /** @description Filter: deviceDriver equal to */
-                deviceDriver?: string[];
-                /** @description Filter: deviceDriver not equal to */
-                deviceDriver__n?: string[];
-                /** @description Filter: deviceDriver equal to, ignoring the case */
-                deviceDriver__ie?: string[];
-                /** @description Filter: deviceDriver not equal to, ignoring the case */
-                deviceDriver__nie?: string[];
-                /** @description Filter: deviceDriver contains, ignoring the case */
-                deviceDriver__ic?: string[];
-                /** @description Filter: deviceDriver doesn't contain, ignoring the case */
-                deviceDriver__nic?: string[];
-                /** @description Filter: deviceDriver starts with, ignoring the case */
-                deviceDriver__isw?: string[];
-                /** @description Filter: deviceDriver doesn't start with, ignoring the case */
-                deviceDriver__nisw?: string[];
-                /** @description Filter: deviceDriver ends with, ignoring the case */
-                deviceDriver__iew?: string[];
-                /** @description Filter: deviceDriver doesn't end with, ignoring the case */
-                deviceDriver__niew?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression */
-                deviceDriver__regex?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case */
-                deviceDriver__iregex?: string[];
-                /** @description Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false */
-                deviceDriver__empty?: boolean;
+                /** @description Filter: driver equal to */
+                driver?: string[];
+                /** @description Filter: driver not equal to */
+                driver__n?: string[];
+                /** @description Filter: driver equal to, ignoring the case */
+                driver__ie?: string[];
+                /** @description Filter: driver not equal to, ignoring the case */
+                driver__nie?: string[];
+                /** @description Filter: driver contains, ignoring the case */
+                driver__ic?: string[];
+                /** @description Filter: driver doesn't contain, ignoring the case */
+                driver__nic?: string[];
+                /** @description Filter: driver starts with, ignoring the case */
+                driver__isw?: string[];
+                /** @description Filter: driver doesn't start with, ignoring the case */
+                driver__nisw?: string[];
+                /** @description Filter: driver ends with, ignoring the case */
+                driver__iew?: string[];
+                /** @description Filter: driver doesn't end with, ignoring the case */
+                driver__niew?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression */
+                driver__regex?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression, ignoring the case */
+                driver__iregex?: string[];
+                /** @description Filter: driver is empty (null, or an empty string) for true, isn't for false */
+                driver__empty?: boolean;
                 /** @description Filter: text equal to */
                 text?: string[];
                 /** @description Filter: text not equal to */
@@ -7179,7 +7118,7 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, deviceDriver */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
                 /** @description Free text search; fields: name, text */
                 q?: string;
@@ -7273,32 +7212,32 @@ export interface operations {
                 field__iregex?: string[];
                 /** @description Filter: field is empty (null, or an empty string) for true, isn't for false */
                 field__empty?: boolean;
-                /** @description Filter: deviceDriver equal to */
-                deviceDriver?: string[];
-                /** @description Filter: deviceDriver not equal to */
-                deviceDriver__n?: string[];
-                /** @description Filter: deviceDriver equal to, ignoring the case */
-                deviceDriver__ie?: string[];
-                /** @description Filter: deviceDriver not equal to, ignoring the case */
-                deviceDriver__nie?: string[];
-                /** @description Filter: deviceDriver contains, ignoring the case */
-                deviceDriver__ic?: string[];
-                /** @description Filter: deviceDriver doesn't contain, ignoring the case */
-                deviceDriver__nic?: string[];
-                /** @description Filter: deviceDriver starts with, ignoring the case */
-                deviceDriver__isw?: string[];
-                /** @description Filter: deviceDriver doesn't start with, ignoring the case */
-                deviceDriver__nisw?: string[];
-                /** @description Filter: deviceDriver ends with, ignoring the case */
-                deviceDriver__iew?: string[];
-                /** @description Filter: deviceDriver doesn't end with, ignoring the case */
-                deviceDriver__niew?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression */
-                deviceDriver__regex?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case */
-                deviceDriver__iregex?: string[];
-                /** @description Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false */
-                deviceDriver__empty?: boolean;
+                /** @description Filter: driver equal to */
+                driver?: string[];
+                /** @description Filter: driver not equal to */
+                driver__n?: string[];
+                /** @description Filter: driver equal to, ignoring the case */
+                driver__ie?: string[];
+                /** @description Filter: driver not equal to, ignoring the case */
+                driver__nie?: string[];
+                /** @description Filter: driver contains, ignoring the case */
+                driver__ic?: string[];
+                /** @description Filter: driver doesn't contain, ignoring the case */
+                driver__nic?: string[];
+                /** @description Filter: driver starts with, ignoring the case */
+                driver__isw?: string[];
+                /** @description Filter: driver doesn't start with, ignoring the case */
+                driver__nisw?: string[];
+                /** @description Filter: driver ends with, ignoring the case */
+                driver__iew?: string[];
+                /** @description Filter: driver doesn't end with, ignoring the case */
+                driver__niew?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression */
+                driver__regex?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression, ignoring the case */
+                driver__iregex?: string[];
+                /** @description Filter: driver is empty (null, or an empty string) for true, isn't for false */
+                driver__empty?: boolean;
                 /** @description Filter: text equal to */
                 text?: string[];
                 /** @description Filter: text not equal to */
@@ -7407,7 +7346,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -7430,7 +7369,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Rule"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -7456,7 +7395,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -7497,7 +7436,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -7536,7 +7475,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -7689,7 +7628,7 @@ export interface operations {
                 expirationDate__empty?: boolean;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8020,7 +7959,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -8043,7 +7982,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -8069,7 +8008,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8110,7 +8049,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8149,7 +8088,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8823,7 +8762,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -8846,7 +8785,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -8872,7 +8811,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8913,7 +8852,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -8952,7 +8891,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -9614,7 +9553,7 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
@@ -9934,20 +9873,20 @@ export interface operations {
                 cachedIpAddress__empty?: boolean;
                 /** @description Filter: cachedIpAddress IP address within the given subnet (10.0.0.0/8) */
                 cachedIpAddress__net?: string[];
-                /** @description Filter: createdDate equal to */
-                createdDate?: string[];
-                /** @description Filter: createdDate not equal to */
-                createdDate__n?: string[];
-                /** @description Filter: createdDate lower than */
-                createdDate__lt?: string;
-                /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string;
-                /** @description Filter: createdDate greater than */
-                createdDate__gt?: string;
-                /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string;
-                /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
-                createdDate__empty?: boolean;
+                /** @description Filter: creationDate equal to */
+                creationDate?: string[];
+                /** @description Filter: creationDate not equal to */
+                creationDate__n?: string[];
+                /** @description Filter: creationDate lower than */
+                creationDate__lt?: string;
+                /** @description Filter: creationDate lower than or equal to */
+                creationDate__lte?: string;
+                /** @description Filter: creationDate greater than */
+                creationDate__gt?: string;
+                /** @description Filter: creationDate greater than or equal to */
+                creationDate__gte?: string;
+                /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
+                creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */
@@ -10169,7 +10108,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -10192,7 +10131,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Device"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -10218,7 +10157,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -10259,7 +10198,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -10298,7 +10237,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -10349,7 +10288,7 @@ export interface operations {
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
                 /** @description Date field of the time buckets */
-                on?: "createdDate" | "changeDate" | "eolDate" | "eosDate" | "lastSnapshotSuccessDate" | "lastSnapshotFailureDate";
+                on?: "creationDate" | "changeDate" | "eolDate" | "eosDate" | "lastSnapshotSuccessDate" | "lastSnapshotFailureDate";
                 /** @description Start of the range (included) */
                 from?: Date;
                 /** @description End of the range (excluded) */
@@ -10662,20 +10601,20 @@ export interface operations {
                 cachedIpAddress__empty?: boolean;
                 /** @description Filter: cachedIpAddress IP address within the given subnet (10.0.0.0/8) */
                 cachedIpAddress__net?: string[];
-                /** @description Filter: createdDate equal to */
-                createdDate?: string[];
-                /** @description Filter: createdDate not equal to */
-                createdDate__n?: string[];
-                /** @description Filter: createdDate lower than */
-                createdDate__lt?: string;
-                /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string;
-                /** @description Filter: createdDate greater than */
-                createdDate__gt?: string;
-                /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string;
-                /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
-                createdDate__empty?: boolean;
+                /** @description Filter: creationDate equal to */
+                creationDate?: string[];
+                /** @description Filter: creationDate not equal to */
+                creationDate__n?: string[];
+                /** @description Filter: creationDate lower than */
+                creationDate__lt?: string;
+                /** @description Filter: creationDate lower than or equal to */
+                creationDate__lte?: string;
+                /** @description Filter: creationDate greater than */
+                creationDate__gt?: string;
+                /** @description Filter: creationDate greater than or equal to */
+                creationDate__gte?: string;
+                /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
+                creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */
@@ -11174,7 +11113,7 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, deviceDriver */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver */
                 sort?: string;
                 /** @description Free text search; fields: name */
                 q?: string;
@@ -11248,32 +11187,32 @@ export interface operations {
                 targetGroup__n?: number[];
                 /** @description Filter: targetGroup is empty (null, or an empty string) for true, isn't for false */
                 targetGroup__empty?: boolean;
-                /** @description Filter: deviceDriver equal to */
-                deviceDriver?: string[];
-                /** @description Filter: deviceDriver not equal to */
-                deviceDriver__n?: string[];
-                /** @description Filter: deviceDriver equal to, ignoring the case */
-                deviceDriver__ie?: string[];
-                /** @description Filter: deviceDriver not equal to, ignoring the case */
-                deviceDriver__nie?: string[];
-                /** @description Filter: deviceDriver contains, ignoring the case */
-                deviceDriver__ic?: string[];
-                /** @description Filter: deviceDriver doesn't contain, ignoring the case */
-                deviceDriver__nic?: string[];
-                /** @description Filter: deviceDriver starts with, ignoring the case */
-                deviceDriver__isw?: string[];
-                /** @description Filter: deviceDriver doesn't start with, ignoring the case */
-                deviceDriver__nisw?: string[];
-                /** @description Filter: deviceDriver ends with, ignoring the case */
-                deviceDriver__iew?: string[];
-                /** @description Filter: deviceDriver doesn't end with, ignoring the case */
-                deviceDriver__niew?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression */
-                deviceDriver__regex?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case */
-                deviceDriver__iregex?: string[];
-                /** @description Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false */
-                deviceDriver__empty?: boolean;
+                /** @description Filter: driver equal to */
+                driver?: string[];
+                /** @description Filter: driver not equal to */
+                driver__n?: string[];
+                /** @description Filter: driver equal to, ignoring the case */
+                driver__ie?: string[];
+                /** @description Filter: driver not equal to, ignoring the case */
+                driver__nie?: string[];
+                /** @description Filter: driver contains, ignoring the case */
+                driver__ic?: string[];
+                /** @description Filter: driver doesn't contain, ignoring the case */
+                driver__nic?: string[];
+                /** @description Filter: driver starts with, ignoring the case */
+                driver__isw?: string[];
+                /** @description Filter: driver doesn't start with, ignoring the case */
+                driver__nisw?: string[];
+                /** @description Filter: driver ends with, ignoring the case */
+                driver__iew?: string[];
+                /** @description Filter: driver doesn't end with, ignoring the case */
+                driver__niew?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression */
+                driver__regex?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression, ignoring the case */
+                driver__iregex?: string[];
+                /** @description Filter: driver is empty (null, or an empty string) for true, isn't for false */
+                driver__empty?: boolean;
             };
             header?: never;
             path?: never;
@@ -11356,7 +11295,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -11379,7 +11318,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -11405,7 +11344,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -11446,7 +11385,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -11485,7 +11424,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -11844,7 +11783,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -11867,7 +11806,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Domain"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -11893,7 +11832,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -11934,7 +11873,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -11973,7 +11912,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -12233,7 +12172,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -12256,7 +12195,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Group"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -12282,7 +12221,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -12323,7 +12262,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -12362,7 +12301,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -12410,7 +12349,7 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, createdDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
@@ -12728,20 +12667,20 @@ export interface operations {
                 cachedIpAddress__empty?: boolean;
                 /** @description Filter: cachedIpAddress IP address within the given subnet (10.0.0.0/8) */
                 cachedIpAddress__net?: string[];
-                /** @description Filter: createdDate equal to */
-                createdDate?: string[];
-                /** @description Filter: createdDate not equal to */
-                createdDate__n?: string[];
-                /** @description Filter: createdDate lower than */
-                createdDate__lt?: string;
-                /** @description Filter: createdDate lower than or equal to */
-                createdDate__lte?: string;
-                /** @description Filter: createdDate greater than */
-                createdDate__gt?: string;
-                /** @description Filter: createdDate greater than or equal to */
-                createdDate__gte?: string;
-                /** @description Filter: createdDate is empty (null, or an empty string) for true, isn't for false */
-                createdDate__empty?: boolean;
+                /** @description Filter: creationDate equal to */
+                creationDate?: string[];
+                /** @description Filter: creationDate not equal to */
+                creationDate__n?: string[];
+                /** @description Filter: creationDate lower than */
+                creationDate__lt?: string;
+                /** @description Filter: creationDate lower than or equal to */
+                creationDate__lte?: string;
+                /** @description Filter: creationDate greater than */
+                creationDate__gt?: string;
+                /** @description Filter: creationDate greater than or equal to */
+                creationDate__gte?: string;
+                /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
+                creationDate__empty?: boolean;
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */
@@ -13060,7 +12999,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -13083,7 +13022,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Hook"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -13110,7 +13049,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13151,7 +13090,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13190,7 +13129,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13236,9 +13175,9 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, deviceDriver, author */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator */
                 sort?: string;
-                /** @description Free text search; fields: name, folder, author */
+                /** @description Free text search; fields: name, folder, creator */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: boolean;
@@ -13316,58 +13255,58 @@ export interface operations {
                 folder__iregex?: string[];
                 /** @description Filter: folder is empty (null, or an empty string) for true, isn't for false */
                 folder__empty?: boolean;
-                /** @description Filter: deviceDriver equal to */
-                deviceDriver?: string[];
-                /** @description Filter: deviceDriver not equal to */
-                deviceDriver__n?: string[];
-                /** @description Filter: deviceDriver equal to, ignoring the case */
-                deviceDriver__ie?: string[];
-                /** @description Filter: deviceDriver not equal to, ignoring the case */
-                deviceDriver__nie?: string[];
-                /** @description Filter: deviceDriver contains, ignoring the case */
-                deviceDriver__ic?: string[];
-                /** @description Filter: deviceDriver doesn't contain, ignoring the case */
-                deviceDriver__nic?: string[];
-                /** @description Filter: deviceDriver starts with, ignoring the case */
-                deviceDriver__isw?: string[];
-                /** @description Filter: deviceDriver doesn't start with, ignoring the case */
-                deviceDriver__nisw?: string[];
-                /** @description Filter: deviceDriver ends with, ignoring the case */
-                deviceDriver__iew?: string[];
-                /** @description Filter: deviceDriver doesn't end with, ignoring the case */
-                deviceDriver__niew?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression */
-                deviceDriver__regex?: string[];
-                /** @description Filter: deviceDriver matches the (POSIX) regular expression, ignoring the case */
-                deviceDriver__iregex?: string[];
-                /** @description Filter: deviceDriver is empty (null, or an empty string) for true, isn't for false */
-                deviceDriver__empty?: boolean;
-                /** @description Filter: author equal to */
-                author?: string[];
-                /** @description Filter: author not equal to */
-                author__n?: string[];
-                /** @description Filter: author equal to, ignoring the case */
-                author__ie?: string[];
-                /** @description Filter: author not equal to, ignoring the case */
-                author__nie?: string[];
-                /** @description Filter: author contains, ignoring the case */
-                author__ic?: string[];
-                /** @description Filter: author doesn't contain, ignoring the case */
-                author__nic?: string[];
-                /** @description Filter: author starts with, ignoring the case */
-                author__isw?: string[];
-                /** @description Filter: author doesn't start with, ignoring the case */
-                author__nisw?: string[];
-                /** @description Filter: author ends with, ignoring the case */
-                author__iew?: string[];
-                /** @description Filter: author doesn't end with, ignoring the case */
-                author__niew?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression */
-                author__regex?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression, ignoring the case */
-                author__iregex?: string[];
-                /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
-                author__empty?: boolean;
+                /** @description Filter: driver equal to */
+                driver?: string[];
+                /** @description Filter: driver not equal to */
+                driver__n?: string[];
+                /** @description Filter: driver equal to, ignoring the case */
+                driver__ie?: string[];
+                /** @description Filter: driver not equal to, ignoring the case */
+                driver__nie?: string[];
+                /** @description Filter: driver contains, ignoring the case */
+                driver__ic?: string[];
+                /** @description Filter: driver doesn't contain, ignoring the case */
+                driver__nic?: string[];
+                /** @description Filter: driver starts with, ignoring the case */
+                driver__isw?: string[];
+                /** @description Filter: driver doesn't start with, ignoring the case */
+                driver__nisw?: string[];
+                /** @description Filter: driver ends with, ignoring the case */
+                driver__iew?: string[];
+                /** @description Filter: driver doesn't end with, ignoring the case */
+                driver__niew?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression */
+                driver__regex?: string[];
+                /** @description Filter: driver matches the (POSIX) regular expression, ignoring the case */
+                driver__iregex?: string[];
+                /** @description Filter: driver is empty (null, or an empty string) for true, isn't for false */
+                driver__empty?: boolean;
+                /** @description Filter: creator equal to */
+                creator?: string[];
+                /** @description Filter: creator not equal to */
+                creator__n?: string[];
+                /** @description Filter: creator equal to, ignoring the case */
+                creator__ie?: string[];
+                /** @description Filter: creator not equal to, ignoring the case */
+                creator__nie?: string[];
+                /** @description Filter: creator contains, ignoring the case */
+                creator__ic?: string[];
+                /** @description Filter: creator doesn't contain, ignoring the case */
+                creator__nic?: string[];
+                /** @description Filter: creator starts with, ignoring the case */
+                creator__isw?: string[];
+                /** @description Filter: creator doesn't start with, ignoring the case */
+                creator__nisw?: string[];
+                /** @description Filter: creator ends with, ignoring the case */
+                creator__iew?: string[];
+                /** @description Filter: creator doesn't end with, ignoring the case */
+                creator__niew?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression */
+                creator__regex?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression, ignoring the case */
+                creator__iregex?: string[];
+                /** @description Filter: creator is empty (null, or an empty string) for true, isn't for false */
+                creator__empty?: boolean;
             };
             header?: never;
             path?: never;
@@ -13451,7 +13390,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -13474,7 +13413,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Script"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -13501,7 +13440,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13542,7 +13481,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13581,7 +13520,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -13760,10 +13699,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
             };
-            header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -13772,7 +13708,6 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
-                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13780,14 +13715,6 @@ export interface operations {
                     "application/xml": components["schemas"]["SystemInfo"];
                     "application/yaml": components["schemas"]["SystemInfo"];
                 };
-            };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -13868,9 +13795,9 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
-                /** @description Free text search; fields: author, target, comments */
+                /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: boolean;
@@ -13895,9 +13822,9 @@ export interface operations {
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
-                type?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
-                type__n?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type__n?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type is empty (null, or an empty string) for true, isn't for false */
                 type__empty?: boolean;
                 /** @description Filter: status equal to */
@@ -13906,32 +13833,32 @@ export interface operations {
                 status__n?: ("CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED")[];
                 /** @description Filter: status is empty (null, or an empty string) for true, isn't for false */
                 status__empty?: boolean;
-                /** @description Filter: author equal to */
-                author?: string[];
-                /** @description Filter: author not equal to */
-                author__n?: string[];
-                /** @description Filter: author equal to, ignoring the case */
-                author__ie?: string[];
-                /** @description Filter: author not equal to, ignoring the case */
-                author__nie?: string[];
-                /** @description Filter: author contains, ignoring the case */
-                author__ic?: string[];
-                /** @description Filter: author doesn't contain, ignoring the case */
-                author__nic?: string[];
-                /** @description Filter: author starts with, ignoring the case */
-                author__isw?: string[];
-                /** @description Filter: author doesn't start with, ignoring the case */
-                author__nisw?: string[];
-                /** @description Filter: author ends with, ignoring the case */
-                author__iew?: string[];
-                /** @description Filter: author doesn't end with, ignoring the case */
-                author__niew?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression */
-                author__regex?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression, ignoring the case */
-                author__iregex?: string[];
-                /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
-                author__empty?: boolean;
+                /** @description Filter: creator equal to */
+                creator?: string[];
+                /** @description Filter: creator not equal to */
+                creator__n?: string[];
+                /** @description Filter: creator equal to, ignoring the case */
+                creator__ie?: string[];
+                /** @description Filter: creator not equal to, ignoring the case */
+                creator__nie?: string[];
+                /** @description Filter: creator contains, ignoring the case */
+                creator__ic?: string[];
+                /** @description Filter: creator doesn't contain, ignoring the case */
+                creator__nic?: string[];
+                /** @description Filter: creator starts with, ignoring the case */
+                creator__isw?: string[];
+                /** @description Filter: creator doesn't start with, ignoring the case */
+                creator__nisw?: string[];
+                /** @description Filter: creator ends with, ignoring the case */
+                creator__iew?: string[];
+                /** @description Filter: creator doesn't end with, ignoring the case */
+                creator__niew?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression */
+                creator__regex?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression, ignoring the case */
+                creator__iregex?: string[];
+                /** @description Filter: creator is empty (null, or an empty string) for true, isn't for false */
+                creator__empty?: boolean;
                 /** @description Filter: target equal to */
                 target?: string[];
                 /** @description Filter: target not equal to */
@@ -14219,9 +14146,9 @@ export interface operations {
                 cursor?: string;
                 /** @description Number of items of the page (0: all the items) */
                 limit?: number;
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, author, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
-                /** @description Free text search; fields: author, target, comments */
+                /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: boolean;
@@ -14248,9 +14175,9 @@ export interface operations {
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
-                type?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
-                type__n?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type__n?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type is empty (null, or an empty string) for true, isn't for false */
                 type__empty?: boolean;
                 /** @description Filter: status equal to */
@@ -14259,32 +14186,32 @@ export interface operations {
                 status__n?: ("CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED")[];
                 /** @description Filter: status is empty (null, or an empty string) for true, isn't for false */
                 status__empty?: boolean;
-                /** @description Filter: author equal to */
-                author?: string[];
-                /** @description Filter: author not equal to */
-                author__n?: string[];
-                /** @description Filter: author equal to, ignoring the case */
-                author__ie?: string[];
-                /** @description Filter: author not equal to, ignoring the case */
-                author__nie?: string[];
-                /** @description Filter: author contains, ignoring the case */
-                author__ic?: string[];
-                /** @description Filter: author doesn't contain, ignoring the case */
-                author__nic?: string[];
-                /** @description Filter: author starts with, ignoring the case */
-                author__isw?: string[];
-                /** @description Filter: author doesn't start with, ignoring the case */
-                author__nisw?: string[];
-                /** @description Filter: author ends with, ignoring the case */
-                author__iew?: string[];
-                /** @description Filter: author doesn't end with, ignoring the case */
-                author__niew?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression */
-                author__regex?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression, ignoring the case */
-                author__iregex?: string[];
-                /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
-                author__empty?: boolean;
+                /** @description Filter: creator equal to */
+                creator?: string[];
+                /** @description Filter: creator not equal to */
+                creator__n?: string[];
+                /** @description Filter: creator equal to, ignoring the case */
+                creator__ie?: string[];
+                /** @description Filter: creator not equal to, ignoring the case */
+                creator__nie?: string[];
+                /** @description Filter: creator contains, ignoring the case */
+                creator__ic?: string[];
+                /** @description Filter: creator doesn't contain, ignoring the case */
+                creator__nic?: string[];
+                /** @description Filter: creator starts with, ignoring the case */
+                creator__isw?: string[];
+                /** @description Filter: creator doesn't start with, ignoring the case */
+                creator__nisw?: string[];
+                /** @description Filter: creator ends with, ignoring the case */
+                creator__iew?: string[];
+                /** @description Filter: creator doesn't end with, ignoring the case */
+                creator__niew?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression */
+                creator__regex?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression, ignoring the case */
+                creator__iregex?: string[];
+                /** @description Filter: creator is empty (null, or an empty string) for true, isn't for false */
+                creator__empty?: boolean;
                 /** @description Filter: target equal to */
                 target?: string[];
                 /** @description Filter: target not equal to */
@@ -14582,7 +14509,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -14605,7 +14532,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["Task"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -14651,7 +14578,7 @@ export interface operations {
                 /** @description Free text search (as in the list) */
                 q?: string;
                 /** @description Fields to count by (up to two), comma-separated */
-                groupBy?: ("type" | "status" | "author" | "scheduleType" | "device" | "group" | "runnerId")[];
+                groupBy?: ("type" | "status" | "creator" | "scheduleType" | "device" | "group" | "runnerId")[];
                 /** @description Size of the time buckets */
                 interval?: "hour" | "day" | "week" | "month";
                 /** @description Date field of the time buckets */
@@ -14677,9 +14604,9 @@ export interface operations {
                 /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
                 id__empty?: boolean;
                 /** @description Filter: type equal to */
-                type?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
-                type__n?: ("CheckComplianceTask" | "CheckGroupComplianceTask" | "CheckGroupSoftwareTask" | "DiscoverDeviceTypeTask" | "PurgeDatabaseTask" | "RunDeviceGroupScriptTask" | "RunDeviceScriptTask" | "RunDiagnosticsTask" | "RunGroupDiagnosticsTask" | "ScanSubnetsTask" | "TakeGroupSnapshotTask" | "TakeSnapshotTask")[];
+                type__n?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type is empty (null, or an empty string) for true, isn't for false */
                 type__empty?: boolean;
                 /** @description Filter: status equal to */
@@ -14688,32 +14615,32 @@ export interface operations {
                 status__n?: ("CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED")[];
                 /** @description Filter: status is empty (null, or an empty string) for true, isn't for false */
                 status__empty?: boolean;
-                /** @description Filter: author equal to */
-                author?: string[];
-                /** @description Filter: author not equal to */
-                author__n?: string[];
-                /** @description Filter: author equal to, ignoring the case */
-                author__ie?: string[];
-                /** @description Filter: author not equal to, ignoring the case */
-                author__nie?: string[];
-                /** @description Filter: author contains, ignoring the case */
-                author__ic?: string[];
-                /** @description Filter: author doesn't contain, ignoring the case */
-                author__nic?: string[];
-                /** @description Filter: author starts with, ignoring the case */
-                author__isw?: string[];
-                /** @description Filter: author doesn't start with, ignoring the case */
-                author__nisw?: string[];
-                /** @description Filter: author ends with, ignoring the case */
-                author__iew?: string[];
-                /** @description Filter: author doesn't end with, ignoring the case */
-                author__niew?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression */
-                author__regex?: string[];
-                /** @description Filter: author matches the (POSIX) regular expression, ignoring the case */
-                author__iregex?: string[];
-                /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
-                author__empty?: boolean;
+                /** @description Filter: creator equal to */
+                creator?: string[];
+                /** @description Filter: creator not equal to */
+                creator__n?: string[];
+                /** @description Filter: creator equal to, ignoring the case */
+                creator__ie?: string[];
+                /** @description Filter: creator not equal to, ignoring the case */
+                creator__nie?: string[];
+                /** @description Filter: creator contains, ignoring the case */
+                creator__ic?: string[];
+                /** @description Filter: creator doesn't contain, ignoring the case */
+                creator__nic?: string[];
+                /** @description Filter: creator starts with, ignoring the case */
+                creator__isw?: string[];
+                /** @description Filter: creator doesn't start with, ignoring the case */
+                creator__nisw?: string[];
+                /** @description Filter: creator ends with, ignoring the case */
+                creator__iew?: string[];
+                /** @description Filter: creator doesn't end with, ignoring the case */
+                creator__niew?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression */
+                creator__regex?: string[];
+                /** @description Filter: creator matches the (POSIX) regular expression, ignoring the case */
+                creator__iregex?: string[];
+                /** @description Filter: creator is empty (null, or an empty string) for true, isn't for false */
+                creator__empty?: boolean;
                 /** @description Filter: target equal to */
                 target?: string[];
                 /** @description Filter: target not equal to */
@@ -14952,41 +14879,6 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
-    getTaskStatusCounts: {
-        parameters: {
-            query?: {
-                /** @description Only count the child tasks of this parent task ID */
-                parentTask?: string;
-                /** @description View of the items: brief or full */
-                view?: "brief" | "full";
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
-                /** @description Properties not to write, comma-separated */
-                omit?: string;
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskStatusCounts"];
-                    "application/xml": components["schemas"]["TaskStatusCounts"];
-                    "application/yaml": components["schemas"]["TaskStatusCounts"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-        };
-    };
     listUsers: {
         parameters: {
             query?: {
@@ -15147,7 +15039,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -15170,7 +15062,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["User"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -15197,7 +15089,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15238,7 +15130,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15277,7 +15169,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15539,7 +15431,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag) the client has: 304 if the object is still at it */
+                /** @description The revision (ETag) the client has: 304 if the object is still at it */
                 "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path: {
@@ -15562,7 +15454,7 @@ export interface operations {
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
             };
-            /** @description Not modified: the object is still at the version given by If-None-Match */
+            /** @description Not modified: the object is still at the revision given by If-None-Match */
             304: {
                 headers: {
                     ETag: components["headers"]["ETag"];
@@ -15588,7 +15480,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15629,7 +15521,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15668,7 +15560,7 @@ export interface operations {
                 expand?: string;
             };
             header?: {
-                /** @description The version (ETag, "3") the object must still be at, or the change is refused (412) */
+                /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
                 "If-Match"?: components["parameters"]["IfMatch"];
             };
             path: {
@@ -15791,20 +15683,22 @@ export interface operations {
 
 /** The brief view of each representation (the default view of the lists). */
 export interface briefs {
-    Access: components["schemas"]["Access"];
     ApiToken: components["schemas"]["ApiTokenBrief"];
     ApiTokenCreated: components["schemas"]["ApiTokenCreated"];
-    Attribute: components["schemas"]["Attribute"];
-    Binary: components["schemas"]["Binary"];
-    BinaryFile: components["schemas"]["BinaryFile"];
     ClusterMaster: components["schemas"]["ClusterMaster"];
     ClusterMember: components["schemas"]["ClusterMemberBrief"];
     Config: components["schemas"]["ConfigBrief"];
     ConfigAttribute: components["schemas"]["ConfigAttribute"];
+    ConfigBinaryAttribute: components["schemas"]["ConfigBinaryAttribute"];
+    ConfigBinaryFileAttribute: components["schemas"]["ConfigBinaryFileAttribute"];
+    ConfigDelta: components["schemas"]["ConfigDelta"];
     ConfigDiff: components["schemas"]["ConfigDiff"];
+    ConfigDiffLine: components["schemas"]["ConfigDiffLine"];
+    ConfigLongTextAttribute: components["schemas"]["ConfigLongTextAttribute"];
+    ConfigNumericAttribute: components["schemas"]["ConfigNumericAttribute"];
+    ConfigTextAttribute: components["schemas"]["ConfigTextAttribute"];
     CredentialSet: components["schemas"]["CredentialSetBrief"];
     CurrentUser: components["schemas"]["CurrentUser"];
-    Delta: components["schemas"]["Delta"];
     Device: components["schemas"]["DeviceBrief"];
     DeviceAccess: components["schemas"]["DeviceAccess"];
     DeviceAttribute: components["schemas"]["DeviceAttribute"];
@@ -15817,6 +15711,10 @@ export interface briefs {
     Diagnostic: components["schemas"]["DiagnosticBrief"];
     DiagnosticResult: components["schemas"]["DiagnosticResultBrief"];
     Domain: components["schemas"]["DomainBrief"];
+    DriverAccess: components["schemas"]["DriverAccess"];
+    DriverAttribute: components["schemas"]["DriverAttribute"];
+    DriverLocation: components["schemas"]["DriverLocation"];
+    DriverOption: components["schemas"]["DriverOption"];
     Exemption: components["schemas"]["Exemption"];
     FieldError: components["schemas"]["FieldError"];
     Group: components["schemas"]["GroupBrief"];
@@ -15826,12 +15724,6 @@ export interface briefs {
     HookTrigger: components["schemas"]["HookTrigger"];
     IpAddress: components["schemas"]["IpAddress"];
     JavaScriptRule: components["schemas"]["JavaScriptRuleBrief"];
-    LineWithPosition: components["schemas"]["LineWithPosition"];
-    Location: components["schemas"]["Location"];
-    LongText: components["schemas"]["LongText"];
-    Module: components["schemas"]["Module"];
-    Numeric: components["schemas"]["Numeric"];
-    Option: components["schemas"]["Option"];
     PartNumber: components["schemas"]["PartNumber"];
     Policy: components["schemas"]["PolicyBrief"];
     Problem: components["schemas"]["Problem"];
@@ -15841,7 +15733,6 @@ export interface briefs {
     Rule: components["schemas"]["RuleBrief"];
     RuleTestResult: components["schemas"]["RuleTestResult"];
     Script: components["schemas"]["ScriptBrief"];
-    SecretInputReference: components["schemas"]["SecretInputReference"];
     Service: components["schemas"]["ServiceBrief"];
     Session: components["schemas"]["Session"];
     SoftwareRule: components["schemas"]["SoftwareRuleBrief"];
@@ -15849,8 +15740,6 @@ export interface briefs {
     Stats: components["schemas"]["Stats"];
     SystemInfo: components["schemas"]["SystemInfo"];
     Task: components["schemas"]["TaskBrief"];
-    TaskStatusCounts: components["schemas"]["TaskStatusCounts"];
-    Text: components["schemas"]["Text"];
     TextRule: components["schemas"]["TextRuleBrief"];
     User: components["schemas"]["UserBrief"];
     UserInputDefinition: components["schemas"]["UserInputDefinition"];

@@ -25,7 +25,7 @@ async function getAll(params: GroupListParams = {}) {
   return listAll<GroupBrief>("/groups", { folder, type, hiddenFromReports, q, sort: sort ?? "folder,name" })
 }
 
-/** A group in its full view, with the ETag (If-Match value) of its version. */
+/** A group in its full view, with the ETag (If-Match value) of its revision. */
 async function getWithETag(id: number) {
   const { data, etag } = await client.getWithETag<Group>(`/groups/${id}`)
   return { group: data as Group, etag }
@@ -44,19 +44,19 @@ async function create(payload: CreateGroupPayload) {
   return (await client.post<Group, CreateGroupPayload>("/groups", payload)) as Group
 }
 
-/** Replaces a group (PUT), if it is still at the given version. */
-async function replaceGroup(id: number, payload: CreateGroupPayload, version?: number | null) {
-  return replace<Group, CreateGroupPayload>(`/groups/${id}`, payload, etagOf(version))
+/** Replaces a group (PUT), if it is still at the given revision. */
+async function replaceGroup(id: number, payload: CreateGroupPayload, revision?: number | null) {
+  return replace<Group, CreateGroupPayload>(`/groups/${id}`, payload, etagOf(revision))
 }
 
-/** Changes some properties of a group (JSON merge patch), if it is still at the given version. */
-async function update(id: number, changes: UpdateGroupPayload, version?: number | null) {
-  return patch<Group, UpdateGroupPayload>(`/groups/${id}`, changes, etagOf(version))
+/** Changes some properties of a group (JSON merge patch), if it is still at the given revision. */
+async function update(id: number, changes: UpdateGroupPayload, revision?: number | null) {
+  return patch<Group, UpdateGroupPayload>(`/groups/${id}`, changes, etagOf(revision))
 }
 
-/** Deletes a group, if it is still at the given version (when given). */
-async function remove(id: number, version?: number | null) {
-  const etag = etagOf(version)
+/** Deletes a group, if it is still at the given revision (when given). */
+async function remove(id: number, revision?: number | null) {
+  const etag = etagOf(revision)
   await client.delete(`/groups/${id}`, etag ? { headers: { "If-Match": etag } } : {})
 }
 

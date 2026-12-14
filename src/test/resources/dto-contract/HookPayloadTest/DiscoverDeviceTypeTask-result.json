@@ -130,6 +130,6 @@
   "stopOnFailure": false,
   "target": "10.1.1.1",
   "taskDescription": "Device autodiscovery",
-  "type": "DiscoverDeviceTypeTask",
+  "type": "DISCOVER_DEVICE_TYPE",
   "userInputValues": null
 }

@@ -157,7 +157,7 @@ public class HookResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace a hook", description = "Replaces the definition of a hook (its type can't change). "
-		+ "With If-Match, the hook must still be at the given version (ETag).")
+		+ "With If-Match, the hook must still be at the given revision (ETag).")
 	public HookDto replaceHook(@PathParam("id") @Parameter(description = "Hook ID") long id, HookRequest hookRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Hook hook = this.hookMapper.toHook(hookRequest);
@@ -177,7 +177,7 @@ public class HookResource {
 	@Consumes({V1Mappers.APPLICATION_MERGE_PATCH_JSON, MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a hook", description = "Changes some properties of a hook (JSON merge patch, RFC 7396; "
-		+ "the triggers are replaced as a whole). With If-Match, the hook must still be at the given version (ETag).")
+		+ "the triggers are replaced as a whole). With If-Match, the hook must still be at the given revision (ETag).")
 	public HookDto updateHook(@PathParam("id") @Parameter(description = "Hook ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());

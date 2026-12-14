@@ -99,15 +99,15 @@ export default function TaskDialog(props: TaskDialogProps) {
   const params = (task?.parameters ?? {}) as Record<string, unknown>
   const numberParam = (name: string) => (typeof params[name] === "number" ? (params[name] as number) : 0)
   const script = typeof params.script === "string" ? params.script : null
-  const deviceDriver = typeof params.deviceDriver === "string" ? params.deviceDriver : null
+  const driver = typeof params.driver === "string" ? params.driver : null
   const userInputValues = (params.userInputValues ?? {}) as Record<string, string | null>
   // The secret inputs: never their values, but whether the value given at creation is still stored (until the end
   // of the task), or where it is read from in Vault
   const secretInputs = (params.secretInputs ?? {}) as Record<
     string,
-    { valueStored?: boolean; vaultInstanceId?: number; vaultPath?: string }
+    { valueStored?: boolean; vaultInstance?: { id: number }; path?: string }
   >
-  const hasVaultSecretInputs = Object.values(secretInputs).some((input) => input.vaultInstanceId !== undefined)
+  const hasVaultSecretInputs = Object.values(secretInputs).some((input) => input.vaultInstance !== undefined)
   const { data: vaultInstanceList } = useVaultInstanceChoices(hasVaultSecretInputs)
   const vaultInstanceName = (id: number) =>
     vaultInstanceList?.find((instance) => instance.id === id)?.name ?? `#${id}`
@@ -601,12 +601,12 @@ export default function TaskDialog(props: TaskDialogProps) {
                         </LogPanel>
                       </Flex>
                       <Stack gap="4">
-                        {deviceDriver && (
+                        {driver && (
                           <Flex alignItems="center">
                             <Box w="140px">
                               <Text color="grey.400">{t("admin.driver.label")}</Text>
                             </Box>
-                            <Text>{deviceDriver}</Text>
+                            <Text>{driver}</Text>
                           </Flex>
                         )}
 
@@ -627,11 +627,11 @@ export default function TaskDialog(props: TaskDialogProps) {
                               <Box w="140px">
                                 <Text color="grey.400">{key}</Text>
                               </Box>
-                              <Text color={input.vaultInstanceId === undefined ? "grey.400" : undefined}>
-                                {input.vaultInstanceId !== undefined
+                              <Text color={input.vaultInstance === undefined ? "grey.400" : undefined}>
+                                {input.vaultInstance !== undefined
                                   ? t("script.secretFromVault", {
-                                      instance: vaultInstanceName(input.vaultInstanceId),
-                                      path: input.vaultPath ?? "",
+                                      instance: vaultInstanceName(input.vaultInstance.id),
+                                      path: input.path ?? "",
                                     })
                                   : input.valueStored
                                     ? t("script.secretHidden")

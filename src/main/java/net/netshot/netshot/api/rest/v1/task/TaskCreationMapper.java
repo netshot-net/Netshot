@@ -33,6 +33,7 @@ import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskCreation;
+import net.netshot.netshot.feature.task.type.TaskType;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.secret.VaultSecret;
@@ -44,20 +45,23 @@ import net.netshot.netshot.platform.secret.VaultSecret;
 public class TaskCreationMapper {
 
 	/** The parameters each type of task which can be created accepts (the ones the type of task returns, but the read only ones). */
-	private static final Map<String, Set<String>> PARAMETERS = Map.ofEntries(
-		Map.entry("TakeSnapshotTask", Set.of("dontRunDiagnostics", "dontCheckCompliance")),
-		Map.entry("RunDiagnosticsTask", Set.of("dontCheckCompliance")),
-		Map.entry("CheckComplianceTask", Set.of()),
-		Map.entry("RunDeviceScriptTask", Set.of("script", "deviceDriver", "userInputValues", "secretInputs", "runSnapshot",
+	private static final Map<TaskType, Set<String>> PARAMETERS = Map.ofEntries(
+		Map.entry(TaskType.TAKE_SNAPSHOT, Set.of("runDiagnostics", "checkCompliance")),
+		Map.entry(TaskType.RUN_DIAGNOSTICS, Set.of("checkCompliance")),
+		Map.entry(TaskType.CHECK_COMPLIANCE, Set.of()),
+		Map.entry(TaskType.RUN_DEVICE_SCRIPT, Set.of("script", "driver", "userInputValues", "secretInputs", "runSnapshot",
 			"runDiagnostics", "checkCompliance")),
-		Map.entry("RunDeviceGroupScriptTask", Set.of("script", "deviceDriver", "userInputValues", "secretInputs", "runSnapshot",
+		Map.entry(TaskType.RUN_DEVICE_GROUP_SCRIPT, Set.of("script", "driver", "userInputValues", "secretInputs", "runSnapshot",
 			"runDiagnostics", "checkCompliance")),
-		Map.entry("ScanSubnetsTask", Set.of("domainId", "subnets")),
-		Map.entry("PurgeDatabaseTask", Set.of("days", "configDays", "configSize", "configKeepDays", "moduleDays", "removeOrphanFiles")),
-		Map.entry("TakeGroupSnapshotTask", Set.of("limitToOutofdateDeviceHours", "dontRunDiagnostics", "dontCheckCompliance")),
-		Map.entry("CheckGroupComplianceTask", Set.of()),
-		Map.entry("CheckGroupSoftwareTask", Set.of()),
-		Map.entry("RunGroupDiagnosticsTask", Set.of("dontCheckCompliance")));
+		Map.entry(TaskType.SCAN_SUBNETS, Set.of("domainId", "subnets")),
+		Map.entry(TaskType.PURGE_DATABASE, Set.of("days", "configDays", "configSize", "configKeepDays", "moduleDays", "removeOrphanFiles")),
+		Map.entry(TaskType.TAKE_GROUP_SNAPSHOT, Set.of("limitToOutofdateDeviceHours", "runDiagnostics", "checkCompliance")),
+		Map.entry(TaskType.CHECK_GROUP_COMPLIANCE, Set.of()),
+		Map.entry(TaskType.CHECK_GROUP_SOFTWARE, Set.of()),
+		Map.entry(TaskType.RUN_GROUP_DIAGNOSTICS, Set.of("checkCompliance")));
+
+	/** The types of task running scripts, whose diagnostics and compliance check are off unless asked for. */
+	private static final Set<TaskType> SCRIPT_TYPES = Set.of(TaskType.RUN_DEVICE_SCRIPT, TaskType.RUN_DEVICE_GROUP_SCRIPT);
 
 	/**
 	 * Instantiates the mapper.
@@ -73,16 +77,16 @@ public class TaskCreationMapper {
 	 * @return the role, or null if the role of the operator is enough
 	 */
 	public String requiredRole(String type) {
-		if ("RunDeviceScriptTask".equals(type) || "RunDeviceGroupScriptTask".equals(type)) {
-			return User.ROLE_EXECUTEREADWRITE;
+		TaskType taskType = TaskType.ofName(type);
+		if (taskType == null) {
+			return null;
 		}
-		if ("ScanSubnetsTask".equals(type)) {
-			return User.ROLE_READWRITE;
-		}
-		if ("PurgeDatabaseTask".equals(type)) {
-			return User.ROLE_ADMIN;
-		}
-		return null;
+		return switch (taskType) {
+			case RUN_DEVICE_SCRIPT, RUN_DEVICE_GROUP_SCRIPT -> User.ROLE_EXECUTEREADWRITE;
+			case SCAN_SUBNETS -> User.ROLE_READWRITE;
+			case PURGE_DATABASE -> User.ROLE_ADMIN;
+			default -> null;
+		};
 	}
 
 	/**
@@ -94,11 +98,14 @@ public class TaskCreationMapper {
 	 * @throws NetshotException if the type or a parameter is invalid, or the schedule is incomplete
 	 */
 	public TaskCreation toCreation(String author, TaskRequest request) {
-		String type = request.type();
+		TaskType type = TaskType.ofName(request.type());
 		Set<String> allowed = type == null ? null : PARAMETERS.get(type);
 		if (allowed == null) {
-			throw NetshotException.invalidParameter("type", "Unknown type of task '%s', or a type which can't be created.".formatted(type));
+			throw NetshotException.invalidParameter("type", "Unknown type of task '%s', or a type which can't be created.".formatted(request.type()));
 		}
+		// The diagnostics and compliance check follow a snapshot or diagnostics by default (dontRunDiagnostics and
+		// dontCheckCompliance of the command), not a script (runDiagnostics and checkCompliance of the command)
+		boolean followUps = !SCRIPT_TYPES.contains(type);
 		Parameters p = new Parameters(request.parameters(), allowed);
 		Task.ScheduleType scheduleType = request.scheduleType() == null ? Task.ScheduleType.ASAP : request.scheduleType();
 		if (scheduleType == Task.ScheduleType.AT && request.scheduleReference() == null) {
@@ -115,7 +122,7 @@ public class TaskCreationMapper {
 		}
 		return new TaskCreation(
 			author,
-			type,
+			type.typeName(),
 			request.device() == null ? 0L : request.device().id(),
 			request.group() == null ? 0L : request.group().id(),
 			deviceList,
@@ -135,16 +142,16 @@ public class TaskCreationMapper {
 			p.getInt("configSize", 0),
 			p.getInt("configKeepDays", 0),
 			p.getInt("moduleDays", -1),
-			p.getBoolean("removeOrphanFiles"),
+			p.getBoolean("removeOrphanFiles", false),
 			p.getString("script", ""),
-			p.getString("deviceDriver", null),
+			p.getString("driver", null),
 			p.getStringMap("userInputValues"),
 			p.getSecretInputs("secretInputs"),
-			p.getBoolean("dontRunDiagnostics"),
-			p.getBoolean("dontCheckCompliance"),
-			p.getBoolean("runSnapshot"),
-			p.getBoolean("runDiagnostics"),
-			p.getBoolean("checkCompliance"));
+			followUps && !p.getBoolean("runDiagnostics", true),
+			followUps && !p.getBoolean("checkCompliance", true),
+			p.getBoolean("runSnapshot", false),
+			!followUps && p.getBoolean("runDiagnostics", false),
+			!followUps && p.getBoolean("checkCompliance", false));
 	}
 
 	/**
@@ -167,10 +174,10 @@ public class TaskCreationMapper {
 			return NetshotException.invalidParameter("parameters." + name, "The parameter '%s' must be %s.".formatted(name, expected));
 		}
 
-		boolean getBoolean(String name) {
+		boolean getBoolean(String name, boolean defaultValue) {
 			Object value = this.values.get(name);
 			if (value == null) {
-				return false;
+				return defaultValue;
 			}
 			if (value instanceof Boolean b) {
 				return b;
@@ -235,21 +242,29 @@ public class TaskCreationMapper {
 			if (value == null) {
 				return Map.of();
 			}
-			String expected = "an object whose values are objects with a 'vaultInstanceId' (number) and a 'vaultPath' (string)";
+			String expected = "an object whose values are objects with a 'vaultInstance' (an ID, or an object with an 'id') and a 'path' (string)";
 			if (!(value instanceof Map<?, ?> map)) {
 				throw invalid(name, expected);
 			}
 			Map<String, VaultSecret> result = new LinkedHashMap<>();
 			for (Map.Entry<?, ?> entry : map.entrySet()) {
 				if (!(entry.getValue() instanceof Map<?, ?> reference)
-					|| !(reference.get("vaultInstanceId") instanceof Number instanceId)
-					|| !(reference.get("vaultPath") instanceof String path)
+					|| !(refId(reference.get("vaultInstance")) instanceof Number instanceId)
+					|| !(reference.get("path") instanceof String path)
 					|| reference.size() != 2) {
 					throw invalid(name, expected);
 				}
 				result.put(String.valueOf(entry.getKey()), Secret.vault(instanceId.longValue(), path, true));
 			}
 			return result;
+		}
+
+		// The ID of a reference: an ID, or an object with only an ID (null if neither)
+		private static Object refId(Object reference) {
+			if (reference instanceof Map<?, ?> object) {
+				return object.size() == 1 ? object.get("id") : null;
+			}
+			return reference;
 		}
 
 		Map<String, String> getStringMap(String name) {

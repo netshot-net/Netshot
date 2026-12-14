@@ -366,31 +366,6 @@ public class TaskService {
 		}
 	}
 
-	/**
-	 * Gets global info about the tasks: the number of tasks of every status.
-	 *
-	 * @param parentTaskId the ID of a parent task whose children are summarized, or null for all the tasks
-	 * @return the overview
-	 * @throws NetshotException if the tasks can't be read
-	 */
-	public TaskOverview getOverview(Long parentTaskId) {
-		try {
-			List<TaskStatusCount> counts = this.transactions.read(dsl -> this.repository.countByStatus(dsl, parentTaskId));
-			Map<Task.Status, Long> countByStatus = new HashMap<>();
-			for (Task.Status status : Task.Status.values()) {
-				countByStatus.put(status, 0L);
-			}
-			for (TaskStatusCount count : counts) {
-				countByStatus.put(count.status(), count.count());
-			}
-			return new TaskOverview(countByStatus, this.taskEngine.threadCount());
-		}
-		catch (DataAccessException e) {
-			log.error("Unable to fetch the task counts", e);
-			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to fetch the task counts");
-		}
-	}
-
 	// ------------------------------------------------------------------
 	// Creation
 	// ------------------------------------------------------------------

@@ -71,10 +71,10 @@ export default function ScriptItem(props: ScriptItemProps) {
           <Text>{script?.name}</Text>
           <Stack direction="row" gap="2">
             <Tag.Root size="sm" colorPalette="grey">
-              {script?.deviceDriverDescription}
+              {script?.driverDescription}
             </Tag.Root>
             <Tag.Root size="sm" colorPalette="green">
-              {script?.author}
+              {script?.creator}
             </Tag.Root>
           </Stack>
         </Stack>

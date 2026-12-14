@@ -61,6 +61,7 @@ public record ConfigDiffDto(
 	 * @param postContext the (up to 3) original lines after the difference
 	 * @param hierarchy the (indentation-based) hierarchy of the original lines the difference is in
 	 */
+	@Schema(name = "ConfigDelta", description = "Difference between two configurations, in an item")
 	public record Delta(
 	@Schema(description = "The type of difference")
 	ConfigDelta.Type type,
@@ -86,6 +87,7 @@ public record ConfigDiffDto(
 	 * @param line the line
 	 * @param position the position
 	 */
+	@Schema(name = "ConfigDiffLine", description = "Line of a configuration, with its position")
 	public record LineWithPosition(
 	@Schema(description = "The line")
 	String line,

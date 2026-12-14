@@ -46,6 +46,15 @@ import net.netshot.netshot.testing.UnitTest;
 @DisplayName("v1 OpenAPI document lint")
 class V1OpenApiLintTest {
 
+	/** Schema names too generic to tell what they hold once in a generated client (prefix them with their owner). */
+	private static final Set<String> GENERIC_NAMES = Set.of("Access", "Attribute", "Binary", "BinaryFile", "Brief", "Delta", "Item",
+		"Line", "LineWithPosition", "Location", "LongText", "Module", "Numeric", "Option", "Protocol", "Request", "Result",
+		"SecretInputReference", "Status", "Text", "Type", "Value");
+
+	/** The operations open without authentication: any other one is a security change to review. */
+	private static final Set<String> PUBLIC_OPERATIONS = Set.of("POST /auth/session", "DELETE /auth/session", "GET /health",
+		"GET /system/cluster/master");
+
 	/** An operation ID made unique by swagger (a duplicate method name). */
 	private static final Pattern DEDUPLICATED_ID = Pattern.compile(".*_\\d+$");
 
@@ -88,6 +97,25 @@ class V1OpenApiLintTest {
 	}
 
 	@Test
+	@DisplayName("Security: only the known public operations, a 401 answer for the others")
+	void security() {
+		Assertions.assertNotNull(openApi.getSecurity(), "a global security requirement");
+		Set<String> publicOperations = new HashSet<>();
+		List<String> errors = new ArrayList<>();
+		forEachOperation((name, operation) -> {
+			boolean isPublic = operation.getSecurity() != null && operation.getSecurity().isEmpty();
+			if (isPublic) {
+				publicOperations.add(name);
+			}
+			else if (!operation.getResponses().containsKey("401")) {
+				errors.add(name + ": authenticated, but no 401 answer");
+			}
+		});
+		Assertions.assertEquals(List.of(), errors);
+		Assertions.assertEquals(PUBLIC_OPERATIONS, publicOperations);
+	}
+
+	@Test
 	@DisplayName("Answers: a schema per content, no content on 204")
 	void answers() {
 		List<String> errors = new ArrayList<>();
@@ -122,7 +150,7 @@ class V1OpenApiLintTest {
 	}
 
 	@Test
-	@DisplayName("Schemas: described properties, no generic Jackson type")
+	@DisplayName("Schemas: described properties, no generic name nor Jackson type")
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	void schemas() {
 		List<String> errors = new ArrayList<>();
@@ -130,6 +158,9 @@ class V1OpenApiLintTest {
 			String name = schema.getKey();
 			if (name.startsWith("Json") || name.startsWith("ObjectNode")) {
 				errors.add(name + ": a Jackson type");
+			}
+			if (GENERIC_NAMES.contains(name)) {
+				errors.add(name + ": a generic name");
 			}
 			Map<String, Schema> properties = schema.getValue().getProperties();
 			if (properties == null) {

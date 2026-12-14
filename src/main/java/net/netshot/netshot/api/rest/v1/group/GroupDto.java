@@ -31,7 +31,7 @@ import net.netshot.netshot.feature.inventory.group.DeviceGroup;
  * @param id the ID
  * @param url the path of the group
  * @param display the display name
- * @param version the version
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param name the name
  * @param folder the folder
@@ -47,8 +47,8 @@ public record GroupDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version")
-	long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The name")

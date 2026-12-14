@@ -151,7 +151,7 @@ public class DiagnosticMapper {
 		String pattern = request.modifierPattern();
 		String replacement = request.modifierReplacement() == null && pattern != null ? "" : request.modifierReplacement();
 		return new DiagnosticDefinition(type, request.name(), request.targetGroup() == null ? -1 : request.targetGroup().id(),
-			request.enabled(), request.resultType(), request.script(), request.deviceDriver() == null ? "" : request.deviceDriver(),
+			request.enabled(), request.resultType(), request.script(), request.driver() == null ? "" : request.driver(),
 			request.cliMode(), request.command(), pattern, replacement);
 	}
 

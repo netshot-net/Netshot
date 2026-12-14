@@ -21,9 +21,9 @@ export default function RemoveGroupTrigger({ group, children, ...rest }: RemoveG
   const mutation = useMutation({
     mutationKey: MUTATIONS.GROUP_REMOVE,
     mutationFn: async (target: GroupBrief) => {
-      // The brief view of the list has no version: delete the group as it is now
+      // The brief view of the list has no revision: delete the group as it is now
       const { group: current } = await api.group.getWithETag(target.id)
-      await api.group.remove(target.id, current.version)
+      await api.group.remove(target.id, current.revision)
     },
     onError(err: NetshotError) {
       if (err.response?.status === HttpStatus.PreconditionFailed) {

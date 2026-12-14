@@ -39,9 +39,9 @@ import net.netshot.netshot.feature.inventory.device.Device;
  * @param id the ID
  * @param url the path of the device
  * @param display the display name
- * @param version the version, incremented on each change (the ETag)
+ * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
- * @param createdDate the creation date
+ * @param creationDate the creation date
  * @param creator the user who added the device
  * @param name the name
  * @param mgmtAddress the management address (IP address or host name)
@@ -83,12 +83,12 @@ public record DeviceDto(
 	String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
-	@Schema(description = "The version, incremented on each change (the ETag)")
-	@Nonnull Long version,
+	@Schema(description = "The revision, incremented on each change (the ETag)")
+	@Nonnull Long revision,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The creation date")
-	Instant createdDate,
+	Instant creationDate,
 	@Schema(description = "The user who added the device")
 	String creator,
 	@Schema(description = "The name")
@@ -130,11 +130,11 @@ public record DeviceDto(
 	@Schema(description = "The end of life date")
 	Instant eolDate,
 	@Schema(description = "The module responsible for the end of life")
-	ModuleDto eolModule,
+	DeviceModuleDto eolModule,
 	@Schema(description = "The end of sale date")
 	Instant eosDate,
 	@Schema(description = "The module responsible for the end of sale")
-	ModuleDto eosModule,
+	DeviceModuleDto eosModule,
 	@Schema(description = "When the last snapshot succeeded (null if never)")
 	Instant lastSnapshotSuccessDate,
 	@Schema(description = "When the last snapshot failed (null if never)")

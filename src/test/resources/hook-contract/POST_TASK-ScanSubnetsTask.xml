@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<ScanSubnetsTask type="ScanSubnetsTask">
+<SCAN_SUBNETS type="SCAN_SUBNETS">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1609502462000</changeDate>
@@ -33,4 +33,4 @@
   <target>10.9.0.0/24</target>
   <taskDescription>Subnet scan</taskDescription>
   <userInputValues/>
-</ScanSubnetsTask>
+</SCAN_SUBNETS>

@@ -127,8 +127,8 @@ class V1UserResourceTest {
 		JsonNode user = answer.json();
 		long id = longOf(user.get("id"));
 		Assertions.assertEquals("/api/v1/users/" + id, answer.header("Location"));
-		Assertions.assertEquals("\"" + longOf(user.get("version")) + "\"", answer.header("ETag"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "username", "local", "level", "role", "hasPassword",
+		Assertions.assertEquals("\"" + longOf(user.get("revision")) + "\"", answer.header("ETag"));
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "username", "local", "level", "role", "hasPassword",
 			"lastPasswordChangeDate"), names(user));
 		Assertions.assertEquals("alice", textOf(user.get("display")));
 		Assertions.assertTrue(boolOf(user.get("local")));

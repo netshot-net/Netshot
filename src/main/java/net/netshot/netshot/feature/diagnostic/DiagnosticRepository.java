@@ -83,7 +83,7 @@ public class DiagnosticRepository {
 		.enumeration("resultType", DIAGNOSTIC.RESULT_TYPE, List.of("TEXT", "LONGTEXT", "NUMERIC", "BINARY"), Option.SORTABLE)
 		.bool("enabled", DIAGNOSTIC.ENABLED, Option.SORTABLE)
 		.reference("targetGroup", DIAGNOSTIC.TARGET_GROUP)
-		.string("deviceDriver", DIAGNOSTIC.DEVICE_DRIVER, Option.SORTABLE)
+		.string("driver", DIAGNOSTIC.DEVICE_DRIVER, Option.SORTABLE)
 		.build();
 
 	/**

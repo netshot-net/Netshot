@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<CheckGroupSoftwareTask type="CheckGroupSoftwareTask">
+<CHECK_GROUP_SOFTWARE type="CHECK_GROUP_SOFTWARE">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1641038412000</changeDate>
@@ -33,4 +33,4 @@
   <target>Core routers</target>
   <taskDescription>Group software compliance and hardware support check</taskDescription>
   <userInputValues/>
-</CheckGroupSoftwareTask>
+</CHECK_GROUP_SOFTWARE>

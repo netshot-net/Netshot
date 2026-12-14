@@ -14,7 +14,7 @@ Requests and responses are JSON (default), XML or YAML, chosen with the `Content
 
 ## Objects
 
-Every object has an `id`, a `url` (the path of the object, e.g. `/api/v1/domains/3`) and a `display` name. Every object which can be changed also has a `version`, which is also its `ETag`, and a `changeDate`. The version changes with every change of the object as `GET` reads it: of its own properties and of the lists it holds (the accesses, interfaces, modules and attributes of a device, the target groups of a policy, the exemptions of a rule, the triggers of a hook...). Two exceptions: the dates of the last snapshot of a device, and the values computed from other objects (the compliance of a device, the members of a dynamic group, the position of a software rule when another one moves). The API tokens can't be changed: they only have a `changeDate`, the date they were created. A configuration never changes either: it has no version (nor `ETag`).
+Every object has an `id`, a `url` (the path of the object, e.g. `/api/v1/domains/3`) and a `display` name. Every object which can be changed also has a `revision`, which is also its `ETag`, and a `changeDate`. The revision changes with every change of the object as `GET` reads it: of its own properties and of the lists it holds (the accesses, interfaces, modules and attributes of a device, the target groups of a policy, the exemptions of a rule, the triggers of a hook...). Two exceptions: the dates of the last snapshot of a device, and the values computed from other objects (the compliance of a device, the members of a dynamic group, the position of a software rule when another one moves). The API tokens can't be changed: they only have a `changeDate`, the date they were created. A configuration never changes either: it has no revision (nor `ETag`).
 
 A reference to another object (the domain of a device, its groups...) is always an object, never a bare ID: by default its brief view (`id`, `url`, `display` and a few identifying properties), its full view with `expand`. In requests, a reference is given by its ID (`"mgmtDomain": 3`) or by an object with its ID (`"mgmtDomain": {"id": 3}`, so the object read can be sent back).
 
@@ -34,9 +34,9 @@ Secrets (passwords, keys, communities...) are write-only: they are never returne
 
 The OpenAPI document declares the exact statuses of each operation: its success status with its headers (`Location`, `ETag`; `Link` and `X-Total-Count` for the exports), and the error statuses it can answer (as `Problem` documents, see [Errors](#errors)).
 
-An unknown object is always a 404. `PUT`, `PATCH` and `DELETE` accept an `If-Match` header holding the ETag (version) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without `If-Match`, a change can't fail because of a concurrent one: the object is locked while it is changed, and a `PATCH` applies to its latest version.
+An unknown object is always a 404. `PUT`, `PATCH` and `DELETE` accept an `If-Match` header holding the ETag (revision) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without `If-Match`, a change can't fail because of a concurrent one: the object is locked while it is changed, and a `PATCH` applies to its latest version.
 
-The read-only properties of an object (`id`, `url`, `version`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. An unknown property is refused.
+The read-only properties of an object (`id`, `url`, `revision`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. An unknown property is refused.
 
 ## Lists
 
@@ -142,7 +142,7 @@ Errors are [problem details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457),
 }
 ```
 
-`code` and `errorCode` are the Netshot error codes of the legacy API. `errors` lists the faulty parameters or properties (`[{"field": "name__ic", "message": "..."}]`). The statuses: 400 invalid request (syntax, parameter, property, validation), 401 authentication required, 403 insufficient permission, 404 unknown object, 409 conflict (duplicate, object in use, task which can't be cancelled), 412 version mismatch (`If-Match`). Unlike the legacy API, a 412 never means anything else.
+`code` and `errorCode` are the Netshot error codes of the legacy API. `errors` lists the faulty parameters or properties (`[{"field": "name__ic", "message": "..."}]`). The statuses: 400 invalid request (syntax, parameter, property, validation), 401 authentication required, 403 insufficient permission, 404 unknown object, 409 conflict (duplicate, object in use, task which can't be cancelled), 412 revision mismatch (`If-Match`). Unlike the legacy API, a 412 never means anything else.
 
 ## Resources
 
@@ -154,7 +154,7 @@ Errors are [problem details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457),
 
 `/api/v1/devices`: list and get (read-only level); add, replace (`PUT`), update (`PATCH`) and delete (read-write level), with `If-Match`. The brief view of a device (the default of the lists, and of a device referenced by another object) is its summary: `name`, `mgmtAddress`, `status`, `family`, `driver`, `driverDescription`, `networkClass`, `softwareLevel`, `compliant`, `endOfLife` and `endOfSale`, read with a light query; `view=full` or `fields` for the other properties. The collections of a device (`tags`, `virtualDevices`, `vrfInstances`, `attributes`, `accesses`, `ownerGroups`) are loaded only when selected: select only the properties you need for lists of many devices.
 
-Filters: `id`, `name`, `mgmtAddress`, `status`, `mgmtDomain` (domain ID), `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `serialNumber`, `location`, `contact`, `comments`, `creator`, `cachedIpAddress`, `createdDate`, `changeDate`, `eolDate`, `eosDate`, `group` (member of the group of this ID), `tag` (has this tag; `tag__empty=true` for the devices without tag), `compliant` (`true`: no non-conforming compliance result). `q` searches the name, management address, family, software version, serial number, location, contact and comments. `query` takes a device search query in the [Netshot query language](../user-guide/devices.md#searching-for-devices), combined with the other filters:
+Filters: `id`, `name`, `mgmtAddress`, `status`, `mgmtDomain` (domain ID), `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `serialNumber`, `location`, `contact`, `comments`, `creator`, `cachedIpAddress`, `creationDate`, `changeDate`, `eolDate`, `eosDate`, `group` (member of the group of this ID), `tag` (has this tag; `tag__empty=true` for the devices without tag), `compliant` (`true`: no non-conforming compliance result). `q` searches the name, management address, family, software version, serial number, location, contact and comments. `query` takes a device search query in the [Netshot query language](../user-guide/devices.md#searching-for-devices), combined with the other filters:
 
 ```bash
 curl -H "X-Netshot-API-Token: <token>" \
@@ -163,7 +163,7 @@ curl -H "X-Netshot-API-Token: <token>" \
 
 With a `query`, the list (`/devices`, `/groups/{id}/devices`) also gives the query as it is applied, in its canonical form, as `query` next to `results` (`"query": "[Family] is \"Cisco ISR\""`); an invalid query is a 400 (`NETSHOT_INVALID_SEARCH_STRING`, on the `query` parameter).
 
-`GET /api/v1/devices/stats` counts the devices (see [Statistics](#statistics)): `groupBy` `status`, `mgmtDomain`, `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `location`, `eolDate`, `eosDate`, `group`, `tag`, `compliant`; time buckets on `createdDate` (default), `changeDate`, `eolDate`, `eosDate`, `lastSnapshotSuccessDate` or `lastSnapshotFailureDate`. For instance the compliance of the devices of each group: `/api/v1/devices/stats?groupBy=group,compliant`.
+`GET /api/v1/devices/stats` counts the devices (see [Statistics](#statistics)): `groupBy` `status`, `mgmtDomain`, `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `location`, `eolDate`, `eosDate`, `group`, `tag`, `compliant`; time buckets on `creationDate` (default), `changeDate`, `eolDate`, `eosDate`, `lastSnapshotSuccessDate` or `lastSnapshotFailureDate`. For instance the compliance of the devices of each group: `/api/v1/devices/stats?groupBy=group,compliant`.
 
 `lastSnapshotSuccessDate` and `lastSnapshotFailureDate` (full view; null if never) tell when the last snapshot of the device succeeded and failed. They are maintained by the snapshot tasks (a cancelled snapshot changes neither) and read-only; at upgrade, they are initialized from the task history. They can be filtered and sorted on, for instance the devices in production without successful snapshot for a week: `/api/v1/devices?status=INPRODUCTION&lastSnapshotSuccessDate__lt=2026-10-25T00:00:00Z&sort=lastSnapshotSuccessDate`.
 
@@ -179,12 +179,12 @@ With a `query`, the list (`/devices`, `/groups/{id}/devices`) also gives the que
 
 | Action | Level | Body |
 |---|---|---|
-| `POST /api/v1/devices/{id}/snapshot` | operator | `dontRunDiagnostics`, `dontCheckCompliance` |
-| `POST /api/v1/devices/{id}/compliance-check` | operator | |
-| `POST /api/v1/devices/{id}/diagnostics-run` | operator | `dontCheckCompliance` |
-| `POST /api/v1/devices/{id}/script-runs` | execute-read-write | `savedScript` (a reference) or `script` and `deviceDriver`; `userInputValues`, `secretInputs`, `runSnapshot`, `runDiagnostics`, `checkCompliance` |
+| `POST /api/v1/devices/{id}/snapshot` | operator | `runDiagnostics`, `checkCompliance` (`true` if absent) |
+| `POST /api/v1/devices/{id}/check-compliance` | operator | |
+| `POST /api/v1/devices/{id}/run-diagnostics` | operator | `checkCompliance` (`true` if absent) |
+| `POST /api/v1/devices/{id}/run-script` | execute-read-write | `savedScript` (a reference) or `script` and `driver`; `userInputValues`, `secretInputs`, `runSnapshot`, `runDiagnostics`, `checkCompliance` |
 
-**Secret script inputs**: the values of the inputs a script declares with `secret: true` are given in `userInputValues` as the others, but stored apart, encrypted, and erased when the task ends; or they are read from a Vault instance (one allowing the non-admin use, `nonAdminUse`), with `secretInputs`: by input name, a `vaultInstanceId` and a `vaultPath` (the path and key of the secret). The `parameters` of the task never give the values: `userInputValues` leaves the secret inputs out, and `secretInputs` gives, by input name, either the Vault reference (`vaultInstanceId`, `vaultPath`) or `valueStored` (whether the value given at creation is still stored: until the end of the task). The next occurrence of a repeating task doesn't get the values (it fails).
+**Secret script inputs**: the values of the inputs a script declares with `secret: true` are given in `userInputValues` as the others, but stored apart, encrypted, and erased when the task ends; or they are read from a Vault instance (one allowing the non-admin use, `nonAdminUse`), with `secretInputs`: by input name, a `vaultInstance` (a reference) and a `path` (the path and key of the secret), as the Vault locations of the credential sets. The `parameters` of the task never give the values: `userInputValues` leaves the secret inputs out, and `secretInputs` gives, by input name, either the Vault location (`vaultInstance`, an object with its `id`, and `path`) or `valueStored` (whether the value given at creation is still stored: until the end of the task). The next occurrence of a repeating task doesn't get the values (it fails).
 
 The body is optional (except for the scripts), and takes the scheduling properties of the tasks too: `comments`, `scheduleType` (`ASAP` by default, `AT`, `HOURLY`, `DAILY`, `WEEKLY`, `MONTHLY`), `scheduleReference`, `scheduleFactor`, `priority` (1 to 9, 5 by default), `debugEnabled`.
 
@@ -213,7 +213,7 @@ Read-only lists of the values found in the inventory (read-only level), with fil
 - `GET /api/v1/device-tags`: `name`, `deviceCount`.
 - `GET /api/v1/part-numbers`: `partNumber`, `moduleCount`.
 - `GET /api/v1/software-versions`: `version`, `deviceCount`.
-- `GET /api/v1/device-drivers`: the loaded drivers (`name`, `description`, `version`, `author`, `priority`, `protocols`, `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-drivers/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
+- `GET /api/v1/device-drivers`: the loaded drivers (`name`, `description`, `version`, `author`, `priority`, `protocols` (`SSH`, `TELNET`, `SNMP_V1`, `SNMP_V2C`, `SNMP_V3`, `HTTP`, `HTTPS`, as the access `protocol`), `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-drivers/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
 
 ### Groups
 
@@ -225,21 +225,21 @@ Filters: `id`, `name`, `folder`, `type`, `hiddenFromReports`, `query`, `changeDa
 
 ### Tasks
 
-`/api/v1/tasks`: list and get (read-only level), the latest first. A task has a `type` (`TakeSnapshotTask`, `RunDeviceScriptTask`...), a `status`, its target `device` or `group` and its `parentTask` (for the per-device tasks of a group task) as references, its schedule, its `log` and the `parameters` of its type (the options of a snapshot, the script of a script task...).
+`/api/v1/tasks`: list and get (read-only level), the latest first. A task has a `type` (`TAKE_SNAPSHOT`, `TAKE_GROUP_SNAPSHOT`, `RUN_DIAGNOSTICS`, `RUN_GROUP_DIAGNOSTICS`, `CHECK_COMPLIANCE`, `CHECK_GROUP_COMPLIANCE`, `CHECK_GROUP_SOFTWARE`, `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`, `DISCOVER_DEVICE_TYPE`, `SCAN_SUBNETS` or `PURGE_DATABASE`), its `creator`, a `status`, its target `device` or `group` and its `parentTask` (for the per-device tasks of a group task) as references, its schedule, its `log` and the `parameters` of its type (the options of a snapshot, the script of a script task...).
 
 - `POST /api/v1/tasks/{id}/cancel` (read-write level) cancels a scheduled task, or requests the cancellation of a running group task, or of a device task still waiting for its device (`cancelRequested`); a task in another status can't be cancelled (409).
-- `POST /api/v1/tasks` (operator level) creates a task (`202` with the task): `type` (as the `type` of the tasks; the discovery tasks can't be created), the target `device`, `group` or `deviceList` (references) depending on the type, its `parameters` (the keys the `parameters` of a task show), and the scheduling properties of the device actions, `scheduleMode` and `stopOnFailure`. Running scripts needs the execute-read-write level, scanning subnets the read-write level, purging the database the admin level.
+- `POST /api/v1/tasks` (operator level) creates a task (`202` with the task): `type` (as the `type` of the tasks; `DISCOVER_DEVICE_TYPE` can't be created), the target `device`, `group` or `deviceList` (references) depending on the type, its `parameters` (the keys the `parameters` of a task show), and the scheduling properties of the device actions, `scheduleMode` and `stopOnFailure`. Running scripts needs the execute-read-write level, scanning subnets the read-write level, purging the database the admin level.
 - `GET /api/v1/tasks/{id}/debug-log` (read-write level, `text/plain`) gives the debug log of a task run with debug enabled.
-- `GET /api/v1/tasks/stats` counts the tasks (see [Statistics](#statistics)): `groupBy` `type`, `status`, `author`, `scheduleType`, `device`, `group`, `runnerId`; time buckets on `executionDate` (default; the tasks which haven't run aren't counted), `creationDate`, `changeDate` or `scheduleReference`. For instance the finished tasks of the last day, by hour and status: `/api/v1/tasks/stats?interval=hour&groupBy=status&status=SUCCESS&status=FAILURE&status=CANCELLED`.
-- `GET /api/v1/tasks/status-counts?parentTask=`: `{"countByStatus" (every status), "threadCount"}`; with `parentTask`, only the children of that task.
+- `GET /api/v1/tasks/stats` counts the tasks (see [Statistics](#statistics)): `groupBy` `type`, `status`, `creator`, `scheduleType`, `device`, `group`, `runnerId`; time buckets on `executionDate` (default; the tasks which haven't run aren't counted), `creationDate`, `changeDate` or `scheduleReference`. For instance the finished tasks of the last day, by hour and status: `/api/v1/tasks/stats?interval=hour&groupBy=status&status=SUCCESS&status=FAILURE&status=CANCELLED`.
+- The number of tasks by status is `GET /api/v1/tasks/stats?groupBy=status` (the statuses without task aren't listed), for the children of a task with `parentTask=<id>`. The number of task threads is a statistic of the `task-manager` service (`threads`, see `GET /api/v1/system/services`).
 
-Filters: `id`, `type`, `status`, `author`, `target`, `comments`, `priority`, `scheduleType`, `scheduleReference`, `creationDate`, `changeDate`, `executionDate`, `date`, `activity`, `device`, `group`, `parentTask`, `childOrder`, `runnerId`, `debugEnabled`; `q` searches the author, target and comments. `date` is the execution date of a task, or its change date if it hasn't run; `activity` ranks the status, the active tasks first (0 running, 1 waiting, 2 scheduled, 3 new, 4 done): `sort=activity,-date` lists the active tasks first, then the latest ones.
+Filters: `id`, `type`, `status`, `creator`, `target`, `comments`, `priority`, `scheduleType`, `scheduleReference`, `creationDate`, `changeDate`, `executionDate`, `date`, `activity`, `device`, `group`, `parentTask`, `childOrder`, `runnerId`, `debugEnabled`; `q` searches the creator, target and comments. `date` is the execution date of a task, or its change date if it hasn't run; `activity` ranks the status, the active tasks first (0 running, 1 waiting, 2 scheduled, 3 new, 4 done): `sort=activity,-date` lists the active tasks first, then the latest ones.
 
 ### Diagnostics
 
-`/api/v1/diagnostics`: list and get (read-only level); create, replace (`PUT`), update (`PATCH`) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a `type`: `SIMPLE` (a CLI command, with `deviceDriver`, `cliMode`, `command` and an optional `modifierPattern`/`modifierReplacement` applied to the output), `JAVASCRIPT` or `PYTHON` (a `script`). The properties of the other types are null. `resultType` is `TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`. The target group is the `targetGroup` reference; in requests it is given by its ID (`"targetGroup": 3`, or an object with an `id`, such as the one read), and cleared with `null`. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With `If-Match`.
+`/api/v1/diagnostics`: list and get (read-only level); create, replace (`PUT`), update (`PATCH`) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a `type`: `SIMPLE` (a CLI command, with `driver`, `cliMode`, `command` and an optional `modifierPattern`/`modifierReplacement` applied to the output), `JAVASCRIPT` or `PYTHON` (a `script`). The properties of the other types are null. `resultType` is `TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`. The target group is the `targetGroup` reference; in requests it is given by its ID (`"targetGroup": 3`, or an object with an `id`, such as the one read), and cleared with `null`. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With `If-Match`.
 
-Filters: `id`, `name`, `type`, `resultType`, `enabled`, `targetGroup`, `deviceDriver`; `q` searches the name. Sort: `name`, `type`, `resultType`, `enabled`, `deviceDriver` (default `name`).
+Filters: `id`, `name`, `type`, `resultType`, `enabled`, `targetGroup`, `driver`; `q` searches the name. Sort: `name`, `type`, `resultType`, `enabled`, `driver` (default `name`).
 
 ### Diagnostic results of a device
 
@@ -249,11 +249,11 @@ Filters: `diagnostic`, `diagnosticName`, `type`, `creationDate`, `lastCheckDate`
 
 ### Scripts
 
-`/api/v1/scripts`: list, get, create, replace (`PUT`), update (`PATCH`), delete and validation (execute-read-write level), with `If-Match`. A script is a JavaScript command script written for a device driver (`deviceDriver`), kept in a `folder`; its `author` is the user who created it (a change keeps it). A new or changed script is validated (driver, name, code). The list is in its brief view by default (`name`, `folder`, `deviceDriver`, `deviceDriverDescription`, `author`, without the code). `userInputDefinitions` (the user inputs the script asks for, extracted by evaluating it) are written when a script is read, created or validated, and in a list only when asked for.
+`/api/v1/scripts`: list, get, create, replace (`PUT`), update (`PATCH`), delete and validation (execute-read-write level), with `If-Match`. A script is a JavaScript command script written for a device driver (`driver`), kept in a `folder`; its `creator` is the user who created it (a change keeps it). A new or changed script is validated (driver, name, code). The list is in its brief view by default (`name`, `folder`, `driver`, `driverDescription`, `creator`, without the code). `userInputDefinitions` (the user inputs the script asks for, extracted by evaluating it) are written when a script is read, created or validated, and in a list only when asked for.
 
-`POST /api/v1/scripts/validation` checks a script definition (driver, name, code) without saving it: 200 with the script as it would be created (`id` 0, no `url`) and its user inputs, or 400 with the problem.
+`POST /api/v1/scripts/validate` checks a script definition (driver, name, code) without saving it: 200 with the script as it would be created (`id` 0, no `url`) and its user inputs, or 400 with the problem.
 
-Filters: `id`, `name`, `folder`, `deviceDriver`, `author`; `q` searches the name, folder and author. Sort: `name` (default), `folder`, `deviceDriver`, `author`.
+Filters: `id`, `name`, `folder`, `driver`, `creator`; `q` searches the name, folder and creator. Sort: `name` (default), `folder`, `driver`, `creator`.
 
 ### Credential sets
 
@@ -285,10 +285,10 @@ The compliance resources are read with the read-only level, changed with the rea
 
 **Policies** (`/api/v1/compliance/policies`): list, get, create, replace, update, delete. A policy has a `name` and `targetGroups` (references to groups). Removing a group from a policy deletes the compliance results of the devices of that group. `GET /api/v1/compliance/policies/{id}/rules` lists the rules of the policy, with the parameters of the rule list. Filters: `id`, `name`, `targetGroup`; `q` searches the name.
 
-**Rules** (`/api/v1/compliance/rules`): list, get, create, replace, update, delete. A rule has a `type`: `TEXT` (`field`, `context`, `text`, `regExp`, `invert`, `anyBlock`, `matchAll`, `normalize`, `deviceDriver`), `JAVASCRIPT` or `PYTHON` (`script`, the template script if absent), and in every case a `name`, `enabled` (false if absent) and its `policy` (required at creation). The type and the policy of a rule can't change. Filters: `id`, `name`, `type`, `enabled`, `policy`, `field`, `deviceDriver`, `text`; `q` searches the name and text.
+**Rules** (`/api/v1/compliance/rules`): list, get, create, replace, update, delete. A rule has a `type`: `TEXT` (`field`, `context`, `text`, `regExp`, `invert`, `anyBlock`, `matchAll`, `normalize`, `driver`), `JAVASCRIPT` or `PYTHON` (`script`, the template script if absent), and in every case a `name`, `enabled` (false if absent) and its `policy` (required at creation). The type and the policy of a rule can't change. Filters: `id`, `name`, `type`, `enabled`, `policy`, `field`, `driver`, `text`; `q` searches the name and text.
 
 - `GET /api/v1/compliance/rules/{id}/exemptions`: the devices exempted from the rule (`device` reference, `expirationDate`); filters `device`, `expirationDate`.
-- `PUT /api/v1/compliance/rules/{id}/exemptions` with `{"exemptions": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}` replaces the whole set (an empty list removes it) and answers the new list. The exemptions belong to the rule: the change increments the version of the rule, and `If-Match` takes the version of the rule.
+- `PUT /api/v1/compliance/rules/{id}/exemptions` with `{"exemptions": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}` replaces the whole set (an empty list removes it) and answers the new list. The exemptions belong to the rule: the change increments the revision of the rule, and `If-Match` takes the revision of the rule.
 - `POST /api/v1/compliance/rules/test` with `{"rule": {<rule definition>}, "device": 12}` checks a rule definition (not stored) against a device, and answers `{"result": ..., "log": ..., "comment": ...}` (`CONFORMING`, `NONCONFORMING`, `NOTAPPLICABLE`, `INVALIDRULE`...). A device without configuration gives `NOTAPPLICABLE`; an unknown device is a 404.
 
 **Software rules** (`/api/v1/compliance/software-rules`): list, get, create, replace, update, delete. Properties: `priority`, `level` (`GOLD`, `SILVER`, `BRONZE`), `group`, `driver`, `family`, `familyRegExp`, `softwareVersion`, `softwareVersionRegExp`, `partNumber`, `partNumberRegExp`. The rules are checked in order and the first match wins: `priority` is the position of the rule, from 1. A new rule is the last one unless `priority` is given; writing `priority` moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.
@@ -339,7 +339,7 @@ The v1 API has no report endpoints: the reports of the legacy API are queries on
 
 ### Hooks
 
-`/api/v1/hooks`: list, get, create, replace, update and delete (admin level). A hook has a `type` (`WEB`: posts the event to a URL), a `name`, `enabled` (true if absent), its `triggers` (`[{"type": "POST_TASK", "item": "TakeSnapshotTask"}]`, replaced as a whole) and, for a `WEB` hook, `action` (`POST_JSON`, `POST_XML` or `POST_YAML`), `targetUrl`, `httpsCaTrustMode` and `httpsCustomCaCertificate`. The `targetUrl` is returned: it shouldn't carry credentials. The type of a hook can't change. With `If-Match`. Filters: `id`, `name`, `type`, `enabled`, `url`.
+`/api/v1/hooks`: list, get, create, replace, update and delete (admin level). A hook has a `type` (`WEB`: posts the event to a URL), a `name`, `enabled` (true if absent), its `triggers` (`[{"type": "POST_TASK", "item": "TAKE_SNAPSHOT"}]`: the `item` of a `POST_TASK` trigger is a type of task, as the `type` of the tasks; replaced as a whole) and, for a `WEB` hook, `action` (`POST_JSON`, `POST_XML` or `POST_YAML`), `targetUrl`, `httpsCaTrustMode` and `httpsCustomCaCertificate`. The `targetUrl` is returned: it shouldn't carry credentials. The type of a hook can't change. With `If-Match`. Filters: `id`, `name`, `type`, `enabled`, `url`.
 
 ### System
 

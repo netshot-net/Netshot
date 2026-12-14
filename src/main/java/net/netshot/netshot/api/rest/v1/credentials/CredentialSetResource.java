@@ -189,7 +189,7 @@ public class CredentialSetResource {
 	@Operation(summary = "Replace a credential set", description = "Replaces the definition of a global credential set (its "
 		+ "type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared "
 		+ "(which the secrets the type needs refuse). With If-Match, the credential set must still be at the given "
-		+ "version (ETag).")
+		+ "revision (ETag).")
 	public CredentialSetDto replaceCredentialSet(@PathParam("id") @Parameter(description = "Credential set ID") long id,
 		CredentialSetRequest credentialSetRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -212,7 +212,7 @@ public class CredentialSetResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Update a credential set", description = "Changes some properties of a global credential set "
 		+ "(JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault "
-		+ "location replacing them). With If-Match, the credential set must still be at the given version (ETag).")
+		+ "location replacing them). With If-Match, the credential set must still be at the given revision (ETag).")
 	public CredentialSetDto updateCredentialSet(@PathParam("id") @Parameter(description = "Credential set ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -230,7 +230,7 @@ public class CredentialSetResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Operation(summary = "Delete a credential set", description = "Deletes a global credential set, which must not be used by "
-		+ "any device or task. With If-Match, the credential set must still be at the given version (ETag).")
+		+ "any device or task. With If-Match, the credential set must still be at the given revision (ETag).")
 	public void deleteCredentialSet(@PathParam("id") @Parameter(description = "Credential set ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.credentialSetService.delete(id, V1Response.ifMatch(this.headers));

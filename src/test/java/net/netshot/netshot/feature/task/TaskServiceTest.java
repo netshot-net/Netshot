@@ -211,7 +211,7 @@ class TaskServiceTest {
 		List<TaskSummary> failures = this.summaries(Page.ALL, List.of(), of("status", Lookup.EXACT, "FAILURE"));
 		Assertions.assertTrue(failures.stream().allMatch(s -> s.status() == Task.Status.FAILURE));
 		Assertions.assertTrue(failures.stream().anyMatch(s -> s.id() == this.failedId));
-		Assertions.assertTrue(this.summaries(Page.ALL, List.of(), of("type", Lookup.EXACT, "CheckComplianceTask")).stream()
+		Assertions.assertTrue(this.summaries(Page.ALL, List.of(), of("type", Lookup.EXACT, "CHECK_COMPLIANCE")).stream()
 			.noneMatch(s -> s.id() == this.failedId));
 
 		List<TaskSummary> dated = this.summaries(Page.ALL, List.of(), of("date", Lookup.GTE, Instant.ofEpochMilli(1_600_000_050_000L)),
@@ -238,17 +238,6 @@ class TaskServiceTest {
 	}
 
 	@Test
-	@DisplayName("getOverview() counts every status, and tells the thread count")
-	void overview() {
-		TaskOverview overview = this.service.getOverview(null);
-		Assertions.assertEquals(Set.of(Task.Status.values()), overview.countByStatus().keySet());
-		Assertions.assertTrue(overview.countByStatus().get(Task.Status.FAILURE) >= 1);
-		Assertions.assertEquals(0L, overview.countByStatus().get(Task.Status.DELAYED));
-		Assertions.assertEquals(7, overview.threadCount());
-		Assertions.assertEquals(0L, this.service.getOverview(99_999_999L).countByStatus().get(Task.Status.FAILURE));
-	}
-
-	@Test
 	@DisplayName("stats() counts the completed tasks of a range of dates (execution date, else change date)")
 	void stats() {
 		ListQuery range = new ListQuery(List.of(of("status", Lookup.EXACT, "SUCCESS", "FAILURE", "CANCELLED"),
@@ -261,7 +250,7 @@ class TaskServiceTest {
 		Map<Object, Long> byType = new HashMap<>();
 		this.service.stats(range, new StatsQuery(List.of("type"), null, null, null, null, null)).items()
 			.forEach(row -> byType.put(row.keys().get(0), row.count()));
-		Assertions.assertEquals(2L, byType.get("TakeSnapshotTask"));
+		Assertions.assertEquals(2L, byType.get("TAKE_SNAPSHOT"));
 	}
 
 	// ------------------------------------------------------------------

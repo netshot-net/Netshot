@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<CheckComplianceTask type="CheckComplianceTask">
+<CHECK_COMPLIANCE type="CHECK_COMPLIANCE">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1609502422000</changeDate>
@@ -124,4 +124,4 @@
   <target>router-paris-1</target>
   <taskDescription>Device compliance check</taskDescription>
   <userInputValues/>
-</CheckComplianceTask>
+</CHECK_COMPLIANCE>

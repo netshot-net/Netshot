@@ -124,7 +124,7 @@ class V1DiagnosticResourceTest {
 			"resultType", "TEXT",
 			"cliMode", "enable",
 			"command", "show version",
-			"deviceDriver", "CiscoIOS12",
+			"driver", "CiscoIOS12",
 			"enabled", true,
 			"targetGroup", this.core.id()));
 	}
@@ -177,7 +177,7 @@ class V1DiagnosticResourceTest {
 			"resultType", "TEXT",
 			"cliMode", "enable",
 			"command", "show version",
-			"deviceDriver", "CiscoIOS12",
+			"driver", "CiscoIOS12",
 			"modifierPattern", "(\\d+)",
 			"targetGroup", this.core.id()));
 		Assertions.assertEquals(201, created.status(), created.toString());
@@ -186,7 +186,7 @@ class V1DiagnosticResourceTest {
 		Assertions.assertEquals("/api/v1/diagnostics/" + id, created.header("Location"));
 		Assertions.assertEquals("SIMPLE", textOf(diagnostic.get("type")));
 		Assertions.assertFalse(boolOf(diagnostic.get("enabled")));
-		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(diagnostic.get("deviceDriverDescription")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(diagnostic.get("driverDescription")));
 		Assertions.assertEquals("", textOf(diagnostic.get("modifierReplacement")));
 		Assertions.assertEquals(this.core.id(), longOf(diagnostic.get("targetGroup").get("id")));
 

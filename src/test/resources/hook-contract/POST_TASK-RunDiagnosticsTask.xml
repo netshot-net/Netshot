@@ -1,6 +1,6 @@
 # Content-Type: application/xml
 <?xml version="1.0"?>
-<RunDiagnosticsTask type="RunDiagnosticsTask">
+<RUN_DIAGNOSTICS type="RUN_DIAGNOSTICS">
   <author>tester</author>
   <cancelRequested>false</cancelRequested>
   <changeDate>1609502432000</changeDate>
@@ -124,4 +124,4 @@
   <target>router-paris-1</target>
   <taskDescription>Device diagnostics</taskDescription>
   <userInputValues/>
-</RunDiagnosticsTask>
+</RUN_DIAGNOSTICS>

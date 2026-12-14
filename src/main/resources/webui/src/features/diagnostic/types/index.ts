@@ -5,7 +5,7 @@ export type Form = {
   enabled: boolean
   resultType: DiagnosticResultType | null
   targetGroup: number | null
-  deviceDriver: DeviceDriver["name"] | null
+  driver: DeviceDriver["name"] | null
   cliMode: string | null
   command: string
   modifierPattern: string

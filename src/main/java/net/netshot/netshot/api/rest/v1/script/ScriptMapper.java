@@ -99,7 +99,7 @@ public class ScriptMapper {
 	 * @return the command
 	 */
 	public ScriptDefinition toDefinition(ScriptRequest request, String author) {
-		return new ScriptDefinition(request.name(), request.deviceDriver(), request.script(), author,
+		return new ScriptDefinition(request.name(), request.driver(), request.script(), author,
 			request.folder() == null ? "" : request.folder());
 	}
 }

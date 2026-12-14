@@ -22,7 +22,7 @@ package net.netshot.netshot.feature.hook;
  * An event triggering a hook.
  *
  * @param type the kind of event
- * @param item what the event is about (for {@link TriggerType#POST_TASK}: the type of task, e.g. TakeSnapshotTask)
+ * @param item what the event is about (for {@link TriggerType#POST_TASK}: the name of the type of task, e.g. TAKE_SNAPSHOT, see TaskType)
  */
 public record HookTrigger(TriggerType type, String item) {
 

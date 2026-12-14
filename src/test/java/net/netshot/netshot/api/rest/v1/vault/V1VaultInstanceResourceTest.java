@@ -277,7 +277,7 @@ class V1VaultInstanceResourceTest {
 		this.assertNoSecret(get);
 		Assertions.assertEquals("\"0\"", get.header("ETag"));
 		Assertions.assertEquals(304, this.admin.get("/vault-instances/" + first, "If-None-Match", "\"0\"").status());
-		Assertions.assertEquals(Set.of("id", "url", "display", "version", "changeDate", "name", "type", "baseUrl", "namespace",
+		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "type", "baseUrl", "namespace",
 			"httpsCaTrustMode", "httpsCustomCaCertificate", "kvMountPath", "authMethod", "appRoleMountPath", "appRoleId",
 			"hasAppRoleSecretId", "jwtMountPath", "jwtIdpTokenEndpoint", "jwtClientId", "hasJwtClientSecret", "jwtVaultRole",
 			"jwtScope", "nonAdminUse"), names(get.json()));
@@ -333,7 +333,7 @@ class V1VaultInstanceResourceTest {
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		this.assertNoSecret(replaced);
 		Assertions.assertEquals("Renamed", textOf(replaced.json().get("name")));
-		Assertions.assertEquals(1, intOf(replaced.json().get("version")));
+		Assertions.assertEquals(1, intOf(replaced.json().get("revision")));
 		Assertions.assertEquals("\"1\"", replaced.header("ETag"));
 		Assertions.assertEquals("role2", stored(id).appRoleId());
 		Assertions.assertEquals(Secret.local(SECRET_ID), stored(id).appRoleSecretId());

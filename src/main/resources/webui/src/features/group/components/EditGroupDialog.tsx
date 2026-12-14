@@ -45,7 +45,7 @@ export default function EditGroupDialog(props: EditGroupDialogProps) {
     },
   })
 
-  // The full group (its version, visibility in reports and query)
+  // The full group (its revision, visibility in reports and query)
   const { data: full } = useQuery({
     queryKey: [QUERIES.GROUP_DETAIL, group.id],
     queryFn: async () => api.group.getWithETag(group.id),
@@ -110,7 +110,7 @@ export default function EditGroupDialog(props: EditGroupDialogProps) {
         changes.query = values.query
       }
 
-      await api.group.update(group.id, changes, full?.group.version)
+      await api.group.update(group.id, changes, full?.group.revision)
     },
     onSuccess() {
       dialogConfig.close()

@@ -29,11 +29,13 @@ Messages such as the following should appear:
 
 For a post-task hook, the content of the task will be posted.
 
+The `type` property tells the type of task, as the [REST API v1](rest-api-v1.md#tasks) names it: `TAKE_SNAPSHOT`, `TAKE_GROUP_SNAPSHOT`, `RUN_DIAGNOSTICS`, `RUN_GROUP_DIAGNOSTICS`, `CHECK_COMPLIANCE`, `CHECK_GROUP_COMPLIANCE`, `CHECK_GROUP_SOFTWARE`, `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`, `DISCOVER_DEVICE_TYPE`, `SCAN_SUBNETS` or `PURGE_DATABASE` (the root element of the XML payload is named after it). The triggers of a hook name the types of task the same way.
+
 Here is an example in JSON format:
 
 ```json
 {
-    "type": ".TakeSnapshotTask",
+    "type": "TAKE_SNAPSHOT",
     "author": "admin",
     "changeDate": 1611412533000,
     "comments": "",
