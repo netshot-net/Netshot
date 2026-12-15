@@ -240,7 +240,7 @@ class V1RuleResourceTest {
 		Instant in2030 = Instant.parse("2030-01-01T00:00:00Z");
 		Instant in2040 = Instant.parse("2040-01-01T00:00:00Z");
 		Answer put = this.admin.put(path, object(
-			"exemptions", array(
+			"results", array(
 				object("device", this.router1.id(), "expirationDate", in2030),
 				object("device", this.router2.id(), "expirationDate", in2040))));
 		Assertions.assertEquals(200, put.status(), put.toString());
@@ -255,24 +255,31 @@ class V1RuleResourceTest {
 
 		// The set given replaces the whole current one; the listed objects can be sent back
 		JsonNode current = this.reader.get(path + "?device=" + this.router1.id()).json();
-		Answer back = this.admin.put(path, object("exemptions", current.get("results")));
+		Answer back = this.admin.put(path, current);
 		Assertions.assertEquals(200, back.status(), back.toString());
 		Assertions.assertEquals(this.router1.id(), longOf(back.json().get("results").get(0).get("device").get("id")));
 		Assertions.assertEquals(1, back.json().get("results").size());
+		Assertions.assertEquals("\"" + longOf(this.reader.get("/compliance/rules/" + rule.id()).json().get("revision")) + "\"",
+			back.header("ETag"), "ETag of the rule");
 
+		// A page isn't the whole set: sending it back would remove the other exemptions
+		Assertions.assertEquals(400, this.admin.put(path, object("results", array(), "next", path + "?cursor=abc")).status());
+
+		Answer unknown = this.admin.put(path, object(
+			"results", array(object("device", TestServer.UNKNOWN_ID, "expirationDate", in2030))));
+		Assertions.assertEquals(400, unknown.status(), unknown.toString());
+		Assertions.assertEquals("results", textOf(unknown.json().get("errors").get(0).get("field")));
 		Assertions.assertEquals(400, this.admin.put(path, object(
-			"exemptions", array(object("device", TestServer.UNKNOWN_ID, "expirationDate", in2030)))).status());
-		Assertions.assertEquals(400, this.admin.put(path, object(
-			"exemptions", array(
+			"results", array(
 				object("device", this.router1.id(), "expirationDate", in2030),
 				object("device", this.router1.id(), "expirationDate", in2040)))).status());
-		Assertions.assertEquals(400, this.admin.put(path, object("exemptions", array(object("device", this.router1.id())))).status());
+		Assertions.assertEquals(400, this.admin.put(path, object("results", array(object("device", this.router1.id())))).status());
 		Assertions.assertEquals(1, this.reader.get(path).json().get("results").size());
-		Assertions.assertEquals(403, this.reader.put(path, object("exemptions", array())).status());
-		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions", object("exemptions", array())).status());
+		Assertions.assertEquals(403, this.reader.put(path, object("results", array())).status());
+		Assertions.assertEquals(404, this.admin.put("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions", object("results", array())).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/rules/" + TestServer.UNKNOWN_ID + "/exemptions").status());
 
-		Assertions.assertEquals(0, this.admin.put(path, object("exemptions", array())).json().get("results").size());
+		Assertions.assertEquals(0, this.admin.put(path, object("results", array())).json().get("results").size());
 	}
 
 	@Test

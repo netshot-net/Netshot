@@ -44,11 +44,10 @@ async function me(): Promise<MeResult> {
  * Changes the password of the current (local) user.
  */
 async function update(payload: UpdateUserPayload) {
-  const user = await client.patch<Schemas["CurrentUser"], Schemas["PasswordChangeRequest"]>("/auth/me", {
+  await client.post<void, Schemas["PasswordChangeRequest"]>("/auth/me/password", {
     currentPassword: payload.password,
     newPassword: payload.newPassword,
   });
-  return toUser(user ?? undefined);
 }
 
 export default {

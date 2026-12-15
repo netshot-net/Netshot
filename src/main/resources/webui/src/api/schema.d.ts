@@ -49,6 +49,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change own password
+         * @description Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise).
+         */
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/me": {
         parameters: {
             query?: never;
@@ -66,11 +86,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Change own password
-         * @description Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise).
-         */
-        patch: operations["changePassword"];
+        patch?: never;
         trace?: never;
     };
     "/auth/session": {
@@ -112,7 +128,7 @@ export interface paths {
          * Count the compliance results
          * @description Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on checkDate by default). A result is counted once per group of its device.
          */
-        get: operations["getResultStats"];
+        get: operations["getComplianceResultStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -132,7 +148,7 @@ export interface paths {
          * List the compliance results
          * @description Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names.
          */
-        get: operations["listResults"];
+        get: operations["listComplianceResults"];
         put?: never;
         post?: never;
         delete?: never;
@@ -363,7 +379,7 @@ export interface paths {
         get: operations["listExemptions"];
         /**
          * Replace the exemptions of a rule
-         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule is incremented; with If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceExemptions"];
         post?: never;
@@ -725,6 +741,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/devices/{id}/check-compliance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check the compliance of a device
+         * @description Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.
+         */
+        post: operations["checkCompliance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/devices": {
         parameters: {
             query?: never;
@@ -742,27 +778,7 @@ export interface paths {
          * Add a device
          * @description Adds a device, asynchronously: answers 202 with the task doing the work, whose location is in the Location header. Without a driver, a task discovers the type of the device and the device is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created immediately and a task takes its first snapshot.
          */
-        post: operations["addDevice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/devices/{id}/check-compliance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check the compliance of a device
-         * @description Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.
-         */
-        post: operations["checkCompliance"];
+        post: operations["createDevice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1332,7 +1348,7 @@ export interface paths {
          * Get the server information
          * @description Gets the version of Netshot, the time of the server and the idle timeout of the user sessions.
          */
-        get: operations["getInfo"];
+        get: operations["getSystemInfo"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1914,7 +1930,7 @@ export interface components {
             /** @description The name */
             name: string;
             /** @description The value */
-            assumption: boolean | null;
+            value: boolean | null;
         };
         /** @description File attribute of a configuration (downloaded apart) */
         ConfigBinaryFileAttribute: {
@@ -2047,7 +2063,7 @@ export interface components {
              * Format: double
              * @description The value
              */
-            number: number | null;
+            value: number | null;
         };
         /** @description Text attribute of a configuration */
         ConfigTextAttribute: {
@@ -2059,7 +2075,7 @@ export interface components {
             /** @description The name */
             name: string;
             /** @description The value */
-            text: string | null;
+            value: string | null;
         };
         /**
          * @description Level of a software version, given by the software rules:
@@ -3002,16 +3018,8 @@ export interface components {
          * @enum {string}
          */
         DiagnosticResultType: "TEXT" | "LONGTEXT" | "NUMERIC" | "BINARY";
-        /**
-         * @description Type of diagnostic:
-         *     - `SIMPLE`: the output of a CLI command
-         *     - `JAVASCRIPT`: a JavaScript script
-         *     - `PYTHON`: a Python script
-         * @enum {string}
-         */
-        DiagnosticType: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
         /** @description Options of a run of the diagnostics of a device */
-        DiagnosticsRunRequest: {
+        DiagnosticRunRequest: {
             /**
              * @description Whether to check the compliance after the diagnostics
              * @default true
@@ -3043,6 +3051,14 @@ export interface components {
             /** @description Whether to record a debug log of the execution */
             debugEnabled?: boolean | null;
         };
+        /**
+         * @description Type of diagnostic:
+         *     - `SIMPLE`: the output of a CLI command
+         *     - `JAVASCRIPT`: a JavaScript script
+         *     - `PYTHON`: a Python script
+         * @enum {string}
+         */
+        DiagnosticType: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
         /** @description Device domain */
         Domain: {
             /**
@@ -3216,7 +3232,9 @@ export interface components {
         /** @description Set of exemptions of a compliance rule */
         ExemptionsRequest: {
             /** @description The exemptions (an empty list removes them all) */
-            exemptions: components["schemas"]["ExemptionRequest"][];
+            results: components["schemas"]["ExemptionRequest"][];
+            /** @description The path of the next page, in a list which is sent back: it must be null (400 otherwise), as the whole set is replaced */
+            next?: string | null;
         };
         /** @description The details by parameter or property, if any */
         FieldError: {
@@ -3342,12 +3360,12 @@ export interface components {
              * Format: date-time
              * @description The end-of-sale date of the matching modules
              */
-            endOfSale: Date | null;
+            eosDate: Date | null;
             /**
              * Format: date-time
              * @description The end-of-life date of the matching modules
              */
-            endOfLife: Date | null;
+            eolDate: Date | null;
             /** @description The group the rule applies to (null for all the devices) */
             group: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
@@ -3376,12 +3394,12 @@ export interface components {
              * Format: date-time
              * @description The end-of-sale date of the matching modules
              */
-            endOfSale: Date | null;
+            eosDate: Date | null;
             /**
              * Format: date-time
              * @description The end-of-life date of the matching modules
              */
-            endOfLife: Date | null;
+            eolDate: Date | null;
             /** @description The group the rule applies to (null for all the devices) */
             group: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
@@ -3401,12 +3419,12 @@ export interface components {
              * Format: date-time
              * @description The end-of-sale date of the matching modules (null: none)
              */
-            endOfSale?: Date | null;
+            eosDate?: Date | null;
             /**
              * Format: date-time
              * @description The end-of-life date of the matching modules (null: none)
              */
-            endOfLife?: Date | null;
+            eolDate?: Date | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
@@ -3426,12 +3444,12 @@ export interface components {
              * Format: date-time
              * @description The end-of-sale date of the matching modules (null: none)
              */
-            endOfSale?: Date | null;
+            eosDate?: Date | null;
             /**
              * Format: date-time
              * @description The end-of-life date of the matching modules (null: none)
              */
-            endOfLife?: Date | null;
+            eolDate?: Date | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
@@ -5938,6 +5956,33 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeRequest"];
+                "application/xml": components["schemas"]["PasswordChangeRequest"];
+                "application/yaml": components["schemas"]["PasswordChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     getMe: {
         parameters: {
             query?: {
@@ -5969,46 +6014,6 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
-        };
-    };
-    changePassword: {
-        parameters: {
-            query?: {
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
-                omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordChangeRequest"];
-                "application/xml": components["schemas"]["PasswordChangeRequest"];
-                "application/yaml": components["schemas"]["PasswordChangeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CurrentUser"];
-                    "application/xml": components["schemas"]["CurrentUser"];
-                    "application/yaml": components["schemas"]["CurrentUser"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            409: components["responses"]["Conflict"];
         };
     };
     getSession: {
@@ -6105,7 +6110,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
         };
     };
-    getResultStats: {
+    getComplianceResultStats: {
         parameters: {
             query?: {
                 /** @description Free text search (as in the list) */
@@ -6284,7 +6289,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
-    listResults: {
+    listComplianceResults: {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
@@ -6627,7 +6632,7 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, endOfSale, endOfLife */
+                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, eosDate, eolDate */
                 sort?: string;
                 /** @description Free text search; fields: family, partNumber */
                 q?: string;
@@ -6741,34 +6746,34 @@ export interface operations {
                 partNumber__empty?: boolean;
                 /** @description Filter: partNumberRegExp equal to */
                 partNumberRegExp?: boolean[];
-                /** @description Filter: endOfSale equal to */
-                endOfSale?: string[];
-                /** @description Filter: endOfSale not equal to */
-                endOfSale__n?: string[];
-                /** @description Filter: endOfSale lower than */
-                endOfSale__lt?: string;
-                /** @description Filter: endOfSale lower than or equal to */
-                endOfSale__lte?: string;
-                /** @description Filter: endOfSale greater than */
-                endOfSale__gt?: string;
-                /** @description Filter: endOfSale greater than or equal to */
-                endOfSale__gte?: string;
-                /** @description Filter: endOfSale is empty (null, or an empty string) for true, isn't for false */
-                endOfSale__empty?: boolean;
-                /** @description Filter: endOfLife equal to */
-                endOfLife?: string[];
-                /** @description Filter: endOfLife not equal to */
-                endOfLife__n?: string[];
-                /** @description Filter: endOfLife lower than */
-                endOfLife__lt?: string;
-                /** @description Filter: endOfLife lower than or equal to */
-                endOfLife__lte?: string;
-                /** @description Filter: endOfLife greater than */
-                endOfLife__gt?: string;
-                /** @description Filter: endOfLife greater than or equal to */
-                endOfLife__gte?: string;
-                /** @description Filter: endOfLife is empty (null, or an empty string) for true, isn't for false */
-                endOfLife__empty?: boolean;
+                /** @description Filter: eosDate equal to */
+                eosDate?: string[];
+                /** @description Filter: eosDate not equal to */
+                eosDate__n?: string[];
+                /** @description Filter: eosDate lower than */
+                eosDate__lt?: string;
+                /** @description Filter: eosDate lower than or equal to */
+                eosDate__lte?: string;
+                /** @description Filter: eosDate greater than */
+                eosDate__gt?: string;
+                /** @description Filter: eosDate greater than or equal to */
+                eosDate__gte?: string;
+                /** @description Filter: eosDate is empty (null, or an empty string) for true, isn't for false */
+                eosDate__empty?: boolean;
+                /** @description Filter: eolDate equal to */
+                eolDate?: string[];
+                /** @description Filter: eolDate not equal to */
+                eolDate__n?: string[];
+                /** @description Filter: eolDate lower than */
+                eolDate__lt?: string;
+                /** @description Filter: eolDate lower than or equal to */
+                eolDate__lte?: string;
+                /** @description Filter: eolDate greater than */
+                eolDate__gt?: string;
+                /** @description Filter: eolDate greater than or equal to */
+                eolDate__gte?: string;
+                /** @description Filter: eolDate is empty (null, or an empty string) for true, isn't for false */
+                eolDate__empty?: boolean;
             };
             header?: never;
             path?: never;
@@ -8040,6 +8045,7 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9920,6 +9926,52 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    checkCompliance: {
+        parameters: {
+            query?: {
+                /** @description View of the items: brief or full */
+                view?: components["parameters"]["View"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                fields?: components["parameters"]["Fields"];
+                /** @description Properties not to write, comma-separated */
+                omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["parameters"]["Expand"];
+            };
+            header?: never;
+            path: {
+                /** @description Device ID */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ComplianceCheckRequest"];
+                "application/xml": components["schemas"]["ComplianceCheckRequest"];
+                "application/yaml": components["schemas"]["ComplianceCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted (Location: the task doing the work) */
+            202: {
+                headers: {
+                    Location: components["headers"]["Location"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                    "application/xml": components["schemas"]["Task"];
+                    "application/yaml": components["schemas"]["Task"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     listDevices: {
         parameters: {
             query?: {
@@ -10383,7 +10435,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
-    addDevice: {
+    createDevice: {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
@@ -10422,52 +10474,6 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
-        };
-    };
-    checkCompliance: {
-        parameters: {
-            query?: {
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
-                omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
-            };
-            header?: never;
-            path: {
-                /** @description Device ID */
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ComplianceCheckRequest"];
-                "application/xml": components["schemas"]["ComplianceCheckRequest"];
-                "application/yaml": components["schemas"]["ComplianceCheckRequest"];
-            };
-        };
-        responses: {
-            /** @description Accepted (Location: the task doing the work) */
-            202: {
-                headers: {
-                    Location: components["headers"]["Location"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Task"];
-                    "application/xml": components["schemas"]["Task"];
-                    "application/yaml": components["schemas"]["Task"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
-            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
         };
     };
@@ -11126,9 +11132,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["DiagnosticsRunRequest"];
-                "application/xml": components["schemas"]["DiagnosticsRunRequest"];
-                "application/yaml": components["schemas"]["DiagnosticsRunRequest"];
+                "application/json": components["schemas"]["DiagnosticRunRequest"];
+                "application/xml": components["schemas"]["DiagnosticRunRequest"];
+                "application/yaml": components["schemas"]["DiagnosticRunRequest"];
             };
         };
         responses: {
@@ -14047,7 +14053,7 @@ export interface operations {
             };
         };
     };
-    getInfo: {
+    getSystemInfo: {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */

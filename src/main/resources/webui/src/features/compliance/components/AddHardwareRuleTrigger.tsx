@@ -30,8 +30,8 @@ export default function AddHardwareRuleTrigger({ children, ...rest }: AddHardwar
       group: null,
       partNumber: "",
       partNumberRegExp: false,
-      endOfLife: undefined,
-      endOfSale: undefined,
+      eolDate: undefined,
+      eosDate: undefined,
     },
   })
 
@@ -57,8 +57,8 @@ export default function AddHardwareRuleTrigger({ children, ...rest }: AddHardwar
           group: values.group ?? undefined,
           partNumber: values.partNumber,
           partNumberRegExp: values.partNumberRegExp,
-          endOfLife: values.endOfLife ? new Date(values.endOfLife) : undefined,
-          endOfSale: values.endOfSale ? new Date(values.endOfSale) : undefined,
+          eolDate: values.eolDate ? new Date(values.eolDate) : undefined,
+          eosDate: values.eosDate ? new Date(values.eosDate) : undefined,
         })
 
         dialogRef.close()

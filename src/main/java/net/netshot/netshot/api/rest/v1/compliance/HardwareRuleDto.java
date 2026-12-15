@@ -35,8 +35,8 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param revision the revision, incremented on each change (the ETag)
  * @param changeDate the date of the last change
  * @param partNumber the part number of the modules
- * @param endOfSale the end-of-sale date of the matching modules
- * @param endOfLife the end-of-life date of the matching modules
+ * @param eosDate the end-of-sale date of the matching modules
+ * @param eolDate the end-of-life date of the matching modules
  * @param group the group the rule applies to (null for all the devices)
  * @param driver the name of the driver of the devices (null for any)
  * @param family the family of the devices (empty for any)
@@ -58,9 +58,9 @@ public record HardwareRuleDto(
 	@Schema(description = "The part number of the modules")
 	@Brief String partNumber,
 	@Schema(description = "The end-of-sale date of the matching modules")
-	@Brief Instant endOfSale,
+	@Brief Instant eosDate,
 	@Schema(description = "The end-of-life date of the matching modules")
-	@Brief Instant endOfLife,
+	@Brief Instant eolDate,
 	@Schema(description = "The group the rule applies to (null for all the devices)")
 	@Brief @Ref GroupDto group,
 	@Schema(description = "The name of the driver of the devices (null for any)")

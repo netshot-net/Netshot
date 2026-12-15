@@ -367,7 +367,7 @@ public class DeviceResource {
 		+ "is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created "
 		+ "immediately and a task takes its first snapshot.")
 	@V1Success(202)
-	public TaskDto addDevice(DeviceCreationRequest deviceRequest) {
+	public TaskDto createDevice(DeviceCreationRequest deviceRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		User user = (User) this.securityContext.getUserPrincipal();
 		Task task = this.deviceCreationService.create(this.deviceMapper.toCreation(deviceRequest, user.username()));
@@ -486,7 +486,7 @@ public class DeviceResource {
 	 * Runs the diagnostics of a device.
 	 *
 	 * @param id the device ID
-	 * @param diagnosticsRunRequest the options (may be absent)
+	 * @param diagnosticRunRequest the options (may be absent)
 	 * @return the task
 	 */
 	@POST
@@ -498,9 +498,9 @@ public class DeviceResource {
 		+ "device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.")
 	@V1Success(202)
 	public TaskDto runDiagnostics(@PathParam("id") @Parameter(description = "Device ID") long id,
-		@Nullable DiagnosticsRunRequest diagnosticsRunRequest) {
-		DiagnosticsRunRequest options = diagnosticsRunRequest == null ? new DiagnosticsRunRequest(null, null, null, null, null, null, null)
-			: diagnosticsRunRequest;
+		@Nullable DiagnosticRunRequest diagnosticRunRequest) {
+		DiagnosticRunRequest options = diagnosticRunRequest == null ? new DiagnosticRunRequest(null, null, null, null, null, null, null)
+			: diagnosticRunRequest;
 		return this.createTask(id, TaskType.RUN_DIAGNOSTICS, Map.of("checkCompliance", !Boolean.FALSE.equals(options.checkCompliance())),
 			options);
 	}

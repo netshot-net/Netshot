@@ -37,9 +37,9 @@ import net.netshot.netshot.feature.task.Task;
  * @param priority the priority, from 1 to 9 (5 by default)
  * @param debugEnabled whether to record a debug log of the execution
  */
-@Schema(name = "DiagnosticsRunRequest", description = "Options of a run of the diagnostics of a device")
+@Schema(name = "DiagnosticRunRequest", description = "Options of a run of the diagnostics of a device")
 @ReadOnlyFrom(TaskDto.class)
-public record DiagnosticsRunRequest(
+public record DiagnosticRunRequest(
 	@Schema(description = "Whether to check the compliance after the diagnostics", defaultValue = "true")
 	Boolean checkCompliance,
 	@Schema(description = "The comments of the task")

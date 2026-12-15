@@ -55,7 +55,7 @@ import net.netshot.netshot.testing.api.v1.V1Endpoints;
 	"GET /auth/session",
 	"DELETE /auth/session",
 	"GET /auth/me",
-	"PATCH /auth/me"
+	"POST /auth/me/password"
 })
 @DisplayName("v1 authentication (session, current user, own password)")
 @ResourceLock("DB")
@@ -270,36 +270,34 @@ class V1AuthResourceTest {
 		String cookie = sessionCookie(this.doLogin());
 		String newPassword = "Brandnewpassword2";
 
-		Answer wrong = this.anonymous.send("PATCH", "/auth/me", object("currentPassword", "nope", "newPassword", newPassword),
+		Answer wrong = this.anonymous.send("POST", "/auth/me/password", object("currentPassword", "nope", "newPassword", newPassword),
 			"Cookie", cookie);
 		Assertions.assertEquals(400, wrong.status(), wrong.toString());
 		Assertions.assertEquals("NETSHOT_INVALID_PASSWORD", textOf(wrong.json().get("code")));
 
-		Answer missing = this.anonymous.send("PATCH", "/auth/me", object("currentPassword", PASSWORD), "Cookie", cookie);
+		Answer missing = this.anonymous.send("POST", "/auth/me/password", object("currentPassword", PASSWORD), "Cookie", cookie);
 		Assertions.assertEquals(400, missing.status(), missing.toString());
 
 		// A password policy
 		Properties config = TestConfig.properties();
 		config.setProperty("netshot.aaa.passwordpolicy.mintotalchars", "20");
 		TestConfig.init(config);
-		Answer policy = this.anonymous.send("PATCH", "/auth/me",
+		Answer policy = this.anonymous.send("POST", "/auth/me/password",
 			object("currentPassword", PASSWORD, "newPassword", newPassword), "Cookie", cookie);
 		Assertions.assertEquals(400, policy.status(), policy.toString());
 		Assertions.assertEquals("NETSHOT_FAILED_PASSWORD_POLICY", textOf(policy.json().get("code")));
 		TestConfig.init(this.originalConfig);
 
-		Answer changed = this.anonymous.send("PATCH", "/auth/me",
+		Answer changed = this.anonymous.send("POST", "/auth/me/password",
 			object("currentPassword", PASSWORD, "newPassword", newPassword), "Cookie", cookie);
-		Assertions.assertEquals(200, changed.status(), changed.toString());
-		Assertions.assertEquals(USERNAME, textOf(changed.json().get("username")));
-		Assertions.assertFalse(changed.body().contains(newPassword));
+		Assertions.assertEquals(204, changed.status(), changed.toString());
 
 		Assertions.assertEquals(401, this.anonymous.post("/auth/session", credentials(USERNAME, PASSWORD)).status(),
 			"The old password still works");
 		Assertions.assertEquals(201, this.anonymous.post("/auth/session", credentials(USERNAME, newPassword)).status());
 
 		// An API token has no password
-		Answer token = this.admin.send("PATCH", "/auth/me",
+		Answer token = this.admin.send("POST", "/auth/me/password",
 			object("currentPassword", "a", "newPassword", "b"));
 		Assertions.assertEquals(400, token.status(), token.toString());
 	}

@@ -30,8 +30,8 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * {@code PATCH}). The read-only properties of the representation ({@link HardwareRuleDto}) are ignored.
  *
  * @param partNumber the part number of the modules (null: any)
- * @param endOfSale the end-of-sale date of the matching modules (null: none)
- * @param endOfLife the end-of-life date of the matching modules (null: none)
+ * @param eosDate the end-of-sale date of the matching modules (null: none)
+ * @param eolDate the end-of-life date of the matching modules (null: none)
  * @param group the ID of the group the rule applies to (null: all the devices)
  * @param driver the name of the driver of the devices (null: any)
  * @param family the family of the devices (null: any)
@@ -44,9 +44,9 @@ public record HardwareRuleRequest(
 	@Schema(description = "The part number of the modules (null: any)")
 	String partNumber,
 	@Schema(description = "The end-of-sale date of the matching modules (null: none)")
-	Instant endOfSale,
+	Instant eosDate,
 	@Schema(description = "The end-of-life date of the matching modules (null: none)")
-	Instant endOfLife,
+	Instant eolDate,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId group,
 	@Schema(description = "The name of the driver of the devices (null: any)")

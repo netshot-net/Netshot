@@ -150,7 +150,7 @@ public class ComplianceResultResource {
 		+ "Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, "
 		+ "exemptionExpirationDate; q searches the device, rule and policy names.")
 	@ListFilters(ListSchema.COMPLIANCE_RESULTS)
-	public ListResponse<DeviceComplianceResultDto> listResults() {
+	public ListResponse<DeviceComplianceResultDto> listComplianceResults() {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.COMPLIANCE_RESULTS.schema());
 		return respond(this.refs, this.request, this.uriInfo, query, this.ruleService.listResults(query));
 	}
@@ -168,7 +168,7 @@ public class ComplianceResultResource {
 		+ "list, by the values of up to two fields (groupBy) and/or by time bucket "
 		+ "(interval, on checkDate by default). A result is counted once per group of its device.")
 	@ListFilters(ListSchema.COMPLIANCE_RESULTS)
-	public StatsResponse getResultStats() {
+	public StatsResponse getComplianceResultStats() {
 		StatsParams.Parsed parsed = StatsParams.parse(this.lists, this.uriInfo.getQueryParameters(), ListSchema.COMPLIANCE_RESULTS.schema(), "checkDate");
 		ListResult<StatsRow> rows = this.ruleService.resultStats(parsed.query(), parsed.stats());
 		return StatsResponse.of(parsed.stats(), rows.items(), rows.count(), Map.of(

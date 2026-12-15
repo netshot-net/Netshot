@@ -644,6 +644,48 @@
         }
       }
     },
+    "/auth/me/password" : {
+      "post" : {
+        "tags" : [ "Authentication" ],
+        "summary" : "Change own password",
+        "description" : "Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise).",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeRequest"
+              }
+            },
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeRequest"
+              }
+            },
+            "application/yaml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PasswordChangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No content"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
     "/auth/me" : {
       "get" : {
         "tags" : [ "Authentication" ],
@@ -685,72 +727,6 @@
           },
           "401" : {
             "$ref" : "#/components/responses/Unauthorized"
-          }
-        }
-      },
-      "patch" : {
-        "tags" : [ "Authentication" ],
-        "summary" : "Change own password",
-        "description" : "Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise).",
-        "operationId" : "changePassword",
-        "parameters" : [ {
-          "$ref" : "#/components/parameters/View"
-        }, {
-          "$ref" : "#/components/parameters/Fields"
-        }, {
-          "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/Expand"
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PasswordChangeRequest"
-              }
-            },
-            "application/xml" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PasswordChangeRequest"
-              }
-            },
-            "application/yaml" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/PasswordChangeRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CurrentUser"
-                }
-              },
-              "application/xml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CurrentUser"
-                }
-              },
-              "application/yaml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/CurrentUser"
-                }
-              }
-            }
-          },
-          "400" : {
-            "$ref" : "#/components/responses/BadRequest"
-          },
-          "401" : {
-            "$ref" : "#/components/responses/Unauthorized"
-          },
-          "409" : {
-            "$ref" : "#/components/responses/Conflict"
           }
         }
       }
@@ -895,7 +871,7 @@
         "tags" : [ "Compliance results" ],
         "summary" : "Count the compliance results",
         "description" : "Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on checkDate by default). A result is counted once per group of its device.",
-        "operationId" : "getResultStats",
+        "operationId" : "getComplianceResultStats",
         "parameters" : [ {
           "name" : "q",
           "in" : "query",
@@ -1816,7 +1792,7 @@
         "tags" : [ "Compliance results" ],
         "summary" : "List the compliance results",
         "description" : "Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names.",
-        "operationId" : "listResults",
+        "operationId" : "listComplianceResults",
         "parameters" : [ {
           "$ref" : "#/components/parameters/Cursor"
         }, {
@@ -3434,7 +3410,7 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, endOfSale, endOfLife",
+          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, eosDate, eolDate",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -4076,9 +4052,9 @@
             }
           }
         }, {
-          "name" : "endOfSale",
+          "name" : "eosDate",
           "in" : "query",
-          "description" : "Filter: endOfSale equal to",
+          "description" : "Filter: eosDate equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -4090,9 +4066,9 @@
             }
           }
         }, {
-          "name" : "endOfSale__n",
+          "name" : "eosDate__n",
           "in" : "query",
-          "description" : "Filter: endOfSale not equal to",
+          "description" : "Filter: eosDate not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -4104,53 +4080,53 @@
             }
           }
         }, {
-          "name" : "endOfSale__lt",
+          "name" : "eosDate__lt",
           "in" : "query",
-          "description" : "Filter: endOfSale lower than",
+          "description" : "Filter: eosDate lower than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfSale__lte",
+          "name" : "eosDate__lte",
           "in" : "query",
-          "description" : "Filter: endOfSale lower than or equal to",
+          "description" : "Filter: eosDate lower than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfSale__gt",
+          "name" : "eosDate__gt",
           "in" : "query",
-          "description" : "Filter: endOfSale greater than",
+          "description" : "Filter: eosDate greater than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfSale__gte",
+          "name" : "eosDate__gte",
           "in" : "query",
-          "description" : "Filter: endOfSale greater than or equal to",
+          "description" : "Filter: eosDate greater than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfSale__empty",
+          "name" : "eosDate__empty",
           "in" : "query",
-          "description" : "Filter: endOfSale is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: eosDate is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
           }
         }, {
-          "name" : "endOfLife",
+          "name" : "eolDate",
           "in" : "query",
-          "description" : "Filter: endOfLife equal to",
+          "description" : "Filter: eolDate equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -4162,9 +4138,9 @@
             }
           }
         }, {
-          "name" : "endOfLife__n",
+          "name" : "eolDate__n",
           "in" : "query",
-          "description" : "Filter: endOfLife not equal to",
+          "description" : "Filter: eolDate not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -4176,45 +4152,45 @@
             }
           }
         }, {
-          "name" : "endOfLife__lt",
+          "name" : "eolDate__lt",
           "in" : "query",
-          "description" : "Filter: endOfLife lower than",
+          "description" : "Filter: eolDate lower than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfLife__lte",
+          "name" : "eolDate__lte",
           "in" : "query",
-          "description" : "Filter: endOfLife lower than or equal to",
+          "description" : "Filter: eolDate lower than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfLife__gt",
+          "name" : "eolDate__gt",
           "in" : "query",
-          "description" : "Filter: endOfLife greater than",
+          "description" : "Filter: eolDate greater than",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfLife__gte",
+          "name" : "eolDate__gte",
           "in" : "query",
-          "description" : "Filter: endOfLife greater than or equal to",
+          "description" : "Filter: eolDate greater than or equal to",
           "required" : false,
           "schema" : {
             "type" : "string",
             "description" : "ISO-8601 date or date and time with offset"
           }
         }, {
-          "name" : "endOfLife__empty",
+          "name" : "eolDate__empty",
           "in" : "query",
-          "description" : "Filter: endOfLife is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: eolDate is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -7710,7 +7686,7 @@
       "put" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Replace the exemptions of a rule",
-        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule is incremented; with If-Match, the rule must still be at the given revision (ETag).",
+        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceExemptions",
         "parameters" : [ {
           "name" : "id",
@@ -7885,6 +7861,11 @@
         "responses" : {
           "200" : {
             "description" : "OK",
+            "headers" : {
+              "ETag" : {
+                "$ref" : "#/components/headers/ETag"
+              }
+            },
             "content" : {
               "application/json" : {
                 "schema" : {
@@ -14772,6 +14753,94 @@
         }
       }
     },
+    "/devices/{id}/check-compliance" : {
+      "post" : {
+        "tags" : [ "Devices" ],
+        "summary" : "Check the compliance of a device",
+        "description" : "Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.",
+        "operationId" : "checkCompliance",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Device ID",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "$ref" : "#/components/parameters/View"
+        }, {
+          "$ref" : "#/components/parameters/Fields"
+        }, {
+          "$ref" : "#/components/parameters/Omit"
+        }, {
+          "$ref" : "#/components/parameters/Expand"
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplianceCheckRequest"
+              }
+            },
+            "application/xml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplianceCheckRequest"
+              }
+            },
+            "application/yaml" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplianceCheckRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "202" : {
+            "description" : "Accepted (Location: the task doing the work)",
+            "headers" : {
+              "Location" : {
+                "$ref" : "#/components/headers/Location"
+              }
+            },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Task"
+                }
+              },
+              "application/xml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Task"
+                }
+              },
+              "application/yaml" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
     "/devices" : {
       "get" : {
         "tags" : [ "Devices" ],
@@ -17359,7 +17428,7 @@
         "tags" : [ "Devices" ],
         "summary" : "Add a device",
         "description" : "Adds a device, asynchronously: answers 202 with the task doing the work, whose location is in the Location header. Without a driver, a task discovers the type of the device and the device is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created immediately and a task takes its first snapshot.",
-        "operationId" : "addDevice",
+        "operationId" : "createDevice",
         "parameters" : [ {
           "$ref" : "#/components/parameters/View"
         }, {
@@ -17423,94 +17492,6 @@
           },
           "403" : {
             "$ref" : "#/components/responses/Forbidden"
-          },
-          "409" : {
-            "$ref" : "#/components/responses/Conflict"
-          }
-        }
-      }
-    },
-    "/devices/{id}/check-compliance" : {
-      "post" : {
-        "tags" : [ "Devices" ],
-        "summary" : "Check the compliance of a device",
-        "description" : "Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.",
-        "operationId" : "checkCompliance",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "description" : "Device ID",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        }, {
-          "$ref" : "#/components/parameters/View"
-        }, {
-          "$ref" : "#/components/parameters/Fields"
-        }, {
-          "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/Expand"
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ComplianceCheckRequest"
-              }
-            },
-            "application/xml" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ComplianceCheckRequest"
-              }
-            },
-            "application/yaml" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/ComplianceCheckRequest"
-              }
-            }
-          },
-          "required" : false
-        },
-        "responses" : {
-          "202" : {
-            "description" : "Accepted (Location: the task doing the work)",
-            "headers" : {
-              "Location" : {
-                "$ref" : "#/components/headers/Location"
-              }
-            },
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Task"
-                }
-              },
-              "application/xml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Task"
-                }
-              },
-              "application/yaml" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Task"
-                }
-              }
-            }
-          },
-          "400" : {
-            "$ref" : "#/components/responses/BadRequest"
-          },
-          "401" : {
-            "$ref" : "#/components/responses/Unauthorized"
-          },
-          "403" : {
-            "$ref" : "#/components/responses/Forbidden"
-          },
-          "404" : {
-            "$ref" : "#/components/responses/NotFound"
           },
           "409" : {
             "$ref" : "#/components/responses/Conflict"
@@ -20414,17 +20395,17 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DiagnosticsRunRequest"
+                "$ref" : "#/components/schemas/DiagnosticRunRequest"
               }
             },
             "application/xml" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DiagnosticsRunRequest"
+                "$ref" : "#/components/schemas/DiagnosticRunRequest"
               }
             },
             "application/yaml" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DiagnosticsRunRequest"
+                "$ref" : "#/components/schemas/DiagnosticRunRequest"
               }
             }
           },
@@ -30150,7 +30131,7 @@
         "tags" : [ "System" ],
         "summary" : "Get the server information",
         "description" : "Gets the version of Netshot, the time of the server and the idle timeout of the user sessions.",
-        "operationId" : "getInfo",
+        "operationId" : "getSystemInfo",
         "parameters" : [ {
           "$ref" : "#/components/parameters/View"
         }, {
@@ -37830,7 +37811,7 @@
         } ]
       },
       "ConfigBinaryAttribute" : {
-        "required" : [ "assumption", "name", "type" ],
+        "required" : [ "name", "type", "value" ],
         "type" : "object",
         "properties" : {
           "type" : {
@@ -37842,7 +37823,7 @@
             "type" : "string",
             "description" : "The name"
           },
-          "assumption" : {
+          "value" : {
             "type" : "boolean",
             "description" : "The value",
             "nullable" : true
@@ -38087,7 +38068,7 @@
         }
       },
       "ConfigNumericAttribute" : {
-        "required" : [ "name", "number", "type" ],
+        "required" : [ "name", "type", "value" ],
         "type" : "object",
         "properties" : {
           "type" : {
@@ -38099,7 +38080,7 @@
             "type" : "string",
             "description" : "The name"
           },
-          "number" : {
+          "value" : {
             "type" : "number",
             "description" : "The value",
             "format" : "double",
@@ -38112,7 +38093,7 @@
         }
       },
       "ConfigTextAttribute" : {
-        "required" : [ "name", "text", "type" ],
+        "required" : [ "name", "type", "value" ],
         "type" : "object",
         "properties" : {
           "type" : {
@@ -38124,7 +38105,7 @@
             "type" : "string",
             "description" : "The name"
           },
-          "text" : {
+          "value" : {
             "type" : "string",
             "description" : "The value",
             "nullable" : true
@@ -40129,12 +40110,7 @@
         "description" : "Type of the result of a diagnostic:\n- `TEXT`: short text\n- `LONGTEXT`: long text\n- `NUMERIC`: number\n- `BINARY`: true or false",
         "enum" : [ "TEXT", "LONGTEXT", "NUMERIC", "BINARY" ]
       },
-      "DiagnosticType" : {
-        "type" : "string",
-        "description" : "Type of diagnostic:\n- `SIMPLE`: the output of a CLI command\n- `JAVASCRIPT`: a JavaScript script\n- `PYTHON`: a Python script",
-        "enum" : [ "SIMPLE", "JAVASCRIPT", "PYTHON" ]
-      },
-      "DiagnosticsRunRequest" : {
+      "DiagnosticRunRequest" : {
         "type" : "object",
         "properties" : {
           "checkCompliance" : {
@@ -40182,6 +40158,11 @@
           }
         },
         "description" : "Options of a run of the diagnostics of a device"
+      },
+      "DiagnosticType" : {
+        "type" : "string",
+        "description" : "Type of diagnostic:\n- `SIMPLE`: the output of a CLI command\n- `JAVASCRIPT`: a JavaScript script\n- `PYTHON`: a Python script",
+        "enum" : [ "SIMPLE", "JAVASCRIPT", "PYTHON" ]
       },
       "Domain" : {
         "required" : [ "changeDate", "description", "display", "id", "name", "revision", "server4Address", "server6Address", "url" ],
@@ -40514,15 +40495,20 @@
         "description" : "Exemption of a device from a compliance rule"
       },
       "ExemptionsRequest" : {
-        "required" : [ "exemptions" ],
+        "required" : [ "results" ],
         "type" : "object",
         "properties" : {
-          "exemptions" : {
+          "results" : {
             "type" : "array",
             "description" : "The exemptions (an empty list removes them all)",
             "items" : {
               "$ref" : "#/components/schemas/ExemptionRequest"
             }
+          },
+          "next" : {
+            "type" : "string",
+            "description" : "The path of the next page, in a list which is sent back: it must be null (400 otherwise), as the whole set is replaced",
+            "nullable" : true
           }
         },
         "description" : "Set of exemptions of a compliance rule"
@@ -40730,7 +40716,7 @@
         "enum" : [ "STATIC", "DYNAMIC" ]
       },
       "HardwareRule" : {
-        "required" : [ "changeDate", "display", "driver", "endOfLife", "endOfSale", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "revision", "url" ],
+        "required" : [ "changeDate", "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "revision", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40762,13 +40748,13 @@
             "description" : "The part number of the modules",
             "nullable" : true
           },
-          "endOfSale" : {
+          "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules",
             "format" : "date-time",
             "nullable" : true
           },
-          "endOfLife" : {
+          "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules",
             "format" : "date-time",
@@ -40806,7 +40792,7 @@
         }
       },
       "HardwareRuleBrief" : {
-        "required" : [ "display", "driver", "endOfLife", "endOfSale", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "url" ],
+        "required" : [ "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40827,13 +40813,13 @@
             "description" : "The part number of the modules",
             "nullable" : true
           },
-          "endOfSale" : {
+          "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules",
             "format" : "date-time",
             "nullable" : true
           },
-          "endOfLife" : {
+          "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules",
             "format" : "date-time",
@@ -40875,13 +40861,13 @@
             "description" : "The part number of the modules (null: any)",
             "nullable" : true
           },
-          "endOfSale" : {
+          "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules (null: none)",
             "format" : "date-time",
             "nullable" : true
           },
-          "endOfLife" : {
+          "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules (null: none)",
             "format" : "date-time",
@@ -40925,13 +40911,13 @@
             "description" : "The part number of the modules (null: any)",
             "nullable" : true
           },
-          "endOfSale" : {
+          "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules (null: none)",
             "format" : "date-time",
             "nullable" : true
           },
-          "endOfLife" : {
+          "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules (null: none)",
             "format" : "date-time",

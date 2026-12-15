@@ -72,9 +72,9 @@ async function getAllExemptedDevices(id: number) {
 }
 
 /** Replaces the whole set of the exemptions of a rule. */
-async function updateExemptedDevices(id: number, exemptions: Schemas["ExemptionRequest"][]) {
+async function updateExemptedDevices(id: number, results: Schemas["ExemptionRequest"][]) {
   return replace<ListResponse<Exemption>, Schemas["ExemptionsRequest"]>(`/compliance/rules/${id}/exemptions`, {
-    exemptions,
+    results,
   })
 }
 

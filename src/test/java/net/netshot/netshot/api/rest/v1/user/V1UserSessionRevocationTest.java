@@ -59,7 +59,7 @@ import net.netshot.netshot.testing.api.v1.V1Endpoints;
 @V1Endpoints({
 	"POST /auth/session",
 	"GET /auth/me",
-	"PATCH /auth/me",
+	"POST /auth/me/password",
 	"GET /users",
 	"POST /users",
 	"PUT /users/{id}",
@@ -241,9 +241,9 @@ class V1UserSessionRevocationTest {
 		void ownPassword() throws Exception {
 			String current = logIn(USERNAME, PASSWORD);
 			String other = logIn(USERNAME, PASSWORD);
-			Answer changed = anonymous.send("PATCH", "/auth/me",
+			Answer changed = anonymous.send("POST", "/auth/me/password",
 				object("currentPassword", PASSWORD, "newPassword", "Changedpassword3"), "Cookie", current);
-			Assertions.assertEquals(200, changed.status(), changed.toString());
+			Assertions.assertEquals(204, changed.status(), changed.toString());
 			Assertions.assertEquals(200, status("/auth/me", current), "The session changing the password ended");
 			assertEnded(other);
 		}

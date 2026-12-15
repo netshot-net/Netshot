@@ -278,18 +278,32 @@ public class RuleResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace the exemptions of a rule", description = "Replaces the whole set of devices exempted from a rule "
-		+ "(an empty list removes them all), and answers the new set. The exemptions are part of the rule: the revision of the rule "
-		+ "is incremented; with If-Match, the rule must still be at the given revision (ETag).")
+		+ "(an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be "
+		+ "modified and sent back. The exemptions are part of the rule: the revision of the rule "
+		+ "is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).")
 	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
 	public ListResponse<ExemptionDto> replaceExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		ExemptionsRequest exemptionsRequest) {
+		if (exemptionsRequest.next() != null) {
+			throw NetshotException.invalidParameter("next", "The list is incomplete: the whole set of exemptions is expected (read it with limit=0).");
+		}
 		Map<Long, Instant> expirations = new LinkedHashMap<>();
-		for (ExemptionRequest exemption : exemptionsRequest.exemptions()) {
+		for (ExemptionRequest exemption : exemptionsRequest.results()) {
 			if (expirations.put(exemption.device().id(), exemption.expirationDate()) != null) {
-				throw NetshotException.invalidParameter("exemptions", "The device %d is given twice.".formatted(exemption.device().id()));
+				throw NetshotException.invalidParameter("results", "The device %d is given twice.".formatted(exemption.device().id()));
 			}
 		}
-		this.ruleService.replaceExemptions(id, expirations, V1Response.ifMatch(this.headers));
+		Long expectedVersion = V1Response.ifMatch(this.headers);
+		try {
+			V1Response.etag(this.request, this.ruleService.replaceExemptions(id, expirations, expectedVersion));
+		}
+		catch (NetshotException e) {
+			if ("exemptions".equals(e.getTarget())) {
+				// The property of this request which holds the exemptions
+				throw NetshotException.invalidParameter("results", e.getMessage());
+			}
+			throw e;
+		}
 		return this.listExemptions(id);
 	}
 

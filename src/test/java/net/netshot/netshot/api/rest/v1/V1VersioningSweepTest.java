@@ -187,7 +187,7 @@ class V1VersioningSweepTest {
 			"softwareVersion", "15.2"))));
 		samples.put("/compliance/hardware-rules/{id}", admin -> created(admin.post("/compliance/hardware-rules", object(
 			"partNumber", "WS-C3750",
-			"endOfLife", "2035-01-01T00:00:00Z"))));
+			"eolDate", "2035-01-01T00:00:00Z"))));
 		return samples;
 	}
 
@@ -372,12 +372,13 @@ class V1VersioningSweepTest {
 		String rule = samples().get("/compliance/rules/{id}").create(this.admin);
 		Domain domain = TestDevices.addDomain(unique("Exemptions"), "Exemptions");
 		long deviceId = TestDevices.addFakeCiscoIos(domain, 201).id();
-		ObjectNode body = object("exemptions", array(object("device", deviceId, "expirationDate", "2030-01-01T00:00:00Z")));
+		ObjectNode body = object("results", array(object("device", deviceId, "expirationDate", "2030-01-01T00:00:00Z")));
 		long version = longOf(this.admin.get(rule).json().get("revision"));
 		assertMismatch(this.admin.put(rule + "/exemptions", body, "If-Match", etag(version + 1000)), "stale If-Match");
 		Answer replaced = this.admin.put(rule + "/exemptions", body, "If-Match", etag(version));
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertEquals(version + 1, longOf(this.admin.get(rule).json().get("revision")), "version after the exemptions");
+		Assertions.assertEquals(etag(version + 1), replaced.header("ETag"), "ETag of the answer");
 		Assertions.assertEquals(204, this.admin.delete("/devices/" + deviceId).status());
 		Assertions.assertEquals(204, this.admin.delete(rule).status());
 	}

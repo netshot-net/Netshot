@@ -102,8 +102,8 @@ public class HardwareRuleMapper {
 			.familyRegExp(request.familyRegExp())
 			.partNumber(orEmpty(request.partNumber()))
 			.partNumberRegExp(request.partNumberRegExp())
-			.endOfSale(request.endOfSale())
-			.endOfLife(request.endOfLife())
+			.endOfSale(request.eosDate())
+			.endOfLife(request.eolDate())
 			.build();
 	}
 }

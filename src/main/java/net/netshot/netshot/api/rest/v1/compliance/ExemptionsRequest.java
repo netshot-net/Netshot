@@ -23,14 +23,21 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.ListResponse;
+import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 
 /**
- * The whole set of exemptions of a rule ({@code PUT}): it replaces the current set.
+ * The whole set of exemptions of a rule ({@code PUT}): it replaces the current set. It has the shape of the list of
+ * exemptions, which can be modified and sent back.
  *
- * @param exemptions the exemptions (an empty list removes them all)
+ * @param results the exemptions (an empty list removes them all)
+ * @param next the path of the next page, in the list which was read: it must be null, the set being replaced as a whole
  */
 @Schema(name = "ExemptionsRequest", description = "Set of exemptions of a compliance rule")
+@ReadOnlyFrom(ListResponse.class)
 public record ExemptionsRequest(
 	@Schema(description = "The exemptions (an empty list removes them all)")
-	@JsonProperty(required = true) List<ExemptionRequest> exemptions) {
+	@JsonProperty(required = true) List<ExemptionRequest> results,
+	@Schema(description = "The path of the next page, in a list which is sent back: it must be null (400 otherwise), as the whole set is replaced")
+	String next) {
 }
