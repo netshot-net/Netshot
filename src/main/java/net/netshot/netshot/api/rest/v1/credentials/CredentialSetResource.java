@@ -229,8 +229,8 @@ public class CredentialSetResource {
 	@DELETE
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
-	@Operation(summary = "Delete a credential set", description = "Deletes a global credential set, which must not be used by "
-		+ "any device or task. With If-Match, the credential set must still be at the given revision (ETag).")
+	@Operation(summary = "Delete a credential set", description = "Deletes a global credential set, even if it is in use: "
+		+ "the device accesses and the tasks using it lose it. With If-Match, the credential set must still be at the given revision (ETag).")
 	public void deleteCredentialSet(@PathParam("id") @Parameter(description = "Credential set ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.credentialSetService.delete(id, V1Response.ifMatch(this.headers));

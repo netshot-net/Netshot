@@ -204,6 +204,7 @@ class V1DiagnosticResourceTest {
 			"name", "Version",
 			"type", "SIMPLE",
 			"resultType", "TEXT",
+			"driver", "CiscoIOS12",
 			"cliMode", "enable",
 			"command", "show clock"));
 		Assertions.assertEquals(200, defaults.status(), defaults.toString());

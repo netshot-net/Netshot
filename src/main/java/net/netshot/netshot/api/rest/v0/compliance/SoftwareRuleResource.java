@@ -73,7 +73,7 @@ public class SoftwareRuleResource {
 	private final DriverRegistry driverRegistry;
 
 	/** An unknown target group, as v0 always reported it. */
-	private static final V0Errors.Translation INVALID_GROUP = V0Errors.target("group", ErrorCode.NETSHOT_INVALID_GROUP, "Invalid group");
+	private static final V0Errors.Translation INVALID_GROUP = V0Errors.target("targetGroup", ErrorCode.NETSHOT_INVALID_GROUP, "Invalid group");
 
 	/** An unknown rule, as v0 always reported it. */
 	private static final V0Errors.Translation UNKNOWN_RULE = V0Errors.code(ErrorCode.NETSHOT_RULE_NOT_FOUND, ErrorCode.NETSHOT_INVALID_RULE,

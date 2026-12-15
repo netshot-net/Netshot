@@ -115,7 +115,7 @@ class V1SoftwareRuleResourceTest {
 		Answer withGroup = this.admin.post("/compliance/software-rules", object(
 			"level", "BRONZE",
 			"softwareVersion", "3",
-			"group", this.core.id(),
+			"targetGroup", this.core.id(),
 			"driver", "CiscoIOS12",
 			"familyRegExp", true));
 		Assertions.assertEquals(201, withGroup.status(), withGroup.toString());
@@ -123,15 +123,15 @@ class V1SoftwareRuleResourceTest {
 		JsonNode page = this.reader.get("/compliance/software-rules").json();
 		Assertions.assertEquals(3, page.get("results").size());
 		JsonNode first = page.get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "url", "display", "priority", "level", "group", "driver", "family", "familyRegExp",
+		Assertions.assertEquals(Set.of("id", "url", "display", "priority", "level", "targetGroup", "driver", "family", "familyRegExp",
 			"softwareVersion", "softwareVersionRegExp", "partNumber", "partNumberRegExp"), keys(first));
 		Assertions.assertEquals(1, intOf(first.get("priority")));
 		Assertions.assertEquals(3, intOf(page.get("results").get(2).get("priority")));
-		Assertions.assertEquals(this.core.id(), longOf(page.get("results").get(2).get("group").get("id")));
+		Assertions.assertEquals(this.core.id(), longOf(page.get("results").get(2).get("targetGroup").get("id")));
 		Assertions.assertEquals(List.of("1:1", "2:2", "3:3"), this.versions());
 
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?level=SILVER").json().get("results").size());
-		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?group=" + this.core.id()).json().get("results").size());
+		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?targetGroup=" + this.core.id()).json().get("results").size());
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?driver=CiscoIOS12").json().get("results").size());
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?priority=2").json().get("results").size());
 		Assertions.assertEquals(2, this.reader.get("/compliance/software-rules?priority__gt=1").json().get("results").size());
@@ -183,12 +183,12 @@ class V1SoftwareRuleResourceTest {
 	@DisplayName("CRUD errors: validation, 404, 403, group and driver references")
 	void errors() throws Exception {
 		long id = this.create("GOLD", "1", null);
-		Answer one = this.reader.get("/compliance/software-rules/" + id + "?expand=group");
+		Answer one = this.reader.get("/compliance/software-rules/" + id + "?expand=targetGroup");
 		Assertions.assertEquals(200, one.status());
-		Assertions.assertTrue(one.json().get("group").isNull() || !one.json().has("group"));
+		Assertions.assertTrue(one.json().get("targetGroup").isNull() || !one.json().has("targetGroup"));
 		Assertions.assertEquals("", textOf(one.json().get("family")));
 		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("softwareVersion", "1")).status());
-		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "group", TestServer.UNKNOWN_ID))
+		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "targetGroup", TestServer.UNKNOWN_ID))
 			.status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "GOLD", "driver", "NoSuchDriver")).status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/software-rules", object("level", "NOPE")).status());

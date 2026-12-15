@@ -57,7 +57,7 @@ export default function HardwareRuleForm(props: HardwareRuleFormProps) {
 
   return (
     <Stack gap="5">
-      <TreeGroupSelector control={form.control} name="group" withAny />
+      <TreeGroupSelector control={form.control} name="targetGroup" withAny />
       <DeviceDriverSelect
         control={form.control}
         name="driver"

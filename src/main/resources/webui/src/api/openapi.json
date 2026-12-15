@@ -774,7 +774,7 @@
       "post" : {
         "tags" : [ "Authentication" ],
         "summary" : "Log in",
-        "description" : "Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens. No authentication is needed.",
+        "description" : "Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401, which drops the previous session too (the other errors leave it as it is). An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens. No authentication is needed.",
         "operationId" : "login",
         "parameters" : [ {
           "$ref" : "#/components/parameters/View"
@@ -3503,9 +3503,9 @@
             "format" : "int64"
           }
         }, {
-          "name" : "group",
+          "name" : "targetGroup",
           "in" : "query",
-          "description" : "Filter: group equal to",
+          "description" : "Filter: targetGroup equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -3517,9 +3517,9 @@
             }
           }
         }, {
-          "name" : "group__n",
+          "name" : "targetGroup__n",
           "in" : "query",
-          "description" : "Filter: group not equal to",
+          "description" : "Filter: targetGroup not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -3531,9 +3531,9 @@
             }
           }
         }, {
-          "name" : "group__empty",
+          "name" : "targetGroup__empty",
           "in" : "query",
-          "description" : "Filter: group is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: targetGroup is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -8046,9 +8046,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "group",
+          "name" : "targetGroup",
           "in" : "query",
-          "description" : "Filter: group equal to",
+          "description" : "Filter: targetGroup equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -8060,9 +8060,9 @@
             }
           }
         }, {
-          "name" : "group__n",
+          "name" : "targetGroup__n",
           "in" : "query",
-          "description" : "Filter: group not equal to",
+          "description" : "Filter: targetGroup not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -8074,9 +8074,9 @@
             }
           }
         }, {
-          "name" : "group__empty",
+          "name" : "targetGroup__empty",
           "in" : "query",
-          "description" : "Filter: group is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: targetGroup is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -11714,7 +11714,7 @@
       "delete" : {
         "tags" : [ "Credential sets" ],
         "summary" : "Delete a credential set",
-        "description" : "Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).",
+        "description" : "Deletes a global credential set, even if it is in use: the device accesses and the tasks using it lose it. With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).",
         "operationId" : "deleteCredentialSet",
         "parameters" : [ {
           "name" : "id",
@@ -13877,7 +13877,7 @@
       "get" : {
         "tags" : [ "Devices" ],
         "summary" : "List the modules of a device",
-        "description" : "Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only, unless removed=true, which lists the modules removed from the device (kept for the history) too, flagged removed. Required permission level: read-only (10).",
+        "description" : "Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).",
         "operationId" : "listDeviceModules",
         "parameters" : [ {
           "name" : "id",
@@ -13887,6 +13887,14 @@
           "schema" : {
             "type" : "integer",
             "format" : "int64"
+          }
+        }, {
+          "name" : "includeRemoved",
+          "in" : "query",
+          "description" : "Whether to list the modules removed from the device too (false by default)",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
           }
         }, {
           "$ref" : "#/components/parameters/Cursor"
@@ -38795,7 +38803,7 @@
           "type" : {
             "description" : "TEXT, LONGTEXT, NUMERIC or BINARY",
             "allOf" : [ {
-              "$ref" : "#/components/schemas/AttributeType"
+              "$ref" : "#/components/schemas/DeviceAttributeType"
             } ]
           },
           "value" : {
@@ -38811,6 +38819,11 @@
           }
         },
         "description" : "Device attribute collected by the driver"
+      },
+      "DeviceAttributeType" : {
+        "type" : "string",
+        "description" : "Type of an attribute of a device:\n- `TEXT`: short text\n- `LONGTEXT`: long text\n- `NUMERIC`: number\n- `BINARY`: true or false",
+        "enum" : [ "TEXT", "LONGTEXT", "NUMERIC", "BINARY" ]
       },
       "DeviceBrief" : {
         "required" : [ "compliant", "display", "driver", "driverDescription", "endOfLife", "endOfSale", "family", "id", "mgmtAddress", "name", "networkClass", "softwareLevel", "status", "url" ],
@@ -39108,7 +39121,8 @@
             "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/SnmpV3AuthProtocol"
-            } ]
+            } ],
+            "default" : "NONE"
           },
           "authKey" : {
             "type" : "string",
@@ -39128,7 +39142,8 @@
             "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/SnmpV3PrivProtocol"
-            } ]
+            } ],
+            "default" : "NONE"
           },
           "privKey" : {
             "type" : "string",
@@ -39622,7 +39637,7 @@
           },
           "driver" : {
             "type" : "string",
-            "description" : "The name of the driver the command is for, empty for any (SIMPLE)",
+            "description" : "The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)",
             "nullable" : true
           },
           "driverDescription" : {
@@ -39737,22 +39752,22 @@
           },
           "script" : {
             "type" : "string",
-            "description" : "The script (JAVASCRIPT and PYTHON)",
+            "description" : "The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE)",
             "nullable" : true
           },
           "driver" : {
             "type" : "string",
-            "description" : "The name of the driver the command is for (SIMPLE; null: any driver)",
+            "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
             "nullable" : true
           },
           "cliMode" : {
             "type" : "string",
-            "description" : "The CLI mode the command is run in (SIMPLE)",
+            "description" : "The CLI mode the command is run in (SIMPLE: required)",
             "nullable" : true
           },
           "command" : {
             "type" : "string",
-            "description" : "The CLI command (SIMPLE)",
+            "description" : "The CLI command (SIMPLE: required)",
             "nullable" : true
           },
           "modifierPattern" : {
@@ -39803,22 +39818,22 @@
           },
           "script" : {
             "type" : "string",
-            "description" : "The script (JAVASCRIPT and PYTHON)",
+            "description" : "The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE)",
             "nullable" : true
           },
           "driver" : {
             "type" : "string",
-            "description" : "The name of the driver the command is for (SIMPLE; null: any driver)",
+            "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
             "nullable" : true
           },
           "cliMode" : {
             "type" : "string",
-            "description" : "The CLI mode the command is run in (SIMPLE)",
+            "description" : "The CLI mode the command is run in (SIMPLE: required)",
             "nullable" : true
           },
           "command" : {
             "type" : "string",
-            "description" : "The CLI command (SIMPLE)",
+            "description" : "The CLI command (SIMPLE: required)",
             "nullable" : true
           },
           "modifierPattern" : {
@@ -39832,7 +39847,7 @@
             "nullable" : true
           }
         },
-        "description" : "Definition of a diagnostic"
+        "description" : "Definition of a diagnostic (a property which doesn't apply to its type is refused)"
       },
       "DiagnosticResult" : {
         "required" : [ "creationDate", "diagnostic", "display", "lastCheckDate", "type", "value" ],
@@ -40474,7 +40489,7 @@
         "enum" : [ "STATIC", "DYNAMIC" ]
       },
       "HardwareRule" : {
-        "required" : [ "changeDate", "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "revision", "url" ],
+        "required" : [ "changeDate", "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "id", "partNumber", "partNumberRegExp", "revision", "targetGroup", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40518,7 +40533,7 @@
             "format" : "date-time",
             "nullable" : true
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The group the rule applies to (null for all the devices)",
             "nullable" : true,
             "allOf" : [ {
@@ -40550,7 +40565,7 @@
         }
       },
       "HardwareRuleBrief" : {
-        "required" : [ "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "group", "id", "partNumber", "partNumberRegExp", "url" ],
+        "required" : [ "display", "driver", "eolDate", "eosDate", "family", "familyRegExp", "id", "partNumber", "partNumberRegExp", "targetGroup", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40583,7 +40598,7 @@
             "format" : "date-time",
             "nullable" : true
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The group the rule applies to (null for all the devices)",
             "nullable" : true,
             "allOf" : [ {
@@ -40631,7 +40646,7 @@
             "format" : "date-time",
             "nullable" : true
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The ID of the group the rule applies to (null: all the devices)",
             "nullable" : true,
             "oneOf" : [ {
@@ -40681,7 +40696,7 @@
             "format" : "date-time",
             "nullable" : true
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The ID of the group the rule applies to (null: all the devices)",
             "nullable" : true,
             "oneOf" : [ {
@@ -40961,7 +40976,7 @@
             "nullable" : true
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -40995,7 +41010,7 @@
             "default" : false
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -42187,7 +42202,7 @@
             "nullable" : true
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -42221,7 +42236,7 @@
             "default" : false
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -42820,7 +42835,7 @@
         "enum" : [ "NONE", "DES", "DES3", "AES128", "AES192", "AES256" ]
       },
       "SoftwareRule" : {
-        "required" : [ "changeDate", "display", "driver", "family", "familyRegExp", "group", "id", "level", "partNumber", "partNumberRegExp", "priority", "revision", "softwareVersion", "softwareVersionRegExp", "url" ],
+        "required" : [ "changeDate", "display", "driver", "family", "familyRegExp", "id", "level", "partNumber", "partNumberRegExp", "priority", "revision", "softwareVersion", "softwareVersionRegExp", "targetGroup", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -42859,7 +42874,7 @@
               "$ref" : "#/components/schemas/ConformanceLevel"
             } ]
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The group the rule applies to (null for all the devices)",
             "nullable" : true,
             "allOf" : [ {
@@ -42905,7 +42920,7 @@
         }
       },
       "SoftwareRuleBrief" : {
-        "required" : [ "display", "driver", "family", "familyRegExp", "group", "id", "level", "partNumber", "partNumberRegExp", "priority", "softwareVersion", "softwareVersionRegExp", "url" ],
+        "required" : [ "display", "driver", "family", "familyRegExp", "id", "level", "partNumber", "partNumberRegExp", "priority", "softwareVersion", "softwareVersionRegExp", "targetGroup", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -42933,7 +42948,7 @@
               "$ref" : "#/components/schemas/ConformanceLevel"
             } ]
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The group the rule applies to (null for all the devices)",
             "nullable" : true,
             "allOf" : [ {
@@ -42986,12 +43001,12 @@
             "nullable" : true
           },
           "level" : {
-            "description" : "The conformance level of the matching devices",
+            "description" : "The conformance level of the matching devices: GOLD, SILVER or BRONZE",
             "allOf" : [ {
               "$ref" : "#/components/schemas/ConformanceLevel"
             } ]
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The ID of the group the rule applies to (null: all the devices)",
             "nullable" : true,
             "oneOf" : [ {
@@ -43048,12 +43063,12 @@
             "nullable" : true
           },
           "level" : {
-            "description" : "The conformance level of the matching devices",
+            "description" : "The conformance level of the matching devices: GOLD, SILVER or BRONZE",
             "allOf" : [ {
               "$ref" : "#/components/schemas/ConformanceLevel"
             } ]
           },
-          "group" : {
+          "targetGroup" : {
             "description" : "The ID of the group the rule applies to (null: all the devices)",
             "nullable" : true,
             "oneOf" : [ {
@@ -43693,7 +43708,7 @@
             "nullable" : true
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -43767,7 +43782,7 @@
             "default" : false
           },
           "policy" : {
-            "description" : "The ID of the policy (it can't change)",
+            "description" : "The ID of the policy (required to create a rule; it can't change)",
             "nullable" : true,
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RefId"
@@ -44084,7 +44099,8 @@
           },
           "baseUrl" : {
             "type" : "string",
-            "description" : "The base URL of the server"
+            "description" : "The base URL of the server (null, as the other settings, in a reference to an instance the user can't see)",
+            "nullable" : true
           },
           "namespace" : {
             "type" : "string",
@@ -44093,6 +44109,7 @@
           },
           "httpsCaTrustMode" : {
             "description" : "How the HTTPS certificate of the server is trusted",
+            "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/HttpsCaTrustMode"
             } ]
@@ -44195,10 +44212,12 @@
           },
           "baseUrl" : {
             "type" : "string",
-            "description" : "The base URL of the server"
+            "description" : "The base URL of the server (null, as the other settings, in a reference to an instance the user can't see)",
+            "nullable" : true
           },
           "httpsCaTrustMode" : {
             "description" : "How the HTTPS certificate of the server is trusted",
+            "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/HttpsCaTrustMode"
             } ]

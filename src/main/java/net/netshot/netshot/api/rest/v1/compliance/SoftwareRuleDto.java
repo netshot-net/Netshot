@@ -38,7 +38,7 @@ import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
  * @param changeDate the date of the last change
  * @param priority the position of the rule among the software rules, from 1 (checked first)
  * @param level the conformance level of the matching devices
- * @param group the group the rule applies to (null for all the devices)
+ * @param targetGroup the group the rule applies to (null for all the devices)
  * @param driver the name of the driver of the devices (null for any)
  * @param family the family of the devices (empty for any)
  * @param familyRegExp whether the family is a regular expression
@@ -64,7 +64,7 @@ public record SoftwareRuleDto(
 	@Schema(description = "The conformance level of the matching devices")
 	@Brief ConformanceLevel level,
 	@Schema(description = "The group the rule applies to (null for all the devices)")
-	@Brief @Ref GroupDto group,
+	@Brief @Ref GroupDto targetGroup,
 	@Schema(description = "The name of the driver of the devices (null for any)")
 	@Brief String driver,
 	@Schema(description = "The family of the devices (empty for any)")

@@ -69,12 +69,12 @@ public record VaultInstanceDto(
 	@Schema(description = "The name")
 	@Brief @Nonnull String name,
 	@Brief @Schema(description = "The type of Vault instance (HASHICORP_KV2)", allowableValues = {"HASHICORP_KV2"}) @Nonnull String type,
-	@Schema(description = "The base URL of the server")
-	@Brief @Nonnull String baseUrl,
+	@Schema(description = "The base URL of the server (null, as the other settings, in a reference to an instance the user can't see)")
+	@Brief String baseUrl,
 	@Schema(description = "The namespace (Vault Enterprise)")
 	String namespace,
 	@Schema(description = "How the HTTPS certificate of the server is trusted")
-	@Brief @Nonnull HttpsCaTrustMode httpsCaTrustMode,
+	@Brief HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM CA certificate trusted in CUSTOM_CA mode")
 	String httpsCustomCaCertificate,
 	@Schema(description = "The mount path of the KV v2 secrets engine")

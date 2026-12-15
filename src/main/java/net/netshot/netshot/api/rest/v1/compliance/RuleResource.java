@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -44,6 +45,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.UriInfo;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
@@ -62,6 +64,7 @@ import net.netshot.netshot.feature.compliance.Rule;
 import net.netshot.netshot.feature.compliance.RuleService.Replacement;
 import net.netshot.netshot.feature.compliance.RuleService;
 import net.netshot.netshot.feature.compliance.RuleTestResult;
+import net.netshot.netshot.feature.compliance.TextRule;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
@@ -81,6 +84,7 @@ public class RuleResource {
 	private final ListParams lists;
 	private final V1Links links;
 	private final RuleMapper ruleMapper;
+	private final RequestChecks requestChecks;
 
 	@Context
 	private HttpServletRequest request;
@@ -99,14 +103,17 @@ public class RuleResource {
 	 * @param links the paths of the v1 objects
 	 * @param ruleMapper maps the rule objects
 	 * @param refs resolves the references of the compliance objects
+	 * @param requestChecks the checks of the requests
 	 */
 	@Inject
-	public RuleResource(RuleService ruleService, ListParams lists, V1Links links, RuleMapper ruleMapper, ComplianceRefs refs) {
+	public RuleResource(RuleService ruleService, ListParams lists, V1Links links, RuleMapper ruleMapper, ComplianceRefs refs,
+		RequestChecks requestChecks) {
 		this.ruleService = ruleService;
 		this.refs = refs;
 		this.lists = lists;
 		this.links = links;
 		this.ruleMapper = ruleMapper;
+		this.requestChecks = requestChecks;
 	}
 
 	/**
@@ -182,7 +189,7 @@ public class RuleResource {
 		if (ruleRequest.policy() == null) {
 			throw NetshotException.invalidParameter("policy", "The policy is required.");
 		}
-		Rule rule = this.ruleService.create(this.ruleMapper.toRule(ruleRequest));
+		Rule rule = this.ruleService.create(this.checked(this.ruleMapper.toRule(ruleRequest), null));
 		V1Response.location(this.request, this.links.of(RuleMapper.PATH, rule.id()));
 		return this.respond(rule);
 	}
@@ -204,7 +211,7 @@ public class RuleResource {
 	public RuleDto replaceRule(@PathParam("id") @Parameter(description = "Rule ID") long id, RuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Rule rule = this.ruleMapper.toRule(ruleRequest);
-		return this.respond(this.ruleService.update(id, _ -> Replacement.of(rule), V1Response.ifMatch(this.headers)));
+		return this.respond(this.ruleService.update(id, current -> Replacement.of(this.checked(rule, current)), V1Response.ifMatch(this.headers)));
 	}
 
 	/**
@@ -224,8 +231,9 @@ public class RuleResource {
 	public RuleDto updateRule(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		return this.respond(this.ruleService.update(id, MergePatch.of(patch, this.headers.getMediaType(), RuleRequest.class,
-			this.ruleMapper::toRequest, this.ruleMapper::toRule).andThen(Replacement::of), V1Response.ifMatch(this.headers)));
+		Function<Rule, Rule> change = MergePatch.of(patch, this.headers.getMediaType(), RuleRequest.class,
+			this.ruleMapper::toRequest, this.ruleMapper::toRule);
+		return this.respond(this.ruleService.update(id, current -> Replacement.of(this.checked(change.apply(current), current)), V1Response.ifMatch(this.headers)));
 	}
 
 	/**
@@ -332,6 +340,20 @@ public class RuleResource {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		RuleTestResult result = this.ruleService.test(testRequest.device().id(), this.ruleMapper.toRule(testRequest.rule(), true));
 		return new RuleTestResultDto(result.result(), result.log(), result.comment());
+	}
+
+	/**
+	 * Checks that the driver of a text rule exists.
+	 *
+	 * @param rule the definition of the rule
+	 * @param current the rule as it is, null for a new one
+	 * @return the definition
+	 */
+	private Rule checked(Rule rule, Rule current) {
+		if (rule instanceof TextRule textRule) {
+			this.requestChecks.driver(textRule.deviceDriver(), current instanceof TextRule currentTextRule ? currentTextRule.deviceDriver() : null);
+		}
+		return rule;
 	}
 
 	private RuleDto respond(Rule rule) {

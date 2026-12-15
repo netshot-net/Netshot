@@ -25,6 +25,7 @@ import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.exc.StreamReadException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidNullException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
@@ -200,6 +201,9 @@ public class V1ExceptionMapper implements ExceptionMapper<Throwable> {
 	private static String describe(JacksonException e) {
 		if (e instanceof UnrecognizedPropertyException upe) {
 			return "Unknown property '%s' in the request body".formatted(path(upe));
+		}
+		if (e instanceof InvalidNullException ine) {
+			return "The property '%s' of the request body can't be null".formatted(path(ine));
 		}
 		if (e instanceof MismatchedInputException mie && mie.getOriginalMessage() != null
 			&& mie.getOriginalMessage().startsWith("Missing required creator property")) {

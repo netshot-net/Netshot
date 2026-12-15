@@ -32,8 +32,8 @@ import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
  * @param priority the position of the rule among the software rules, from 1 (clamped to the number of rules): the
  *        rule is moved there and the other rules shift. Absent: the last position for a new rule, the current one
  *        for an existing rule
- * @param level the conformance level of the matching devices
- * @param group the ID of the group the rule applies to (null: all the devices)
+ * @param level the conformance level of the matching devices (GOLD, SILVER or BRONZE)
+ * @param targetGroup the ID of the group the rule applies to (null: all the devices)
  * @param driver the name of the driver of the devices (null: any)
  * @param family the family of the devices (null: any)
  * @param familyRegExp whether the family is a regular expression (false if absent)
@@ -47,10 +47,10 @@ import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 public record SoftwareRuleRequest(
 	@Schema(description = "The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there "
 		+ "and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule", minimum = "1") Integer priority,
-	@Schema(description = "The conformance level of the matching devices")
+	@Schema(description = "The conformance level of the matching devices: GOLD, SILVER or BRONZE")
 	@JsonProperty(required = true) ConformanceLevel level,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
-	RefId group,
+	RefId targetGroup,
 	@Schema(description = "The name of the driver of the devices (null: any)")
 	String driver,
 	@Schema(description = "The family of the devices (null: any)")

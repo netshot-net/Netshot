@@ -171,10 +171,10 @@ class V1DeviceInventoryResourceTest {
 	}
 
 	@Test
-	@DisplayName("Modules: current ones by default, removed ones with removed=true, views and filters")
+	@DisplayName("Modules: current ones by default, removed ones with includeRemoved=true, views and filters")
 	void modules() throws Exception {
 		Assertions.assertEquals(List.of("chassis"), this.modules(this.router1, "", "slot"));
-		JsonNode page = this.reader.get("/devices/%d/modules?removed=true".formatted(this.router1.id())).json();
+		JsonNode page = this.reader.get("/devices/%d/modules?includeRemoved=true".formatted(this.router1.id())).json();
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(List.of("chassis", "slot"), values(page, "slot"));
 		JsonNode first = page.get("results").get(0);
@@ -182,19 +182,23 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals("chassis (TESTCHASSIS)", textOf(first.get("display")));
 		Assertions.assertEquals("16161616TEST16", textOf(first.get("serialNumber")));
 
-		JsonNode full = this.reader.get("/devices/%d/modules?view=full&slot=slot&removed=true".formatted(this.router1.id())).json().get("results").get(0);
+		JsonNode full = this.reader.get("/devices/%d/modules?view=full&slot=slot&includeRemoved=true".formatted(this.router1.id())).json().get("results").get(0);
 		Assertions.assertEquals(Set.of("id", "display", "slot", "partNumber", "serialNumber", "firstSeenDate", "lastSeenDate", "removed"),
 			keys(full));
 		Assertions.assertTrue(boolOf(full.get("removed")));
 		Assertions.assertTrue(textOf(full.get("firstSeenDate")).endsWith("Z"), full.toString());
 
 		Assertions.assertEquals(List.of("chassis"), this.modules(this.router1, "?removed=false", "slot"));
-		Assertions.assertEquals(List.of("chassis", "slot"), this.modules(this.router1, "?removed=true", "slot"));
+		Assertions.assertEquals(List.of("slot"), this.modules(this.router1, "?removed=true", "slot"), "the removed ones only");
+		Assertions.assertEquals(List.of("chassis", "slot"), this.modules(this.router1, "?includeRemoved=true", "slot"));
+		Assertions.assertEquals(List.of("slot"), this.modules(this.router1, "?includeRemoved=true&removed=true", "slot"));
+		Assertions.assertEquals(List.of("chassis"), this.modules(this.router1, "?includeRemoved=false", "slot"));
 		Assertions.assertEquals(List.of("chassis"), this.modules(this.router1, "?q=TESTCHASSIS", "slot"));
-		Assertions.assertEquals(List.of("slot"), this.modules(this.router1, "?partNumber__isw=testsl&removed=true", "slot"));
-		Assertions.assertEquals(List.of("slot", "chassis"), this.modules(this.router1, "?sort=-slot&removed=true", "slot"));
+		Assertions.assertEquals(List.of("slot"), this.modules(this.router1, "?partNumber__isw=testsl&includeRemoved=true", "slot"));
+		Assertions.assertEquals(List.of("slot", "chassis"), this.modules(this.router1, "?sort=-slot&includeRemoved=true", "slot"));
 		Assertions.assertEquals(List.of("chassis", "slot"), this.modules(this.router2, "?removed=false", "slot"));
 		Assertions.assertEquals(List.of("chassis", "slot"), this.modules(this.router2, "?lastSeenDate__gte=2000-01-01", "slot"));
+		Assertions.assertEquals(400, this.reader.get("/devices/%d/modules?includeRemoved=maybe".formatted(this.router1.id())).status());
 		Assertions.assertEquals(400, this.reader.get("/devices/%d/modules?removed=maybe".formatted(this.router1.id())).status());
 		Assertions.assertEquals(404, this.reader.get("/devices/%d/modules".formatted(TestServer.UNKNOWN_ID)).status());
 	}

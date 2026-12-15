@@ -139,7 +139,7 @@ class V1DeviceWriteResourceTest {
 
 	@Test
 	@DisplayName("The Vault instances the credentials of the accesses read from are references with their name")
-	void vaultReferences() throws Exception {
+	void vaultReferences(TestServer server) throws Exception {
 		String vaultName = "Vault-" + System.nanoTime();
 		Answer vault = this.admin.post("/vault-instances", object(
 			"name", vaultName,
@@ -189,6 +189,11 @@ class V1DeviceWriteResourceTest {
 			.get("vaultInstance").get("display")), listed.toString());
 		Assertions.assertEquals(vaultName, textOf(listed.get("accesses").get(1).get("globalCredentialSet").get("passwordVault")
 			.get("vaultInstance").get("display")), listed.toString());
+		// Once the instance doesn't allow the non-admin use anymore, the other users only get its name
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + vaultId, object("nonAdminUse", false)).status());
+		Answer hidden = new V1Client(server, UiUser.LEVEL_READONLY).get("/devices/%d?expand=accesses.globalCredentialSet".formatted(this.router1.id()));
+		Assertions.assertTrue(hidden.body().contains(vaultName), hidden.toString());
+		Assertions.assertFalse(hidden.body().contains("http://127.0.0.1:1"), hidden.toString());
 		Task task = TestTasks.add(TakeSnapshotTask.of(this.router1, "Vault", "alice", false, false, false), Task.Status.SUCCESS);
 		JsonNode expanded = this.admin.get("/tasks/%d?expand=device&fields=device".formatted(task.id())).json();
 		Assertions.assertEquals(vaultName, textOf(expanded.get("device").get("accesses").get(0).get("specificCredentialSet").get("passwordVault")

@@ -30,7 +30,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  *
  * @param name the name
  * @param enabled whether the rule is checked (false if absent)
- * @param policy the ID of the policy (it can't change)
+ * @param policy the ID of the policy (required to create a rule; it can't change)
  * @param field the field to match the text in
  * @param context the context (the blocks of the field to look in, as a regular expression)
  * @param text the text to look for
@@ -49,7 +49,7 @@ public record TextRuleRequest(
 	@JsonProperty(required = true) String name,
 	@Schema(description = "Whether the rule is checked", defaultValue = "false")
 	boolean enabled,
-	@Schema(description = "The ID of the policy (it can't change)")
+	@Schema(description = "The ID of the policy (required to create a rule; it can't change)")
 	RefId policy,
 	@Schema(description = "The field to match the text in")
 	String field,

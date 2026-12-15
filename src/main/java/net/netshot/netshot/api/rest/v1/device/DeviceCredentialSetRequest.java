@@ -45,10 +45,10 @@ import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtoco
  * @param privateKeyVault where to read the private key from
  * @param community the SNMP community
  * @param communityVault where to read the SNMP community from
- * @param authType the SNMP v3 authentication protocol
+ * @param authType the SNMP v3 authentication protocol (NONE if absent)
  * @param authKey the SNMP v3 authentication key
  * @param authKeyVault where to read the SNMP v3 authentication key from
- * @param privType the SNMP v3 privacy protocol
+ * @param privType the SNMP v3 privacy protocol (NONE if absent)
  * @param privKey the SNMP v3 privacy key
  * @param privKeyVault where to read the SNMP v3 privacy key from
  */
@@ -76,13 +76,13 @@ public record DeviceCredentialSetRequest(
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret community,
 	@Schema(description = "Where to read the SNMP community from")
 	VaultSecretRequest communityVault,
-	@Schema(description = "The SNMP v3 authentication protocol")
+	@Schema(description = "The SNMP v3 authentication protocol", defaultValue = "NONE")
 	AuthProtocol authType,
 	@Schema(description = "The SNMP v3 authentication key")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret authKey,
 	@Schema(description = "Where to read the SNMP v3 authentication key from")
 	VaultSecretRequest authKeyVault,
-	@Schema(description = "The SNMP v3 privacy protocol")
+	@Schema(description = "The SNMP v3 privacy protocol", defaultValue = "NONE")
 	PrivProtocol privType,
 	@Schema(description = "The SNMP v3 privacy key")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privKey,

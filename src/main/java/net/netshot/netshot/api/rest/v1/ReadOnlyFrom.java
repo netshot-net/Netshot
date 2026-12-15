@@ -25,7 +25,7 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a v1 request record as the writable part of a representation: the properties of the representation
- * which the request doesn't have (the read-only ones: {@code id}, {@code url}, {@code version}, dates...) are
+ * which the request doesn't have (the read-only ones: {@code id}, {@code url}, {@code revision}, dates...) are
  * ignored in a request body, so that an object read with {@code GET} can be modified and sent back. Any other
  * unknown property is still refused. Applied by {@link V1Mappers} (see {@link ReadOnlyProperties}).
  */

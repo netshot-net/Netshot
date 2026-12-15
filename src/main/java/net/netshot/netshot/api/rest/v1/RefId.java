@@ -55,7 +55,7 @@ public record RefId(@JsonValue long id) {
 	static final class Deserializer extends JsonDeserializer<RefId> {
 		@Override
 		public RefId deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-			JsonNode node = p.readValueAsTree();
+			JsonNode node = ctxt.readTree(p);
 			JsonNode idNode = node.isObject() ? node.get("id") : node;
 			if (idNode != null && (idNode.isIntegralNumber() || (idNode.isTextual() && idNode.asText().trim().matches("\\d{1,18}")))) {
 				return new RefId(Long.parseLong(idNode.asText().trim()));

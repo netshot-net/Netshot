@@ -426,7 +426,7 @@ class ComplianceServiceTest {
 		Assertions.assertEquals("driver", driver.getTarget());
 		NetshotException group = assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER,
 			() -> this.softwareRuleService.create(software(99999999L, null, "3.0"), null));
-		Assertions.assertEquals("group", group.getTarget());
+		Assertions.assertEquals("targetGroup", group.getTarget());
 		RankedSoftwareRule first = this.softwareRuleService.create(software(null, null, "4.0"), 1);
 		Assertions.assertEquals(1, first.rank());
 		Assertions.assertEquals(first.rule().id(), this.softwareOrder().get(0));
@@ -511,7 +511,7 @@ class ComplianceServiceTest {
 		// A group or a driver which doesn't exist is refused, and nothing is changed
 		NetshotException group = assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.hardwareRuleService.create(
 			new HardwareRule(0, 0, null, null, 99999999L, "", false, "x", false, null, null)));
-		Assertions.assertEquals("group", group.getTarget());
+		Assertions.assertEquals("targetGroup", group.getTarget());
 		NetshotException driver = assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER, () -> this.hardwareRuleService.update(
 			rule.id(), _ -> new HardwareRule(0, 0, null, "NoSuchDriver", null, "", false, "x", false, null, null), null));
 		Assertions.assertEquals("driver", driver.getTarget());

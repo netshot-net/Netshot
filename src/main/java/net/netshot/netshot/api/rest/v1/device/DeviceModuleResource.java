@@ -22,6 +22,7 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -30,6 +31,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -56,6 +58,9 @@ import net.netshot.netshot.platform.query.Lookup;
 public class DeviceModuleResource {
 
 	/** The parameter to also list the removed modules. */
+	private static final String INCLUDE_REMOVED = "includeRemoved";
+
+	/** The filter on the removed modules. */
 	private static final String REMOVED = "removed";
 
 	private final DeviceCatalogService catalogService;
@@ -86,23 +91,26 @@ public class DeviceModuleResource {
 	 * Lists the modules of a device.
 	 *
 	 * @param id the device ID
+	 * @param includeRemoved whether to list the modules removed from the device too
 	 * @return the page of modules
 	 */
 	@GET
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the modules of a device", description = "Lists the hardware modules of a device, "
-		+ "in their brief view by default (slot, part number, serial number): the current ones only, unless removed=true, "
-		+ "which lists the modules removed from the device (kept for the history) too, flagged removed.")
+		+ "in their brief view by default (slot, part number, serial number): the current ones only. "
+		+ "With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; "
+		+ "with removed=true, the removed ones only.")
 	@ListFilters(ListSchema.DEVICE_MODULES)
-	public ListResponse<DeviceModuleDto> listDeviceModules(@PathParam("id") @Parameter(description = "Device ID") long id) {
+	public ListResponse<DeviceModuleDto> listDeviceModules(@PathParam("id") @Parameter(description = "Device ID") long id,
+		@QueryParam(INCLUDE_REMOVED) @Parameter(description = "Whether to list the modules removed from the device too (false by default)",
+			schema = @Schema(type = "boolean", defaultValue = "false")) String includeRemoved) {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
-		String removed = params.getFirst(REMOVED);
-		if (removed != null && !"true".equals(removed) && !"false".equals(removed)) {
-			throw NetshotException.invalidParameter(REMOVED, "Invalid removed parameter: true or false is expected");
+		if (includeRemoved != null && !"true".equals(includeRemoved) && !"false".equals(includeRemoved)) {
+			throw NetshotException.invalidParameter(INCLUDE_REMOVED, "Invalid includeRemoved parameter: true or false is expected");
 		}
-		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_MODULES.schema(), REMOVED);
-		if (!"true".equals(removed)) {
+		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_MODULES.schema(), INCLUDE_REMOVED);
+		if (!"true".equals(includeRemoved) && query.criteria().stream().noneMatch(c -> REMOVED.equals(c.field()))) {
 			query = query.and(new Criterion(REMOVED, Lookup.EXACT, List.of(Boolean.FALSE)));
 		}
 		Selection selection = Selection.of(params, DeviceModuleDto.class, Selection.View.BRIEF);

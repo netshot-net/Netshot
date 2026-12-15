@@ -26,10 +26,13 @@ import java.util.Set;
 import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.SecurityContext;
 
 import net.netshot.netshot.api.rest.v1.Secret;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
 import net.netshot.netshot.feature.vault.SecretChange;
 import net.netshot.netshot.feature.vault.VaultConnectionTestResult;
@@ -56,6 +59,10 @@ public class VaultInstanceMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** The user of the current request. */
+	@Context
+	private SecurityContext securityContext;
+
 	/**
 	 * Instantiates the mapper.
 	 *
@@ -78,7 +85,20 @@ public class VaultInstanceMapper {
 	}
 
 	/**
-	 * Loads Vault instances in one query, to write the references to them.
+	 * Gives the representation of a Vault instance the user can't see, where another object refers to it: its name
+	 * and type, not its settings.
+	 *
+	 * @param vaultInstance the Vault instance
+	 * @return the representation
+	 */
+	private VaultInstanceDto nameOnly(VaultInstance vaultInstance) {
+		return new VaultInstanceDto(vaultInstance.id(), this.links.of(PATH, vaultInstance.id()), vaultInstance.name(), 0, null,
+			vaultInstance.name(), TYPE_HASHICORP_KV2, null, null, null, null, null, null, null, null, false, null, null, null, false, null, null, false);
+	}
+
+	/**
+	 * Loads Vault instances in one query, to write the references to them. A user who is not an administrator only
+	 * gets the name and type of the ones not allowing the non-admin use.
 	 *
 	 * @param vaultInstanceService the Vault instance use cases
 	 * @param ids the IDs of the Vault instances (possibly repeated; none, no query)
@@ -88,7 +108,9 @@ public class VaultInstanceMapper {
 		Set<Long> wanted = new HashSet<>(ids);
 		Map<Long, VaultInstanceDto> loaded = new HashMap<>();
 		if (!wanted.isEmpty()) {
-			vaultInstanceService.list(ListQuery.byIds(wanted)).items().forEach(v -> loaded.put(v.id(), toDto(v)));
+			boolean admin = this.securityContext.isUserInRole(User.ROLE_ADMIN);
+			vaultInstanceService.list(ListQuery.byIds(wanted)).items()
+				.forEach(v -> loaded.put(v.id(), admin || v.nonAdminUse() ? this.toDto(v) : this.nameOnly(v)));
 		}
 		return id -> {
 			VaultInstanceDto found = loaded.get(id);

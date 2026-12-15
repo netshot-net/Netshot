@@ -105,26 +105,26 @@ class V1HardwareRuleResourceTest {
 			"partNumber", "N9K-.*",
 			"partNumberRegExp", true,
 			"driver", "CiscoIOS12",
-			"group", this.core.id(),
+			"targetGroup", this.core.id(),
 			"eolDate", "2031-01-01T00:00:00Z")).status());
 
 		JsonNode page = this.reader.get("/compliance/hardware-rules?sort=partNumber").json();
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(List.of("N9K-.*", "WS-C3750"), values(page, "partNumber"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "partNumber", "eosDate", "eolDate", "group", "driver", "family",
+		Assertions.assertEquals(Set.of("id", "url", "display", "partNumber", "eosDate", "eolDate", "targetGroup", "driver", "family",
 			"familyRegExp", "partNumberRegExp"), keys(page.get("results").get(1)));
 		Assertions.assertEquals(List.of("WS-C3750"), values(this.reader.get("/compliance/hardware-rules?q=3750").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"), values(this.reader.get("/compliance/hardware-rules?driver=CiscoIOS12").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"),
-			values(this.reader.get("/compliance/hardware-rules?group=" + this.core.id()).json(), "partNumber"));
+			values(this.reader.get("/compliance/hardware-rules?targetGroup=" + this.core.id()).json(), "partNumber"));
 		Assertions.assertEquals(List.of("WS-C3750"),
 			values(this.reader.get("/compliance/hardware-rules?eosDate__gt=2029-01-01T00:00:00Z").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"), values(this.reader.get("/compliance/hardware-rules?partNumberRegExp=true").json(), "partNumber"));
 		Assertions.assertEquals(400, this.reader.get("/compliance/hardware-rules?eolDate=yesterday").status());
 
-		JsonNode withGroup = this.reader.get("/compliance/hardware-rules?fields=partNumber,group&partNumberRegExp=true").json()
+		JsonNode withGroup = this.reader.get("/compliance/hardware-rules?fields=partNumber,targetGroup&partNumberRegExp=true").json()
 			.get("results").get(0);
-		Assertions.assertEquals(this.core.id(), longOf(withGroup.get("group").get("id")));
+		Assertions.assertEquals(this.core.id(), longOf(withGroup.get("targetGroup").get("id")));
 	}
 
 	@Test
@@ -133,11 +133,11 @@ class V1HardwareRuleResourceTest {
 		Answer created = this.admin.post("/compliance/hardware-rules", object(
 			"partNumber", "WS-C3750",
 			"eosDate", "2030-01-01T00:00:00Z",
-			"group", this.core.id()));
+			"targetGroup", this.core.id()));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		long id = longOf(created.json().get("id"));
 		Assertions.assertEquals("/api/v1/compliance/hardware-rules/" + id, created.header("Location"));
-		Assertions.assertEquals(this.core.id(), longOf(created.json().get("group").get("id")));
+		Assertions.assertEquals(this.core.id(), longOf(created.json().get("targetGroup").get("id")));
 		Assertions.assertTrue(created.json().get("eolDate").isNull());
 
 		JsonNode read = this.admin.get("/compliance/hardware-rules/" + id).json();
@@ -145,15 +145,15 @@ class V1HardwareRuleResourceTest {
 		Answer replaced = this.admin.put("/compliance/hardware-rules/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertTrue(textOf(replaced.json().get("eolDate")).startsWith("2036-01-01"));
-		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("group").get("id")));
+		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("targetGroup").get("id")));
 
-		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("group", null, "family", "Catalyst", "eosDate", null));
+		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("targetGroup", null, "family", "Catalyst", "eosDate", null));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
-		Assertions.assertTrue(patched.json().get("group").isNull());
+		Assertions.assertTrue(patched.json().get("targetGroup").isNull());
 		Assertions.assertTrue(patched.json().get("eosDate").isNull());
 		Assertions.assertEquals("Catalyst", textOf(patched.json().get("family")));
 
-		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("group", TestServer.UNKNOWN_ID)).status());
+		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("targetGroup", TestServer.UNKNOWN_ID)).status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("driver", "NoSuchDriver")).status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("eolDate", "soon")).status());
 		Assertions.assertEquals(404, this.reader.get("/compliance/hardware-rules/" + TestServer.UNKNOWN_ID).status());

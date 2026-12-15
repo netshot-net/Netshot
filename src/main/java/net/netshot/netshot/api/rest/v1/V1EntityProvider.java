@@ -33,6 +33,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
 
@@ -88,7 +89,11 @@ public class V1EntityProvider implements MessageBodyReader<Object>, MessageBodyW
 		if (JsonNode.class.isAssignableFrom(type)) {
 			return mapper.readTree(entityStream);
 		}
-		return mapper.readerFor(mapper.constructType(genericType)).readValue(entityStream);
+		Object body = mapper.readerFor(mapper.constructType(genericType)).readValue(entityStream);
+		if (body == null) {
+			throw MismatchedInputException.from(null, type, "the body can't be null");
+		}
+		return body;
 	}
 
 	@Override

@@ -36,7 +36,7 @@ The OpenAPI document declares the exact statuses of each operation: its success 
 
 An unknown object is always a 404. `PUT`, `PATCH` and `DELETE` accept an `If-Match` header holding the ETag (revision) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without `If-Match`, a change can't fail because of a concurrent one: the object is locked while it is changed, and a `PATCH` applies to its latest version.
 
-The read-only properties of an object (`id`, `url`, `revision`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. An unknown property is refused.
+The read-only properties of an object (`id`, `url`, `revision`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. A body is read strictly, and refused (400) with an unknown property, a property given twice, a `null` for a required property or as an item of a list, decimals for an integer, or anything after the object.
 
 ## Lists
 
@@ -193,7 +193,7 @@ The body is optional (except for the scripts), and takes the scheduling properti
 **Sub-resources** (read-only level; 404 for an unknown device):
 
 - `GET /api/v1/devices/{id}/interfaces`: the network interfaces (`name`, `description`, `enabled`, `macAddress`, `ipAddresses`, `vrf`, `virtualDevice`, `level3`...). Filters: `name`, `description`, `vrf`, `virtualDevice`, `enabled`, `level3`, `macAddress`, `ipAddress` (`ipAddress__net=10.0.0.0/24`); `q` searches the name and description.
-- `GET /api/v1/devices/{id}/modules`: the current modules (`slot`, `partNumber`, `serialNumber`, `firstSeenDate`, `lastSeenDate`, `removed`); with `removed=true`, the modules removed from the device (kept for the history) too.
+- `GET /api/v1/devices/{id}/modules`: the current modules (`slot`, `partNumber`, `serialNumber`, `firstSeenDate`, `lastSeenDate`, `removed`); with `includeRemoved=true`, the modules removed from the device (kept for the history) too. Filter on `removed` to get one kind only (`removed=true`: the removed modules).
 - `GET /api/v1/devices/{id}/tasks`, `/configs`, `/diagnostic-results`, `/compliance-results`: the tasks, configurations and results of the device (see these resources).
 
 The interfaces and modules have an `id` and a `display`, but no `url` (they aren't addressable on their own).
@@ -219,7 +219,7 @@ Read-only lists of the values found in the inventory (read-only level), with fil
 
 ### Groups
 
-`/api/v1/groups`: list and get (read-only level), create, replace, update and delete (read-write level). `type` is `STATIC` or `DYNAMIC` and can't change. The devices of a static group are given by `devices` (references, in order: their IDs, or objects with an `id`), which is write-only: it isn't part of the group representation, and when it is absent from a `PUT` or a `PATCH` the members are unchanged. The members of a dynamic group follow its `query`, which is required (400 when it is absent or `null`); an empty query selects all the devices.
+`/api/v1/groups`: list and get (read-only level), create, replace, update and delete (read-write level). `type` is `STATIC` or `DYNAMIC` and can't change. The devices of a static group are given by `devices` (references, in order: their IDs, or objects with an `id`), which is write-only: it isn't part of the group representation, and when it is absent from a `PUT` or a `PATCH` the members are unchanged. The members of a dynamic group follow its `query`, which is required (400 when it is absent or `null`); an empty query selects all the devices. `query` is refused for a static group, and `devices` for a dynamic one (400).
 
 `GET /api/v1/groups/{id}/devices` lists the devices of a group, with the parameters of the device list (it is the device list filtered on `group={id}`).
 
@@ -239,7 +239,7 @@ Filters: `id`, `type`, `status`, `creator`, `target`, `comments`, `priority`, `s
 
 ### Diagnostics
 
-`/api/v1/diagnostics`: list and get (read-only level); create, replace (`PUT`), update (`PATCH`) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a `type`: `SIMPLE` (a CLI command, with `driver`, `cliMode`, `command` and an optional `modifierPattern`/`modifierReplacement` applied to the output), `JAVASCRIPT` or `PYTHON` (a `script`). The properties of the other types are null. `resultType` is `TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`. The target group is the `targetGroup` reference; in requests it is given by its ID (`"targetGroup": 3`, or an object with an `id`, such as the one read), and cleared with `null`. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With `If-Match`.
+`/api/v1/diagnostics`: list and get (read-only level); create, replace (`PUT`), update (`PATCH`) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a `type`: `SIMPLE` (a CLI command, with `driver`, `cliMode`, `command` and an optional `modifierPattern`/`modifierReplacement` applied to the output; it only runs on the devices with this driver), `JAVASCRIPT` or `PYTHON` (a `script`). The properties of the other types are null, and refused in a request (400), as are an unknown driver and an invalid pattern. `resultType` is `TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`. The target group is the `targetGroup` reference; in requests it is given by its ID (`"targetGroup": 3`, or an object with an `id`, such as the one read), and cleared with `null`. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With `If-Match`.
 
 Filters: `id`, `name`, `type`, `resultType`, `enabled`, `targetGroup`, `driver`; `q` searches the name. Sort: `name`, `type`, `resultType`, `enabled`, `driver` (default `id`).
 
@@ -268,6 +268,8 @@ Filters: `id`, `name`, `folder`, `driver`, `creator`; `q` searches the name, fol
 - A field can be read from a Vault instance instead of being given by value: `usernameVault`, `passwordVault`, `superPasswordVault`, `privateKeyVault`, `communityVault`, `authKeyVault`, `privKeyVault`, each `{"vaultInstance": <reference>, "path": "app/creds/key"}`. Give the value or the location, not both. A location isn't a secret: it is returned.
 - The device-specific credential sets (owned by the access of a device) aren't listed by default: `deviceSpecific=true` lists them. They can be read, not changed or deleted here (409).
 
+Deleting a credential set which is in use isn't refused: the device accesses and the tasks using it lose it.
+
 Filters: `id`, `name`, `type`, `mgmtDomain` (`mgmtDomain__empty=true` for none), `deviceSpecific`, `username`, `changeDate`; `q` searches the name and username.
 
 ### Vault instances
@@ -276,7 +278,7 @@ Filters: `id`, `name`, `type`, `mgmtDomain` (`mgmtDomain__empty=true` for none),
 
 - `authMethod` `APPROLE` needs `appRoleId` and `appRoleSecretId`; `JWT` needs `jwtIdpTokenEndpoint`, `jwtClientId`, `jwtVaultRole` and `jwtClientSecret`. The secrets `appRoleSecretId` and `jwtClientSecret` are write-only (`hasAppRoleSecretId`, `hasJwtClientSecret`).
 - Defaults: `httpsCaTrustMode` `SYSTEM_TRUSTSTORE` (`CUSTOM_CA` needs a certificate), `kvMountPath` `secret`, `appRoleMountPath` `approle`, `jwtMountPath` `jwt`.
-- `nonAdminUse` (`false` if absent, filterable) tells whether the users who are not administrators can use the instance, to declare secrets on the devices: only such an instance is accepted in the credential set specific to a device access (`accesses[].specificCredentialSet` of the devices), which refuses the other instances (400, field `...Vault`). A user who is not an administrator only lists and gets these instances (404 for the others).
+- `nonAdminUse` (`false` if absent, filterable) tells whether the users who are not administrators can use the instance, to declare secrets on the devices: only such an instance is accepted in the credential set specific to a device access (`accesses[].specificCredentialSet` of the devices), which refuses the other instances (400, field `...Vault`). A user who is not an administrator only lists and gets these instances (404 for the others); where a credential set refers to another instance, only the name and type of the instance are given to this user (the settings are `null`).
 - `POST /api/v1/vault-instances/{id}/test` tests a saved instance, `POST /api/v1/vault-instances/test` a complete definition (secrets included) which isn't saved. Both answer 200 with `{"success": true|false, "message": ...}`: a failed connection isn't an error status.
 
 Filters: `id`, `name`, `type`, `baseUrl`, `namespace`, `authMethod`, `changeDate`; `q` searches the name and base URL.
@@ -287,15 +289,15 @@ The compliance resources are read with the read-only level, changed with the rea
 
 **Policies** (`/api/v1/compliance/policies`): list, get, create, replace, update, delete. A policy has a `name` and `targetGroups` (references to groups). Removing a group from a policy deletes the compliance results of the devices of that group. `GET /api/v1/compliance/policies/{id}/rules` lists the rules of the policy, with the parameters of the rule list. Filters: `id`, `name`, `targetGroup`; `q` searches the name.
 
-**Rules** (`/api/v1/compliance/rules`): list, get, create, replace, update, delete. A rule has a `type`: `TEXT` (`field`, `context`, `text`, `regExp`, `invert`, `anyBlock`, `matchAll`, `normalize`, `driver`), `JAVASCRIPT` or `PYTHON` (`script`, the template script if absent), and in every case a `name`, `enabled` (false if absent) and its `policy` (required at creation). The type and the policy of a rule can't change. Filters: `id`, `name`, `type`, `enabled`, `policy`, `field`, `driver`, `text`; `q` searches the name and text.
+**Rules** (`/api/v1/compliance/rules`): list, get, create, replace, update, delete. A rule has a `type`: `TEXT` (`field`, `context`, `text`, `regExp`, `invert`, `anyBlock`, `matchAll`, `normalize`, `driver`, which must exist), `JAVASCRIPT` or `PYTHON` (`script`, the template script if absent), and in every case a `name`, `enabled` (false if absent) and its `policy` (required at creation). The type and the policy of a rule can't change. Filters: `id`, `name`, `type`, `enabled`, `policy`, `field`, `driver`, `text`; `q` searches the name and text.
 
 - `GET /api/v1/compliance/rules/{id}/exemptions`: the devices exempted from the rule (`device` reference, `expirationDate`); filters `device`, `expirationDate`.
 - `PUT /api/v1/compliance/rules/{id}/exemptions` with `{"results": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}` replaces the whole set (an empty list removes it) and answers the whole new set. The complete list, as read, can be sent back; a page of it (with a `next`) is refused. The exemptions belong to the rule: the change increments the revision of the rule, and `If-Match` takes the revision of the rule, which the `ETag` of the answer gives.
 - `POST /api/v1/compliance/rules/test` with `{"rule": {<rule definition>}, "device": 12}` checks a rule definition (not stored) against a device, and answers `{"result": ..., "log": ..., "comment": ...}` (`CONFORMING`, `NONCONFORMING`, `NOTAPPLICABLE`, `INVALIDRULE`...). A device without configuration gives `NOTAPPLICABLE`; an unknown device is a 404.
 
-**Software rules** (`/api/v1/compliance/software-rules`): list, get, create, replace, update, delete. Properties: `priority`, `level` (`GOLD`, `SILVER`, `BRONZE`), `group`, `driver`, `family`, `familyRegExp`, `softwareVersion`, `softwareVersionRegExp`, `partNumber`, `partNumberRegExp`. The rules are checked in order and the first match wins: `priority` is the position of the rule, from 1. A new rule is the last one unless `priority` is given; writing `priority` moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.
+**Software rules** (`/api/v1/compliance/software-rules`): list, get, create, replace, update, delete. Properties: `priority`, `level` (`GOLD`, `SILVER`, `BRONZE`), `targetGroup`, `driver`, `family`, `familyRegExp`, `softwareVersion`, `softwareVersionRegExp`, `partNumber`, `partNumberRegExp`. The rules are checked in order and the first match wins: `priority` is the position of the rule, from 1. A new rule is the last one unless `priority` is given; writing `priority` moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.
 
-**Hardware rules** (`/api/v1/compliance/hardware-rules`): list, get, create, replace, update, delete. Properties: `partNumber`, `partNumberRegExp`, `eosDate` (end of sale), `eolDate` (end of life), `group`, `driver`, `family`, `familyRegExp`; filters on all of them. An unknown group or driver is a 400.
+**Hardware rules** (`/api/v1/compliance/hardware-rules`): list, get, create, replace, update, delete. Properties: `partNumber`, `partNumberRegExp`, `eosDate` (end of sale), `eolDate` (end of life), `targetGroup`, `driver`, `family`, `familyRegExp`; filters on all of them. For the software and hardware rules, an unknown group or driver, or an invalid regular expression, is a 400.
 
 **Compliance results of a device**: `GET /api/v1/devices/{id}/compliance-results` lists the rules of the policies applying to the device (through its groups): `rule` and `policy` references, `result` (null if never checked), `comment`, `checkDate`, `exemptionExpirationDate`. Filters: `rule`, `ruleName`, `policy`, `policyName`, `result`, `checkDate`, `exemptionExpirationDate`; `q` searches the rule and policy names. An unknown device is a 404.
 
@@ -325,7 +327,7 @@ The v1 API has no report endpoints: the reports of the legacy API are queries on
 
 ### Authentication
 
-`POST /api/v1/auth/session` logs in and creates a session (the `NetshotSessionID` cookie, HttpOnly): `{"username": "...", "password": "..."}`, or `{"authorizationCode": "...", "redirectUri": "..."}` for OIDC (one form only); `newPassword` changes the password while logging in (required when it has expired). Answer: `201` with `Location: /api/v1/auth/session` and the session (`url`, `creationDate`, `maxIdleTime` in seconds, `user`); the session ID is only in the cookie. Logging in always drops the session the client sent, if any, and creates a new one on success. Errors: 401 wrong credentials (the same answer for an unknown user), 403 expired password (`NETSHOT_EXPIRED_PASSWORD`), 400 invalid body or new password refused by the password policy. The answer is not cacheable (`Cache-Control: no-store`).
+`POST /api/v1/auth/session` logs in and creates a session (the `NetshotSessionID` cookie, HttpOnly): `{"username": "...", "password": "..."}`, or `{"authorizationCode": "...", "redirectUri": "..."}` for OIDC (one form only); `newPassword` changes the password while logging in (required when it has expired). Answer: `201` with `Location: /api/v1/auth/session` and the session (`url`, `creationDate`, `maxIdleTime` in seconds, `user`); the session ID is only in the cookie. Logging in drops the session the client sent, if any, and creates a new one; a 401 drops it too, the other errors leave it as it is. Errors: 401 wrong credentials (the same answer for an unknown user), 403 expired password (`NETSHOT_EXPIRED_PASSWORD`), 400 invalid body or new password refused by the password policy. The answer is not cacheable (`Cache-Control: no-store`).
 
 `GET /api/v1/auth/session` describes the current session (401 without authentication, 404 for a request authenticated otherwise, by an API token for instance). `DELETE /api/v1/auth/session` logs out: always `204`, even without a session; for a user who isn't local, when OIDC is available, the `X-OIDC-EndSessionEndpoint` header gives the endpoint of the identity provider to end the session there too.
 

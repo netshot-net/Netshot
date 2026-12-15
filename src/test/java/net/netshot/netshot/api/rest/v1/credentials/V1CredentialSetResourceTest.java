@@ -449,6 +449,30 @@ class V1CredentialSetResourceTest {
 	}
 
 	@Test
+	@DisplayName("A user who can't see a Vault instance only gets its name from a credential set")
+	void hiddenVaultInstance() throws Exception {
+		long vaultId = this.createVault("Hidden");
+		long id = this.create(object("name", "Vaulted", "type", "SSH", "username", "a",
+			"passwordVault", object("vaultInstance", vaultId, "path", "app/a")));
+		V1Client reader = new V1Client(this.server, UiUser.LEVEL_EXECUTEREADWRITE);
+		for (String path : List.of("/credential-sets/" + id, "/credential-sets/%d?expand=passwordVault.vaultInstance".formatted(id))) {
+			Answer hidden = reader.get(path);
+			JsonNode instance = hidden.json().get("passwordVault").get("vaultInstance");
+			Assertions.assertEquals("Hidden", textOf(instance.get("name")), hidden.toString());
+			Assertions.assertEquals(vaultId, longOf(instance.get("id")));
+			Assertions.assertTrue(instance.get("baseUrl").isNull(), hidden.toString());
+			Assertions.assertTrue(instance.get("authMethod").isNull(), hidden.toString());
+			Assertions.assertFalse(hidden.body().contains("127.0.0.1"), hidden.toString());
+			Assertions.assertFalse(hidden.body().contains("approle"), hidden.toString());
+			Assertions.assertEquals("http://127.0.0.1:1",
+				textOf(this.admin.get(path).json().get("passwordVault").get("vaultInstance").get("baseUrl")));
+		}
+		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + vaultId, object("nonAdminUse", true)).status());
+		Assertions.assertEquals("http://127.0.0.1:1", textOf(reader.get("/credential-sets/" + id).json()
+			.get("passwordVault").get("vaultInstance").get("baseUrl")));
+	}
+
+	@Test
 	@DisplayName("DELETE: 204, If-Match, 404, device-specific refused")
 	void delete() throws Exception {
 		long id = this.create(ssh("Main"));

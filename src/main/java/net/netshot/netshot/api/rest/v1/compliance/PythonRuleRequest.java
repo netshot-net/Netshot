@@ -30,7 +30,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  *
  * @param name the name
  * @param enabled whether the rule is checked (false if absent)
- * @param policy the ID of the policy (it can't change)
+ * @param policy the ID of the policy (required to create a rule; it can't change)
  * @param script the script (null: the template script)
  */
 @Schema(name = "PythonRuleRequest", description = "Definition of a Python compliance rule")
@@ -41,7 +41,7 @@ public record PythonRuleRequest(
 	@JsonProperty(required = true) String name,
 	@Schema(description = "Whether the rule is checked", defaultValue = "false")
 	boolean enabled,
-	@Schema(description = "The ID of the policy (it can't change)")
+	@Schema(description = "The ID of the policy (required to create a rule; it can't change)")
 	RefId policy,
 	@Schema(description = "The script (null: the template script)")
 	String script) implements RuleRequest {
