@@ -29,6 +29,7 @@ import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.domain.DomainDefinition;
 import net.netshot.netshot.feature.domain.DomainService;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**
@@ -53,6 +54,10 @@ public class DomainMapper {
 		this.links = links;
 	}
 
+	private String text(NetworkAddress address) {
+		return address == null ? null : address.getCanonicalIp();
+	}
+
 	/**
 	 * Maps a domain.
 	 *
@@ -65,8 +70,7 @@ public class DomainMapper {
 		}
 		return new DomainDto(domain.id(), this.links.of(PATH, domain.id()), domain.name(), domain.version(),
 			domain.changeDate(), domain.name(), domain.description(),
-			domain.server4Address() == null ? null : domain.server4Address().getIp(),
-			domain.server6Address() == null ? null : domain.server6Address().getIp());
+			text(domain.server4Address()), text(domain.server6Address()));
 	}
 
 	/**
@@ -77,7 +81,7 @@ public class DomainMapper {
 	 */
 	public DomainRequest toRequest(Domain domain) {
 		return new DomainRequest(domain.name(), domain.description(),
-			domain.server4Address() == null ? null : domain.server4Address().getIp());
+			text(domain.server4Address()), text(domain.server6Address()));
 	}
 
 	/**
@@ -87,7 +91,7 @@ public class DomainMapper {
 	 * @return the definition
 	 */
 	public DomainDefinition toDefinition(DomainRequest request) {
-		return new DomainDefinition(request.name(), request.description(), request.server4Address());
+		return new DomainDefinition(request.name(), request.description(), request.server4Address(), request.server6Address());
 	}
 
 	/**

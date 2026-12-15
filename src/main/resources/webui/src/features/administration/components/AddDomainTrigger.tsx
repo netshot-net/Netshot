@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next"
 import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
-import DomainFormComponent, { DomainForm } from "./DomainForm"
+import DomainFormComponent, { DomainForm, domainPayload } from "./DomainForm"
 
 export type AddDomainTriggerProps = { children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
@@ -27,12 +27,13 @@ export default function AddDomainTrigger({ children, ...rest }: AddDomainTrigger
       name: "",
       description: "",
       server4Address: "",
+      server6Address: "",
     },
   })
 
   const mutation = useMutation({
     mutationKey: MUTATIONS.ADMIN_DOMAIN_CREATE,
-    mutationFn: async (payload: { name: string; description: string; server4Address: string }) => api.admin.createDomain(payload),
+    mutationFn: async (payload: ReturnType<typeof domainPayload>) => api.admin.createDomain(payload),
     onError(err: NetshotError) {
       handleError(err, form)
     },
@@ -45,11 +46,7 @@ export default function AddDomainTrigger({ children, ...rest }: AddDomainTrigger
       form,
       size: "lg",
       async onSubmit(values: DomainForm) {
-        await mutation.mutateAsync({
-          name: values.name,
-          description: values.description,
-          server4Address: values.server4Address,
-        })
+        await mutation.mutateAsync(domainPayload(values))
 
         dialogRef.close()
 

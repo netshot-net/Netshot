@@ -373,6 +373,7 @@ public final class Network4Address extends NetworkAddress {
 	 *
 	 * @return true, if is loopback
 	 */
+	@Override
 	public boolean isLoopback() {
 		return ((this.getIntAddress() >>> 24) & 255) == 127;
 	}
@@ -391,6 +392,7 @@ public final class Network4Address extends NetworkAddress {
 	 * 
 	 * @return true, if is normal unicast
 	 */
+	@Override
 	public boolean isNormalUnicast() {
 		return !this.isBroadcast() && !this.isLoopback() && !this.isMulticast() && !this
 			.isUndefined() && !this.isDirectedBroadcast();

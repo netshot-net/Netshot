@@ -8,18 +8,12 @@ import { useTranslation } from "react-i18next"
 import { LuCompass, LuSearch, LuX } from "react-icons/lu"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 import { useShallow } from "zustand/react/shallow"
+import { isIpv4, isScopedIpv6, isSubnet } from "@/utils/ip"
 import DeviceGroupBadge from "@/components/entity/DeviceGroupBadge"
 import { deviceListKey, deviceListParams, useDevices } from "../../api"
 import { useDeviceSidebarStore } from "../../stores"
 import DeviceSidebarGroup from "./DeviceSidebarGroup"
 import { useDeviceGroupTree } from "./useDeviceGroupTree"
-
-const IPV4 =
-  "(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
-const MASK_V4 = "/([0-9]|1[0-9]|2[0-9]|3[0-2])"
-const IPV6 =
-  "((([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){6}:[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){5}:([0-9A-Fa-f]{1,4}:)?[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){4}:([0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){3}:([0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){2}:([0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){6}((\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b)\\.){3}(\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b))|(([0-9A-Fa-f]{1,4}:){0,5}:((\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b)\\.){3}(\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b))|(::([0-9A-Fa-f]{1,4}:){0,5}((\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b)\\.){3}(\\b((25[0-5])|(1\\d{2})|(2[0-4]\\d)|(\\d{1,2}))\\b))|([0-9A-Fa-f]{1,4}::([0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})|(::([0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){1,7}:))"
-const MASK_V6 = "/([0-9]|[0-9][0-9]|1[01][0-9]|12[0-8])"
 
 /**
  * Whether a search text is an expression of the query language: it starts with a [Field], a parenthesis, or a "not"
@@ -33,13 +27,10 @@ function buildQuery(text: string): string {
   const trimmed = text.trim()
   if (isExpression(trimmed)) return trimmed
 
-  if (
-    new RegExp(`^${IPV4}${MASK_V4}$`).test(trimmed) ||
-    new RegExp(`^${IPV6}${MASK_V6}$`).test(trimmed)
-  ) {
+  if (isSubnet(trimmed)) {
     return `[IP] in ${trimmed}`
   }
-  if (new RegExp(`^${IPV4}$`).test(trimmed) || new RegExp(`^${IPV6}$`).test(trimmed)) {
+  if (isIpv4(trimmed) || isScopedIpv6(trimmed)) {
     return `[IP] is ${trimmed}`
   }
   return `[Name] containsnocase "${trimmed.replace(/"/g, '\\"')}"`

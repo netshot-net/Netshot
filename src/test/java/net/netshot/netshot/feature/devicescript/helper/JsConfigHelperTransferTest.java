@@ -155,7 +155,7 @@ class JsConfigHelperTransferTest {
 	}
 
 	private JsConfigHelper helper(JsCliHelper cli, SshServer sshServer) {
-		return new JsConfigHelper(TestDrivers.registry(), this.device, this.config, null, cli, sshServer,
+		return new JsConfigHelper(TestDrivers.registry(), this.device, this.config, null, cli, () -> null, sshServer,
 			Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()), this.taskContext);
 	}
 

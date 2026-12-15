@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.feature.access;
 
+import java.net.InetAddress;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,6 +44,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import net.netshot.netshot.testing.TestNetwork;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.TestConnectors;
 import net.netshot.netshot.testing.UnitTest;
@@ -64,8 +66,12 @@ class SshScpTest {
 	 * @return the port of the server
 	 */
 	private int startServer(CommandFactory commands) throws IOException {
+		return this.startServer("127.0.0.1", commands);
+	}
+
+	private int startServer(String address, CommandFactory commands) throws IOException {
 		this.server = SshServer.setUpDefaultServer();
-		this.server.setHost("127.0.0.1");
+		this.server.setHost(address);
 		this.server.setPort(0);
 		KeyPairProvider hostKeys = new SimpleGeneratorHostKeyProvider();
 		this.server.setKeyPairProvider(hostKeys);
@@ -175,5 +181,25 @@ class SshScpTest {
 		Ssh ssh = ssh(this.startServer((_, _) -> new SilentCommand()));
 		Assertions.assertTimeoutPreemptively(Duration.ofSeconds(15),
 			() -> Assertions.assertThrows(IOException.class, () -> ssh.scpDownload("config.txt", new ByteArrayOutputStream(), true)));
+	}
+
+	@Test
+	@DisplayName("The client gives the address it is connected to, in IPv6 too")
+	void remoteAddress() throws IOException {
+		TestNetwork.assumeIpv6();
+		int port = this.startServer((_, _) -> new SilentCommand());
+		Ssh ssh = ssh(port);
+		Assertions.assertNull(ssh.getRemoteAddress());
+		ssh.connect(true);
+		Assertions.assertEquals(InetAddress.getByName("127.0.0.1"), ssh.getRemoteAddress());
+		ssh.disconnect();
+		this.server.stop(true);
+		port = this.startServer("::1", (_, _) -> new SilentCommand());
+		Ssh ssh6 = new Ssh(TestConnectors.sshClient(), Ssh.Settings.from(TestConfig.store().current()), "::1", port, "admin", "any",
+			new FakeTaskContext());
+		ssh6.setConnectionTimeout(5000);
+		ssh6.connect(true);
+		Assertions.assertEquals(InetAddress.getByName("::1"), ssh6.getRemoteAddress());
+		ssh6.disconnect();
 	}
 }

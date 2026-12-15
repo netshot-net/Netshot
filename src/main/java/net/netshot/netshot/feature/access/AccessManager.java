@@ -266,6 +266,22 @@ public class AccessManager {
 		return accessDef.getDefaultPort();
 	}
 
+	/**
+	 * Gets the IP address the device is accessed at: the one the last opened access is connected to, otherwise (nothing
+	 * connected yet) the one its management address resolves to.
+	 * @return the address, or null if it isn't known
+	 */
+	public InetAddress getConnectedAddress() {
+		for (int i = this.resolutions.size() - 1; i >= 0; i--) {
+			Client client = this.resolutions.get(i).getCurrentClient();
+			InetAddress remote = client == null ? null : client.getRemoteAddress();
+			if (remote != null) {
+				return remote;
+			}
+		}
+		return this.address == null ? null : this.address.getInetAddress();
+	}
+
 	/** Test-only: when set, every {@link Resolution} instantly "resolves" to this client. */
 	private Client forcedClientForTest;
 	/** Test-only: the credential set reported alongside {@link #forcedClientForTest}. */

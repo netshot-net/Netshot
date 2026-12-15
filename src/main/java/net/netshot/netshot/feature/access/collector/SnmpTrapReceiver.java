@@ -19,7 +19,6 @@
 package net.netshot.netshot.feature.access.collector;
 
 import java.io.IOException;
-import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.security.InvalidParameterException;
@@ -45,7 +44,7 @@ import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.lifecycle.Service;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import org.snmp4j.CommandResponder;
 import org.snmp4j.CommandResponderEvent;
 import org.snmp4j.MessageDispatcherImpl;
@@ -490,42 +489,39 @@ public final class SnmpTrapReceiver implements CommandResponder, AuthenticationF
 	private <A extends Address> void processAuthenticatedTrap(CommandResponderEvent<A> event) {
 		Address address = event.getPeerAddress();
 		if (address instanceof IpAddress ipAddress) {
-			InetAddress inetAddress = ipAddress.getInetAddress();
-			if (inetAddress instanceof Inet4Address ip4Address) {
-				try {
-					Network4Address source = new Network4Address(ip4Address, 32);
-					Map<String, Object> data = new HashMap<>();
-					for (VariableBinding var : event.getPDU().getVariableBindings()) {
-						data.put(var.getOid().toDottedString(), var.getVariable().toString());
-					}
-					switch (event.getSecurityModel()) {
-						case SecurityModel.SECURITY_MODEL_SNMPv1:
-							data.put("version", "1");
-							break;
-						case SecurityModel.SECURITY_MODEL_SNMPv2c:
-							data.put("version", "2c");
-							break;
-						case SecurityModel.SECURITY_MODEL_USM:
-							data.put("version", "3");
-							break;
-						default:
-							data.put("version", "Unknown");
-					}
-					this.received.incrementAndGet();
-					List<String> matchingDrivers = new ArrayList<>();
-					for (DeviceDriver driver : this.driverRegistry.getAllDrivers()) {
-						if (driver.analyzeTrap(data, source, DRIVER_LOG)) {
-							matchingDrivers.add(driver.getName());
-						}
-					}
-					if (matchingDrivers.size() > 0) {
-						this.matched.incrementAndGet();
-						this.snapshotRequester.requestSnapshot(matchingDrivers, source);
+			try {
+				NetworkAddress source = NetworkAddress.hostAddress(ipAddress.getInetAddress());
+				Map<String, Object> data = new HashMap<>();
+				for (VariableBinding var : event.getPDU().getVariableBindings()) {
+					data.put(var.getOid().toDottedString(), var.getVariable().toString());
+				}
+				switch (event.getSecurityModel()) {
+					case SecurityModel.SECURITY_MODEL_SNMPv1:
+						data.put("version", "1");
+						break;
+					case SecurityModel.SECURITY_MODEL_SNMPv2c:
+						data.put("version", "2c");
+						break;
+					case SecurityModel.SECURITY_MODEL_USM:
+						data.put("version", "3");
+						break;
+					default:
+						data.put("version", "Unknown");
+				}
+				this.received.incrementAndGet();
+				List<String> matchingDrivers = new ArrayList<>();
+				for (DeviceDriver driver : this.driverRegistry.getAllDrivers()) {
+					if (driver.analyzeTrap(data, source, DRIVER_LOG)) {
+						matchingDrivers.add(driver.getName());
 					}
 				}
-				catch (Exception e) {
-					log.warn("Error on trap received from {}.", address, e);
+				if (matchingDrivers.size() > 0) {
+					this.matched.incrementAndGet();
+					this.snapshotRequester.requestSnapshot(matchingDrivers, source);
 				}
+			}
+			catch (Exception e) {
+				log.warn("Error on trap received from {}.", address, e);
 			}
 		}
 	}

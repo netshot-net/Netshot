@@ -482,7 +482,8 @@ Other methods: `tryNextCredentials()` (manual credential fallback, see above), `
 |---|---|
 | `id` | The ticket ID, for `awaitUpload` and `commitUpload`. |
 | `username`, `password` | One-time credentials of the ticket. |
-| `host`, `port` | The address of Netshot as the devices of the domain see it (the server address of the domain, or its cluster override) and the external port of the SSH server (`netshot.sshserver.externalport`). |
+| `host`, `port` | The address of Netshot as the devices of the domain see it (the server address of the domain, or its cluster override) and the external port of the SSH server (`netshot.sshserver.externalport`). The address is the one of the same family (IPv4 or IPv6) as the address Netshot is connected to the device with, if the domain has it. |
+| `urlHost` | `host` for a URL, or to be followed by `:port`: an IPv6 address is enclosed in brackets (`[2001:db8::1]`), an IPv4 one is the same as `host`. |
 | `hostkeys` | The public host keys of the SSH server, by key algorithm: `{"ssh-ed25519": "AAAAC3Nz...", "ecdsa-sha2-nistp256": "AAAAE2Vj...", "ssh-rsa": "AAAAB3Nz..."}`, one per key type of `netshot.sshserver.hostkeyalgorithms`. |
 
 Over SFTP, the device can list the folder of its upload, set the permissions or the times of its file (ignored: the file stays private to Netshot) and sync it; links, copies, locks, ownership changes and downloads are refused.

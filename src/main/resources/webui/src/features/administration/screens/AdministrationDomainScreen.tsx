@@ -44,9 +44,15 @@ export default function AdministrationDomainScreen() {
       }),
       columnHelper.accessor("server4Address", {
         cell: (info) => <Text>{info.getValue()}</Text>,
-        header: t("network.serverAddress"),
+        header: t("network.serverIpv4Address"),
         enableSorting: true,
         size: 10000,
+      }),
+      columnHelper.accessor("server6Address", {
+        cell: (info) => <Text>{info.getValue()}</Text>,
+        header: t("network.serverIpv6Address"),
+        enableSorting: true,
+        size: 12000,
       }),
       columnHelper.display({
         id: "actions",

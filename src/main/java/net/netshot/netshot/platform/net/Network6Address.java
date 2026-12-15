@@ -126,6 +126,9 @@ public final class Network6Address extends NetworkAddress {
 	 * @throws UnknownHostException the unknown host exception
 	 */
 	public Network6Address(String address, int prefixLength) throws UnknownHostException {
+		if (prefixLength < 0 || prefixLength > 128) {
+			throw new UnknownHostException("Invalid prefix length");
+		}
 		this.prefixLength = prefixLength;
 		try {
 			InetAddress inetAddress = InetAddress.getByName(address);
@@ -282,13 +285,16 @@ public final class Network6Address extends NetworkAddress {
 	}
 
 	public boolean contains(Network6Address other) {
+		if (prefixLength == 0) {
+			return true;
+		}
 		if (prefixLength <= 64) {
 			return (this.getAddress1() >>> (64 - this.prefixLength)) == (other
 				.getAddress1() >>> (64 - this.prefixLength));
 		}
 		else {
-			return (this.getAddress1() == other.getAddress1()) && (this.getAddress2() >>> (64 - this.prefixLength))
-				== (other.getAddress2() >>> (64 - this.prefixLength));
+			return (this.getAddress1() == other.getAddress1()) && (this.getAddress2() >>> (128 - this.prefixLength))
+				== (other.getAddress2() >>> (128 - this.prefixLength));
 		}
 	}
 
@@ -302,17 +308,35 @@ public final class Network6Address extends NetworkAddress {
 	}
 
 	/**
-	 * Checks if is multicast.
+	 * Checks if is link local (fe80::/10).
 	 *
-	 * @return true, if is multicast
+	 * @return true, if is link local
 	 */
 	public boolean isLinkLocal() {
-		return ((this.getAddress1() >>> 48) & 0xFE80) == 0xFE80;
+		return ((this.getAddress1() >>> 54) & 0x3FF) == 0x3FA;
 	}
 
+	@Override
+	public boolean isLoopback() {
+		return this.getAddress1() == 0 && this.getAddress2() == 1;
+	}
 
 	/**
-	 * Checks if is normal unicast.
+	 * Checks if is undefined (::).
+	 *
+	 * @return true, if is undefined
+	 */
+	public boolean isUndefined() {
+		return this.getAddress1() == 0 && this.getAddress2() == 0;
+	}
+
+	@Override
+	public boolean isNormalUnicast() {
+		return !this.isLoopback() && !this.isUndefined() && !this.isMulticast();
+	}
+
+	/**
+	 * Checks if is global unicast (2000::/3).
 	 *
 	 * @return true, if is normal unicast
 	 */

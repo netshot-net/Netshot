@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.feature.inventory.device;
 
-import java.net.UnknownHostException;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,8 +39,8 @@ import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.OptionDefinition;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.IpAddresses;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.tls.CaCertificates;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -53,10 +53,6 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  * the credential set pins through the given repository).</p>
  */
 public final class DeviceValidation {
-
-	/** Strict IPv4 dotted-quad pattern (each octet 0-255), to detect an IPv4 literal without ever risking a DNS lookup. */
-	private static final Pattern IPV4_LITERAL_PATTERN = Pattern.compile(
-		"^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$");
 
 	/** RFC-1123-ish hostname/FQDN pattern. */
 	private static final Pattern HOSTNAME_PATTERN = Pattern.compile(
@@ -135,43 +131,38 @@ public final class DeviceValidation {
 	/**
 	 * Validates a device management/connect address, accepting an IPv4 literal, an IPv6
 	 * literal, or a syntactically valid hostname/FQDN. Never performs a DNS lookup:
-	 * hostnames are only resolved later, at actual connect time.
+	 * hostnames are only resolved later, at actual connect time. A link-local IPv6 address
+	 * may have a zone, the network interface of the Netshot server to use ({@code fe80::1%eth0}).
 	 *
 	 * @param address the address to validate
 	 * @param allowLoopback whether a loopback address should be accepted (used for the
 	 *                      optional "connect address" override, which may point to a
 	 *                      local port-forwarded tunnel)
+	 * @return the address to store: an IP address in its canonical form (compressed IPv6), a hostname as given
 	 * @throws NetshotException if the address is malformed or invalid
 	 */
-	public static void validateMgmtAddress(String address, boolean allowLoopback) {
+	public static String validateMgmtAddress(String address, boolean allowLoopback) {
 		if (address == null || "".equals(address)) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		if (IPV4_LITERAL_PATTERN.matcher(address).matches()) {
-			try {
-				Network4Address v4Address = new Network4Address(address);
-				if (!v4Address.isNormalUnicast() && !(allowLoopback && v4Address.isLoopback())) {
-					throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
-				}
+		InetAddress ip = IpAddresses.parse(address);
+		if (ip != null) {
+			NetworkAddress networkAddress = NetworkAddress.hostAddress(ip);
+			if (!networkAddress.isNormalUnicast() && !(allowLoopback && networkAddress.isLoopback())) {
+				throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 			}
-			catch (UnknownHostException e) {
-				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
+			if (IpAddresses.zone(address) != null && !ip.isLinkLocalAddress()) {
+				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address: only a link-local address can have a zone");
 			}
+			return IpAddresses.canonical(address);
 		}
-		else if (address.contains(":")) {
-			try {
-				Network6Address v6Address = new Network6Address(address);
-				if (v6Address.isMulticast()) {
-					throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
-				}
-			}
-			catch (UnknownHostException e) {
-				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
-			}
+		if (address.contains(":")) {
+			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		else if (!HOSTNAME_PATTERN.matcher(address).matches()) {
+		if (!HOSTNAME_PATTERN.matcher(address).matches()) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address or hostname");
 		}
+		return address;
 	}
 
 	/**
@@ -211,14 +202,16 @@ public final class DeviceValidation {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER,
 					"Missing access name in one of the device accesses.");
 			}
-			if (input.address() != null && !input.address().isEmpty()) {
-				validateMgmtAddress(input.address(), true);
+			String address = input.address();
+			if (address != null && !address.isEmpty()) {
+				address = validateMgmtAddress(input.address(), true);
 			}
 			if (input.port() != null && (input.port() < 1 || input.port() > 65535)) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_PORT,
 					"Invalid port for access '" + input.accessName() + "'.");
 			}
 			DeviceAccess access = input.toBuilder()
+				.address(address)
 				.sshHostKeyVerification(input.sshHostKeyVerification() == null
 					? DeviceAccess.SshHostKeyVerification.TRUST_ANY : input.sshHostKeyVerification())
 				.sshTrustedHostKeys(normalizeSshTrustedHostKeys(input.sshTrustedHostKeys(), input.accessName()))

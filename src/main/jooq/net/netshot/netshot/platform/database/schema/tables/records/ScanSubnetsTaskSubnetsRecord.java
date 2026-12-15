@@ -34,44 +34,44 @@ public class ScanSubnetsTaskSubnetsRecord extends TableRecordImpl<ScanSubnetsTas
 	}
 
 	/**
-	 * Setter for <code>scan_subnets_task_subnets.ipv4usage</code>.
+	 * Setter for <code>scan_subnets_task_subnets.address_usage</code>.
 	 */
-	public void setIpv4usage(String value) {
+	public void setAddressUsage(String value) {
 		set(1, value);
 	}
 
 	/**
-	 * Getter for <code>scan_subnets_task_subnets.ipv4usage</code>.
+	 * Getter for <code>scan_subnets_task_subnets.address_usage</code>.
 	 */
-	public String getIpv4usage() {
+	public String getAddressUsage() {
 		return (String) get(1);
 	}
 
 	/**
-	 * Setter for <code>scan_subnets_task_subnets.ipv4mask</code>.
+	 * Setter for <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
-	public void setIpv4mask(Integer value) {
+	public void setPrefixLength(Integer value) {
 		set(2, value);
 	}
 
 	/**
-	 * Getter for <code>scan_subnets_task_subnets.ipv4mask</code>.
+	 * Getter for <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
-	public Integer getIpv4mask() {
+	public Integer getPrefixLength() {
 		return (Integer) get(2);
 	}
 
 	/**
-	 * Setter for <code>scan_subnets_task_subnets.ipv4address</code>.
+	 * Setter for <code>scan_subnets_task_subnets.address</code>.
 	 */
-	public void setIpv4address(InetAddress value) {
+	public void setAddress(InetAddress value) {
 		set(3, value);
 	}
 
 	/**
-	 * Getter for <code>scan_subnets_task_subnets.ipv4address</code>.
+	 * Getter for <code>scan_subnets_task_subnets.address</code>.
 	 */
-	public InetAddress getIpv4address() {
+	public InetAddress getAddress() {
 		return (InetAddress) get(3);
 	}
 
@@ -89,13 +89,13 @@ public class ScanSubnetsTaskSubnetsRecord extends TableRecordImpl<ScanSubnetsTas
 	/**
 	 * Create a detached, initialised ScanSubnetsTaskSubnetsRecord
 	 */
-	public ScanSubnetsTaskSubnetsRecord(Long scanSubnetsTask, String ipv4usage, Integer ipv4mask, InetAddress ipv4address) {
+	public ScanSubnetsTaskSubnetsRecord(Long scanSubnetsTask, String addressUsage, Integer prefixLength, InetAddress address) {
 		super(ScanSubnetsTaskSubnets.SCAN_SUBNETS_TASK_SUBNETS);
 
 		setScanSubnetsTask(scanSubnetsTask);
-		setIpv4usage(ipv4usage);
-		setIpv4mask(ipv4mask);
-		setIpv4address(ipv4address);
+		setAddressUsage(addressUsage);
+		setPrefixLength(prefixLength);
+		setAddress(address);
 		resetTouchedOnNotNull();
 	}
 }

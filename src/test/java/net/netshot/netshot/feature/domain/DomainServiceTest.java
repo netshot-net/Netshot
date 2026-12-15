@@ -69,31 +69,31 @@ class DomainServiceTest {
 	}
 
 	private static DomainDefinition definition(String name, String address) {
-		return new DomainDefinition(name, "Some description", address);
+		return new DomainDefinition(name, "Some description", address, null);
 	}
 
 	@Test
 	@DisplayName("create() stores the domain, trimming the name and the description")
 	void create() throws Exception {
 		String name = this.nextName();
-		Domain created = this.service.create(new DomainDefinition("  " + name + " ", "  desc  ", "10.255.0.1"));
+		Domain created = this.service.create(new DomainDefinition("  " + name + " ", "  desc  ", "10.255.0.1", null));
 		Assertions.assertTrue(created.id() > 0);
 		Domain stored = this.transactions.read(dsl -> new DomainRepository().find(dsl, created.id()));
 		Assertions.assertEquals(name, stored.name());
 		Assertions.assertEquals("desc", stored.description());
 		Assertions.assertEquals("10.255.0.1", stored.server4Address().getIp());
-		Assertions.assertNotNull(stored.server6Address(), "the IPv6 address of the server is the unspecified one");
+		Assertions.assertNull(stored.server6Address());
 	}
 
 	@Test
 	@DisplayName("create() refuses a blank or null name, before looking at the address; a null description is empty")
 	void createBlankName() throws Exception {
-		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, () -> this.service.create(new DomainDefinition("  ", "d", null)));
-		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, () -> this.service.create(new DomainDefinition(null, "d", null)));
-		Domain noDescription = this.service.create(new DomainDefinition(this.nextName(), null, "10.255.5.1"));
+		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, () -> this.service.create(new DomainDefinition("  ", "d", null, null)));
+		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, () -> this.service.create(new DomainDefinition(null, "d", null, null)));
+		Domain noDescription = this.service.create(new DomainDefinition(this.nextName(), null, "10.255.5.1", null));
 		Assertions.assertEquals("", noDescription.description(), "a null description is stored as empty");
 		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME,
-			() -> this.service.update(noDescription.id(), _ -> new DomainDefinition(null, null, "10.255.5.1"), null));
+			() -> this.service.update(noDescription.id(), _ -> new DomainDefinition(null, null, "10.255.5.1", null), null));
 	}
 
 	@Test
@@ -148,7 +148,7 @@ class DomainServiceTest {
 	void update() throws Exception {
 		Domain created = this.service.create(definition(this.nextName(), "10.255.3.1"));
 		String name = this.nextName();
-		Domain updated = this.service.update(created.id(), _ -> new DomainDefinition(" " + name + " ", " new ", "10.255.3.9"), null);
+		Domain updated = this.service.update(created.id(), _ -> new DomainDefinition(" " + name + " ", " new ", "10.255.3.9", null), null);
 		Assertions.assertEquals(created.id(), updated.id());
 		Domain stored = this.transactions.read(dsl -> new DomainRepository().find(dsl, created.id()));
 		Assertions.assertEquals(name, stored.name());
@@ -199,5 +199,35 @@ class DomainServiceTest {
 			.mgmtDomain(withCredentials).build());
 		assertError(ErrorCode.NETSHOT_DOMAIN_IN_USE, () -> this.service.delete(withCredentials.id(), null));
 		Assertions.assertNotNull(this.transactions.read(dsl -> new DomainRepository().find(dsl, withCredentials.id())));
+	}
+
+	private static DomainDefinition definition6(String name, String address4, String address6) {
+		return new DomainDefinition(name, "Some description", address4, address6);
+	}
+
+	@Test
+	@DisplayName("A domain has an IPv4 address, an IPv6 one, or both: each can be set and removed, not both")
+	void ipv6Address() {
+		Domain created = this.service.create(definition6(this.nextName(), null, "2001:DB8:0:0::1"));
+		Assertions.assertNull(created.server4Address());
+		Assertions.assertEquals("2001:db8::1", created.server6Address().getCanonicalIp());
+		Domain both = this.service.update(created.id(), d -> definition6(d.name(), "10.255.8.1", "2001:db8::2"), null);
+		Assertions.assertEquals("10.255.8.1", both.server4Address().getIp());
+		Assertions.assertEquals("2001:db8::2", both.server6Address().getCanonicalIp());
+		Domain v4 = this.service.update(created.id(), d -> definition6(d.name(), "10.255.8.1", null), null);
+		Assertions.assertNull(v4.server6Address());
+		assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.service.update(created.id(), d -> definition6(d.name(), null, null), null));
+	}
+
+	@Test
+	@DisplayName("Invalid IPv6 addresses, and addresses of the other family, are refused")
+	void invalidIpv6Address() {
+		for (String address : List.of("::", "::1", "ff02::1", "", " ")) {
+			assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.service.create(definition6("X", "10.255.8.2", address)));
+		}
+		for (String address : List.of("2001:db8::zz", "fe80::1%eth0", "[2001:db8::1]", "netshot.example.net", "10.0.0.1", "::ffff:10.0.0.1")) {
+			assertError(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, () -> this.service.create(definition6("X", "10.255.8.2", address)));
+		}
+		assertError(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, () -> this.service.create(definition6("X", "2001:db8::1", null)));
 	}
 }

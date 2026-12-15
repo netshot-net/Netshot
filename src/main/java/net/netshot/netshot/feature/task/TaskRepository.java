@@ -24,8 +24,8 @@ import static net.netshot.netshot.platform.database.schema.Tables.SCAN_SUBNETS_T
 import static net.netshot.netshot.platform.database.schema.Tables.TASK;
 import static net.netshot.netshot.platform.database.schema.Tables.TASK_DEVICE_LIST_MEMBERS;
 
-import java.net.Inet4Address;
-import java.net.UnknownHostException;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -60,7 +60,8 @@ import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
 import net.netshot.netshot.platform.database.schema.tables.records.TaskRecord;
 import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
+import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.secret.VaultSecret;
 import net.netshot.netshot.feature.task.type.CheckComplianceTask;
 import net.netshot.netshot.feature.task.type.CheckGroupComplianceTask;
@@ -131,10 +132,10 @@ public class TaskRepository {
 		.as("credential_sets");
 
 	/** The subnets (scan). */
-	private static final Field<Set<Network4Address>> SUBNETS = DSL.multiset(
-			DSL.select(SCAN_SUBNETS_TASK_SUBNETS.IPV4ADDRESS, SCAN_SUBNETS_TASK_SUBNETS.IPV4MASK, SCAN_SUBNETS_TASK_SUBNETS.IPV4USAGE)
+	private static final Field<Set<NetworkAddress>> SUBNETS = DSL.multiset(
+			DSL.select(SCAN_SUBNETS_TASK_SUBNETS.ADDRESS, SCAN_SUBNETS_TASK_SUBNETS.PREFIX_LENGTH, SCAN_SUBNETS_TASK_SUBNETS.ADDRESS_USAGE)
 				.from(SCAN_SUBNETS_TASK_SUBNETS).where(SCAN_SUBNETS_TASK_SUBNETS.SCAN_SUBNETS_TASK.eq(TASK.ID)))
-		.convertFrom(r -> (Set<Network4Address>) new HashSet<>(r.map(t -> toSubnet(t.value1(), t.value2(), t.value3()))))
+		.convertFrom(r -> (Set<NetworkAddress>) new HashSet<>(r.map(t -> toSubnet(t.value1(), t.value2(), t.value3()))))
 		.as("subnets");
 
 	private static final List<SelectField<?>> FIELDS;
@@ -159,17 +160,10 @@ public class TaskRepository {
 		this.secrets = secrets;
 	}
 
-	private static Network4Address toSubnet(java.net.InetAddress address, Integer mask, String usage) {
-		try {
-			Network4Address subnet = new Network4Address((Inet4Address) address, mask == null ? 32 : mask);
-			if (usage != null) {
-				subnet.setAddressUsage(AddressUsage.valueOf(usage));
-			}
-			return subnet;
-		}
-		catch (UnknownHostException e) {
-			throw new IllegalStateException("Invalid stored subnet", e);
-		}
+	private static NetworkAddress toSubnet(InetAddress address, Integer prefixLength, String usage) {
+		return address instanceof Inet6Address
+			? Network6Address.fromColumns(address, prefixLength, usage)
+			: Network4Address.fromColumns(address, prefixLength, usage);
 	}
 
 	/**
@@ -614,12 +608,12 @@ public class TaskRepository {
 			}
 		}
 		if (spec instanceof ScanSubnetsTask s) {
-			for (Network4Address subnet : s.subnets()) {
+			for (NetworkAddress subnet : s.subnets()) {
 				dsl.insertInto(SCAN_SUBNETS_TASK_SUBNETS)
 					.set(SCAN_SUBNETS_TASK_SUBNETS.SCAN_SUBNETS_TASK, id)
-					.set(SCAN_SUBNETS_TASK_SUBNETS.IPV4ADDRESS, subnet.getAddress())
-					.set(SCAN_SUBNETS_TASK_SUBNETS.IPV4MASK, subnet.getPrefixLength())
-					.set(SCAN_SUBNETS_TASK_SUBNETS.IPV4USAGE, subnet.getAddressUsage() == null ? null : subnet.getAddressUsage().name())
+					.set(SCAN_SUBNETS_TASK_SUBNETS.ADDRESS, subnet.getInetAddress())
+					.set(SCAN_SUBNETS_TASK_SUBNETS.PREFIX_LENGTH, subnet.getPrefixLength())
+					.set(SCAN_SUBNETS_TASK_SUBNETS.ADDRESS_USAGE, subnet.getAddressUsage() == null ? null : subnet.getAddressUsage().name())
 					.execute();
 			}
 		}

@@ -130,7 +130,7 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals(4, intOf(ip4.get("version")));
 		Assertions.assertEquals("PRIMARY", textOf(ip4.get("usage")));
 		Assertions.assertEquals(6, intOf(full.get("ipAddresses").get(1).get("version")));
-		Assertions.assertEquals("2016:1:1:1:0:0:0:1", textOf(full.get("ipAddresses").get(1).get("ip")));
+		Assertions.assertEquals("2016:1:1:1::1", textOf(full.get("ipAddresses").get(1).get("ip")));
 
 		JsonNode fields = this.reader.get("/devices/%d/interfaces?fields=macAddress".formatted(this.router1.id())).json();
 		Assertions.assertEquals(Set.of("id", "macAddress"), keys(fields.get("results").get(0)));

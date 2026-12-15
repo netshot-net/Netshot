@@ -78,6 +78,7 @@ import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.Transactions;
+import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.net.PhysicalAddress;
@@ -255,35 +256,10 @@ public class Finder {
 		IPV4("^\\s*(?<val>((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))", ""),
 
 		/** The SUBNET v6. */
-		SUBNETV6(
-			"^\\s*(?<val>((([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){6}:[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){5}:([0-9A-Fa-f]{1,4}:)?[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){4}:([0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){3}:([0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){2}:([0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){6}((b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b).){3}(b((25[0-5])|"
-			+ "(1d{2})|(2[0-4]d)|(d{1,2}))b))|(([0-9A-Fa-f]{1,4}:){0,5}:((b((25[0-5])|(1d{2})|(2[0-4]d)|"
-			+ "(d{1,2}))b).){3}(b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b))|(::([0-9A-Fa-f]{1,4}:){0,5}((b((25[0-5])|"
-			+ "(1d{2})|(2[0-4]d)|(d{1,2}))b).){3}(b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b))|"
-			+ "([0-9A-Fa-f]{1,4}::([0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})|"
-			+ "(::([0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){1,7}:))"
-			+ "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9]))",
-			""),
+		SUBNETV6("^\\s*(?<val>" + IpAddresses.IPV6_REGEX + "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9])(?![0-9]))", ""),
 
-		/** The IP v6. */
-		IPV6(
-			"^\\s*(?<val>(([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){6}:[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){5}:([0-9A-Fa-f]{1,4}:)?[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){4}:([0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){3}:([0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){2}:([0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})|"
-			+ "(([0-9A-Fa-f]{1,4}:){6}((b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b).){3}(b((25[0-5])|"
-			+ "(1d{2})|(2[0-4]d)|(d{1,2}))b))|(([0-9A-Fa-f]{1,4}:){0,5}:((b((25[0-5])|(1d{2})|(2[0-4]d)|"
-			+ "(d{1,2}))b).){3}(b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b))|(::([0-9A-Fa-f]{1,4}:){0,5}((b((25[0-5])|"
-			+ "(1d{2})|(2[0-4]d)|(d{1,2}))b).){3}(b((25[0-5])|(1d{2})|(2[0-4]d)|(d{1,2}))b))|"
-			+ "([0-9A-Fa-f]{1,4}::([0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})|"
-			+ "(::([0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})|(([0-9A-Fa-f]{1,4}:){1,7}:))",
-			""),
+		/** The IP v6 (its zone is accepted but ignored: the addresses are stored without it). */
+		IPV6("^\\s*(?<val>" + IpAddresses.IPV6_REGEX + ")(?:%[A-Za-z0-9_.-]+)?", ""),
 
 		/** The macsubnet. */
 		MACSUBNET("^\\s*(?<val>[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}/(4[0-8]|[1-3][0-9]|[0-9]))", ""),
@@ -1455,7 +1431,7 @@ public class Finder {
 		@Override
 		public String toString() {
 			return "[IP] %s %s".formatted(this.sign,
-				this.withMask ? this.target.getPrefix() : this.target.getIp());
+				this.withMask ? this.target.getCanonicalPrefix() : this.target.getCanonicalIp());
 		}
 
 
@@ -1561,7 +1537,7 @@ public class Finder {
 		@Override
 		public String toString() {
 			return "[IP] %s %s".formatted(this.sign,
-				this.withMask ? this.target.getPrefix() : this.target.getIp());
+				this.withMask ? this.target.getCanonicalPrefix() : this.target.getCanonicalIp());
 		}
 
 

@@ -2595,6 +2595,34 @@
 			WHERE eos_date <> date_trunc('day', eos_date) OR eol_date <> date_trunc('day', eol_date)
 		]]></sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_23">
+		<!-- The management and access addresses are stored in their canonical form: an IPv6 address in lower case and
+			compressed (RFC 5952), so that a device can't be added twice with two writings of its address. The active devices
+			which turn out to have the same address are then disabled, as by 0.26.0_19, except the oldest one (lowest ID). -->
+		<sql>DROP INDEX IF EXISTS uk_device_active_mgmt_address</sql>
+		<customChange class="net.netshot.netshot.platform.database.migrator.CanonicalAddressMigrator"/>
+		<sql><![CDATA[
+			UPDATE device d SET
+				status = 'DISABLED',
+				version = d.version + 1,
+				change_date = date_trunc('second', now() AT TIME ZONE 'UTC'),
+				comments = left('Disabled by the upgrade to Netshot 0.26: the active device ' || k.id
+					|| ' has the same management address.' || CASE WHEN coalesce(d.comments, '') = '' THEN '' ELSE E'\n' || d.comments END, 4096)
+			FROM (
+				SELECT lower(mgmt_address) AS address, min(id) AS id FROM device
+				WHERE status <> 'DISABLED' AND mgmt_address IS NOT NULL
+				GROUP BY lower(mgmt_address) HAVING count(*) > 1) k
+			WHERE d.status <> 'DISABLED' AND lower(d.mgmt_address) = k.address AND d.id <> k.id
+		]]></sql>
+		<sql>CREATE UNIQUE INDEX uk_device_active_mgmt_address ON device (lower(mgmt_address)) WHERE status &lt;&gt; 'DISABLED'</sql>
+	</changeSet>
+	<changeSet author="netshot" id="0.26.0_24">
+		<!-- The server of a domain can have an IPv6 address: "::" meant none. The subnets to scan can be IPv6 ones. -->
+		<sql>UPDATE domain SET ipv6_address = NULL WHERE ipv6_address = '::'</sql>
+		<sql>ALTER TABLE scan_subnets_task_subnets RENAME COLUMN ipv4address TO address</sql>
+		<sql>ALTER TABLE scan_subnets_task_subnets RENAME COLUMN ipv4mask TO prefix_length</sql>
+		<sql>ALTER TABLE scan_subnets_task_subnets RENAME COLUMN ipv4usage TO address_usage</sql>
+	</changeSet>
 	<changeSet author="netshot" id="0.26.0_25">
 		<!-- When an API token stops being accepted (null: never, as the existing tokens) -->
 		<addColumn tableName="api_token">

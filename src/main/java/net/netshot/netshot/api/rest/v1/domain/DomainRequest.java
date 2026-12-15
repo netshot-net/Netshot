@@ -30,7 +30,8 @@ import net.netshot.netshot.api.rest.v1.TextLimits;
  *
  * @param name the name
  * @param description the description (null: none)
- * @param server4Address the IPv4 address of Netshot as seen by the devices of the domain
+ * @param server4Address the IPv4 address of Netshot as seen by the devices of the domain (null: none)
+ * @param server6Address the IPv6 address of Netshot as seen by the devices of the domain (null: none)
  */
 @Schema(name = "DomainRequest", description = "Definition of a device domain")
 @ReadOnlyFrom(DomainDto.class)
@@ -39,6 +40,8 @@ public record DomainRequest(
 	@JsonProperty(required = true) String name,
 	@Schema(description = "The description (null: none)", maxLength = TextLimits.TEXT)
 	String description,
-	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
-	@JsonProperty(required = true) String server4Address) {
+	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)")
+	String server4Address,
+	@Schema(description = "The IPv6 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)")
+	String server6Address) {
 }

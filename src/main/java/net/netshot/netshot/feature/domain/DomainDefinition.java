@@ -24,7 +24,9 @@ package net.netshot.netshot.feature.domain;
  *
  * @param name the name
  * @param description the description
- * @param server4Address the IPv4 address of the server of the domain, as text (the service parses it)
+ * @param server4Address the IPv4 address of the server of the domain, as text (the service parses it), null if there is none
+ * @param server6Address the IPv6 address of the server of the domain, as text (the service parses it), null if there is none;
+ *     at least one of the two addresses is required
  */
-public record DomainDefinition(String name, String description, String server4Address) {
+public record DomainDefinition(String name, String description, String server4Address, String server6Address) {
 }

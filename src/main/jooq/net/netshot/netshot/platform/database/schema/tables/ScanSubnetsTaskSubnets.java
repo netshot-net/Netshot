@@ -68,19 +68,19 @@ public class ScanSubnetsTaskSubnets extends TableImpl<ScanSubnetsTaskSubnetsReco
 	public final TableField<ScanSubnetsTaskSubnetsRecord, Long> SCAN_SUBNETS_TASK = createField(DSL.name("scan_subnets_task"), SQLDataType.BIGINT.nullable(false), this, "");
 
 	/**
-	 * The column <code>scan_subnets_task_subnets.ipv4usage</code>.
+	 * The column <code>scan_subnets_task_subnets.address_usage</code>.
 	 */
-	public final TableField<ScanSubnetsTaskSubnetsRecord, String> IPV4USAGE = createField(DSL.name("ipv4usage"), SQLDataType.VARCHAR(32), this, "");
+	public final TableField<ScanSubnetsTaskSubnetsRecord, String> ADDRESS_USAGE = createField(DSL.name("address_usage"), SQLDataType.VARCHAR(32), this, "");
 
 	/**
-	 * The column <code>scan_subnets_task_subnets.ipv4mask</code>.
+	 * The column <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
-	public final TableField<ScanSubnetsTaskSubnetsRecord, Integer> IPV4MASK = createField(DSL.name("ipv4mask"), SQLDataType.INTEGER, this, "");
+	public final TableField<ScanSubnetsTaskSubnetsRecord, Integer> PREFIX_LENGTH = createField(DSL.name("prefix_length"), SQLDataType.INTEGER, this, "");
 
 	/**
-	 * The column <code>scan_subnets_task_subnets.ipv4address</code>.
+	 * The column <code>scan_subnets_task_subnets.address</code>.
 	 */
-	public final TableField<ScanSubnetsTaskSubnetsRecord, InetAddress> IPV4ADDRESS = createField(DSL.name("ipv4address"), DefaultDataType.getDefaultDataType("\"pg_catalog\".\"inet\""), this, "", new InetBinding());
+	public final TableField<ScanSubnetsTaskSubnetsRecord, InetAddress> ADDRESS = createField(DSL.name("address"), DefaultDataType.getDefaultDataType("\"pg_catalog\".\"inet\""), this, "", new InetBinding());
 
 	private ScanSubnetsTaskSubnets(Name alias, Table<ScanSubnetsTaskSubnetsRecord> aliased) {
 		this(alias, aliased, (Field<?>[]) null, null);

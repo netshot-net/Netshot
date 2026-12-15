@@ -198,8 +198,8 @@ public final class SnapshotDeviceScript extends DeviceScript {
 			ConfigDraft config = new ConfigDraft(device.getId());
 			Config lastConfig = device.getLastConfig() != null ? device.getLastConfig() : loadLastConfig(device);
 			device.setLastConfig(lastConfig);
-			JsConfigHelper configHelper = new JsConfigHelper(this.driverRegistry, device, config, lastConfig, jsCliHelper, this.uploadReceiver,
-				this.connectors.settings().collector(), this.binaryFiles, this.taskContext);
+			JsConfigHelper configHelper = new JsConfigHelper(this.driverRegistry, device, config, lastConfig, jsCliHelper,
+				accessManager::getConnectedAddress, this.uploadReceiver, this.connectors.settings().collector(), this.binaryFiles, this.taskContext);
 			options.setConfigHelper(configHelper);
 			context.getBindings("js").getMember("_connect")
 				.execute("snapshot", options);

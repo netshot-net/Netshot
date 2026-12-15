@@ -189,7 +189,7 @@ class V1DeviceResourceTest {
 	void listViews() throws Exception {
 		JsonNode full = this.admin.get("/devices?view=full&name=router00001").json().get("results").get(0);
 		Assertions.assertEquals("Paris 1", textOf(full.get("location")));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), keys(full.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), keys(full.get("mgmtDomain")));
 		Assertions.assertEquals(3, full.get("attributes").size());
 		Assertions.assertTrue(full.get("ownerGroups").get(0).has("folder"));
 		Assertions.assertFalse(full.get("ownerGroups").get(0).has("hiddenFromReports"));
@@ -233,7 +233,7 @@ class V1DeviceResourceTest {
 		JsonNode device = answer.json();
 		Assertions.assertEquals("router00001", textOf(device.get("name")));
 		Assertions.assertEquals("/api/v1/devices/" + this.router1.id(), textOf(device.get("url")));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), keys(device.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), keys(device.get("mgmtDomain")));
 		Assertions.assertEquals(List.of("core", "edge"), List.of(textOf(device.get("tags").get(0)), textOf(device.get("tags").get(1))));
 		Assertions.assertEquals("TEXT", textOf(device.get("attributes").get(1).get("type")));
 		Assertions.assertEquals("0x1202", textOf(device.get("attributes").get(1).get("value")));

@@ -499,4 +499,34 @@ class AccessManagerTest {
 		UnknownHostException error = Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(sshAccess("ssh")));
 		Assertions.assertEquals("Unable to resolve a host to connect to for access 'ssh'.", error.getMessage());
 	}
+
+	@Test
+	@DisplayName("The connected address is the one of the last opened access, otherwise the resolved management address")
+	void connectedAddress() throws Exception {
+		DeviceDraft device = fakeDevice();
+		AccessManager manager = new AccessManager(TestDrivers.registry(), TestConnectors.local(), null, device,
+			NetworkAddress.getNetworkAddress("10.0.0.1"), new FakeTaskContext(),
+			new LinkedHashSet<>(List.of(DeviceSshAccount.builder().username(Secret.local("a")).password(Secret.local("b")).name("c").build())));
+		Assertions.assertEquals(InetAddress.getByName("10.0.0.1"), manager.getConnectedAddress());
+		InetAddress connected = InetAddress.getByName("2001:db8::1");
+		Resolution resolution = manager.newResolution(List.of(sshAccess("ssh")), (_, _) -> new Client() {
+			@Override
+			public void connect() {
+				// Always succeeds
+			}
+
+			@Override
+			public void disconnect() {
+				// Nothing to close
+			}
+
+			@Override
+			public InetAddress getRemoteAddress() {
+				return connected;
+			}
+		});
+		Assertions.assertEquals(InetAddress.getByName("10.0.0.1"), manager.getConnectedAddress(), "Not connected yet");
+		resolution.ensureResolved(true);
+		Assertions.assertEquals(connected, manager.getConnectedAddress());
+	}
 }

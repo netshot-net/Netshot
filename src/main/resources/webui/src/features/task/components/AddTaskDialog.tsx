@@ -8,6 +8,7 @@ import { FormControlType } from "@/components/FormControl"
 import ScheduleForm, { ScheduleFormType } from "@/components/ScheduleForm"
 import TaskDialog from "./TaskDialog"
 import { useCustomDialog, useDialogConfig } from "@/dialog"
+import validators from "@/utils/validators"
 import { useToast } from "@/hooks"
 import { useAuth } from "@/contexts"
 import { Level, TaskScheduleType, TaskType } from "@/types"
@@ -433,14 +434,8 @@ export default function AddTaskDialog({ initialType }: AddTaskDialogProps = {}) 
                                     required
                                     control={form.control}
                                     name={`subnets.${index}`}
-                                    placeholder={t("network.enterIpAddress")}
-                                    rules={{
-                                      pattern: {
-                                        value:
-                                          /(?:(?:25[0-5]|2[0-4]\d|[01]?\d?\d{1})\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d?\d{1})/g,
-                                        message: t("common.thisIsNotAValidIpAddress"),
-                                      },
-                                    }}
+                                    placeholder={t("network.enterSubnet")}
+                                    rules={validators.scannable()}
                                   />
                                   {fields.length > 1 && (
                                     <IconButton

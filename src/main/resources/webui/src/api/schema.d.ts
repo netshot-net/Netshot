@@ -3184,6 +3184,8 @@ export interface components {
             description: string | null;
             /** @description The IPv4 address of Netshot as seen by the devices of the domain */
             server4Address: string | null;
+            /** @description The IPv6 address of Netshot as seen by the devices of the domain */
+            server6Address: string | null;
         };
         /** @description JSON merge patch (RFC 7396) of DomainRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         DomainPatch: {
@@ -3191,8 +3193,10 @@ export interface components {
             name?: string;
             /** @description The description (null: none) */
             description?: string | null;
-            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
-            server4Address?: string;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required) */
+            server4Address?: string | null;
+            /** @description The IPv6 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required) */
+            server6Address?: string | null;
         };
         /** @description Definition of a device domain */
         DomainRequest: {
@@ -3200,8 +3204,10 @@ export interface components {
             name: string;
             /** @description The description (null: none) */
             description?: string | null;
-            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
-            server4Address: string;
+            /** @description The IPv4 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required) */
+            server4Address?: string | null;
+            /** @description The IPv6 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required) */
+            server6Address?: string | null;
         };
         /** @description Access (connection method) a driver declares */
         DriverAccess: {
@@ -5050,7 +5056,7 @@ export interface components {
              *     - `userInputValues`: object, the value (string) of each user input of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
              *     - `secretInputs`: object, the location of each secret input read from a Vault instance: {vaultInstance, path}; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
              *     - `domainId`: integer, the ID of the domain of the new devices; `SCAN_SUBNETS`
-             *     - `subnets`: list of strings, the IPv4 subnets to scan (address/length, from /22 to /32); `SCAN_SUBNETS`
+             *     - `subnets`: list of strings, the subnets to scan (address/length, from /22 to /32 in IPv4, from /118 to /128 in IPv6); `SCAN_SUBNETS`
              *     - `days`: integer, the age in days of the tasks to delete, at least 2 (90 by default); `PURGE_DATABASE`
              *     - `configDays`: integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none); `PURGE_DATABASE`
              *     - `configSize`: integer, only the configurations bigger than this size in kB (0 by default: any); `PURGE_DATABASE`
@@ -12134,6 +12140,14 @@ export interface operations {
                 server4Address__empty?: boolean;
                 /** @description Filter: server4Address IP address within the given subnet (10.0.0.0/8) */
                 server4Address__net?: string[];
+                /** @description Filter: server6Address equal to */
+                server6Address?: string[];
+                /** @description Filter: server6Address not equal to */
+                server6Address__n?: string[];
+                /** @description Filter: server6Address is empty (null, or an empty string) for true, isn't for false */
+                server6Address__empty?: boolean;
+                /** @description Filter: server6Address IP address within the given subnet (10.0.0.0/8) */
+                server6Address__net?: string[];
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */

@@ -24182,6 +24182,56 @@
             }
           }
         }, {
+          "name" : "server6Address",
+          "in" : "query",
+          "description" : "Filter: server6Address equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "IP address"
+            }
+          }
+        }, {
+          "name" : "server6Address__n",
+          "in" : "query",
+          "description" : "Filter: server6Address not equal to",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "IP address"
+            }
+          }
+        }, {
+          "name" : "server6Address__empty",
+          "in" : "query",
+          "description" : "Filter: server6Address is empty (null, or an empty string) for true, isn't for false",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "name" : "server6Address__net",
+          "in" : "query",
+          "description" : "Filter: server6Address IP address within the given subnet (10.0.0.0/8)",
+          "required" : false,
+          "style" : "form",
+          "explode" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "description" : "IP subnet (address/length)"
+            }
+          }
+        }, {
           "name" : "changeDate",
           "in" : "query",
           "description" : "Filter: changeDate equal to",
@@ -40920,7 +40970,7 @@
         }
       },
       "DomainBrief" : {
-        "required" : [ "description", "display", "id", "name", "server4Address", "url" ],
+        "required" : [ "description", "display", "id", "name", "server4Address", "server6Address", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40949,6 +40999,11 @@
             "type" : "string",
             "description" : "The IPv4 address of Netshot as seen by the devices of the domain",
             "nullable" : true
+          },
+          "server6Address" : {
+            "type" : "string",
+            "description" : "The IPv6 address of Netshot as seen by the devices of the domain",
+            "nullable" : true
           }
         },
         "description" : "Brief view of Domain (the default view of the lists, and the form of a reference)"
@@ -40969,13 +41024,19 @@
           },
           "server4Address" : {
             "type" : "string",
-            "description" : "The IPv4 address of Netshot as seen by the devices of the domain"
+            "description" : "The IPv4 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)",
+            "nullable" : true
+          },
+          "server6Address" : {
+            "type" : "string",
+            "description" : "The IPv6 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)",
+            "nullable" : true
           }
         },
         "description" : "JSON merge patch (RFC 7396) of DomainRequest: the properties to change only; null clears an optional one, a list is replaced as a whole"
       },
       "DomainRequest" : {
-        "required" : [ "name", "server4Address" ],
+        "required" : [ "name" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -40991,7 +41052,13 @@
           },
           "server4Address" : {
             "type" : "string",
-            "description" : "The IPv4 address of Netshot as seen by the devices of the domain"
+            "description" : "The IPv4 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)",
+            "nullable" : true
+          },
+          "server6Address" : {
+            "type" : "string",
+            "description" : "The IPv6 address of Netshot as seen by the devices of the domain (null: none; at least one of the two addresses is required)",
+            "nullable" : true
           }
         },
         "description" : "Definition of a device domain"
@@ -44453,7 +44520,7 @@
           "parameters" : {
             "type" : "object",
             "additionalProperties" : true,
-            "description" : "The parameters of the type of task (an unknown one, or one of another type, is refused):\n- `runDiagnostics`: boolean, whether to run the diagnostics afterwards (by default: true after a snapshot, false after a script); `TAKE_SNAPSHOT`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `checkCompliance`: boolean, whether to check the compliance afterwards (by default: false after a script, true otherwise); `TAKE_SNAPSHOT`, `RUN_DIAGNOSTICS`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_GROUP_DIAGNOSTICS`, `RUN_DEVICE_GROUP_SCRIPT`\n- `runSnapshot`: boolean, whether to take a snapshot after the script (false by default); `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `limitToOutofdateDeviceHours`: integer, only the devices not captured for this number of hours (-1 by default: all of them); `TAKE_GROUP_SNAPSHOT`\n- `script`: string, the code of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `driver`: string, the name of the driver the script is written for; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `userInputValues`: object, the value (string) of each user input of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `secretInputs`: object, the location of each secret input read from a Vault instance: {vaultInstance, path}; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `domainId`: integer, the ID of the domain of the new devices; `SCAN_SUBNETS`\n- `subnets`: list of strings, the IPv4 subnets to scan (address/length, from /22 to /32); `SCAN_SUBNETS`\n- `days`: integer, the age in days of the tasks to delete, at least 2 (90 by default); `PURGE_DATABASE`\n- `configDays`: integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none); `PURGE_DATABASE`\n- `configSize`: integer, only the configurations bigger than this size in kB (0 by default: any); `PURGE_DATABASE`\n- `configKeepDays`: integer, keeps a configuration every this number of days (0 by default: none); `PURGE_DATABASE`\n- `moduleDays`: integer, the age in days of the removed modules to delete, at least 3 (-1 by default: none); `PURGE_DATABASE`\n- `removeOrphanFiles`: boolean, whether to delete the files which no configuration refers to (false by default); `PURGE_DATABASE`",
+            "description" : "The parameters of the type of task (an unknown one, or one of another type, is refused):\n- `runDiagnostics`: boolean, whether to run the diagnostics afterwards (by default: true after a snapshot, false after a script); `TAKE_SNAPSHOT`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `checkCompliance`: boolean, whether to check the compliance afterwards (by default: false after a script, true otherwise); `TAKE_SNAPSHOT`, `RUN_DIAGNOSTICS`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_GROUP_DIAGNOSTICS`, `RUN_DEVICE_GROUP_SCRIPT`\n- `runSnapshot`: boolean, whether to take a snapshot after the script (false by default); `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `limitToOutofdateDeviceHours`: integer, only the devices not captured for this number of hours (-1 by default: all of them); `TAKE_GROUP_SNAPSHOT`\n- `script`: string, the code of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `driver`: string, the name of the driver the script is written for; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `userInputValues`: object, the value (string) of each user input of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `secretInputs`: object, the location of each secret input read from a Vault instance: {vaultInstance, path}; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`\n- `domainId`: integer, the ID of the domain of the new devices; `SCAN_SUBNETS`\n- `subnets`: list of strings, the subnets to scan (address/length, from /22 to /32 in IPv4, from /118 to /128 in IPv6); `SCAN_SUBNETS`\n- `days`: integer, the age in days of the tasks to delete, at least 2 (90 by default); `PURGE_DATABASE`\n- `configDays`: integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none); `PURGE_DATABASE`\n- `configSize`: integer, only the configurations bigger than this size in kB (0 by default: any); `PURGE_DATABASE`\n- `configKeepDays`: integer, keeps a configuration every this number of days (0 by default: none); `PURGE_DATABASE`\n- `moduleDays`: integer, the age in days of the removed modules to delete, at least 3 (-1 by default: none); `PURGE_DATABASE`\n- `removeOrphanFiles`: boolean, whether to delete the files which no configuration refers to (false by default); `PURGE_DATABASE`",
             "nullable" : true
           },
           "comments" : {

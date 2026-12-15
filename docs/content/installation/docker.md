@@ -30,6 +30,18 @@ By default, `compose.yaml` passes the passwords as environment variables. These 
 
 Keep a backup of the encryption password: without it, the device credentials stored in the database can't be decrypted.
 
+### Managing devices over IPv6
+
+Docker doesn't enable IPv6 on the networks of a Compose project by default. To let Netshot reach devices over IPv6, and receive their Syslog messages, SNMP traps and uploads, enable it on the network in `compose.yaml` (the Docker host needs IPv6 connectivity):
+
+```yaml
+networks:
+  default:
+    enable_ipv6: true
+```
+
+Then recreate the stack (`docker compose down`, then `docker compose up -d`). Netshot finds which device sent a Syslog message or a trap by its source address: check that this address isn't translated on its way to the container.
+
 ### Stopping Netshot
 
 When stopped, Netshot gives the running tasks some time to end (`netshot.shutdown.timeout`, 20 seconds by default), then marks the ones still running as failed. The provided `compose.yaml` sets `stop_grace_period: 30s` so that Docker doesn't kill Netshot before (Docker waits 10 seconds by default); keep it, or use `docker stop -t 30` for a container started without Compose.

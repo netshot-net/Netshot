@@ -41,6 +41,7 @@ import net.netshot.netshot.feature.driver.DrivenDevice;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.query.Days;
 
 /**
@@ -311,7 +312,9 @@ public record Device(
 			return InetAddress.getByName(address);
 		}
 		catch (UnknownHostException e) {
-			return null;
+			// A link-local address in a zone (network interface) which the local host doesn't have, another cluster
+			// member may: the address itself is known. Null for a host name.
+			return IpAddresses.parse(address);
 		}
 	}
 

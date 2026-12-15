@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next"
 import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
-import DomainFormComponent, { DomainForm } from "./DomainForm"
+import DomainFormComponent, { DomainForm, domainPayload } from "./DomainForm"
 
 export type EditDomainTriggerProps = { domain: Schemas["DomainBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
@@ -29,12 +29,12 @@ export default function EditDomainTrigger({ domain, children, ...rest }: EditDom
 
   const form = useForm<DomainForm>({
     mode: "onChange",
-    defaultValues: { name: "", description: "", server4Address: "" },
+    defaultValues: { name: "", description: "", server4Address: "", server6Address: "" },
   })
 
   const mutation = useMutation({
     mutationKey: MUTATIONS.ADMIN_DOMAIN_UPDATE,
-    mutationFn: async (payload: { name: string; description: string; server4Address: string }) =>
+    mutationFn: async (payload: ReturnType<typeof domainPayload>) =>
       api.admin.updateDomain(domain.id, payload, fullRef.current?.revision),
     onError(err: NetshotError) {
       handleError(err, form)
@@ -50,18 +50,19 @@ export default function EditDomainTrigger({ domain, children, ...rest }: EditDom
       return
     }
     fullRef.current = full
-    form.reset({ name: full.name ?? "", description: full.description ?? "", server4Address: full.server4Address ?? "" })
+    form.reset({
+      name: full.name ?? "",
+      description: full.description ?? "",
+      server4Address: full.server4Address ?? "",
+      server6Address: full.server6Address ?? "",
+    })
     const dialogRef = dialog.open(MUTATIONS.ADMIN_DOMAIN_UPDATE, {
       title: t("domain.edit"),
       description: <DomainFormComponent />,
       form,
       size: "lg",
       async onSubmit(values: DomainForm) {
-        await mutation.mutateAsync({
-          name: values.name,
-          description: values.description,
-          server4Address: values.server4Address,
-        })
+        await mutation.mutateAsync(domainPayload(values))
 
         dialogRef.close()
         form.reset()

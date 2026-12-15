@@ -49,7 +49,7 @@ import org.snmp4j.smi.VariableBinding;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 
 import net.netshot.netshot.feature.access.SnmpSecurity;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.TestDrivers;
@@ -75,7 +75,7 @@ class SnmpTrapDriverTest {
 	 * @param drivers the drivers which recognized the trap
 	 * @param source the device which sent it
 	 */
-	private record Request(List<String> drivers, Network4Address source) {
+	private record Request(List<String> drivers, NetworkAddress source) {
 	}
 
 	private final List<Request> requests = new CopyOnWriteArrayList<>();

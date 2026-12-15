@@ -18,15 +18,21 @@
  */
 package net.netshot.netshot.platform.net;
 
+import java.math.BigInteger;
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * An IP address - abstract, can be either IPv4 or IPv6.
  */
 public abstract class NetworkAddress {
+
+	/** The most host bits of a subnet {@link #listAddresses} lists. */
+	private static final int MAX_LISTED_BITS = 16;
 
 	/**
 	 * Gets the inet address.
@@ -105,11 +111,91 @@ public abstract class NetworkAddress {
 	}
 
 	/**
+	 * Lists the addresses which can be given to the hosts of this subnet: all of them, except the network and the
+	 * broadcast addresses of an IPv4 subnet. To be used on small subnets only.
+	 *
+	 * @return the addresses, in order
+	 */
+	public List<InetAddress> listAddresses() {
+		byte[] first = this.getInetAddress().getAddress();
+		int hostBits = first.length * 8 - this.getPrefixLength();
+		if (hostBits > MAX_LISTED_BITS) {
+			throw new IllegalStateException("The subnet %s is too big to list its addresses".formatted(this.getPrefix()));
+		}
+		int count = 1 << hostBits;
+		boolean trimmed = first.length == 4 && count > 2;
+		// Not an overflow: the host bits are cleared first
+		BigInteger base = new BigInteger(1, first).shiftRight(hostBits).shiftLeft(hostBits);
+		List<InetAddress> addresses = new ArrayList<>(count);
+		for (int i = trimmed ? 1 : 0; i < (trimmed ? count - 1 : count); i++) {
+			byte[] value = base.add(BigInteger.valueOf(i)).toByteArray();
+			byte[] bytes = new byte[first.length];
+			int length = Math.min(value.length, bytes.length);
+			System.arraycopy(value, value.length - length, bytes, bytes.length - length, length);
+			try {
+				addresses.add(InetAddress.getByAddress(bytes));
+			}
+			catch (UnknownHostException e) {
+				throw new IllegalStateException("Invalid address length", e);
+			}
+		}
+		return addresses;
+	}
+
+	/**
+	 * Gets a host address (full prefix length).
+	 *
+	 * @param inetAddress the address
+	 * @return the network address, or null for a null address
+	 */
+	public static NetworkAddress hostAddress(InetAddress inetAddress) {
+		try {
+			return getNetworkAddress(inetAddress);
+		}
+		catch (UnknownHostException e) {
+			throw new IllegalStateException("Invalid host address " + inetAddress, e);
+		}
+	}
+
+	/**
 	 * Gets the ip.
 	 *
 	 * @return the ip
 	 */
 	public abstract String getIp();
+
+	/**
+	 * Gets the address in its canonical text form (compressed for IPv6, RFC 5952), without its zone.
+	 *
+	 * @return the address
+	 */
+	public String getCanonicalIp() {
+		return IpAddresses.format(this.getInetAddress());
+	}
+
+	/**
+	 * Gets the address in its canonical text form, with its prefix length.
+	 *
+	 * @return the prefix
+	 */
+	public String getCanonicalPrefix() {
+		return this.getCanonicalIp() + "/" + this.getPrefixLength();
+	}
+
+	/**
+	 * Checks whether the address is a loopback one.
+	 *
+	 * @return true for a loopback address
+	 */
+	public abstract boolean isLoopback();
+
+	/**
+	 * Checks whether the address is a unicast one, which a host can have on the network (not a loopback, unspecified,
+	 * multicast or broadcast address).
+	 *
+	 * @return true for a normal unicast address
+	 */
+	public abstract boolean isNormalUnicast();
 
 	public abstract int getPrefixLength();
 

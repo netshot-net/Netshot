@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.feature.task;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -26,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.jooq.DSLContext;
@@ -70,7 +71,8 @@ import net.netshot.netshot.platform.database.DatabaseErrors;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.IpAddresses;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.QuerySchema;
@@ -94,7 +96,10 @@ public class TaskService {
 
 
 	private static final String SUBNET_SEPARATORS = "(\r\n|\n|;| |,)";
-	private static final Pattern SUBNET_PATTERN = Pattern.compile("^(?<ip>[0-9\\.]+)(/(?<mask>[0-9]+))?$");
+	private static final Pattern PREFIX_LENGTH_PATTERN = Pattern.compile("[0-9]{1,3}");
+
+	/** The size of the biggest subnet to scan, as a number of host bits: /22 in IPv4, /118 in IPv6. */
+	private static final int MAX_SCAN_HOST_BITS = 10;
 
 	private final Transactions transactions;
 	private final TaskRepository repository;
@@ -497,30 +502,27 @@ public class TaskService {
 
 	private Task buildScanSubnetsTask(TaskCreation c) {
 		log.trace("Adding a ScanSubnetsTask");
-		Set<Network4Address> subnets = new HashSet<>();
+		Set<NetworkAddress> subnets = new HashSet<>();
 		String[] rsSubnets = c.subnets().split(SUBNET_SEPARATORS);
 		for (String rsSubnet : rsSubnets) {
-			Matcher matcher = SUBNET_PATTERN.matcher(rsSubnet);
-			if (!matcher.find()) {
+			String[] parts = rsSubnet.split("/", 2);
+			InetAddress ip = IpAddresses.zone(parts[0]) == null ? IpAddresses.parse(parts[0]) : null;
+			if (ip == null || parts.length > 1 && !PREFIX_LENGTH_PATTERN.matcher(parts[1]).matches()) {
 				log.warn("User posted an invalid subnet '{}'.", rsSubnet);
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_SUBNET, String.format("Invalid subnet '%s'.", rsSubnet));
 			}
-			Network4Address subnet;
-			try {
-				int mask = 32;
-				if (matcher.group("mask") != null) {
-					mask = Integer.parseInt(matcher.group("mask"));
-				}
-				subnet = new Network4Address(matcher.group("ip"), mask);
-				subnets.add(subnet);
+			int maxLength = ip.getAddress().length * 8;
+			int length = parts.length > 1 ? Integer.parseInt(parts[1]) : maxLength;
+			if (length > maxLength || length < maxLength - MAX_SCAN_HOST_BITS) {
+				log.warn("User posted an invalid prefix length {}.", rsSubnet);
+				throw new NetshotException(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, String.format("Invalid prefix length for '%s'.", rsSubnet));
 			}
-			catch (Exception e) {
+			try {
+				subnets.add(NetworkAddress.getNetworkAddress(ip, length));
+			}
+			catch (UnknownHostException e) {
 				log.warn("User posted an invalid subnet '{}'.", rsSubnet, e);
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_SUBNET, String.format("Invalid subnet '%s'.", rsSubnet));
-			}
-			if (subnet.getPrefixLength() < 22 || subnet.getPrefixLength() > 32) {
-				log.warn("User posted an invalid prefix length {}.", subnet.getPrefix());
-				throw new NetshotException(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, String.format("Invalid prefix length for '%s'.", rsSubnet));
 			}
 		}
 		if (subnets.isEmpty()) {
@@ -548,11 +550,11 @@ public class TaskService {
 		}
 		StringBuilder target = new StringBuilder();
 		target.append("{");
-		for (Network4Address subnet : subnets) {
+		for (NetworkAddress subnet : subnets) {
 			if (target.length() > 1) {
 				target.append(", ");
 			}
-			target.append(subnet.getPrefix());
+			target.append(subnet.getCanonicalPrefix());
 		}
 		target.append("}");
 		return ScanSubnetsTask.of(subnets, domain.id(), c.comments(), target.toString(), c.author());

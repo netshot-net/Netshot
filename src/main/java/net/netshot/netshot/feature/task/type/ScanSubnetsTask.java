@@ -21,7 +21,7 @@ package net.netshot.netshot.feature.task.type;
 import java.util.Set;
 
 import net.netshot.netshot.feature.task.Task;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * Scans subnets, to discover the devices (one discovery task per unknown address).
@@ -29,7 +29,7 @@ import net.netshot.netshot.platform.net.Network4Address;
  * @param domainId the ID of the domain of the new devices
  * @param subnets the subnets to scan
  */
-public record ScanSubnetsTask(Long domainId, Set<Network4Address> subnets) implements TaskSpec, DomainBasedTask, ChildOrchestratingTask {
+public record ScanSubnetsTask(Long domainId, Set<NetworkAddress> subnets) implements TaskSpec, DomainBasedTask, ChildOrchestratingTask {
 
 	/**
 	 * Canonical constructor: a null set of subnets is replaced by an empty one.
@@ -48,7 +48,7 @@ public record ScanSubnetsTask(Long domainId, Set<Network4Address> subnets) imple
 	 * @param author the author
 	 * @return the new task
 	 */
-	public static Task of(Set<Network4Address> subnets, Long domainId, String comments, String target, String author) {
+	public static Task of(Set<NetworkAddress> subnets, Long domainId, String comments, String target, String author) {
 		return Task.of(new ScanSubnetsTask(domainId, subnets), comments, target, author);
 	}
 

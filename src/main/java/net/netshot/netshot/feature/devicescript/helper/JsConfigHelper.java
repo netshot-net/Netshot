@@ -21,6 +21,7 @@ package net.netshot.netshot.feature.devicescript.helper;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
@@ -70,6 +72,7 @@ import net.netshot.netshot.platform.crypto.Hash;
 import net.netshot.netshot.platform.crypto.PasswordGenerator;
 import net.netshot.netshot.platform.crypto.Sha2BasedHash;
 import net.netshot.netshot.platform.log.TaskContext;
+import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.inventory.config.attribute.BinaryFileStorage;
 
@@ -296,6 +299,8 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 
 	private final DriverRegistry driverRegistry;
 
+	/** Gives the IP address the device is accessed at (null if it isn't known). */
+	private final Supplier<InetAddress> deviceAddress;
 	/** The receiver of the files the devices upload (the embedded SSH server, or none). */
 	private final FileUploadReceiver uploadReceiver;
 	/** The collector settings (the address the devices upload to). */
@@ -312,10 +317,11 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 	private Map<Long, ConfigUploadTicket> uploadTickets = new HashMap<>();
 
 	public JsConfigHelper(DriverRegistry driverRegistry, DeviceDraft device, ConfigDraft config, Config lastConfig,
-		JsCliHelper defaultCliHelper, FileUploadReceiver uploadReceiver, Collector.Settings collectorSettings,
-		BinaryFileStorage binaryFiles, TaskContext taskContext) {
+		JsCliHelper defaultCliHelper, Supplier<InetAddress> deviceAddress, FileUploadReceiver uploadReceiver,
+		Collector.Settings collectorSettings, BinaryFileStorage binaryFiles, TaskContext taskContext) {
 		this.driverRegistry = driverRegistry;
 		this.binaryFiles = binaryFiles;
+		this.deviceAddress = deviceAddress;
 		this.uploadReceiver = uploadReceiver;
 		this.collectorSettings = collectorSettings;
 		this.device = device;
@@ -807,7 +813,12 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 
 		final NetworkAddress host;
 		try {
-			host = Collector.getCollectorAddress(this.device.getMgmtDomain(), this.collectorSettings);
+			InetAddress deviceIp = this.deviceAddress.get();
+			host = Collector.getCollectorAddress(this.device.getMgmtDomain(), this.collectorSettings, deviceIp);
+			if (deviceIp != null && !Collector.sameFamily(host.getInetAddress(), deviceIp)) {
+				taskContext.info("The domain {} has no server address of the same family as the address of the device ({}): giving {}.",
+					this.device.getMgmtDomain().name(), IpAddresses.format(deviceIp), host.getCanonicalIp());
+			}
 		}
 		catch (Exception e) {
 			log.warn("Unable to retrieve SSH server IP address for domain {}", this.device.getMgmtDomain(), e);
@@ -818,16 +829,20 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 
 		int port = this.uploadReceiver.externalTcpPort();
 
+		// An IPv6 address is enclosed in brackets in a URL, or before a port
+		String urlHost = IpAddresses.uriHost(host.getCanonicalIp());
+
 		log.debug("Upload ticket details: username '{}', password '{}...', host '{}:{}', hostkeys '{}'",
-			ticket.username, ticket.password.substring(0, 1), host.getIp(), port, hostKeys);
+			ticket.username, ticket.password.substring(0, 1), urlHost, port, hostKeys);
 		taskContext.debug("Upload ticket details: username '{}', password '{}...', host '{}:{}'",
-			ticket.username, ticket.password.substring(0, 1), host.getIp(), port, hostKeys);
+			ticket.username, ticket.password.substring(0, 1), urlHost, port, hostKeys);
 
 		Map<String, Object> result = new HashMap<>();
 		result.put("id", ticket.id);
 		result.put("username", ticket.username);
 		result.put("password", ticket.password);
-		result.put("host", host.getIp());
+		result.put("host", host.getCanonicalIp());
+		result.put("urlHost", urlHost);
 		result.put("port", port);
 		result.put("hostkeys", ProxyObject.fromMap(hostKeys));
 		ProxyObject proxy = ProxyObject.fromMap(result);

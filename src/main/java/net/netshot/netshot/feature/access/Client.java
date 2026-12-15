@@ -19,6 +19,7 @@
 package net.netshot.netshot.feature.access;
 
 import java.io.IOException;
+import java.net.InetAddress;
 
 /**
  * Common contract for anything Netshot can connect to a device with
@@ -36,5 +37,13 @@ public interface Client {
 	 * Disconnect / release the transport.
 	 */
 	void disconnect();
+
+	/**
+	 * Gets the IP address of the device this client is connected to.
+	 * @return the address, or null if it isn't known (e.g. not connected)
+	 */
+	default InetAddress getRemoteAddress() {
+		return null;
+	}
 
 }

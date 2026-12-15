@@ -75,6 +75,7 @@ public class DomainRepository {
 		.string("name", DOMAIN.NAME, Option.SORTABLE, Option.SEARCHABLE)
 		.string("description", DOMAIN.DESCRIPTION, Option.SEARCHABLE)
 		.inet("server4Address", DOMAIN.IPV4_ADDRESS)
+		.inet("server6Address", DOMAIN.IPV6_ADDRESS)
 		.date("changeDate", DOMAIN.CHANGE_DATE, Option.SORTABLE)
 		.build();
 
@@ -149,7 +150,7 @@ public class DomainRepository {
 	}
 
 	/**
-	 * Saves the name, description and IPv4 server address of a domain (its version is
+	 * Saves the name, description and server addresses of a domain (its version is
 	 * incremented, its change date set).
 	 *
 	 * @param dsl the jOOQ context
@@ -158,12 +159,14 @@ public class DomainRepository {
 	 */
 	public Domain save(DSLContext dsl, Domain domain) {
 		Network4Address v4 = domain.server4Address();
+		Network6Address v6 = domain.server6Address();
 		int updated = dsl.update(DOMAIN)
 			.set(DOMAIN.VERSION, DOMAIN.VERSION.plus(1))
 			.set(DOMAIN.CHANGE_DATE, now())
 			.set(DOMAIN.NAME, domain.name())
 			.set(DOMAIN.DESCRIPTION, domain.description())
 			.set(DOMAIN.IPV4_ADDRESS, v4 == null ? null : v4.getAddress())
+			.set(DOMAIN.IPV6_ADDRESS, v6 == null ? null : v6.getAddress())
 			.where(DOMAIN.ID.eq(domain.id()))
 			.execute();
 		return updated == 0 ? null : this.find(dsl, domain.id());

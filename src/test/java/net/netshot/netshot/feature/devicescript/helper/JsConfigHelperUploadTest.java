@@ -18,9 +18,11 @@
  */
 package net.netshot.netshot.feature.devicescript.helper;
 
+import java.net.InetAddress;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.PublicKey;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -42,6 +44,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
+import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.access.DeviceHostKeyVerifier;
 import net.netshot.netshot.feature.access.InvalidCredentialsException;
@@ -75,7 +78,7 @@ class JsConfigHelperUploadTest {
 	}
 
 	private JsConfigHelper helper(FileUploadReceiver uploadReceiver) {
-		return new JsConfigHelper(null, null, null, null, null, uploadReceiver, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
+		return new JsConfigHelper(null, null, null, null, null, () -> null, uploadReceiver, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
 			new FakeTaskContext());
 	}
 
@@ -101,7 +104,7 @@ class JsConfigHelperUploadTest {
 		Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
 			.server4Address(new Network4Address("127.0.0.1", 32)).build();
 		DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", "10.0.0.1", domain, "tester"));
-		return new JsConfigHelper(null, device, null, null, null, sshServer, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
+		return new JsConfigHelper(null, device, null, null, null, () -> null, sshServer, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
 			context);
 	}
 
@@ -312,4 +315,27 @@ class JsConfigHelperUploadTest {
 		}
 	}
 
+	@Test
+	@DisplayName("The ticket gives the server address of the same family as the device, in brackets in a URL if it is an IPv6 one")
+	void ticketFamily() throws Exception {
+		SshServer sshServer = this.startServer(TestNetwork.freePort());
+		try {
+			Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
+				.server4Address(new Network4Address("10.0.0.254")).server6Address(new Network6Address("2001:db8::fe")).build();
+			DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", "router1.example.net", domain, "tester"));
+			for (List<String> expected : List.of(
+				List.of("10.0.0.1", "10.0.0.254", "10.0.0.254"), List.of("2001:db8::1", "2001:db8::fe", "[2001:db8::fe]"))) {
+				InetAddress connected = InetAddress.getByName(expected.get(0));
+				JsConfigHelper helper = new JsConfigHelper(null, device, null, null, null, () -> connected, sshServer,
+					Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()), new FakeTaskContext());
+				ProxyObject ticket = helper.requestUpload("scp", null);
+				Assertions.assertEquals(expected.get(1), ticket.getMember("host"));
+				Assertions.assertEquals(expected.get(2), ticket.getMember("urlHost"));
+				helper.release();
+			}
+		}
+		finally {
+			sshServer.stop();
+		}
+	}
 }

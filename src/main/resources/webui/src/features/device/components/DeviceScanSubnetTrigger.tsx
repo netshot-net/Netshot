@@ -9,6 +9,7 @@ import ScheduleForm, { ScheduleFormType } from "@/components/ScheduleForm"
 import { TaskDialog } from "@/features/task/components"
 import { MUTATIONS } from "@/constants"
 import { useCustomDialog, useFormDialogWithMutation } from "@/dialog"
+import validators from "@/utils/validators"
 import { useToast } from "@/hooks"
 import { TaskType } from "@/types"
 import { Button, Heading, IconButton, Stack } from "@chakra-ui/react"
@@ -43,13 +44,8 @@ function DeviceCreateForm() {
                   required
                   control={form.control}
                   name={`subnets.${index}`}
-                  placeholder={t("network.enterIpAddress")}
-                  rules={{
-                    pattern: {
-                      value: /(?:(?:25[0-5]|2[0-4]\d|[01]?\d?\d{1})\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d?\d{1})/g,
-                      message: t("common.thisIsNotAValidIpAddress"),
-                    },
-                  }}
+                  placeholder={t("network.enterSubnet")}
+                  rules={validators.scannable()}
                 />
                 {fields.length > 1 && (
                   <IconButton onClick={() => remove(index)} variant="ghost" colorPalette="green" aria-label={t("network.removeSubnet")}>

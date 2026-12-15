@@ -79,11 +79,11 @@ class V1ConventionsTest {
 		String json = """
 			{"id": 3, "url": "/api/v1/domains/3", "display": "Paris", "revision": 4, "changeDate": "2026-10-30T09:12:44.000Z",
 			"name": "Paris", "description": "DC", "server4Address": "10.0.1.1", "server6Address": null}""";
-		Assertions.assertEquals(new DomainRequest("Paris", "DC", "10.0.1.1"), V1Mappers.json().readValue(json, DomainRequest.class));
+		Assertions.assertEquals(new DomainRequest("Paris", "DC", "10.0.1.1", null), V1Mappers.json().readValue(json, DomainRequest.class));
 		String xml = "<domain><id>3</id><url>/api/v1/domains/3</url><revision>4</revision><name>Paris</name>"
 			+ "<server4Address>10.0.1.1</server4Address></domain>";
-		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1"), V1Mappers.xml().readValue(xml, DomainRequest.class));
-		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1"),
+		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1", null), V1Mappers.xml().readValue(xml, DomainRequest.class));
+		Assertions.assertEquals(new DomainRequest("Paris", null, "10.0.1.1", null),
 			V1Mappers.yaml().readValue("id: 3\nrevision: 4\nname: Paris\nserver4Address: 10.0.1.1\n", DomainRequest.class));
 		UnrecognizedPropertyException unknown = Assertions.assertThrows(UnrecognizedPropertyException.class,
 			() -> V1Mappers.json().readValue("{\"name\": \"Paris\", \"server4Address\": \"10.0.1.1\", \"color\": \"red\"}",
