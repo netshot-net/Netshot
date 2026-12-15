@@ -48,7 +48,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.media.XML;
 import net.netshot.netshot.api.rest.v1.device.AccessProtocol;
-import net.netshot.netshot.api.rest.v1.task.TaskCreationMapper;
+import net.netshot.netshot.api.rest.v1.task.TaskParameterCatalog;
 import net.netshot.netshot.feature.cluster.ClusterMember;
 import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
@@ -147,7 +147,7 @@ final class V1OpenApiSchemas {
 		}
 		statsRows(schemas);
 		if (schemas.get("TaskRequest") instanceof Schema request && request.getProperties().get("parameters") instanceof Schema parameters) {
-			parameters.setDescription(TaskCreationMapper.describeParameters());
+			parameters.setDescription(TaskParameterCatalog.describe());
 		}
 	}
 
