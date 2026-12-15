@@ -36,6 +36,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
@@ -44,6 +45,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.api.rest.ClientAddress;
 import net.netshot.netshot.api.rest.SessionAuthenticator;
 import net.netshot.netshot.api.rest.v1.ListParams;
+import net.netshot.netshot.api.rest.v1.V1Headers;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
@@ -120,6 +122,7 @@ public class SessionResource {
 		+ "An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not "
 		+ "comply with the password policy is a 400. Useless when using API tokens.")
 	@V1Success(201)
+	@V1Headers(HttpHeaders.SET_COOKIE)
 	@V1OtherStatuses(errors = {401, 403})
 	public SessionDto login(SessionRequest credentials) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -180,6 +183,7 @@ public class SessionResource {
 		+ "provider (not a local user), when OIDC is available, the X-OIDC-EndSessionEndpoint header gives the IdP "
 		+ "endpoint the client can send the user to, to end the session there too.")
 	@V1Success(204)
+	@V1Headers(END_SESSION_HEADER)
 	public Response logout() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		HttpSession httpSession = this.request.getSession(false);

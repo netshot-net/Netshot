@@ -23,11 +23,13 @@ import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -51,6 +53,7 @@ import io.swagger.v3.oas.models.tags.Tag;
 import jakarta.annotation.Nonnull;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.Path;
+import net.netshot.netshot.api.rest.v1.device.DeviceDto;
 import net.netshot.netshot.platform.query.FieldSpec;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.Lookup;
@@ -93,6 +96,9 @@ final class V1OpenApiEnhancer {
 		Map.entry(StatsParams.TO, "StatsTo"),
 		Map.entry(StatsParams.TIME_ZONE, "StatsTimeZone"));
 
+	/** The shared definition of the view parameter of the lists (the brief view by default). */
+	private static final String LIST_VIEW = "ListView";
+
 	/** The tags, in the order of the document: the inventory first, the administration last. */
 	private static final List<String> TAGS = List.of("Devices", "Device drivers", "Groups", "Domains", "Configurations", "Tasks",
 		"Diagnostics", "Scripts", "Compliance policies", "Compliance rules", "Software rules", "Hardware rules", "Compliance results",
@@ -116,6 +122,7 @@ final class V1OpenApiEnhancer {
 		Map<String, Class<?>> polymorphic = new LinkedHashMap<>();
 		Map<String, Class<?>> requests = new LinkedHashMap<>();
 		Set<String> fullItems = new HashSet<>();
+		Set<Class<?>> roots = new HashSet<>();
 		List<V1OpenApiResponses.Endpoint> endpoints = new ArrayList<>();
 		// The errors, which no operation returns as such
 		collect(ProblemDto.class, answers, polymorphic, new HashSet<>());
@@ -129,6 +136,7 @@ final class V1OpenApiEnhancer {
 					continue;
 				}
 				collect(method.getGenericReturnType(), answers, polymorphic, new HashSet<>());
+				roots.add(method.getReturnType());
 				for (Type parameter : method.getGenericParameterTypes()) {
 					collectRequest(parameter, requests, polymorphic, new HashSet<>());
 				}
@@ -144,11 +152,13 @@ final class V1OpenApiEnhancer {
 				endpoints.add(new V1OpenApiResponses.Endpoint(path, httpMethod, method, operation));
 				ListFilters filters = method.getAnnotation(ListFilters.class);
 				QuerySchema querySchema = filters == null ? null : filters.value().schema();
+				Class<?> representation = SelectionFilter.representationOf(method);
 				if (method.getReturnType() == ListResponse.class && method.isAnnotationPresent(Unpaged.class)) {
-					addSelectionParameters(operation);
+					addSelectionParameters(operation, representation, defaultView(method));
 				}
 				else if (method.getReturnType() == ListResponse.class) {
 					addListParameters(operation, querySchema);
+					addSelectionParameters(operation, representation, defaultView(method));
 					addFilterParameters(operation, querySchema, filters.scope());
 				}
 				else if (method.getReturnType() == StatsResponse.class) {
@@ -157,7 +167,7 @@ final class V1OpenApiEnhancer {
 				}
 				else if (DtoModel.isModel(method.getReturnType())) {
 					// A single representation (read or written): the selection applies to it
-					addSelectionParameters(operation);
+					addSelectionParameters(operation, representation, Selection.View.FULL);
 				}
 			}
 		}
@@ -193,7 +203,7 @@ final class V1OpenApiEnhancer {
 				flattenSubtypes(schemas, entry.getValue(), base);
 			}
 		}
-		V1OpenApiSchemas.complete(openApi, answers, requests, polymorphic, fullItems);
+		V1OpenApiSchemas.complete(openApi, answers, requests, polymorphic, fullItems, roots);
 		V1OpenApiResponses.complete(openApi, endpoints);
 		shareParameters(openApi, endpoints);
 		if (openApi.getTags() != null) {
@@ -630,15 +640,26 @@ final class V1OpenApiEnhancer {
 		return item.readOperationsMap().get(PathItem.HttpMethod.valueOf(httpMethod));
 	}
 
-	private static void add(Operation operation, String name, Schema<?> schema, String description) {
+	/**
+	 * Adds a query parameter to an operation, unless it has it already (a path parameter can have the same name).
+	 *
+	 * @param operation the operation
+	 * @param name the name of the parameter
+	 * @param schema the schema of its value
+	 * @param description its description
+	 * @return the parameter (the one the operation already had, if any)
+	 */
+	private static Parameter add(Operation operation, String name, Schema<?> schema, String description) {
 		List<Parameter> parameters = operation.getParameters() == null ? new ArrayList<>() : new ArrayList<>(operation.getParameters());
 		for (Parameter parameter : parameters) {
-			if (name.equals(parameter.getName())) {
-				return;
+			if (name.equals(parameter.getName()) && "query".equals(parameter.getIn())) {
+				return parameter;
 			}
 		}
-		parameters.add(new Parameter().in("query").name(name).required(false).schema(schema).description(description));
+		Parameter added = new Parameter().in("query").name(name).required(false).schema(schema).description(description);
+		parameters.add(added);
 		operation.setParameters(parameters);
+		return added;
 	}
 
 	/**
@@ -651,8 +672,12 @@ final class V1OpenApiEnhancer {
 		// The definitions, as any operation has them (but one which declares the parameter itself, with another meaning)
 		Operation any = new Operation();
 		addListParameters(any, null);
+		addSelectionParameters(any, DeviceDto.class, Selection.View.FULL);
 		addStatsParameters(any, null);
 		Map<String, Parameter> definitions = new LinkedHashMap<>();
+		// (the lists have another default view)
+		Parameter listView = viewParameter(new Operation(), Selection.View.BRIEF);
+		openApi.getComponents().addParameters(LIST_VIEW, listView);
 		for (Parameter parameter : any.getParameters()) {
 			if (SHARED_PARAMETERS.containsKey(parameter.getName())) {
 				definitions.put(parameter.getName(), parameter);
@@ -665,7 +690,8 @@ final class V1OpenApiEnhancer {
 				continue;
 			}
 			endpoint.operation().setParameters(parameters.stream()
-				.map(parameter -> parameter.equals(definitions.get(parameter.getName()))
+				.map(parameter -> parameter.equals(listView) ? new Parameter().$ref("#/components/parameters/" + LIST_VIEW)
+					: parameter.equals(definitions.get(parameter.getName()))
 					? new Parameter().$ref("#/components/parameters/" + SHARED_PARAMETERS.get(parameter.getName())) : parameter)
 				.toList());
 		}
@@ -674,12 +700,12 @@ final class V1OpenApiEnhancer {
 	private static void addListParameters(Operation operation, QuerySchema querySchema) {
 		add(operation, ListParams.CURSOR, new StringSchema(), "Position to continue the list from: the cursor of the next link of the "
 			+ "previous page (opaque); only the limit and the selection parameters can change from a page to the next one");
-		add(operation, ListParams.LIMIT, new IntegerSchema(), "Number of items of the page (0: all the items)");
+		add(operation, ListParams.LIMIT, new IntegerSchema().minimum(BigDecimal.ZERO),
+			"Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise)");
 		add(operation, ListParams.SORT, new StringSchema(), "Sort fields, comma-separated, - for a descending order (name,-changeDate)"
 			+ fieldList(querySchema, FieldSpec::sortable));
 		add(operation, ListParams.SEARCH, new StringSchema(), "Free text search" + fieldList(querySchema, FieldSpec::searchable));
 		add(operation, ListParams.COUNT, new BooleanSchema(), "true to count the matching items (in count; not counted by default)");
-		addSelectionParameters(operation);
 	}
 
 	/**
@@ -710,9 +736,7 @@ final class V1OpenApiEnhancer {
 				}
 				else {
 					// Repeated: any of the values (none of them for a negated lookup)
-					add(operation, name, new ArraySchema().items(value), description);
-					Parameter parameter = operation.getParameters().getLast();
-					parameter.style(Parameter.StyleEnum.FORM).explode(true);
+					add(operation, name, new ArraySchema().items(value), description).style(Parameter.StyleEnum.FORM).explode(true);
 				}
 			}
 		}
@@ -766,13 +790,35 @@ final class V1OpenApiEnhancer {
 		return querySchema.fields().values().stream().filter(capability).map(FieldSpec::name).toList();
 	}
 
-	private static void addSelectionParameters(Operation operation) {
+	// The view an answer has by default: the brief one for the lists, but the ones whose items are full
+	private static Selection.View defaultView(Method method) {
+		return method.getReturnType() == ListResponse.class && !method.isAnnotationPresent(FullItems.class)
+			? Selection.View.BRIEF : Selection.View.FULL;
+	}
+
+	private static Parameter viewParameter(Operation operation, Selection.View defaultView) {
 		StringSchema view = new StringSchema();
 		view.setEnum(List.of("brief", "full"));
-		add(operation, Selection.VIEW, view, "View of the items: brief or full");
-		add(operation, Selection.FIELDS, new StringSchema(), "Properties to write, comma-separated (dotted paths for nested ones)");
-		add(operation, Selection.OMIT, new StringSchema(), "Properties not to write, comma-separated");
-		add(operation, Selection.EXPAND, new StringSchema(), "References to write in their full view (written even when the view or the fields don't include them), comma-separated");
+		view.setDefault(defaultView.name().toLowerCase(Locale.ROOT));
+		return add(operation, Selection.VIEW, view, defaultView == Selection.View.BRIEF
+			? "View of the items: brief (the declared schema), or full (all the properties of the object)"
+			: "View of the object: full (the declared schema), or brief (the identifying properties only)");
+	}
+
+	/**
+	 * Declares the parameters selecting the properties of an answer.
+	 *
+	 * @param operation the operation
+	 * @param representation the representation the selection applies to
+	 * @param defaultView the view when the request doesn't tell
+	 */
+	private static void addSelectionParameters(Operation operation, Class<?> representation, Selection.View defaultView) {
+		viewParameter(operation, defaultView);
+		add(operation, Selection.FIELDS, new StringSchema(), "Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer");
+		add(operation, Selection.OMIT, new StringSchema(), "Properties not to write, even required, comma-separated");
+		if (DtoModel.of(representation).hasRefs()) {
+			add(operation, Selection.EXPAND, new StringSchema(), "References to write in their full view (written even when the view or the fields don't include them), comma-separated");
+		}
 	}
 
 	private static void addStatsParameters(Operation operation, QuerySchema querySchema) {
@@ -780,8 +826,8 @@ final class V1OpenApiEnhancer {
 		StringSchema groupField = new StringSchema();
 		List<String> groupable = fieldNames(querySchema, FieldSpec::groupable);
 		groupField.setEnum(groupable.isEmpty() ? null : groupable);
-		add(operation, StatsParams.GROUP_BY, new ArraySchema().items(groupField).maxItems(2), "Fields to count by (up to two), comma-separated");
-		operation.getParameters().getLast().style(Parameter.StyleEnum.FORM).explode(false);
+		add(operation, StatsParams.GROUP_BY, new ArraySchema().items(groupField).maxItems(2), "Fields to count by (up to two), comma-separated")
+			.style(Parameter.StyleEnum.FORM).explode(false);
 		StringSchema interval = new StringSchema();
 		interval.setEnum(List.of("hour", "day", "week", "month"));
 		add(operation, StatsParams.INTERVAL, interval, "Size of the time buckets");

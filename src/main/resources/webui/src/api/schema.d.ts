@@ -10,13 +10,13 @@ export interface paths {
         };
         /**
          * List the API tokens
-         * @description Lists the API tokens (never their values), in their brief view by default.
+         * @description Lists the API tokens (never their values), in their brief view by default. Required permission level: admin (1000).
          */
         get: operations["listApiTokens"];
         put?: never;
         /**
          * Create an API token
-         * @description Creates an API token, with a random value or the one given (32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of it, so it can't be read afterwards.
+         * @description Creates an API token, with a random value or the one given (32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of it, so it can't be read afterwards. Required permission level: admin (1000).
          */
         post: operations["createApiToken"];
         delete?: never;
@@ -34,14 +34,14 @@ export interface paths {
         };
         /**
          * Get an API token
-         * @description Gets an API token, without its value.
+         * @description Gets an API token, without its value. Required permission level: admin (1000).
          */
         get: operations["getApiToken"];
         put?: never;
         post?: never;
         /**
          * Delete an API token
-         * @description Deletes an API token, which can't authenticate anymore.
+         * @description Deletes an API token, which can't authenticate anymore. Required permission level: admin (1000).
          */
         delete: operations["deleteApiToken"];
         options?: never;
@@ -60,7 +60,7 @@ export interface paths {
         put?: never;
         /**
          * Change own password
-         * @description Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise).
+         * @description Changes the password of the current user, who must be a local user (not an API token, nor a user authenticated by an identity provider). The current password must be given, and the new one must comply with the password policy (400 otherwise). Required permission level: read-only (10).
          */
         post: operations["changePassword"];
         delete?: never;
@@ -78,7 +78,7 @@ export interface paths {
         };
         /**
          * Get the current user
-         * @description Gets the principal the request is authenticated as: kind USER for the user of a session or of a JWT access token, API_TOKEN for an API token (which has no user name), with the authentication method, the permission level and its role.
+         * @description Gets the principal the request is authenticated as: kind USER for the user of a session or of a JWT access token, API_TOKEN for an API token (which has no user name), with the authentication method, the permission level and its role. Required permission level: read-only (10).
          */
         get: operations["getMe"];
         put?: never;
@@ -98,18 +98,18 @@ export interface paths {
         };
         /**
          * Get the current session
-         * @description Gets the session identified by the session cookie: its user, when it was created and its idle timeout. Answers 401 if the request is not authenticated, and 404 if it is authenticated otherwise than by a session (API token, JWT access token): use GET /auth/me for the principal of any request.
+         * @description Gets the session identified by the session cookie: its user, when it was created and its idle timeout. Answers 401 if the request is not authenticated, and 404 if it is authenticated otherwise than by a session (API token, JWT access token): use GET /auth/me for the principal of any request. Required permission level: read-only (10).
          */
         get: operations["getSession"];
         put?: never;
         /**
          * Log in
-         * @description Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens.
+         * @description Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens. No authentication is needed.
          */
         post: operations["login"];
         /**
          * Log out
-         * @description Terminates the session identified by the session cookie. Always answers 204, even without a session (the operation is idempotent). For a user who logged in through an identity provider (not a local user), when OIDC is available, the X-OIDC-EndSessionEndpoint header gives the IdP endpoint the client can send the user to, to end the session there too.
+         * @description Terminates the session identified by the session cookie. Always answers 204, even without a session (the operation is idempotent). For a user who logged in through an identity provider (not a local user), when OIDC is available, the X-OIDC-EndSessionEndpoint header gives the IdP endpoint the client can send the user to, to end the session there too. No authentication is needed.
          */
         delete: operations["logout"];
         options?: never;
@@ -126,7 +126,7 @@ export interface paths {
         };
         /**
          * Count the compliance results
-         * @description Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on checkDate by default). A result is counted once per group of its device.
+         * @description Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on checkDate by default). A result is counted once per group of its device. Required permission level: read-only (10).
          */
         get: operations["getComplianceResultStats"];
         put?: never;
@@ -146,7 +146,7 @@ export interface paths {
         };
         /**
          * List the compliance results
-         * @description Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names.
+         * @description Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names. Required permission level: read-only (10).
          */
         get: operations["listComplianceResults"];
         put?: never;
@@ -166,7 +166,7 @@ export interface paths {
         };
         /**
          * List the compliance results of a device
-         * @description Lists the rules of the policies applying to a device (through its groups) with the result of their last check (none if never checked) and the exemption of the device. (unlike the list across devices, which only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate.
+         * @description Lists the rules of the policies applying to a device (through its groups) with the result of their last check (none if never checked) and the exemption of the device (the list across devices only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate. Required permission level: read-only (10).
          */
         get: operations["listDeviceComplianceResults"];
         put?: never;
@@ -186,13 +186,13 @@ export interface paths {
         };
         /**
          * List the hardware rules
-         * @description Lists the hardware compliance rules, in their brief view by default.
+         * @description Lists the hardware compliance rules, in their brief view by default. Required permission level: read-only (10).
          */
         get: operations["listHardwareRules"];
         put?: never;
         /**
          * Create a hardware rule
-         * @description Creates a hardware compliance rule: the end-of-sale and end-of-life dates of the modules it matches.
+         * @description Creates a hardware compliance rule: the end-of-sale and end-of-life dates of the modules it matches. Required permission level: read-write (100).
          */
         post: operations["createHardwareRule"];
         delete?: never;
@@ -210,25 +210,25 @@ export interface paths {
         };
         /**
          * Get a hardware rule
-         * @description Gets a hardware compliance rule.
+         * @description Gets a hardware compliance rule. Required permission level: read-only (10).
          */
         get: operations["getHardwareRule"];
         /**
          * Replace a hardware rule
-         * @description Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the definition of a hardware rule. With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceHardwareRule"];
         post?: never;
         /**
          * Delete a hardware rule
-         * @description Deletes a hardware rule. With If-Match, the rule must still be at the given revision (ETag).
+         * @description Deletes a hardware rule. With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deleteHardwareRule"];
         options?: never;
         head?: never;
         /**
          * Update a hardware rule
-         * @description Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).
+         * @description Changes some properties of a hardware rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updateHardwareRule"];
         trace?: never;
@@ -242,13 +242,13 @@ export interface paths {
         };
         /**
          * List the compliance policies
-         * @description Lists the compliance policies, in their brief view by default. The targetGroup filter gives the policies applying to a group.
+         * @description Lists the compliance policies, in their brief view by default. The targetGroup filter gives the policies applying to a group. Required permission level: read-only (10).
          */
         get: operations["listPolicies"];
         put?: never;
         /**
          * Create a compliance policy
-         * @description Creates a compliance policy, without rules.
+         * @description Creates a compliance policy, without rules. Required permission level: read-write (100).
          */
         post: operations["createPolicy"];
         delete?: never;
@@ -266,25 +266,25 @@ export interface paths {
         };
         /**
          * Get a compliance policy
-         * @description Gets a compliance policy, with its target groups (its rules are listed by GET /compliance/rules?policy={id}).
+         * @description Gets a compliance policy, with its target groups (its rules are listed by GET /compliance/rules?policy={id}). Required permission level: read-only (10).
          */
         get: operations["getPolicy"];
         /**
          * Replace a compliance policy
-         * @description Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given revision (ETag).
+         * @description Replaces the name and the target groups of a policy. The compliance results of the devices of a group removed from the policy are deleted. With If-Match, the policy must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replacePolicy"];
         post?: never;
         /**
          * Delete a compliance policy
-         * @description Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given revision (ETag).
+         * @description Deletes a policy, with its rules, their exemptions and results. With If-Match, the policy must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deletePolicy"];
         options?: never;
         head?: never;
         /**
          * Update a compliance policy
-         * @description Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given revision (ETag).
+         * @description Changes some properties of a policy (JSON merge patch, RFC 7396). With If-Match, the policy must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updatePolicy"];
         trace?: never;
@@ -298,7 +298,7 @@ export interface paths {
         };
         /**
          * List the rules of a policy
-         * @description Lists the rules of a policy, as the rule list filtered on the policy (same parameters).
+         * @description Lists the rules of a policy, as the rule list filtered on the policy (same parameters). Required permission level: read-only (10).
          */
         get: operations["listPolicyRules"];
         put?: never;
@@ -318,13 +318,13 @@ export interface paths {
         };
         /**
          * List the compliance rules
-         * @description Lists the compliance rules of all the policies, in their brief view by default (the type, TEXT, JAVASCRIPT or PYTHON, tells which other properties a rule has).
+         * @description Lists the compliance rules of all the policies, in their brief view by default (the type, TEXT, JAVASCRIPT or PYTHON, tells which other properties a rule has). Required permission level: read-only (10).
          */
         get: operations["listRules"];
         put?: never;
         /**
          * Create a compliance rule
-         * @description Creates a rule in a policy (required). A script rule without script gets the template script; the rule is disabled unless enabled is true.
+         * @description Creates a rule in a policy (required). A script rule without script gets the template script; the rule is disabled unless enabled is true. Required permission level: read-write (100).
          */
         post: operations["createRule"];
         delete?: never;
@@ -342,25 +342,25 @@ export interface paths {
         };
         /**
          * Get a compliance rule
-         * @description Gets a compliance rule: its type tells its properties. Its exemptions have their own list.
+         * @description Gets a compliance rule: its type tells its properties. Its exemptions have their own list. Required permission level: read-only (10).
          */
         get: operations["getRule"];
         /**
          * Replace a compliance rule
-         * @description Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the definition of a rule (its type and its policy can't change; its exemptions are unchanged). With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceRule"];
         post?: never;
         /**
          * Delete a compliance rule
-         * @description Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given revision (ETag).
+         * @description Deletes a rule, with its exemptions and results. With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deleteRule"];
         options?: never;
         head?: never;
         /**
          * Update a compliance rule
-         * @description Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag).
+         * @description Changes some properties of a rule (JSON merge patch, RFC 7396). With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updateRule"];
         trace?: never;
@@ -374,12 +374,12 @@ export interface paths {
         };
         /**
          * List the exemptions of a rule
-         * @description Lists the devices exempted from a rule, with the date their exemption ends. Filters: device, expirationDate.
+         * @description Lists the devices exempted from a rule, with the date their exemption ends. Filters: device, expirationDate. Required permission level: read-only (10).
          */
         get: operations["listExemptions"];
         /**
          * Replace the exemptions of a rule
-         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the whole new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the whole new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceExemptions"];
         post?: never;
@@ -400,7 +400,7 @@ export interface paths {
         put?: never;
         /**
          * Test a compliance rule
-         * @description Checks a rule definition (which isn't stored) against a device, without any side effect, and answers the result, with what the check logged. A device without configuration gives a NOTAPPLICABLE result.
+         * @description Checks a rule definition (which isn't stored) against a device, without any side effect, and answers the result, with what the check logged. A device without configuration gives a NOTAPPLICABLE result. Required permission level: read-write (100).
          */
         post: operations["testRule"];
         delete?: never;
@@ -418,13 +418,13 @@ export interface paths {
         };
         /**
          * List the software rules
-         * @description Lists the software compliance rules, in the order they are checked in by default (priority is the position of the rule, from 1).
+         * @description Lists the software compliance rules, in the order they are checked in by default (priority is the position of the rule, from 1). Required permission level: read-only (10).
          */
         get: operations["listSoftwareRules"];
         put?: never;
         /**
          * Create a software rule
-         * @description Creates a software rule, at the given priority (position) or as the last one.
+         * @description Creates a software rule, at the given priority (position) or as the last one. Required permission level: read-write (100).
          */
         post: operations["createSoftwareRule"];
         delete?: never;
@@ -442,25 +442,25 @@ export interface paths {
         };
         /**
          * Get a software rule
-         * @description Gets a software compliance rule, with its position (priority) among the rules.
+         * @description Gets a software compliance rule, with its position (priority) among the rules. Required permission level: read-only (10).
          */
         get: operations["getSoftwareRule"];
         /**
          * Replace a software rule
-         * @description Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the definition of a software rule. A priority moves the rule to that position (the other rules shift); without priority the rule keeps its position. With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceSoftwareRule"];
         post?: never;
         /**
          * Delete a software rule
-         * @description Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given revision (ETag).
+         * @description Deletes a software rule (the rules after it move up). With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deleteSoftwareRule"];
         options?: never;
         head?: never;
         /**
          * Update a software rule
-         * @description Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given revision (ETag).
+         * @description Changes some properties of a software rule (JSON merge patch, RFC 7396), possibly its priority (position). With If-Match, the rule must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updateSoftwareRule"];
         trace?: never;
@@ -474,7 +474,7 @@ export interface paths {
         };
         /**
          * Get a configuration
-         * @description Gets a configuration with its attributes. The long texts and files are not inlined: the attributes give the url to download them.
+         * @description Gets a configuration with its attributes. The long texts and files are not inlined: the attributes give the url to download them. Required permission level: read-only (10).
          */
         get: operations["getConfig"];
         put?: never;
@@ -494,7 +494,7 @@ export interface paths {
         };
         /**
          * Compare a configuration with another one
-         * @description Compares the configuration (the revised one) with another one (the original one, given by with, by default the one gathered just before it on the same device, or an empty configuration if it is the first). The configurations must be of the same type of device. The configurations are written in their brief view unless expanded (expand=original,revised).
+         * @description Compares the configuration (the revised one) with another one (the original one, given by with, by default the one gathered just before it on the same device, or an empty configuration if it is the first). The configurations must be of the same type of device. The configurations are written in their brief view unless expanded (expand=original,revised). Required permission level: read-only (10).
          */
         get: operations["getConfigDiff"];
         put?: never;
@@ -514,7 +514,7 @@ export interface paths {
         };
         /**
          * Download an item of a configuration
-         * @description Downloads a long text item (text/plain, UTF-8) or a file item (application/octet-stream) of a configuration, as an attachment. 404 if the configuration has no such item, or not a downloadable one (a short value), or if it has no content.
+         * @description Downloads a long text item (text/plain, UTF-8) or a file item (application/octet-stream) of a configuration, as an attachment. 404 if the configuration has no such item, or not a downloadable one (a short value), or if it has no content. Required permission level: read-only (10).
          */
         get: operations["getConfigItem"];
         put?: never;
@@ -534,7 +534,7 @@ export interface paths {
         };
         /**
          * Count the configurations
-         * @description Counts the configurations (the configuration changes) matching the filters of the configuration list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on changeDate).
+         * @description Counts the configurations (the configuration changes) matching the filters of the configuration list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on changeDate). Required permission level: read-only (10).
          */
         get: operations["getConfigStats"];
         put?: never;
@@ -554,7 +554,7 @@ export interface paths {
         };
         /**
          * List the configurations
-         * @description Lists the configurations of all the devices, in their brief view by default (device, date, author), the latest first. The attributes are only there in the full view (or with fields=attributes), and never hold the long texts and files: download them from their url. The filters on domain and group apply to the device of the configuration.
+         * @description Lists the configurations of all the devices, in their brief view by default (device, date, author), the latest first. The attributes are only there in the full view (or with fields=attributes), and never hold the long texts and files: download them from their url. The filters on domain and group apply to the device of the configuration. Required permission level: read-only (10).
          */
         get: operations["listConfigs"];
         put?: never;
@@ -574,7 +574,7 @@ export interface paths {
         };
         /**
          * List the configurations of a device
-         * @description Lists the configurations of a device, as the configuration list filtered on the device (same parameters), the latest first.
+         * @description Lists the configurations of a device, as the configuration list filtered on the device (same parameters), the latest first. Required permission level: read-only (10).
          */
         get: operations["listDeviceConfigs"];
         put?: never;
@@ -594,13 +594,13 @@ export interface paths {
         };
         /**
          * List the credential sets
-         * @description Lists the global credential sets, in their brief view by default. The credential sets specific to a device access are left out, unless the deviceSpecific filter is given (deviceSpecific=true lists only those, deviceSpecific=false only the global ones). The secrets are never returned.
+         * @description Lists the global credential sets, in their brief view by default. The credential sets specific to a device access are left out, unless the deviceSpecific filter is given (deviceSpecific=true lists only those, deviceSpecific=false only the global ones). The secrets are never returned. Required permission level: read-only (10).
          */
         get: operations["listCredentialSets"];
         put?: never;
         /**
          * Create a credential set
-         * @description Creates a global credential set. The secrets the type needs must be given, by value or as a location in a Vault instance.
+         * @description Creates a global credential set. The secrets the type needs must be given, by value or as a location in a Vault instance. Required permission level: admin (1000).
          */
         post: operations["createCredentialSet"];
         delete?: never;
@@ -618,25 +618,25 @@ export interface paths {
         };
         /**
          * Get a credential set
-         * @description Gets a credential set. The secrets are never returned, only whether they are set.
+         * @description Gets a credential set. The secrets are never returned, only whether they are set. Required permission level: read-only (10).
          */
         get: operations["getCredentialSet"];
         /**
          * Replace a credential set
-         * @description Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given revision (ETag).
+         * @description Replaces the definition of a global credential set (its type can't change). A username, secret or Vault location left out is unchanged; a secret set to null is cleared (which the secrets the type needs refuse). With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         put: operations["replaceCredentialSet"];
         post?: never;
         /**
          * Delete a credential set
-         * @description Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag).
+         * @description Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteCredentialSet"];
         options?: never;
         head?: never;
         /**
          * Update a credential set
-         * @description Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given revision (ETag).
+         * @description Changes some properties of a global credential set (JSON merge patch, RFC 7396). The usernames and secrets are unchanged unless the patch gives them (or a Vault location replacing them). With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         patch: operations["updateCredentialSet"];
         trace?: never;
@@ -650,7 +650,7 @@ export interface paths {
         };
         /**
          * List the device drivers
-         * @description Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to.
+         * @description Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to. Required permission level: read-only (10).
          */
         get: operations["listDeviceDrivers"];
         put?: never;
@@ -672,7 +672,7 @@ export interface paths {
         put?: never;
         /**
          * Reload the device drivers
-         * @description Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs).
+         * @description Reloads the device drivers from their sources (the driver files), on this server and the other members of the cluster. A driver which can't be loaded is left out (see the logs). Required permission level: admin (1000).
          */
         post: operations["reloadDeviceDrivers"];
         delete?: never;
@@ -690,7 +690,7 @@ export interface paths {
         };
         /**
          * List the device families
-         * @description Lists the distinct device families (driver and family) of the devices, with their number of devices. An aggregate: items have no id nor url.
+         * @description Lists the distinct device families (driver and family) of the devices, with their number of devices. An aggregate: items have no id nor url. Required permission level: read-only (10).
          */
         get: operations["listDeviceFamilies"];
         put?: never;
@@ -710,7 +710,7 @@ export interface paths {
         };
         /**
          * List the interfaces of a device
-         * @description Lists the network interfaces of a device, in their brief view by default (name, description, enabled; view=full adds the addresses). Besides the filters on the fields, ipAddress (exact or net lookup) and macAddress filter on the addresses.
+         * @description Lists the network interfaces of a device, in their brief view by default (name, description, enabled; view=full adds the addresses). Besides the filters on the fields, ipAddress (exact or net lookup) and macAddress filter on the addresses. Required permission level: read-only (10).
          */
         get: operations["listDeviceInterfaces"];
         put?: never;
@@ -730,7 +730,7 @@ export interface paths {
         };
         /**
          * List the modules of a device
-         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only, unless removed=true, which lists the modules removed from the device (kept for the history) too, flagged removed.
+         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only, unless removed=true, which lists the modules removed from the device (kept for the history) too, flagged removed. Required permission level: read-only (10).
          */
         get: operations["listDeviceModules"];
         put?: never;
@@ -752,7 +752,7 @@ export interface paths {
         put?: never;
         /**
          * Check the compliance of a device
-         * @description Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.
+         * @description Creates a task which checks the configuration compliance of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header. Required permission level: operator (50).
          */
         post: operations["checkCompliance"];
         delete?: never;
@@ -770,13 +770,13 @@ export interface paths {
         };
         /**
          * List the devices
-         * @description Lists the devices, in their brief view by default. Besides the filters on the fields, the query parameter takes a device search query (such as [Family] is "Cisco IOS" and [Location] contains "Paris"), and group, tag and compliant filter on the group membership, the tags and the configuration compliance. Like any list, it can be exported as CSV (Accept: text/csv) or Excel (Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet). With the Excel format, the include parameter writes a workbook with more sheets for the matching devices (the Devices sheet having the columns of the list, as selected by view, fields and omit).
+         * @description Lists the devices, in their brief view by default. Besides the filters on the fields, the query parameter takes a device search query (such as [Family] is "Cisco IOS" and [Location] contains "Paris"), and group, tag and compliant filter on the group membership, the tags and the configuration compliance. Like any list, it can be exported as CSV (Accept: text/csv) or Excel (Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet). With the Excel format, the include parameter writes a workbook with more sheets for the matching devices (the Devices sheet having the columns of the list, as selected by view, fields and omit). Required permission level: read-only (10).
          */
         get: operations["listDevices"];
         put?: never;
         /**
          * Add a device
-         * @description Adds a device, asynchronously: answers 202 with the task doing the work, whose location is in the Location header. Without a driver, a task discovers the type of the device and the device is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created immediately and a task takes its first snapshot.
+         * @description Adds a device, asynchronously: answers 202 with the task doing the work, whose location is in the Location header. Without a driver, a task discovers the type of the device and the device is only created if the discovery succeeds (an SNMP community is needed). With a driver, the device is created immediately and a task takes its first snapshot. Required permission level: read-write (100).
          */
         post: operations["createDevice"];
         delete?: never;
@@ -794,25 +794,25 @@ export interface paths {
         };
         /**
          * Get a device
-         * @description Gets a device, with its attributes, accesses (without their secrets), tags and groups. Its interfaces, modules, configurations, diagnostic and compliance results have their own lists.
+         * @description Gets a device, with its attributes, accesses (without their secrets), tags and groups. Its interfaces, modules, configurations, diagnostic and compliance results have their own lists. Required permission level: read-only (10).
          */
         get: operations["getDevice"];
         /**
          * Replace a device
-         * @description Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given revision (ETag).
+         * @description Replaces the editable properties of a device (status, management address and domain, comments, tags, options, accesses). The other properties are read only and ignored. The secrets of the credential sets specific to the device which are left out are kept. With If-Match, the device must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceDevice"];
         post?: never;
         /**
          * Delete a device
-         * @description Deletes a device, with its configurations and results. With If-Match, the device must still be at the given revision (ETag).
+         * @description Deletes a device, with its configurations and results. With If-Match, the device must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deleteDevice"];
         options?: never;
         head?: never;
         /**
          * Update a device
-         * @description Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given revision (ETag).
+         * @description Changes some editable properties of a device (JSON merge patch, RFC 7396; a list such as the accesses is replaced as a whole). With If-Match, the device must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updateDevice"];
         trace?: never;
@@ -826,7 +826,7 @@ export interface paths {
         };
         /**
          * Count the devices
-         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy) and/or by time bucket (interval, on creationDate by default). A device is counted once per value of a multivalued field (group, tag).
+         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy) and/or by time bucket (interval, on creationDate by default). A device is counted once per value of a multivalued field (group, tag). Required permission level: read-only (10).
          */
         get: operations["getDeviceStats"];
         put?: never;
@@ -848,7 +848,7 @@ export interface paths {
         put?: never;
         /**
          * Run the diagnostics of a device
-         * @description Creates a task which runs the diagnostics of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.
+         * @description Creates a task which runs the diagnostics of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header. Required permission level: operator (50).
          */
         post: operations["runDiagnostics"];
         delete?: never;
@@ -868,7 +868,7 @@ export interface paths {
         put?: never;
         /**
          * Run a script on a device
-         * @description Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and driver). Answers 202 with the task, whose location is in the Location header.
+         * @description Creates a task which runs a script on the device (as soon as possible by default): either a saved script (savedScript), or the text of a script with the driver it is written for (script and driver). Answers 202 with the task, whose location is in the Location header. Required permission level: execute-read-write (500).
          */
         post: operations["runScript"];
         delete?: never;
@@ -888,7 +888,7 @@ export interface paths {
         put?: never;
         /**
          * Take a snapshot of a device
-         * @description Creates a task which takes a snapshot of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header.
+         * @description Creates a task which takes a snapshot of the device (as soon as possible by default). Answers 202 with the task, whose location is in the Location header. Required permission level: operator (50).
          */
         post: operations["takeSnapshot"];
         delete?: never;
@@ -906,7 +906,7 @@ export interface paths {
         };
         /**
          * List the device tags
-         * @description Lists the distinct tags attached to at least one device, with their number of devices. An aggregate: items have no id nor url.
+         * @description Lists the distinct tags attached to at least one device, with their number of devices. An aggregate: items have no id nor url. Required permission level: read-only (10).
          */
         get: operations["listDeviceTags"];
         put?: never;
@@ -926,7 +926,7 @@ export interface paths {
         };
         /**
          * List the part numbers
-         * @description Lists the distinct part numbers of the modules, with their number of modules. An aggregate: items have no id nor url.
+         * @description Lists the distinct part numbers of the modules, with their number of modules. An aggregate: items have no id nor url. Required permission level: read-only (10).
          */
         get: operations["listPartNumbers"];
         put?: never;
@@ -946,7 +946,7 @@ export interface paths {
         };
         /**
          * List the software versions
-         * @description Lists the distinct (non empty) software versions of the devices, with their number of devices. An aggregate: items have no id nor url.
+         * @description Lists the distinct (non empty) software versions of the devices, with their number of devices. An aggregate: items have no id nor url. Required permission level: read-only (10).
          */
         get: operations["listSoftwareVersions"];
         put?: never;
@@ -966,13 +966,13 @@ export interface paths {
         };
         /**
          * List the diagnostics
-         * @description Lists the diagnostics, in their brief view by default.
+         * @description Lists the diagnostics, in their brief view by default. Required permission level: read-only (10).
          */
         get: operations["listDiagnostics"];
         put?: never;
         /**
          * Create a diagnostic
-         * @description Creates a diagnostic: a CLI command (SIMPLE), or a JavaScript or Python script.
+         * @description Creates a diagnostic: a CLI command (SIMPLE), or a JavaScript or Python script. Required permission level: execute-read-write (500).
          */
         post: operations["createDiagnostic"];
         delete?: never;
@@ -990,25 +990,25 @@ export interface paths {
         };
         /**
          * Get a diagnostic
-         * @description Gets the definition of a diagnostic (its results are listed by device).
+         * @description Gets the definition of a diagnostic (its results are listed by device). Required permission level: read-only (10).
          */
         get: operations["getDiagnostic"];
         /**
          * Replace a diagnostic
-         * @description Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given revision (ETag).
+         * @description Replaces the definition of a diagnostic (its type can't change). The results of the diagnostic are deleted when its target group changes. With If-Match, the diagnostic must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         put: operations["replaceDiagnostic"];
         post?: never;
         /**
          * Delete a diagnostic
-         * @description Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given revision (ETag).
+         * @description Deletes a diagnostic, with its results. With If-Match, the diagnostic must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         delete: operations["deleteDiagnostic"];
         options?: never;
         head?: never;
         /**
          * Update a diagnostic
-         * @description Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given revision (ETag).
+         * @description Changes some properties of a diagnostic (JSON merge patch, RFC 7396). With If-Match, the diagnostic must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         patch: operations["updateDiagnostic"];
         trace?: never;
@@ -1022,7 +1022,7 @@ export interface paths {
         };
         /**
          * List the diagnostic results of a device
-         * @description Lists the last result of each diagnostic run on a device, with the diagnostic as a reference.
+         * @description Lists the last result of each diagnostic run on a device, with the diagnostic as a reference. Required permission level: read-only (10).
          */
         get: operations["listDiagnosticResults"];
         put?: never;
@@ -1042,13 +1042,13 @@ export interface paths {
         };
         /**
          * List the domains
-         * @description Lists the device domains, in their brief view by default.
+         * @description Lists the device domains, in their brief view by default. Required permission level: read-only (10).
          */
         get: operations["listDomains"];
         put?: never;
         /**
          * Create a domain
-         * @description Creates a device domain; its name must be unique.
+         * @description Creates a device domain; its name must be unique. Required permission level: admin (1000).
          */
         post: operations["createDomain"];
         delete?: never;
@@ -1066,25 +1066,25 @@ export interface paths {
         };
         /**
          * Get a domain
-         * @description Gets a device domain, with the addresses of the server in it.
+         * @description Gets a device domain, with the addresses of the server in it. Required permission level: read-only (10).
          */
         get: operations["getDomain"];
         /**
          * Replace a domain
-         * @description Replaces the definition of a domain. With If-Match, the domain must still be at the given revision (ETag).
+         * @description Replaces the definition of a domain. With If-Match, the domain must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         put: operations["replaceDomain"];
         post?: never;
         /**
          * Delete a domain
-         * @description Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given revision (ETag).
+         * @description Deletes a domain, which must not be used by any device or credential set. With If-Match, the domain must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteDomain"];
         options?: never;
         head?: never;
         /**
          * Update a domain
-         * @description Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given revision (ETag).
+         * @description Changes some properties of a domain (JSON merge patch, RFC 7396). With If-Match, the domain must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         patch: operations["updateDomain"];
         trace?: never;
@@ -1098,13 +1098,13 @@ export interface paths {
         };
         /**
          * List the groups
-         * @description Lists the device groups, in their brief view by default. The device filter gives the groups a device is a member of.
+         * @description Lists the device groups, in their brief view by default. The device filter gives the groups a device is a member of. Required permission level: read-only (10).
          */
         get: operations["listGroups"];
         put?: never;
         /**
          * Create a group
-         * @description Creates a device group: a static group of the given devices, or a dynamic group of the devices matching the query.
+         * @description Creates a device group: a static group of the given devices, or a dynamic group of the devices matching the query. Required permission level: read-write (100).
          */
         post: operations["createGroup"];
         delete?: never;
@@ -1122,25 +1122,25 @@ export interface paths {
         };
         /**
          * Get a group
-         * @description Gets a static or dynamic device group (its devices are listed by GET /devices?group={id}).
+         * @description Gets a static or dynamic device group (its devices are listed by GET /devices?group={id}). Required permission level: read-only (10).
          */
         get: operations["getGroup"];
         /**
          * Replace a group
-         * @description Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given revision (ETag).
+         * @description Replaces the definition of a group (its type can't change; the devices of a static group are unchanged unless given). With If-Match, the group must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         put: operations["replaceGroup"];
         post?: never;
         /**
          * Delete a group
-         * @description Deletes a group (not its devices). With If-Match, the group must still be at the given revision (ETag).
+         * @description Deletes a group (not its devices). With If-Match, the group must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         delete: operations["deleteGroup"];
         options?: never;
         head?: never;
         /**
          * Update a group
-         * @description Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given revision (ETag).
+         * @description Changes some properties of a group (JSON merge patch, RFC 7396). With If-Match, the group must still be at the given revision (ETag). Required permission level: read-write (100).
          */
         patch: operations["updateGroup"];
         trace?: never;
@@ -1154,7 +1154,7 @@ export interface paths {
         };
         /**
          * List the devices of a group
-         * @description Lists the devices of a group, as the device list filtered on the group (same parameters).
+         * @description Lists the devices of a group, as the device list filtered on the group (same parameters). Required permission level: read-only (10).
          */
         get: operations["listGroupDevices"];
         put?: never;
@@ -1174,13 +1174,13 @@ export interface paths {
         };
         /**
          * List the hooks
-         * @description Lists the hooks, in their brief view by default.
+         * @description Lists the hooks, in their brief view by default. Required permission level: admin (1000).
          */
         get: operations["listHooks"];
         put?: never;
         /**
          * Create a hook
-         * @description Creates a hook: Netshot runs its action when one of its triggers occurs (a Web hook posts the event to a URL).
+         * @description Creates a hook: Netshot runs its action when one of its triggers occurs (a Web hook posts the event to a URL). Required permission level: admin (1000).
          */
         post: operations["createHook"];
         delete?: never;
@@ -1198,25 +1198,25 @@ export interface paths {
         };
         /**
          * Get a hook
-         * @description Gets a hook, with its triggers and its action.
+         * @description Gets a hook, with its triggers and its action. Required permission level: admin (1000).
          */
         get: operations["getHook"];
         /**
          * Replace a hook
-         * @description Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given revision (ETag).
+         * @description Replaces the definition of a hook (its type can't change). With If-Match, the hook must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         put: operations["replaceHook"];
         post?: never;
         /**
          * Delete a hook
-         * @description Deletes a hook. With If-Match, the hook must still be at the given version (ETag).
+         * @description Deletes a hook. With If-Match, the hook must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteHook"];
         options?: never;
         head?: never;
         /**
          * Update a hook
-         * @description Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given revision (ETag).
+         * @description Changes some properties of a hook (JSON merge patch, RFC 7396; the triggers are replaced as a whole). With If-Match, the hook must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         patch: operations["updateHook"];
         trace?: never;
@@ -1230,13 +1230,13 @@ export interface paths {
         };
         /**
          * List the scripts
-         * @description Lists the command scripts, in their brief view by default (without the code). The user inputs are only extracted (by evaluating the scripts) when they are asked for.
+         * @description Lists the command scripts, in their brief view by default (without the code). The user inputs are only extracted (by evaluating the scripts) when they are asked for. Required permission level: execute-read-write (500).
          */
         get: operations["listScripts"];
         put?: never;
         /**
          * Create a script
-         * @description Validates and creates a command script, the creator being the user.
+         * @description Validates and creates a command script, the creator being the user. Required permission level: execute-read-write (500).
          */
         post: operations["createScript"];
         delete?: never;
@@ -1254,25 +1254,25 @@ export interface paths {
         };
         /**
          * Get a script
-         * @description Gets a command script, with its source and the user inputs it declares.
+         * @description Gets a command script, with its source and the user inputs it declares. Required permission level: execute-read-write (500).
          */
         get: operations["getScript"];
         /**
          * Replace a script
-         * @description Validates and replaces the definition of a command script (the creator is kept). With If-Match, the script must still be at the given revision (ETag).
+         * @description Validates and replaces the definition of a command script (the creator is kept). With If-Match, the script must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         put: operations["replaceScript"];
         post?: never;
         /**
          * Delete a script
-         * @description Deletes a command script. With If-Match, the script must still be at the given revision (ETag).
+         * @description Deletes a command script. With If-Match, the script must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         delete: operations["deleteScript"];
         options?: never;
         head?: never;
         /**
          * Update a script
-         * @description Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the creator is kept). With If-Match, the script must still be at the given revision (ETag).
+         * @description Changes some properties of a command script (JSON merge patch, RFC 7396), validated as on creation (the creator is kept). With If-Match, the script must still be at the given revision (ETag). Required permission level: execute-read-write (500).
          */
         patch: operations["updateScript"];
         trace?: never;
@@ -1288,7 +1288,7 @@ export interface paths {
         put?: never;
         /**
          * Validate a script
-         * @description Checks the driver, the name and the code of a script definition (by evaluating it) without saving it: 200 with the script and its user inputs, 400 with the problem otherwise.
+         * @description Checks the driver, the name and the code of a script definition (by evaluating it) without saving it: 200 with the script and its user inputs, 400 with the problem otherwise. Required permission level: execute-read-write (500).
          */
         post: operations["validateScript"];
         delete?: never;
@@ -1306,7 +1306,7 @@ export interface paths {
         };
         /**
          * Probe the health of the server
-         * @description Liveness and readiness probe, for load balancers and orchestrators. Not authenticated, and it gives nothing but the status (no version, no detail): 200 with status UP when all the services of the server are running and healthy, 503 with status DOWN otherwise (while starting or stopping, or when a service fails). The services are detailed by GET /system/services.
+         * @description Liveness and readiness probe, for load balancers and orchestrators. Not authenticated, and it gives nothing but the status (no version, no detail): 200 with status UP when all the services of the server are running and healthy, 503 with status DOWN otherwise (while starting or stopping, or when a service fails). The services are detailed by GET /system/services. No authentication is needed.
          */
         get: operations["getHealth"];
         put?: never;
@@ -1326,7 +1326,7 @@ export interface paths {
         };
         /**
          * Check whether the server is the cluster master
-         * @description Gets the mastership status of the server answering, to let a load balancer send the requests to the master only. Not authenticated. Answers 200 when the server is the master (or clustering is not enabled) and 503 when it is not.
+         * @description Gets the mastership status of the server answering, to let a load balancer send the requests to the master only. Not authenticated. Answers 200 when the server is the master (or clustering is not enabled) and 503 when it is not. No authentication is needed.
          */
         get: operations["getClusterMaster"];
         put?: never;
@@ -1346,7 +1346,7 @@ export interface paths {
         };
         /**
          * Get the server information
-         * @description Gets the version of Netshot, the time of the server and the idle timeout of the user sessions.
+         * @description Gets the version of Netshot, the time of the server and the idle timeout of the user sessions. Required permission level: read-only (10).
          */
         get: operations["getSystemInfo"];
         put?: never;
@@ -1366,7 +1366,7 @@ export interface paths {
         };
         /**
          * List the cluster members
-         * @description Lists the members of the high availability cluster (none if clustering is not enabled), in a single page.
+         * @description Lists the members of the high availability cluster (none if clustering is not enabled), in a single page. Required permission level: admin (1000).
          */
         get: operations["listClusterMembers"];
         put?: never;
@@ -1386,7 +1386,7 @@ export interface paths {
         };
         /**
          * List the services of the server
-         * @description Lists the services of the server (task manager, Syslog server, web server...) in start order, with their state, whether they are healthy and their statistics, in a single page.
+         * @description Lists the services of the server (task manager, Syslog server, web server...) in start order, with their state, whether they are healthy and their statistics, in a single page. Required permission level: admin (1000).
          */
         get: operations["listServices"];
         put?: never;
@@ -1406,7 +1406,7 @@ export interface paths {
         };
         /**
          * List the tasks of a device
-         * @description Lists the tasks targeting a device, as the task list filtered on the device (same parameters).
+         * @description Lists the tasks targeting a device, as the task list filtered on the device (same parameters). Required permission level: read-only (10).
          */
         get: operations["listDeviceTasks"];
         put?: never;
@@ -1428,7 +1428,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel a task
-         * @description Cancels a scheduled task, or requests the cancellation of a running group task or of a device task still waiting for its device (cancelRequested). Refused (409) in any other status.
+         * @description Cancels a scheduled task, or requests the cancellation of a running group task or of a device task still waiting for its device (cancelRequested). Refused (409) in any other status. Required permission level: read-write (100).
          */
         post: operations["cancelTask"];
         delete?: never;
@@ -1446,13 +1446,13 @@ export interface paths {
         };
         /**
          * List the tasks
-         * @description Lists the tasks, in their brief view by default, the latest first.
+         * @description Lists the tasks, in their brief view by default, the latest first. Required permission level: read-only (10).
          */
         get: operations["listTasks"];
         put?: never;
         /**
          * Create a task
-         * @description Creates a task and schedules it (as soon as possible by default). Answers 202 with the task, whose location is in the Location header. Running scripts needs the execute-read-write role, scanning subnets the read-write role, and purging the database the admin role.
+         * @description Creates a task and schedules it (as soon as possible by default). Answers 202 with the task, whose location is in the Location header. Running scripts needs the execute-read-write role, scanning subnets the read-write role, and purging the database the admin role. Required permission level: operator (50).
          */
         post: operations["createTask"];
         delete?: never;
@@ -1470,7 +1470,7 @@ export interface paths {
         };
         /**
          * Get a task
-         * @description Gets a task, with its state, schedule, parameters and log (the debug log is apart).
+         * @description Gets a task, with its state, schedule, parameters and log (the debug log is apart). Required permission level: read-only (10).
          */
         get: operations["getTask"];
         put?: never;
@@ -1490,7 +1490,7 @@ export interface paths {
         };
         /**
          * Get the debug log of a task
-         * @description Gets the full debug log of a task run with debug enabled.
+         * @description Gets the full debug log of a task run with debug enabled. Required permission level: read-write (100).
          */
         get: operations["getTaskDebugLog"];
         put?: never;
@@ -1510,7 +1510,7 @@ export interface paths {
         };
         /**
          * Count the tasks
-         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on executionDate by default). Without execution date, a task isn't counted by executionDate.
+         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on executionDate by default). Without execution date, a task isn't counted by executionDate. Required permission level: read-only (10).
          */
         get: operations["getTaskStats"];
         put?: never;
@@ -1530,13 +1530,13 @@ export interface paths {
         };
         /**
          * List the users
-         * @description Lists the Netshot users, in their brief view by default.
+         * @description Lists the Netshot users, in their brief view by default. Required permission level: admin (1000).
          */
         get: operations["listUsers"];
         put?: never;
         /**
          * Create a user
-         * @description Creates a local user (the password is required, and must comply with the password policy) or a remote one (no password: it authenticates through RADIUS, TACACS+ or OIDC, and the user only gives it its permission level).
+         * @description Creates a local user (the password is required, and must comply with the password policy) or a remote one (no password: it authenticates through RADIUS, TACACS+ or OIDC, and the user only gives it its permission level). Required permission level: admin (1000).
          */
         post: operations["createUser"];
         delete?: never;
@@ -1554,25 +1554,25 @@ export interface paths {
         };
         /**
          * Get a user
-         * @description Gets a user (never its password).
+         * @description Gets a user (never its password). Required permission level: admin (1000).
          */
         get: operations["getUser"];
         /**
          * Replace a user
-         * @description Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).
+         * @description Replaces the definition of a user. An absent password is unchanged (it is required to make a remote user a local one). A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         put: operations["replaceUser"];
         post?: never;
         /**
          * Delete a user
-         * @description Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given revision (ETag).
+         * @description Deletes a user. A user can't delete itself (403). With If-Match, the user must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteUser"];
         options?: never;
         head?: never;
         /**
          * Update a user
-         * @description Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag).
+         * @description Changes some properties of a user (JSON merge patch, RFC 7396). The password is changed by giving one. A user can't edit itself (403). With If-Match, the user must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         patch: operations["updateUser"];
         trace?: never;
@@ -1586,13 +1586,13 @@ export interface paths {
         };
         /**
          * List the Vault instances
-         * @description Lists the Vault instances, in their brief view by default. The secrets are never returned. A user who is not an administrator only sees the instances allowing the non-admin use (nonAdminUse).
+         * @description Lists the Vault instances, in their brief view by default. The secrets are never returned. A user who is not an administrator only sees the instances allowing the non-admin use (nonAdminUse). Required permission level: read-only (10).
          */
         get: operations["listVaultInstances"];
         put?: never;
         /**
          * Create a Vault instance
-         * @description Creates a Vault instance. The secrets required by the authentication method must be given.
+         * @description Creates a Vault instance. The secrets required by the authentication method must be given. Required permission level: admin (1000).
          */
         post: operations["createVaultInstance"];
         delete?: never;
@@ -1610,25 +1610,25 @@ export interface paths {
         };
         /**
          * Get a Vault instance
-         * @description Gets a Vault instance. The secrets are never returned, only whether they are set. A user who is not an administrator only gets the instances allowing the non-admin use.
+         * @description Gets a Vault instance. The secrets are never returned, only whether they are set. A user who is not an administrator only gets the instances allowing the non-admin use. Required permission level: read-only (10).
          */
         get: operations["getVaultInstance"];
         /**
          * Replace a Vault instance
-         * @description Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given revision (ETag).
+         * @description Replaces the definition of a Vault instance. A secret left out is unchanged; a secret set to null is cleared (which an authentication method needing it refuses). With If-Match, the Vault instance must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         put: operations["replaceVaultInstance"];
         post?: never;
         /**
          * Delete a Vault instance
-         * @description Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given revision (ETag).
+         * @description Deletes a Vault instance, which must not be referenced by any credential field. With If-Match, the Vault instance must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteVaultInstance"];
         options?: never;
         head?: never;
         /**
          * Update a Vault instance
-         * @description Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given revision (ETag).
+         * @description Changes some properties of a Vault instance (JSON merge patch, RFC 7396). The secrets are unchanged unless the patch gives them. With If-Match, the Vault instance must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         patch: operations["updateVaultInstance"];
         trace?: never;
@@ -1644,7 +1644,7 @@ export interface paths {
         put?: never;
         /**
          * Test a Vault instance
-         * @description Tries to log in to a saved Vault instance, without changing anything. A failed login is a successful answer with success=false and the reason.
+         * @description Tries to log in to a saved Vault instance, without changing anything. A failed login is a successful answer with success=false and the reason. Required permission level: admin (1000).
          */
         post: operations["testVaultInstance"];
         delete?: never;
@@ -1664,7 +1664,7 @@ export interface paths {
         put?: never;
         /**
          * Test a Vault instance definition
-         * @description Tries to log in with a Vault instance definition which isn't saved (it must be complete, secrets included). A failed login is a successful answer with success=false and the reason.
+         * @description Tries to log in with a Vault instance definition which isn't saved (it must be complete, secrets included). A failed login is a successful answer with success=false and the reason. Required permission level: admin (1000).
          */
         post: operations["testVaultInstanceDefinition"];
         delete?: never;
@@ -1697,7 +1697,7 @@ export interface components {
             description: string;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
             /** @description The name of the highest role the level gives */
@@ -1718,7 +1718,7 @@ export interface components {
             description: string;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
         };
@@ -1742,7 +1742,7 @@ export interface components {
             description: string;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
             /** @description The name of the highest role the level gives */
@@ -1759,7 +1759,7 @@ export interface components {
             description?: string | null;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
             /** @description The token value to register (32 alphanumeric characters), if it isn't to be generated: only given at creation, and never returned afterwards */
@@ -1862,21 +1862,25 @@ export interface components {
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
-             * @description The reference date of the schedule
+             * @description The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its recurrence starts
              */
             scheduleReference?: Date | null;
             /**
              * Format: int32
-             * @description The factor of the recurrence
+             * @description The factor of the recurrence (2 with DAILY: every other day)
+             * @default 1
              */
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9
+             * @description The priority, from 1 to 9 (more is better)
              * @default 5
              */
             priority?: number | null;
-            /** @description Whether to record a debug log of the execution */
+            /**
+             * @description Whether to record a debug log of the execution
+             * @default false
+             */
             debugEnabled?: boolean | null;
         };
         /**
@@ -2329,7 +2333,7 @@ export interface components {
             local: boolean | null;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
             /** @description The name of the highest role the level gives (null if the level is below the lowest one) */
@@ -3034,21 +3038,25 @@ export interface components {
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
-             * @description The reference date of the schedule
+             * @description The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its recurrence starts
              */
             scheduleReference?: Date | null;
             /**
              * Format: int32
-             * @description The factor of the recurrence
+             * @description The factor of the recurrence (2 with DAILY: every other day)
+             * @default 1
              */
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9
+             * @description The priority, from 1 to 9 (more is better)
              * @default 5
              */
             priority?: number | null;
-            /** @description Whether to record a debug log of the execution */
+            /**
+             * @description Whether to record a debug log of the execution
+             * @default false
+             */
             debugEnabled?: boolean | null;
         };
         /**
@@ -3634,7 +3642,7 @@ export interface components {
         ListResponseApiToken: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3650,7 +3658,7 @@ export interface components {
         ListResponseClusterMember: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3666,7 +3674,7 @@ export interface components {
         ListResponseConfig: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3682,7 +3690,7 @@ export interface components {
         ListResponseCredentialSet: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3698,7 +3706,7 @@ export interface components {
         ListResponseDevice: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3716,7 +3724,7 @@ export interface components {
         ListResponseDeviceComplianceResult: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3732,7 +3740,7 @@ export interface components {
         ListResponseDeviceDriver: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3748,7 +3756,7 @@ export interface components {
         ListResponseDeviceFamily: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3764,7 +3772,7 @@ export interface components {
         ListResponseDeviceInterface: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3780,7 +3788,7 @@ export interface components {
         ListResponseDeviceModule: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3796,7 +3804,7 @@ export interface components {
         ListResponseDeviceTag: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3812,7 +3820,7 @@ export interface components {
         ListResponseDiagnostic: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3828,7 +3836,7 @@ export interface components {
         ListResponseDiagnosticResult: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3844,7 +3852,7 @@ export interface components {
         ListResponseDomain: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3860,7 +3868,7 @@ export interface components {
         ListResponseExemption: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3876,7 +3884,7 @@ export interface components {
         ListResponseGroup: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3892,7 +3900,7 @@ export interface components {
         ListResponseHardwareRule: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3908,7 +3916,7 @@ export interface components {
         ListResponseHook: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3924,7 +3932,7 @@ export interface components {
         ListResponsePartNumber: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3940,7 +3948,7 @@ export interface components {
         ListResponsePolicy: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3956,7 +3964,7 @@ export interface components {
         ListResponseRule: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3972,7 +3980,7 @@ export interface components {
         ListResponseScript: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -3988,7 +3996,7 @@ export interface components {
         ListResponseService: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4004,7 +4012,7 @@ export interface components {
         ListResponseSoftwareRule: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4020,7 +4028,7 @@ export interface components {
         ListResponseSoftwareVersion: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4036,7 +4044,7 @@ export interface components {
         ListResponseTask: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4052,7 +4060,7 @@ export interface components {
         ListResponseUser: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4068,7 +4076,7 @@ export interface components {
         ListResponseVaultInstance: {
             /**
              * Format: int64
-             * @description Total number of matching items; absent unless count=true
+             * @description Total number of matching items; absent unless count=true (always given by a list without paging)
              */
             count?: number;
             /**
@@ -4414,11 +4422,20 @@ export interface components {
             secretInputs?: {
                 [key: string]: components["schemas"]["VaultSecretRequest"];
             } | null;
-            /** @description Whether to take a snapshot after the script succeeds */
+            /**
+             * @description Whether to take a snapshot after the script succeeds
+             * @default false
+             */
             runSnapshot?: boolean | null;
-            /** @description Whether to run the diagnostics after the script succeeds */
+            /**
+             * @description Whether to run the diagnostics after the script succeeds
+             * @default false
+             */
             runDiagnostics?: boolean | null;
-            /** @description Whether to check the compliance after the script succeeds */
+            /**
+             * @description Whether to check the compliance after the script succeeds
+             * @default false
+             */
             checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
@@ -4429,21 +4446,25 @@ export interface components {
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
-             * @description The reference date of the schedule
+             * @description The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its recurrence starts
              */
             scheduleReference?: Date | null;
             /**
              * Format: int32
-             * @description The factor of the recurrence
+             * @description The factor of the recurrence (2 with DAILY: every other day)
+             * @default 1
              */
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9
+             * @description The priority, from 1 to 9 (more is better)
              * @default 5
              */
             priority?: number | null;
-            /** @description Whether to record a debug log of the execution */
+            /**
+             * @description Whether to record a debug log of the execution
+             * @default false
+             */
             debugEnabled?: boolean | null;
         };
         /** @description Service of the Netshot server */
@@ -4534,21 +4555,25 @@ export interface components {
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
-             * @description The reference date of the schedule
+             * @description The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its recurrence starts
              */
             scheduleReference?: Date | null;
             /**
              * Format: int32
-             * @description The factor of the recurrence
+             * @description The factor of the recurrence (2 with DAILY: every other day)
+             * @default 1
              */
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9
+             * @description The priority, from 1 to 9 (more is better)
              * @default 5
              */
             priority?: number | null;
-            /** @description Whether to record a debug log of the execution */
+            /**
+             * @description Whether to record a debug log of the execution
+             * @default false
+             */
             debugEnabled?: boolean | null;
         };
         /**
@@ -4925,12 +4950,12 @@ export interface components {
              *     - `userInputValues`: object, the value (string) of each user input of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
              *     - `secretInputs`: object, the location of each secret input read from a Vault instance: {vaultInstance, path}; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
              *     - `domainId`: integer, the ID of the domain of the new devices; `SCAN_SUBNETS`
-             *     - `subnets`: list of strings, the subnets to scan (address/length); `SCAN_SUBNETS`
-             *     - `days`: integer, the age in days of the tasks to delete (90 by default, 0 to keep them); `PURGE_DATABASE`
-             *     - `configDays`: integer, the age in days of the configurations to delete (-1 by default: none); `PURGE_DATABASE`
+             *     - `subnets`: list of strings, the IPv4 subnets to scan (address/length, from /22 to /32); `SCAN_SUBNETS`
+             *     - `days`: integer, the age in days of the tasks to delete, at least 2 (90 by default); `PURGE_DATABASE`
+             *     - `configDays`: integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none); `PURGE_DATABASE`
              *     - `configSize`: integer, only the configurations bigger than this size in kB (0 by default: any); `PURGE_DATABASE`
              *     - `configKeepDays`: integer, keeps a configuration every this number of days (0 by default: none); `PURGE_DATABASE`
-             *     - `moduleDays`: integer, the age in days of the removed modules to delete (-1 by default: none); `PURGE_DATABASE`
+             *     - `moduleDays`: integer, the age in days of the removed modules to delete, at least 3 (-1 by default: none); `PURGE_DATABASE`
              *     - `removeOrphanFiles`: boolean, whether to delete the files which no configuration refers to (false by default); `PURGE_DATABASE`
              */
             parameters?: {
@@ -4945,28 +4970,35 @@ export interface components {
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
-             * @description The reference date of the schedule
+             * @description The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its recurrence starts
              */
             scheduleReference?: Date | null;
             /**
              * Format: int32
-             * @description The factor of the recurrence
+             * @description The factor of the recurrence (2 with DAILY: every other day)
+             * @default 1
              */
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9
+             * @description The priority, from 1 to 9 (more is better)
              * @default 5
              */
             priority?: number | null;
-            /** @description Whether to record a debug log of the execution */
+            /**
+             * @description Whether to record a debug log of the execution
+             * @default false
+             */
             debugEnabled?: boolean | null;
             /**
              * @description How the tasks of the devices of a group are run
              * @default PARALLEL
              */
             scheduleMode?: components["schemas"]["TaskScheduleMode"] | null;
-            /** @description Whether to stop running the tasks of the devices of a group after a failure (sequential mode only) */
+            /**
+             * @description Whether to stop running the tasks of the devices of a group after a failure (sequential mode only)
+             * @default false
+             */
             stopOnFailure?: boolean | null;
         };
         /**
@@ -5010,9 +5042,9 @@ export interface components {
          *     - `SCAN_SUBNETS`: scans subnets for new devices
          *     - `PURGE_DATABASE`: deletes old data
          *     - `TAKE_GROUP_SNAPSHOT`: captures the configuration of the devices of a group or list
-         *     - `CHECK_GROUP_COMPLIANCE`: checks the configuration compliance of the devices of a group
-         *     - `CHECK_GROUP_SOFTWARE`: checks the software and hardware compliance of the devices of a group
-         *     - `RUN_GROUP_DIAGNOSTICS`: runs the diagnostics of the devices of a group
+         *     - `CHECK_GROUP_COMPLIANCE`: checks the configuration compliance of the devices of a group or list
+         *     - `CHECK_GROUP_SOFTWARE`: checks the software and hardware compliance of the devices of a group or list
+         *     - `RUN_GROUP_DIAGNOSTICS`: runs the diagnostics of the devices of a group or list
          *     - `RUN_DEVICE_GROUP_SCRIPT`: runs a script on the devices of a group or list
          * @enum {string}
          */
@@ -5261,7 +5293,7 @@ export interface components {
             local?: boolean;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level?: number;
             /**
@@ -5278,7 +5310,7 @@ export interface components {
             local: boolean;
             /**
              * Format: int32
-             * @description The permission level
+             * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
             /**
@@ -5654,6 +5686,9 @@ export interface components {
         /** @description Authentication required, or failed */
         Unauthorized: {
             headers: {
+                "WWW-Authenticate": components["headers"]["WWW-Authenticate"];
+                "X-OIDC-AuthorizationEndpoint": components["headers"]["X-OIDC-AuthorizationEndpoint"];
+                "X-OIDC-ClientID": components["headers"]["X-OIDC-ClientID"];
                 [name: string]: unknown;
             };
             content: {
@@ -5712,17 +5747,19 @@ export interface components {
         IfMatch: string;
         /** @description The revision (ETag) the client has: 304 if the object is still at it */
         IfNoneMatch: string;
+        /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+        ListView: "brief" | "full";
         /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
         Cursor: string;
-        /** @description Number of items of the page (0: all the items) */
+        /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
         Limit: number;
         /** @description true to count the matching items (in count; not counted by default) */
         Count: boolean;
-        /** @description View of the items: brief or full */
+        /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
         View: "brief" | "full";
-        /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+        /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
         Fields: string;
-        /** @description Properties not to write, comma-separated */
+        /** @description Properties not to write, even required, comma-separated */
         Omit: string;
         /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
         Expand: string;
@@ -5737,6 +5774,18 @@ export interface components {
     };
     requestBodies: never;
     headers: {
+        /** @description Download or export: attachment, with the name of the file */
+        "Content-Disposition": string;
+        /** @description The session cookie, to send with the next requests */
+        "Set-Cookie": string;
+        /** @description The authentication scheme to use (Bearer), for a request without valid authentication */
+        "WWW-Authenticate": string;
+        /** @description When OpenID Connect is configured: the endpoint of the identity provider to send the user to, to log in */
+        "X-OIDC-AuthorizationEndpoint": string;
+        /** @description When OpenID Connect is configured: the ID of Netshot as a client of the identity provider */
+        "X-OIDC-ClientID": string;
+        /** @description For a user of the identity provider: its endpoint to send the user to, to end the session there too */
+        "X-OIDC-EndSessionEndpoint": string;
         /** @description Path of the new object (201), or of the task doing the work (202) */
         Location: string;
         /** @description Revision of the object, as a strong ETag ("3"): to give in If-Match or If-None-Match */
@@ -5755,7 +5804,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, description, level */
                 sort?: string;
@@ -5763,14 +5812,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -5835,6 +5882,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -5853,14 +5901,12 @@ export interface operations {
     createApiToken: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5895,14 +5941,12 @@ export interface operations {
     getApiToken: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -5986,14 +6030,12 @@ export interface operations {
     getMe: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -6019,14 +6061,12 @@ export interface operations {
     getSession: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -6053,14 +6093,12 @@ export interface operations {
     login: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -6078,6 +6116,7 @@ export interface operations {
             201: {
                 headers: {
                     Location: components["headers"]["Location"];
+                    "Set-Cookie": components["headers"]["Set-Cookie"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6103,6 +6142,7 @@ export interface operations {
             /** @description No content */
             204: {
                 headers: {
+                    "X-OIDC-EndSessionEndpoint": components["headers"]["X-OIDC-EndSessionEndpoint"];
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -6294,7 +6334,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: device, deviceName, rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
@@ -6302,11 +6342,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6462,6 +6502,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6481,7 +6522,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
@@ -6489,11 +6530,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6610,6 +6651,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6630,7 +6672,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, eosDate, eolDate */
                 sort?: string;
@@ -6638,11 +6680,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6786,6 +6828,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -6803,11 +6846,11 @@ export interface operations {
     createHardwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6846,11 +6889,11 @@ export interface operations {
     getHardwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6895,11 +6938,11 @@ export interface operations {
     replaceHardwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -6975,11 +7018,11 @@ export interface operations {
     updateHardwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7029,7 +7072,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name */
                 sort?: string;
@@ -7037,11 +7080,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7099,6 +7142,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7116,11 +7160,11 @@ export interface operations {
     createPolicy: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7159,11 +7203,11 @@ export interface operations {
     getPolicy: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7208,11 +7252,11 @@ export interface operations {
     replacePolicy: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7288,11 +7332,11 @@ export interface operations {
     updatePolicy: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7342,7 +7386,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
@@ -7350,14 +7394,16 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -7495,6 +7541,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7515,7 +7562,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
@@ -7523,11 +7570,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7673,6 +7720,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7690,11 +7738,11 @@ export interface operations {
     createRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7733,11 +7781,11 @@ export interface operations {
     getRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7782,11 +7830,11 @@ export interface operations {
     replaceRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7862,11 +7910,11 @@ export interface operations {
     updateRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7916,7 +7964,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
                 sort?: string;
@@ -7924,11 +7972,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -7967,6 +8015,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -7985,11 +8034,11 @@ export interface operations {
     replaceExemptions: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8035,14 +8084,12 @@ export interface operations {
     testRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -8079,7 +8126,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, priority, driver, family, softwareVersion, partNumber, level */
                 sort?: string;
@@ -8087,11 +8134,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8255,6 +8302,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8272,11 +8320,11 @@ export interface operations {
     createSoftwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8315,11 +8363,11 @@ export interface operations {
     getSoftwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8364,11 +8412,11 @@ export interface operations {
     replaceSoftwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8444,11 +8492,11 @@ export interface operations {
     updateSoftwareRule: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8496,11 +8544,11 @@ export interface operations {
     getConfig: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8535,11 +8583,11 @@ export interface operations {
             query?: {
                 /** @description ID of the configuration to compare with (the original one) */
                 with?: number;
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8586,6 +8634,7 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8708,7 +8757,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
@@ -8716,11 +8765,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -8802,6 +8851,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8821,7 +8871,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
@@ -8829,14 +8879,16 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -8910,6 +8962,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -8930,7 +8983,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, username, changeDate */
                 sort?: string;
@@ -8938,11 +8991,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9050,6 +9103,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9067,11 +9121,11 @@ export interface operations {
     createCredentialSet: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9110,11 +9164,11 @@ export interface operations {
     getCredentialSet: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9159,11 +9213,11 @@ export interface operations {
     replaceCredentialSet: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9239,11 +9293,11 @@ export interface operations {
     updateCredentialSet: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9293,7 +9347,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
                 sort?: string;
@@ -9301,14 +9355,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -9413,6 +9465,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9454,7 +9507,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: driver, family, deviceCount */
                 sort?: string;
@@ -9462,14 +9515,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: driver equal to */
                 driver?: string[];
                 /** @description Filter: driver not equal to */
@@ -9534,6 +9585,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9553,7 +9605,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, description, vrf, virtualDevice, enabled, level3 */
                 sort?: string;
@@ -9561,14 +9613,14 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -9712,6 +9764,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9732,7 +9785,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, slot, partNumber, serialNumber, firstSeenDate, lastSeenDate, removed */
                 sort?: string;
@@ -9740,14 +9793,14 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -9881,6 +9934,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -9899,11 +9953,11 @@ export interface operations {
     checkCompliance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -9951,7 +10005,7 @@ export interface operations {
                 include?: string;
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
@@ -9959,11 +10013,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -10391,6 +10445,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -10408,11 +10463,11 @@ export interface operations {
     createDevice: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -10450,11 +10505,11 @@ export interface operations {
     getDevice: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -10499,11 +10554,11 @@ export interface operations {
     replaceDevice: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -10579,11 +10634,11 @@ export interface operations {
     updateDevice: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11084,11 +11139,11 @@ export interface operations {
     runDiagnostics: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11130,11 +11185,11 @@ export interface operations {
     runScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11176,11 +11231,11 @@ export interface operations {
     takeSnapshot: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11224,7 +11279,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, deviceCount */
                 sort?: string;
@@ -11232,14 +11287,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -11284,6 +11337,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11303,7 +11357,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: partNumber, moduleCount */
                 sort?: string;
@@ -11311,14 +11365,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: partNumber equal to */
                 partNumber?: string[];
                 /** @description Filter: partNumber not equal to */
@@ -11363,6 +11415,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11382,7 +11435,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: version, deviceCount */
                 sort?: string;
@@ -11390,14 +11443,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: version equal to */
                 version?: string[];
                 /** @description Filter: version not equal to */
@@ -11442,6 +11493,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11461,7 +11513,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver */
                 sort?: string;
@@ -11469,11 +11521,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11573,6 +11625,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11590,11 +11643,11 @@ export interface operations {
     createDiagnostic: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11633,11 +11686,11 @@ export interface operations {
     getDiagnostic: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11682,11 +11735,11 @@ export interface operations {
     replaceDiagnostic: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11762,11 +11815,11 @@ export interface operations {
     updateDiagnostic: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -11816,7 +11869,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, diagnosticName, type, creationDate, lastCheckDate */
                 sort?: string;
@@ -11824,14 +11877,16 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -11923,6 +11978,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -11943,7 +11999,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, changeDate */
                 sort?: string;
@@ -11951,14 +12007,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -12057,6 +12111,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12074,14 +12129,12 @@ export interface operations {
     createDomain: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -12117,14 +12170,12 @@ export interface operations {
     getDomain: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -12166,14 +12217,12 @@ export interface operations {
     replaceDomain: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12246,14 +12295,12 @@ export interface operations {
     updateDomain: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12300,7 +12347,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, type, changeDate */
                 sort?: string;
@@ -12308,14 +12355,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -12444,6 +12489,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -12461,14 +12507,12 @@ export interface operations {
     createGroup: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -12504,14 +12548,12 @@ export interface operations {
     getGroup: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -12553,14 +12595,12 @@ export interface operations {
     replaceGroup: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12633,14 +12673,12 @@ export interface operations {
     updateGroup: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12689,7 +12727,7 @@ export interface operations {
                 query?: string;
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
@@ -12697,14 +12735,16 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -13126,6 +13166,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13146,7 +13187,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled */
                 sort?: string;
@@ -13154,14 +13195,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -13266,6 +13305,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13284,14 +13324,12 @@ export interface operations {
     createHook: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13327,14 +13365,12 @@ export interface operations {
     getHook: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -13377,14 +13413,12 @@ export interface operations {
     replaceHook: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13457,14 +13491,12 @@ export interface operations {
     updateHook: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13511,7 +13543,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator */
                 sort?: string;
@@ -13519,14 +13551,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -13655,6 +13685,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13673,14 +13704,12 @@ export interface operations {
     createScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13716,14 +13745,12 @@ export interface operations {
     getScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -13766,14 +13793,12 @@ export interface operations {
     replaceScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13846,14 +13871,12 @@ export interface operations {
     updateScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13898,14 +13921,12 @@ export interface operations {
     validateScript: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13922,7 +13943,6 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
-                    ETag: components["headers"]["ETag"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -13940,14 +13960,12 @@ export interface operations {
     getHealth: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13983,14 +14001,12 @@ export interface operations {
     getClusterMaster: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -14026,14 +14042,12 @@ export interface operations {
     getSystemInfo: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -14059,14 +14073,12 @@ export interface operations {
     listClusterMembers: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -14077,12 +14089,16 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseClusterMember"];
                     "application/xml": components["schemas"]["ListResponseClusterMember"];
                     "application/yaml": components["schemas"]["ListResponseClusterMember"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -14093,14 +14109,12 @@ export interface operations {
     listServices: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -14111,12 +14125,16 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ListResponseService"];
                     "application/xml": components["schemas"]["ListResponseService"];
                     "application/yaml": components["schemas"]["ListResponseService"];
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -14129,7 +14147,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
@@ -14137,14 +14155,16 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
+                /** @description Filter: id equal to */
+                id?: number[];
                 /** @description Filter: id not equal to */
                 id__n?: number[];
                 /** @description Filter: id lower than */
@@ -14418,6 +14438,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -14436,11 +14457,11 @@ export interface operations {
     cancelTask: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -14478,7 +14499,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
@@ -14486,11 +14507,11 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -14772,6 +14793,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -14789,11 +14811,11 @@ export interface operations {
     createTask: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -14831,11 +14853,11 @@ export interface operations {
     getTask: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
@@ -15214,7 +15236,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, username, local, level */
                 sort?: string;
@@ -15222,14 +15244,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -15296,6 +15316,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -15314,14 +15335,12 @@ export interface operations {
     createUser: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -15357,14 +15376,12 @@ export interface operations {
     getUser: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -15407,14 +15424,12 @@ export interface operations {
     replaceUser: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15487,14 +15502,12 @@ export interface operations {
     updateUser: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15541,7 +15554,7 @@ export interface operations {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
+                /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, baseUrl, authMethod, changeDate */
                 sort?: string;
@@ -15549,14 +15562,12 @@ export interface operations {
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
-                /** @description View of the items: brief or full */
-                view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
+                view?: components["parameters"]["ListView"];
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -15687,6 +15698,7 @@ export interface operations {
                 headers: {
                     Link: components["headers"]["Link"];
                     "X-Total-Count": components["headers"]["X-Total-Count"];
+                    "Content-Disposition": components["headers"]["Content-Disposition"];
                     [name: string]: unknown;
                 };
                 content: {
@@ -15704,14 +15716,12 @@ export interface operations {
     createVaultInstance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -15747,14 +15757,12 @@ export interface operations {
     getVaultInstance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -15796,14 +15804,12 @@ export interface operations {
     replaceVaultInstance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15876,14 +15882,12 @@ export interface operations {
     updateVaultInstance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15928,14 +15932,12 @@ export interface operations {
     testVaultInstance: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -15967,14 +15969,12 @@ export interface operations {
     testVaultInstanceDefinition: {
         parameters: {
             query?: {
-                /** @description View of the items: brief or full */
+                /** @description View of the object: full (the declared schema), or brief (the identifying properties only) */
                 view?: components["parameters"]["View"];
-                /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+                /** @description Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer */
                 fields?: components["parameters"]["Fields"];
-                /** @description Properties not to write, comma-separated */
+                /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
-                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;

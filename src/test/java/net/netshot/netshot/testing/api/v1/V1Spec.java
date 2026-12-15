@@ -20,6 +20,7 @@ package net.netshot.netshot.testing.api.v1;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.http.HttpHeaders;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -57,6 +58,13 @@ final class V1Spec {
 	 */
 	private record Op(String method, String template, Pattern pattern, int parameters, JsonNode responses) {
 	}
+
+	/** The headers the document must declare when they are sent (the server can set the session cookie on any answer). */
+	private static final List<String> CHECKED_HEADERS = List.of("ETag", "Location", "Link", "X-Total-Count", "Content-Disposition",
+		"WWW-Authenticate", "X-OIDC-AuthorizationEndpoint", "X-OIDC-ClientID", "X-OIDC-EndSessionEndpoint");
+
+	/** The headers always sent when declared (the others depend on the request). */
+	private static final Set<String> ALWAYS_SENT = Set.of("ETag", "Location");
 
 	/** The parameters choosing the properties to write: an answer isn't a complete representation then. */
 	private static final Pattern SELECTION = Pattern.compile("(^|&)(view|fields|omit|expand)=");
@@ -102,11 +110,12 @@ final class V1Spec {
 	 * @param path the path of the request, under {@code /api/v1}, without the query
 	 * @param query the raw query of the request (null if none)
 	 * @param status the status of the answer
-	 * @param contentType the content type of the answer ("" if none)
+	 * @param headers the headers of the answer
 	 * @param body the body of the answer (null if not a text)
 	 * @throws AssertionError if the document doesn't declare the answer
 	 */
-	static void check(String method, String path, String query, int status, String contentType, String body) {
+	static void check(String method, String path, String query, int status, HttpHeaders headers, String body) {
+		String contentType = headers.firstValue("Content-Type").orElse("");
 		if (PROTOCOL_STATUSES.contains(status)) {
 			return;
 		}
@@ -119,6 +128,7 @@ final class V1Spec {
 				throw new AssertionError("The OpenAPI document doesn't declare the status " + status + " of " + method + " " + path
 					+ " (operation " + op.method() + " " + op.template() + ")");
 			}
+			checkHeaders(method + " " + path + " (" + status + ")", response.path("headers"), headers);
 			String type = contentType.split(";")[0].trim();
 			if (body == null || body.isEmpty() || !type.endsWith("json")) {
 				return;
@@ -140,6 +150,19 @@ final class V1Spec {
 					+ errors);
 			}
 			return;
+		}
+	}
+
+	// The headers of an answer are the declared ones (the ones of any HTTP answer apart), ETag and Location always being there
+	private static void checkHeaders(String request, JsonNode declared, HttpHeaders headers) {
+		for (String header : CHECKED_HEADERS) {
+			boolean found = headers.firstValue(header).isPresent();
+			if (found && !declared.has(header)) {
+				throw new AssertionError("The OpenAPI document doesn't declare the header " + header + " of " + request);
+			}
+			if (!found && declared.has(header) && ALWAYS_SENT.contains(header)) {
+				throw new AssertionError("The answer of " + request + " doesn't have the header " + header + " of the OpenAPI document");
+			}
 		}
 	}
 

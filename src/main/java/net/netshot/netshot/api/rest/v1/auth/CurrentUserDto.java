@@ -45,7 +45,7 @@ public record CurrentUserDto(
 	@Schema(description = "How the request was authenticated: SESSION, JWT or API_TOKEN", allowableValues = {"SESSION", "JWT", "API_TOKEN"}) @Nonnull String authMethod,
 	@Schema(description = "The user name (null for an API token)", nullable = true) String username,
 	@Schema(description = "Whether the user is a Netshot local user, authenticated by its password (null for an API token)", nullable = true) Boolean local,
-	@Schema(description = "The permission level")
+	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	int level,
 	@Schema(description = "The name of the highest role the level gives (null if the level is below the lowest one)", nullable = true) String role) {
 }

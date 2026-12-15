@@ -194,7 +194,7 @@ public class HookResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Operation(summary = "Delete a hook", description = "Deletes a hook. With If-Match, the hook must still be at the given "
-		+ "version (ETag).")
+		+ "revision (ETag).")
 	public void deleteHook(@PathParam("id") @Parameter(description = "Hook ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.hookService.delete(id, V1Response.ifMatch(this.headers));

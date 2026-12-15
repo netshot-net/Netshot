@@ -48,7 +48,7 @@ public record ApiTokenDto(
 	Instant changeDate,
 	@Schema(description = "The description")
 	@Brief @Nonnull String description,
-	@Schema(description = "The permission level")
+	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	@Brief int level,
 	@Schema(description = "The name of the highest role the level gives", nullable = true) String role) {
 }

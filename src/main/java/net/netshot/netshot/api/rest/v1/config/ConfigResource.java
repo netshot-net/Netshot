@@ -50,6 +50,7 @@ import net.netshot.netshot.api.rest.v1.ListSchema;
 import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.StatsParams;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
+import net.netshot.netshot.api.rest.v1.V1Headers;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
@@ -209,6 +210,7 @@ public class ConfigResource {
 	@Operation(summary = "Download an item of a configuration", description = "Downloads a long text item "
 		+ "(text/plain, UTF-8) or a file item (application/octet-stream) of a configuration, as an attachment. "
 		+ "404 if the configuration has no such item, or not a downloadable one (a short value), or if it has no content.")
+	@V1Headers(HttpHeaders.CONTENT_DISPOSITION)
 	public Response getConfigItem(@PathParam("id") @Parameter(description = "Configuration ID") long id,
 		@PathParam("item") @Parameter(description = "Name of the item (an attribute of the configuration)") String item) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());

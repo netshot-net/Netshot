@@ -41,7 +41,7 @@ public record UserRequest(
 	@JsonProperty(required = true) String username,
 	@Schema(description = "Whether the user is a local one (authenticated by its password) or a remote one")
 	@JsonProperty(required = true) Boolean local,
-	@Schema(description = "The permission level")
+	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	@JsonProperty(required = true) Integer level,
 	@Schema(description = "The password of a local user: write-only, required to create a local user or to make a remote one a local one, "
 		+ "absent to keep the current one; ignored for a remote user")

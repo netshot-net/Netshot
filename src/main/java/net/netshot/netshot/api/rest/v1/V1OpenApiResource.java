@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v1;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -45,6 +46,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import net.netshot.netshot.api.rest.ApiEndpoint;
 import net.netshot.netshot.api.rest.ApiTokenAuthenticator;
+import net.netshot.netshot.feature.aaa.user.User;
 
 /**
  * The OpenAPI document of the v1 API ({@code /api/v1/openapi.json} and {@code .yaml}), built once from the v1
@@ -104,7 +106,12 @@ public class V1OpenApiResource {
 			.info(new Info()
 				.title("Netshot API")
 				.version("v1")
-				.description("Network Infrastructure Configuration and Compliance Management Software")
+				.description("Network Infrastructure Configuration and Compliance Management Software.\n\n"
+					+ "The errors are problem details (RFC 9457). Besides the ones each operation declares, any request can be answered "
+					+ "405 (method not supported by the path), 406 (no supported format in Accept), 415 (unsupported format of the body) "
+					+ "or 500 (internal error). An unknown query parameter or property is refused (400).\n\n"
+					+ "Permission levels, each one including the previous ones: " + Arrays.stream(User.Role.values())
+						.map(role -> "%s (%d)".formatted(role.getName(), role.getLevel())).collect(Collectors.joining(", ")) + ".")
 				.contact(new Contact().email("contact@netshot.net"))
 				.license(new License().name("GPLv3").url("https://www.gnu.org/licenses/gpl-3.0.txt")))
 			.servers(List.of(new Server().url(links.base())))

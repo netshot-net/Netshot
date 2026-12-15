@@ -145,6 +145,9 @@ public final class Selection {
 		}
 		PathTree fields = params.containsKey(FIELDS) ? paths(params, FIELDS, model, false) : null;
 		PathTree omit = paths(params, OMIT, model, false);
+		if (params.containsKey(EXPAND) && !model.hasRefs()) {
+			throw NetshotException.invalidParameter(EXPAND, "Unknown parameter '%s': there is no reference to expand".formatted(EXPAND));
+		}
 		PathTree expand = paths(params, EXPAND, model, true);
 		checkNotOmitted(expand, omit, "");
 		return new Selection(model, view, fields, omit, expand);

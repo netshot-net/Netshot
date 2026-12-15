@@ -120,10 +120,11 @@ final class V1OpenApiSchemas {
 	 * @param requests the records of the requests, by schema name
 	 * @param polymorphic the polymorphic types (of answers and requests), by schema name
 	 * @param fullItems the schemas of the lists whose items are full by default ({@link FullItems})
+	 * @param roots the classes of the whole answers (which name the root element of their XML form)
 	 */
 	@SuppressWarnings("rawtypes")
 	static void complete(OpenAPI openApi, Map<String, Class<?>> answers, Map<String, Class<?>> requests, Map<String, Class<?>> polymorphic,
-		Set<String> fullItems) {
+		Set<String> fullItems, Set<Class<?>> roots) {
 		Map<String, Schema> schemas = openApi.getComponents().getSchemas();
 		Map<String, Class<?>> records = new LinkedHashMap<>(answers);
 		records.putAll(requests);
@@ -142,7 +143,9 @@ final class V1OpenApiSchemas {
 			Schema schema = schemas.get(entry.getKey());
 			if (schema != null) {
 				scalarValues(schema, entry.getValue());
-				schema.setXml(new XML().name(V1EntityProvider.rootName(entry.getValue())));
+				if (roots.stream().anyMatch(root -> root.isAssignableFrom(entry.getValue()))) {
+					schema.setXml(new XML().name(V1EntityProvider.rootName(entry.getValue())));
+				}
 			}
 		}
 		statsRows(schemas);

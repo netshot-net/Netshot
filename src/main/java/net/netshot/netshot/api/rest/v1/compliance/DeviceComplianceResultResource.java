@@ -81,8 +81,8 @@ public class DeviceComplianceResultResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the compliance results of a device", description = "Lists the rules of the policies applying to a device "
-		+ "(through its groups) with the result of their last check (none if never checked) and the exemption of the device. "
-		+ "(unlike the list across devices, which only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate.")
+		+ "(through its groups) with the result of their last check (none if never checked) and the exemption of the device "
+		+ "(the list across devices only has the checked ones). Filters: rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate.")
 	@ListFilters(ListSchema.DEVICE_COMPLIANCE_RESULTS)
 	public ListResponse<DeviceComplianceResultDto> listDeviceComplianceResults(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_COMPLIANCE_RESULTS.schema());

@@ -24,6 +24,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -245,6 +246,23 @@ final class DtoModel {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Tells whether the model, or an object it contains, refers to other objects (which can be expanded).
+	 *
+	 * @return true if there is a reference
+	 */
+	boolean hasRefs() {
+		return this.hasRefs(new HashSet<>());
+	}
+
+	private boolean hasRefs(Set<DtoModel> seen) {
+		if (!seen.add(this)) {
+			return false;
+		}
+		return this.props.values().stream().anyMatch(p -> p.ref() || (p.target() != null && p.model().hasRefs(seen)))
+			|| this.subtypes.values().stream().anyMatch(subtype -> of(subtype).hasRefs(seen));
 	}
 
 	/**
