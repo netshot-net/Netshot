@@ -31,9 +31,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestServer;
+import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 
@@ -154,6 +156,22 @@ class V1RequestValidationTest {
 		String path = "/diagnostics/" + this.create("/diagnostics", simple + ", \"driver\": \"CiscoIOS12\"}");
 		this.refused("driver", "PATCH", path, "{\"driver\": null}");
 		this.refused("driver", "PATCH", path, "{\"driver\": \"NoSuchDriver\"}");
+	}
+
+	@Test
+	@DisplayName("Diagnostic without driver (legacy API): can be changed, or given a driver, which it then needs")
+	void driverlessDiagnostic() throws Exception {
+		for (String driver : new String[] {null, ""}) {
+			long id = TestWiring.get().diagnostic().diagnosticService().create(new DiagnosticDefinition("SimpleDiagnostic",
+				"D-%d".formatted(System.nanoTime()), -1, true, "TEXT", null, driver, "enable", "show", null, null)).id();
+			String path = "/diagnostics/" + id;
+			Answer disabled = this.admin.patch(path, object("enabled", false));
+			Assertions.assertEquals(200, disabled.status(), disabled.toString());
+			Assertions.assertFalse(disabled.json().get("enabled").asBoolean());
+			this.refused("driver", "PATCH", path, "{\"driver\": \"NoSuchDriver\"}");
+			Assertions.assertEquals(200, this.admin.patch(path, object("driver", "CiscoIOS12")).status());
+			this.refused("driver", "PATCH", path, "{\"driver\": null}");
+		}
 	}
 
 	@Test
