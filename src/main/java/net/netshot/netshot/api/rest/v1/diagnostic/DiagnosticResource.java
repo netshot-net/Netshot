@@ -269,7 +269,9 @@ public class DiagnosticResource {
 	private DiagnosticDefinition checked(DiagnosticDefinition definition, Diagnostic current) {
 		if ("SimpleDiagnostic".equals(definition.type())) {
 			String currentDriver = current instanceof SimpleDiagnostic simple ? simple.deviceDriver() : null;
-			if (definition.deviceDriver().isEmpty() && (currentDriver == null || !currentDriver.isEmpty())) {
+			// (no driver: null or empty in the database)
+			boolean hadNone = current != null && (currentDriver == null || currentDriver.isEmpty());
+			if (definition.deviceDriver().isEmpty() && !hadNone) {
 				throw NetshotException.invalidParameter("driver", "The driver is required for the type SIMPLE.");
 			}
 			this.requestChecks.driver(definition.deviceDriver(), currentDriver);
