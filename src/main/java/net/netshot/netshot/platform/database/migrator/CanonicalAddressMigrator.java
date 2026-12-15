@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.platform.database.migrator;
 
+import net.netshot.netshot.platform.net.NetworkAddress;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -35,7 +36,6 @@ import liquibase.resource.ResourceAccessor;
 import liquibase.statement.SqlStatement;
 import liquibase.statement.core.UpdateStatement;
 import lombok.extern.slf4j.Slf4j;
-import net.netshot.netshot.platform.net.IpAddresses;
 
 /**
  * Rewrites the IPv6 management addresses of the devices, and the specific
@@ -77,7 +77,8 @@ public class CanonicalAddressMigrator implements CustomSqlChange {
 		if (text.startsWith("[") && text.endsWith("]")) {
 			text = text.substring(1, text.length() - 1);
 		}
-		return IpAddresses.parse(text) == null ? address : IpAddresses.canonical(text);
+		NetworkAddress literal = NetworkAddress.parseScoped(text);
+		return literal == null ? address : literal.getScopedIp();
 	}
 
 	private static List<SqlStatement> updates(Database database, String table, String column) throws DatabaseException, SQLException {

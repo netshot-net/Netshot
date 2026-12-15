@@ -19,6 +19,7 @@
 package net.netshot.netshot.feature.task;
 
 import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,7 +34,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.boot.Wiring;
@@ -221,7 +221,7 @@ class AutoSnapshotSchedulerTest {
 	}
 
 	private Device addDevice(String mgmtAddress) {
-		return TestDevices.add(Device.create("CiscoIOS12", mgmtAddress, IpAddresses.parse(mgmtAddress), this.domain, "tester"));
+		return TestDevices.add(Device.create("CiscoIOS12", mgmtAddress, InetAddress.ofLiteral(mgmtAddress), this.domain, "tester"));
 	}
 
 	private List<Long> scheduledIds() {
@@ -248,15 +248,15 @@ class AutoSnapshotSchedulerTest {
 	@DisplayName("All the devices of one management address are concerned, unless the zone of a link-local address tells them apart")
 	void severalDevices() throws Exception {
 		Device byAddress = this.addDevice("10.77.0.1");
-		Device byName = TestDevices.add(Device.create("CiscoIOS12", "r77.example.net", IpAddresses.parse("10.77.0.1"), this.domain, "tester"));
+		Device byName = TestDevices.add(Device.create("CiscoIOS12", "r77.example.net", InetAddress.ofLiteral("10.77.0.1"), this.domain, "tester"));
 		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, ip("10.77.0.1")));
 		Assertions.assertEquals(List.of(byAddress.id(), byName.id()), this.scheduledIds());
 
 		this.submitted.clear();
 		Device link2 = this.addDevice("fe80::1%2");
 		this.addDevice("fe80::1%3");
-		Inet6Address source = Inet6Address.getByAddress(null, IpAddresses.parse("fe80::1").getAddress(), 2);
-		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, NetworkAddress.hostAddress(source)));
+		Inet6Address source = Inet6Address.getByAddress(null, InetAddress.ofLiteral("fe80::1").getAddress(), 2);
+		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, NetworkAddress.getNetworkAddress(source)));
 		Assertions.assertEquals(List.of(link2.id()), this.scheduledIds());
 	}
 }

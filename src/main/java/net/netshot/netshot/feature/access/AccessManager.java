@@ -186,15 +186,7 @@ public class AccessManager {
 			taskContext.warn("Unable to resolve management address '{}'.", device.getMgmtAddress());
 		}
 		else {
-			try {
-				address = NetworkAddress.getNetworkAddress(cachedIp);
-			}
-			catch (UnknownHostException e) {
-				// Unreachable in practice: cachedIp is already a resolved Inet4Address/
-				// Inet6Address, which NetworkAddress.getNetworkAddress always accepts.
-				log.warn("Unexpected failure wrapping the already-resolved management address '{}' of device {}.",
-					device.getMgmtAddress(), device.getId(), e);
-			}
+			address = NetworkAddress.getNetworkAddress(cachedIp);
 		}
 		Long domainId = device.getMgmtDomain() == null ? null : device.getMgmtDomain().id();
 		Supplier<List<DeviceCredentialSet>> autoPoolLoader = () -> connectors.reads().findUsableCredentialSets(domainId);
@@ -214,7 +206,9 @@ public class AccessManager {
 	public NetworkAddress resolveAddress(AccessDefinition accessDef) throws IOException {
 		DeviceAccess access = this.device.getDeviceAccess(accessDef.getName());
 		if (access != null && access.address() != null && !access.address().isEmpty()) {
-			return NetworkAddress.getNetworkAddress(InetAddress.getByName(access.address()));
+			NetworkAddress override = NetworkAddress.getNetworkAddress(InetAddress.getByName(access.address()));
+			requireConnectable(access.address(), override);
+			return override;
 		}
 		if (this.address == null) {
 			throw new UnknownHostException(
@@ -236,19 +230,39 @@ public class AccessManager {
 	 * @param accessDef the access to resolve the host for
 	 * @return the effective host string
 	 * @throws IOException if the access has no override and the device has no
-	 *         configured management address
+	 *         configured management address, or if the host currently resolves to
+	 *         an address which can't be the one of a device (multicast...)
 	 */
 	public String resolveHost(AccessDefinition accessDef) throws IOException {
 		DeviceAccess access = this.device.getDeviceAccess(accessDef.getName());
 		if (access != null && access.address() != null && !access.address().isEmpty()) {
-			return access.address();
+			return checkHost(access.address());
 		}
 		String mgmtAddress = this.device.getMgmtAddress();
 		if (mgmtAddress == null || mgmtAddress.isEmpty()) {
 			throw new UnknownHostException(
 				"Unable to resolve a host to connect to for access '" + accessDef.getName() + "'.");
 		}
-		return mgmtAddress;
+		return checkHost(mgmtAddress);
+	}
+
+	private static void requireConnectable(String host, NetworkAddress address) throws UnknownHostException {
+		if (!address.isConnectable()) {
+			throw new UnknownHostException("The address '%s' can't be used: %s isn't the IP address of a host.".formatted(host, address.getCanonicalIp()));
+		}
+	}
+
+	private static String checkHost(String host) throws UnknownHostException {
+		InetAddress ip;
+		try {
+			ip = InetAddress.getByName(host);
+		}
+		catch (UnknownHostException e) {
+			// The client will report it
+			return host;
+		}
+		requireConnectable(host, NetworkAddress.getNetworkAddress(ip));
+		return host;
 	}
 
 	/**

@@ -281,10 +281,11 @@ class DeviceCreationServiceTest {
 	@Test
 	@DisplayName("create() accepts host names and IPv6 addresses")
 	void createHostNameAndIpv6() {
-		Device byName = this.createDevice("localhost");
-		Assertions.assertEquals("localhost", byName.mgmtAddress());
+		Device byName = this.createDevice("router.invalid");
+		Assertions.assertEquals("router.invalid", byName.mgmtAddress());
 		Device byIpv6 = this.createDevice("2001:db8::" + Integer.toHexString(this.addressCounter.getAndIncrement()));
 		Assertions.assertTrue(byIpv6.mgmtAddress().startsWith("2001:db8::"));
+		assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.creationService.create(this.creation("localhost")));
 	}
 
 	@Test

@@ -66,7 +66,7 @@ import net.netshot.netshot.feature.driver.protocol.HttpConfig;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.IpAddresses;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.platform.tls.HttpsTrustPolicy;
@@ -222,7 +222,8 @@ public class Http implements Client {
 		}
 		try {
 			ClientConfig config = new ClientConfig();
-			String zone = IpAddresses.zone(this.host);
+			NetworkAddress literal = NetworkAddress.parseScoped(this.host);
+			String zone = literal == null ? null : literal.getZone();
 			if (zone != null) {
 				// The URI of the request can't hold the zone of the address: it is only given to the connection
 				config.connectorProvider(new HttpUrlConnectorProvider().connectionFactory(url -> openScopedConnection(url, zone)));
@@ -515,9 +516,10 @@ public class Http implements Client {
 		if (path != null && !path.isEmpty()) {
 			pathBuilder.append(path.startsWith("/") ? path : "/" + path);
 		}
+		NetworkAddress literal = NetworkAddress.parseScoped(this.host);
 		return UriBuilder.newInstance()
 			.scheme(this.tls ? "https" : "http")
-			.host(IpAddresses.uriHost(this.host))
+			.host(literal == null ? this.host : literal.getUriHost())
 			.port(this.port)
 			.replacePath(pathBuilder.toString())
 			.build();

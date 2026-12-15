@@ -78,7 +78,6 @@ import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.net.PhysicalAddress;
@@ -256,10 +255,10 @@ public class Finder {
 		IPV4("^\\s*(?<val>((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))", ""),
 
 		/** The SUBNET v6. */
-		SUBNETV6("^\\s*(?<val>" + IpAddresses.IPV6_REGEX + "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9])(?![0-9]))", ""),
+		SUBNETV6("^\\s*(?<val>" + Network6Address.REGEX + "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9])(?![0-9]))", ""),
 
 		/** The IP v6 (its zone is accepted but ignored: the addresses are stored without it). */
-		IPV6("^\\s*(?<val>" + IpAddresses.IPV6_REGEX + ")(?:%[A-Za-z0-9_.-]+)?", ""),
+		IPV6("^\\s*(?<val>" + Network6Address.REGEX + ")(?:%[A-Za-z0-9_.-]+)?", ""),
 
 		/** The macsubnet. */
 		MACSUBNET("^\\s*(?<val>[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}/(4[0-8]|[1-3][0-9]|[0-9]))", ""),

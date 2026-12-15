@@ -19,7 +19,6 @@
 package net.netshot.netshot.platform.database;
 
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
 import java.sql.Types;
@@ -36,7 +35,7 @@ import org.jooq.BindingSetStatementContext;
 import org.jooq.Converter;
 import org.jooq.impl.DSL;
 
-import net.netshot.netshot.platform.net.IpAddresses;
+import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * jOOQ binding of the PostgreSQL {@code inet} columns to {@link InetAddress}.
@@ -50,16 +49,15 @@ public class InetBinding implements Binding<Object, InetAddress> {
 	private static final long serialVersionUID = 1L;
 
 	private static final Converter<Object, InetAddress> CONVERTER =
-		Converter.ofNullable(Object.class, InetAddress.class, InetBinding::parse, IpAddresses::format);
+		Converter.ofNullable(Object.class, InetAddress.class, InetBinding::parse, NetworkAddress::format);
 
 	private static InetAddress parse(Object value) {
 		String text = value.toString();
 		int slash = text.indexOf('/');
 		try {
-			// A literal address: no name resolution
-			return InetAddress.getByName(slash < 0 ? text : text.substring(0, slash));
+			return InetAddress.ofLiteral(slash < 0 ? text : text.substring(0, slash));
 		}
-		catch (UnknownHostException e) {
+		catch (IllegalArgumentException e) {
 			throw new IllegalArgumentException("Unable to parse IP address '%s'.".formatted(text), e);
 		}
 	}

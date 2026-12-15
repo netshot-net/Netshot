@@ -21,7 +21,7 @@ To add many devices at once:
 
 - **Add device...** dropdown → **Scan subnet(s) for devices...**
 - Select the domain for the discovered devices.
-- Enter one IP address (e.g. `1.2.3.4`, `2001:db8::1`) or subnet (e.g. `1.2.3.0/24`, `2001:db8::/120`) per entry, then click **Run**. The biggest subnets which can be scanned are `/22` in IPv4 and `/118` in IPv6 (1024 addresses).
+- Enter one IP address (e.g. `1.2.3.4`, `2001:db8::1`) or subnet (e.g. `1.2.3.0/24`, `2001:db8::/120`) per entry, then click **Run**. The biggest subnets which can be scanned are `/22` in IPv4 and `/118` in IPv6 (1024 addresses). Only unicast addresses can be scanned.
 - Netshot polls each address with the SNMP credential sets known for the domain and creates devices from the responses.
 
 ## Searching for devices

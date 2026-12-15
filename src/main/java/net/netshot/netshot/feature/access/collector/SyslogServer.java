@@ -330,7 +330,7 @@ public final class SyslogServer implements Service {
 	 */
 	private void process(DatagramPacket packet) {
 		try {
-			NetworkAddress source = NetworkAddress.hostAddress(packet.getAddress());
+			NetworkAddress source = NetworkAddress.getNetworkAddress(packet.getAddress());
 			String message = new String(packet.getData(), 0, packet.getLength());
 			log.trace("Received Syslog message: '{}'.", message);
 			List<String> matchingDrivers = new ArrayList<>();

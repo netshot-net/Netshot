@@ -26,6 +26,19 @@ export function isScopedIpv6(text: string): boolean {
   return isIpv6(address) && /^fe[89ab]/i.test(address) && ZONE_PATTERN.test(zone.join("%"))
 }
 
+/**
+ * Whether an IP address (without zone) is a unicast one, which a host can have on the network: not a loopback,
+ * unspecified, multicast, broadcast or reserved one (as checked by the server).
+ */
+export function isUnicast(address: string): boolean {
+  if (!address.includes(":")) {
+    const first = +address.split(".")[0]
+    return first > 0 && first !== 127 && first < 224
+  }
+  const { hostname } = new URL(`http://[${address}]`)
+  return !hostname.startsWith("[ff") && !/^\[::([0-9a-f]+(:[0-9a-f]+)?)?\]$/.test(hostname)
+}
+
 /** Whether a text is an IP subnet (address/length). */
 export function isSubnet(text: string): boolean {
   const [address, length, ...rest] = text.split("/")
@@ -38,9 +51,9 @@ export function isSubnet(text: string): boolean {
 /** Whether a text is an IP address or a subnet which is small enough to be scanned. */
 export function isScannable(text: string): boolean {
   if (isIpv4(text) || isIpv6(text)) {
-    return true
+    return isUnicast(text)
   }
-  return isSubnet(text) && +text.split("/")[1] >= (text.includes(":") ? MIN_SCAN_LENGTH_V6 : MIN_SCAN_LENGTH_V4)
+  return isSubnet(text) && isUnicast(text.split("/")[0]) && +text.split("/")[1] >= (text.includes(":") ? MIN_SCAN_LENGTH_V6 : MIN_SCAN_LENGTH_V4)
 }
 
 /** Writes a host in a URL: an IPv6 address is enclosed in brackets, without its zone (a local one of the server). */

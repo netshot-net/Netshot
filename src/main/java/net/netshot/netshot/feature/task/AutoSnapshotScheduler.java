@@ -40,7 +40,6 @@ import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.net.NetworkAddress;
 
@@ -163,7 +162,7 @@ public class AutoSnapshotScheduler {
 		List<Long> ids = dsl.select(DEVICE.ID).from(DEVICE).where(inProduction, managedAt).orderBy(DEVICE.ID).fetch(DEVICE.ID);
 		if (ids.size() > 1 && address.getInetAddress().isLinkLocalAddress()) {
 			// The same link-local address can be used on several links: the management address has the right zone
-			String scoped = IpAddresses.formatScoped(address.getInetAddress());
+			String scoped = address.getScopedIp();
 			ids = dsl.select(DEVICE.ID).from(DEVICE).where(inProduction, managedAt, DSL.lower(DEVICE.MGMT_ADDRESS).eq(DSL.lower(DSL.val(scoped))))
 				.orderBy(DEVICE.ID).fetch(DEVICE.ID);
 		}

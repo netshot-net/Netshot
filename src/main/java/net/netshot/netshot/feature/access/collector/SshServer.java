@@ -1278,13 +1278,8 @@ public final class SshServer implements Service, FileUploadReceiver {
 				return false;
 			}
 			NetworkAddress source = null;
-			try {
-				if (session.getRemoteAddress() instanceof InetSocketAddress iAddress) {
-					source = NetworkAddress.getNetworkAddress(iAddress.getAddress());
-				}
-			}
-			catch (UnknownHostException e) {
-				// Ignore
+			if (session.getRemoteAddress() instanceof InetSocketAddress iAddress) {
+				source = NetworkAddress.getNetworkAddress(iAddress.getAddress());
 			}
 			if (!ticket.checkPassword(source, password)) {
 				log.warn("Authentication failed for incoming request on embedded SSH server from {}: credentials rejected for ticket {}",

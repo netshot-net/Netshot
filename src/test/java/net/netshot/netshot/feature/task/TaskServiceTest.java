@@ -433,6 +433,9 @@ class TaskServiceTest {
 	void createScan() {
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("nope").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.256").build()));
+		for (String subnet : List.of("224.0.0.0/24", "127.0.0.1", "0.0.0.0/24", "255.255.255.255", "ff02::/120", "::1", "fe80::1%eth0")) {
+			assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/24," + subnet).build()));
+		}
 		assertError(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/8").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN, () -> this.service.create(creation("ScanSubnetsTask").domain(0L).subnets("10.0.0.0/24").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN, () -> this.service.create(creation("ScanSubnetsTask").domain(99_999_999L).subnets("10.0.0.0/24").build()));

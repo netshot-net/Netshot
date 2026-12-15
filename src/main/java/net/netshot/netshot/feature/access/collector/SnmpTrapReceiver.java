@@ -490,7 +490,7 @@ public final class SnmpTrapReceiver implements CommandResponder, AuthenticationF
 		Address address = event.getPeerAddress();
 		if (address instanceof IpAddress ipAddress) {
 			try {
-				NetworkAddress source = NetworkAddress.hostAddress(ipAddress.getInetAddress());
+				NetworkAddress source = NetworkAddress.getNetworkAddress(ipAddress.getInetAddress());
 				Map<String, Object> data = new HashMap<>();
 				for (VariableBinding var : event.getPDU().getVariableBindings()) {
 					data.put(var.getOid().toDottedString(), var.getVariable().toString());

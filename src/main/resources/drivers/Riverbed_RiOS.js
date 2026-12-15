@@ -21,7 +21,7 @@ var Info = {
 	name: "RiverbedRiOS",
 	description: "Riverbed RiOS",
 	author: "A. Gandarias",
-	version: "1.0"
+	version: "1.1"
 };
 
 var Config = {
@@ -211,7 +211,7 @@ function snapshot(cli, device, config) {
 			disabled: (up ? (up[1].replace(/[\s]*/, "") !== "yes") : false)
 		};
 
-		if (ip && netmask) {
+		if (ip && ip[1].trim() && netmask) {
 			var sp = ip[1].replace(/[\s]*/, "").split(' ');
 			var tmpIP = {
 				ip: sp[0],

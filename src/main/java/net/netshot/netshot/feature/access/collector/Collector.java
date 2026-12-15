@@ -71,6 +71,10 @@ public final class Collector {
 				try {
 					NetworkAddress global = NetworkAddress.getNetworkAddress(parts[0]);
 					NetworkAddress local = NetworkAddress.getNetworkAddress(parts[1]);
+					if (!local.isNormalUnicast()) {
+						log.warn("Invalid IP address in netshot.cluster.domainipoverride ('{}' isn't a unicast address)... ignoring", parts[1]);
+						continue;
+					}
 					ipOverrides.put(global.getInetAddress(), local);
 				}
 				catch (UnknownHostException e) {

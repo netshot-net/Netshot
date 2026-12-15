@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.feature.inventory.device;
 
-import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,7 +38,6 @@ import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.OptionDefinition;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.tls.CaCertificates;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
@@ -54,9 +52,15 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  */
 public final class DeviceValidation {
 
-	/** RFC-1123-ish hostname/FQDN pattern. */
+	/**
+	 * RFC-1123-ish hostname/FQDN pattern. The last label can't be a number: such a text would be read as an IPv4 address
+	 * when it is resolved ({@code 10.1} is 10.0.0.1, {@code 2130706433} is 127.0.0.1).
+	 */
 	private static final Pattern HOSTNAME_PATTERN = Pattern.compile(
-		"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$");
+		"^(?=.{1,253}$)(?!(?:.*\\.)?(?:[0-9]+|0[xX][0-9a-fA-F]*)$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$");
+
+	/** The names of the local host (RFC 6761). */
+	private static final Pattern LOCAL_HOST_PATTERN = Pattern.compile("(?:.+\\.)?localhost", Pattern.CASE_INSENSITIVE);
 
 	/** Recognized SSH public key algorithm name prefixes, to locate the algorithm token in a pasted line. */
 	private static final Pattern SSH_KEY_TYPE_PATTERN = Pattern.compile(
@@ -145,22 +149,24 @@ public final class DeviceValidation {
 		if (address == null || "".equals(address)) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		InetAddress ip = IpAddresses.parse(address);
-		if (ip != null) {
-			NetworkAddress networkAddress = NetworkAddress.hostAddress(ip);
+		NetworkAddress networkAddress = NetworkAddress.parseScoped(address);
+		if (networkAddress != null) {
 			if (!networkAddress.isNormalUnicast() && !(allowLoopback && networkAddress.isLoopback())) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 			}
-			if (IpAddresses.zone(address) != null && !ip.isLinkLocalAddress()) {
+			if (networkAddress.getZone() != null && !networkAddress.getInetAddress().isLinkLocalAddress()) {
 				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address: only a link-local address can have a zone");
 			}
-			return IpAddresses.canonical(address);
+			return networkAddress.getScopedIp();
 		}
 		if (address.contains(":")) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
 		if (!HOSTNAME_PATTERN.matcher(address).matches()) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address or hostname");
+		}
+		if (!allowLoopback && LOCAL_HOST_PATTERN.matcher(address).matches()) {
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid hostname: the local host can't be managed");
 		}
 		return address;
 	}

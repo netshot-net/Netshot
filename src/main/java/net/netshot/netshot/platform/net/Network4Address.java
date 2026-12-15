@@ -23,11 +23,27 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * An IPv4 address.
  */
 public final class Network4Address extends NetworkAddress {
+
+	/** Strict dotted quad (each octet 0-255). */
+	public static final String REGEX = "(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)";
+
+	private static final Pattern PATTERN = Pattern.compile(REGEX);
+
+	/**
+	 * Reads a literal IPv4 address (dotted quad), without any name resolution.
+	 *
+	 * @param text the text
+	 * @return the address, or null if the text isn't a literal IPv4 address
+	 */
+	static Inet4Address parseLiteral(String text) {
+		return text != null && PATTERN.matcher(text).matches() ? Inet4Address.ofLiteral(text) : null;
+	}
 
 	/**
 	 * Dotted mask to prefix length.
@@ -89,7 +105,7 @@ public final class Network4Address extends NetworkAddress {
 	}
 
 	/**
-	 * Ip to int.
+	 * Reads a literal IPv4 address (dotted quad), without any name resolution.
 	 * 
 	 * @param address
 	 *          the address
@@ -98,15 +114,11 @@ public final class Network4Address extends NetworkAddress {
 	 *           the unknown host exception
 	 */
 	public static int ipToInt(String address) throws UnknownHostException {
-		try {
-			InetAddress inetAddress = InetAddress.getByName(address);
-			if (inetAddress instanceof Inet4Address ip4Address) {
-				return Network4Address.inetAddressToInt(ip4Address);
-			}
+		Inet4Address inetAddress = parseLiteral(address);
+		if (inetAddress == null) {
+			throw new UnknownHostException("Unable to parse the IPv4 address '%s'".formatted(address));
 		}
-		catch (Exception e) {
-		}
-		throw new UnknownHostException("Unable to parse the IPv4 address");
+		return Network4Address.inetAddressToInt(inetAddress);
 	}
 
 	/**
@@ -313,6 +325,11 @@ public final class Network4Address extends NetworkAddress {
 		return intToIP(this.getIntAddress());
 	}
 
+	@Override
+	public String getCanonicalIp() {
+		return this.getIp();
+	}
+
 	/**
 	 * Gets the prefix.
 	 *
@@ -395,7 +412,16 @@ public final class Network4Address extends NetworkAddress {
 	@Override
 	public boolean isNormalUnicast() {
 		return !this.isBroadcast() && !this.isLoopback() && !this.isMulticast() && !this
-			.isUndefined() && !this.isDirectedBroadcast();
+			.isUndefined() && !this.isDirectedBroadcast() && !this.isReserved();
+	}
+
+	/**
+	 * Checks if is reserved: in 0.0.0.0/8 ("this network") or 240.0.0.0/4 (never allocated).
+	 *
+	 * @return true, if is reserved
+	 */
+	public boolean isReserved() {
+		return (this.getIntAddress() >>> 24) == 0 || (this.getIntAddress() >>> 28) == 0b1111;
 	}
 
 	/**

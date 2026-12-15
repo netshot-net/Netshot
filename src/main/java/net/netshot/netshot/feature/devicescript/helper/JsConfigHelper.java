@@ -72,7 +72,6 @@ import net.netshot.netshot.platform.crypto.Hash;
 import net.netshot.netshot.platform.crypto.PasswordGenerator;
 import net.netshot.netshot.platform.crypto.Sha2BasedHash;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.inventory.config.attribute.BinaryFileStorage;
 
@@ -777,6 +776,9 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		if (sourceIp != null) {
 			try {
 				sourceAddress = NetworkAddress.getNetworkAddress(sourceIp);
+				if (!sourceAddress.isConnectable()) {
+					throw new IllegalArgumentException("Not a unicast address");
+				}
 			}
 			catch (Exception e) {
 				log.warn("Error during snapshot, invalid source IP address '{}'.", sourceIp);
@@ -817,7 +819,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 			host = Collector.getCollectorAddress(this.device.getMgmtDomain(), this.collectorSettings, deviceIp);
 			if (deviceIp != null && !Collector.sameFamily(host.getInetAddress(), deviceIp)) {
 				taskContext.info("The domain {} has no server address of the same family as the address of the device ({}): giving {}.",
-					this.device.getMgmtDomain().name(), IpAddresses.format(deviceIp), host.getCanonicalIp());
+					this.device.getMgmtDomain().name(), NetworkAddress.format(deviceIp), host.getCanonicalIp());
 			}
 		}
 		catch (Exception e) {
@@ -830,7 +832,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		int port = this.uploadReceiver.externalTcpPort();
 
 		// An IPv6 address is enclosed in brackets in a URL, or before a port
-		String urlHost = IpAddresses.uriHost(host.getCanonicalIp());
+		String urlHost = host.getUriHost();
 
 		log.debug("Upload ticket details: username '{}', password '{}...', host '{}:{}', hostkeys '{}'",
 			ticket.username, ticket.password.substring(0, 1), urlHost, port, hostKeys);

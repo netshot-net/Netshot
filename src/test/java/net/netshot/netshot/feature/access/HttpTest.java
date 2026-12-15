@@ -49,7 +49,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import net.netshot.netshot.testing.TestNetwork;
-import net.netshot.netshot.platform.net.IpAddresses;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.access.Http.HttpResult;
 import net.netshot.netshot.feature.credentials.DeviceHttpAccount;
@@ -409,7 +409,7 @@ class HttpTest {
 		List<String> hosts = new ArrayList<>(List.of("::1"));
 		NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses)
 			.filter(address -> address instanceof Inet6Address && address.isLinkLocalAddress())
-			.findFirst().ifPresent(address -> hosts.add(IpAddresses.formatScoped(address)));
+			.findFirst().ifPresent(address -> hosts.add(NetworkAddress.getNetworkAddress(address).getScopedIp()));
 		List<String> received = new ArrayList<>();
 		server6.createContext("/", exchange -> {
 			received.add(exchange.getRequestHeaders().getFirst("Host"));
@@ -422,8 +422,8 @@ class HttpTest {
 			for (String host : hosts) {
 				Http http = new Http(host, port6, false, Http.Settings.from(TestConfig.store().current()), new FakeTaskContext(), SecretResolver.LOCAL);
 				Assertions.assertEquals(204, http.request("GET", "/status", null, null, null, null, new HttpConfig(), null).getStatus(), host);
-				Assertions.assertEquals(IpAddresses.uriHost(host) + ":" + port6, received.getLast());
-				Assertions.assertEquals(IpAddresses.parse(host), http.getRemoteAddress());
+				Assertions.assertEquals(NetworkAddress.parseScoped(host).getUriHost() + ":" + port6, received.getLast());
+				Assertions.assertEquals(NetworkAddress.parseScoped(host).getInetAddress(), http.getRemoteAddress());
 			}
 		}
 		finally {

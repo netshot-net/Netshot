@@ -20,6 +20,7 @@ package net.netshot.netshot.feature.access.collector;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.Properties;
 
 import org.junit.jupiter.api.AfterEach;
@@ -64,6 +65,23 @@ class CollectorTest {
 		overrides("10.0.0.9|192.168.0.9 10.0.0.1|192.168.0.1");
 		Assertions.assertEquals("192.168.0.1", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.1")), Collector.Settings.from(TestConfig.store().current()), null).getIp());
 		Assertions.assertEquals("10.0.0.2", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.2")), Collector.Settings.from(TestConfig.store().current()), null).getIp());
+	}
+
+	@Test
+	@DisplayName("An override with a host name is ignored: the names aren't resolved")
+	void overrideHostName() throws UnknownHostException {
+		overrides("10.0.0.1|localhost 10.0.0.2|192.168.0.2");
+		Assertions.assertEquals("10.0.0.1", address("10.0.0.1", null, null));
+		Assertions.assertEquals("192.168.0.2", address("10.0.0.2", null, null));
+	}
+
+	@Test
+	@DisplayName("An override by an address which isn't a unicast one is ignored")
+	void overrideNotUnicast() throws UnknownHostException {
+		overrides("10.0.0.1|224.0.0.1 10.0.0.2|0.0.0.0 10.0.0.3|ff02::1");
+		for (String server : List.of("10.0.0.1", "10.0.0.2", "10.0.0.3")) {
+			Assertions.assertEquals(server, address(server, null, null));
+		}
 	}
 
 	@Test

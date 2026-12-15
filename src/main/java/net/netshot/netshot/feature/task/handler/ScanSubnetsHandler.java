@@ -34,7 +34,6 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.feature.credentials.CredentialSetRepository;
 import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.platform.net.IpAddresses;
 import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.task.Task.Status;
 import net.netshot.netshot.feature.task.Task;
@@ -87,7 +86,7 @@ public class ScanSubnetsHandler implements TaskHandler<ScanSubnetsTask> {
 					List<InetAddress> addresses = subnet.listAddresses();
 					log.trace("Task {}. Will scan {}.", task.id(), subnet.getCanonicalPrefix());
 					run.logger.info("Will scan {} (from {} to {})", subnet.getCanonicalPrefix(),
-						IpAddresses.format(addresses.getFirst()), IpAddresses.format(addresses.getLast()));
+						NetworkAddress.format(addresses.getFirst()), NetworkAddress.format(addresses.getLast()));
 					toScan.addAll(addresses);
 					toScan.removeAll(new HashSet<>(this.transactions.read(dsl -> dsl.select(DEVICE.CACHED_IP_ADDRESS)
 						.from(DEVICE)
@@ -123,7 +122,7 @@ public class ScanSubnetsHandler implements TaskHandler<ScanSubnetsTask> {
 			children = new ArrayList<>();
 			for (InetAddress ip : toScan) {
 				try {
-					NetworkAddress address = NetworkAddress.hostAddress(ip);
+					NetworkAddress address = NetworkAddress.getNetworkAddress(ip);
 					if (!address.isNormalUnicast()) {
 						log.trace("Task {}. Bad address {} skipped.", task.id(), address.getCanonicalIp());
 						run.logger.info("Skipping {}.", address.getCanonicalIp());

@@ -493,6 +493,22 @@ class AccessManagerTest {
 	}
 
 	@Test
+	@DisplayName("No connection is opened to an address which isn't the one of a host (a device name may resolve to anything)")
+	void notHostAddress() {
+		for (String address : List.of("224.0.0.1", "0.0.0.0", "255.255.255.255", "ff02::1")) {
+			DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", address, Domain.builder().name("Test domain").build(), "test"));
+			Assertions.assertNull(device.getCachedIpAddress(), address);
+			AccessManager manager = AccessManager.forDevice(TestDrivers.registry(), TestConnectors.local(), device, new FakeTaskContext(), null);
+			AccessDefinition ssh = sshAccess("ssh");
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveAddress(ssh), address);
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(ssh), address);
+			device.putDeviceAccess(DeviceAccess.of("ssh").toBuilder().address(address).build());
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveAddress(ssh), address);
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(ssh), address);
+		}
+	}
+
+	@Test
 	@DisplayName("Without management address nor access address, there is no host to connect to")
 	void noHost() {
 		AccessManager manager = AccessManager.forDevice(TestDrivers.registry(), TestConnectors.local(), fakeDevice(), new FakeTaskContext(), null);
