@@ -23,10 +23,13 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -255,6 +258,37 @@ final class DtoModel {
 	 */
 	boolean hasRefs() {
 		return this.hasRefs(new HashSet<>());
+	}
+
+	/**
+	 * Lists the references which can be expanded, in the model and the objects it contains: their dotted paths, as the
+	 * {@code expand} parameter takes them.
+	 *
+	 * @return the paths, in the order of the properties (a path isn't continued through a type it already went through)
+	 */
+	List<String> refPaths() {
+		Set<String> paths = new LinkedHashSet<>();
+		this.refPaths("", new ArrayDeque<>(), paths);
+		return List.copyOf(paths);
+	}
+
+	private void refPaths(String prefix, Deque<DtoModel> parents, Set<String> paths) {
+		if (parents.contains(this)) {
+			return;
+		}
+		parents.push(this);
+		for (Class<?> subtype : this.subtypes.values()) {
+			of(subtype).refPaths(prefix, parents, paths);
+		}
+		for (Prop prop : this.props.values()) {
+			if (prop.ref()) {
+				paths.add(prefix + prop.name());
+			}
+			if (prop.model() != null) {
+				prop.model().refPaths(prefix + prop.name() + ".", parents, paths);
+			}
+		}
+		parents.pop();
 	}
 
 	private boolean hasRefs(Set<DtoModel> seen) {

@@ -5,7 +5,7 @@ import HardwareDeviceListDialog from "./HardwareDeviceListDialog"
 
 export type HardwareDeviceListTriggerProps = {
   type: "eos" | "eol"
-  date: number
+  date: string | null
   domain?: number[]
   group?: number[]
   children: React.ReactElement<Record<string, unknown>>

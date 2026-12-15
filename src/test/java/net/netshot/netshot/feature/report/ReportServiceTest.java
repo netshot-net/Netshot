@@ -59,6 +59,7 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttri
 import net.netshot.netshot.feature.inventory.group.GroupRepository;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
 import net.netshot.netshot.platform.database.Transactions;
+import net.netshot.netshot.platform.query.Days;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.testing.DatabaseTest;
@@ -304,7 +305,7 @@ class ReportServiceTest {
 		Assertions.assertEquals("Report A", rep1.domainName());
 		Assertions.assertEquals("1.0", rep1.softwareVersion());
 		Assertions.assertEquals(ConformanceLevel.GOLD, rep1.softwareLevel());
-		Assertions.assertEquals(EOS, rep1.eosDate());
+		Assertions.assertEquals(Days.of(EOS.toInstant()), rep1.eosDate());
 	}
 
 	@Test

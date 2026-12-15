@@ -176,12 +176,12 @@ public class CredentialSetRepository {
 	}
 
 	/**
-	 * The time of a change, to the second (as the former Hibernate interceptor did).
+	 * The time of a change, to the millisecond (as the API gives it).
 	 *
 	 * @return the time
 	 */
 	private static Instant now() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	/**

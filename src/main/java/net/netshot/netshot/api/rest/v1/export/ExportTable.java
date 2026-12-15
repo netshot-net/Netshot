@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.export;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -53,6 +54,9 @@ public record ExportTable(List<String> columns, List<List<JsonNode>> rows) {
 	public static final int MAX_TEXT_LENGTH = 32767;
 
 	private static final Pattern INSTANT = Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z");
+
+	/** A day, as the API writes it. */
+	private static final Pattern DAY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
 	/**
 	 * Builds the table of the items of a list.
@@ -145,6 +149,25 @@ public record ExportTable(List<String> columns, List<List<JsonNode>> rows) {
 		}
 		try {
 			Instant.parse(text);
+			return true;
+		}
+		catch (java.time.DateTimeException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * Tells whether a text is an ISO-8601 date without time (the way the API writes the days).
+	 *
+	 * @param text the text
+	 * @return true if it is a day
+	 */
+	public static boolean isDay(String text) {
+		if (!DAY.matcher(text).matches()) {
+			return false;
+		}
+		try {
+			LocalDate.parse(text);
 			return true;
 		}
 		catch (java.time.DateTimeException e) {

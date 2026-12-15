@@ -187,7 +187,7 @@ class V1VersioningSweepTest {
 			"softwareVersion", "15.2"))));
 		samples.put("/compliance/hardware-rules/{id}", admin -> created(admin.post("/compliance/hardware-rules", object(
 			"partNumber", "WS-C3750",
-			"eolDate", "2035-01-01T00:00:00Z"))));
+			"eolDate", "2035-01-01"))));
 		return samples;
 	}
 

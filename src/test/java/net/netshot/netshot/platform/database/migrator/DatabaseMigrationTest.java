@@ -1003,6 +1003,39 @@ class DatabaseMigrationTest {
 	}
 
 	@Nested
+	@DisplayName("0.26.0_22 - end-of-sale and end-of-life dates moved to the midnight UTC of their day")
+	class EndOfSupportDaysMigrationTest {
+
+		@Test
+		@DisplayName("The midnights of the time zones of the users become the midnight UTC of the same day")
+		void movesToMidnightUtc() throws Exception {
+			TestConfig.init(DatabaseMigrationTest.this.getFreshDatabaseConfig("endofsupportdaystest"));
+			updateToChangeSet("0.26.0_21", "netshot");
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				// UTC, Paris, New York, and no date
+				statement.execute("insert into hardware_rule (id, version, family_reg_exp, part_number_reg_exp, end_of_sale, end_of_life) values "
+					+ "(1, 0, false, false, '2030-01-01 00:00:00', null), "
+					+ "(2, 0, false, false, '2029-12-31 23:00:00', '2030-06-30 22:00:00'), "
+					+ "(3, 0, false, false, '2030-01-01 05:00:00', '2030-07-01 00:00:00'), "
+					+ "(4, 0, false, false, null, null)");
+			}
+
+			updateNext(1);
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				Assertions.assertEquals(List.of(
+					List.of("1", "2030-01-01 00:00:00", "none"),
+					List.of("2", "2030-01-01 00:00:00", "2030-07-01 00:00:00"),
+					List.of("3", "2030-01-01 00:00:00", "2030-07-01 00:00:00"),
+					List.of("4", "none", "none")),
+					rows(statement, "select id, coalesce(end_of_sale::text, 'none'), coalesce(end_of_life::text, 'none') from hardware_rule order by id", 3));
+			}
+		}
+	}
+
+	@Nested
 	@DisplayName("0.26.0_17 - non-admin use of the Vault instances")
 	class VaultNonAdminUseMigrationTest {
 

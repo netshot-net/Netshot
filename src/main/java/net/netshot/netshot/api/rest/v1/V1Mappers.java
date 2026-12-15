@@ -20,6 +20,7 @@ package net.netshot.netshot.api.rest.v1;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -40,6 +41,7 @@ import com.fasterxml.jackson.databind.cfg.MapperBuilder;
 import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.xml.deser.FromXmlParser;
 import com.fasterxml.jackson.dataformat.xml.ser.ToXmlGenerator;
@@ -53,6 +55,7 @@ import jakarta.ws.rs.core.MediaType;
  * <ul>
  * <li>dates ({@link Instant}) are ISO-8601 strings in UTC with milliseconds ({@code 2026-10-30T09:12:44.000Z}),
  * and are read from ISO-8601 with any offset;</li>
+ * <li>days ({@link LocalDate}) are ISO-8601 dates without time ({@code 2026-10-30});</li>
  * <li>null properties are written (a representation always has the same properties);</li>
  * <li>unknown properties of a request body are refused, and the nulls where a value is required ({@link RequestNulls});</li>
  * <li>a request body is read strictly: no property given twice (JSON, YAML), nothing after the body, no decimals for an
@@ -103,6 +106,8 @@ public final class V1Mappers {
 		SimpleModule dates = new SimpleModule("NetshotV1Dates");
 		dates.addSerializer(Instant.class, new InstantSerializer());
 		dates.addDeserializer(Instant.class, new InstantDeserializer());
+		dates.addSerializer(LocalDate.class, ToStringSerializer.instance);
+		dates.addDeserializer(LocalDate.class, new DayDeserializer());
 		return builder
 			.addModule(dates)
 			.addModule(new SimpleModule("NetshotV1Texts").addDeserializer(String.class, new TextLimits.Deserializer()))
@@ -202,6 +207,26 @@ public final class V1Mappers {
 		@Override
 		public void serialize(Instant value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
 			gen.writeString(formatDate(value));
+		}
+	}
+
+	/** Reads a day: a date in ISO-8601, without time (the day of a date and time depends on the time zone). */
+	private static final class DayDeserializer extends JsonDeserializer<LocalDate> {
+		@Override
+		public LocalDate deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+			if (p.currentToken() != JsonToken.VALUE_STRING) {
+				return (LocalDate) ctxt.handleUnexpectedToken(LocalDate.class, p);
+			}
+			String text = p.getText().trim();
+			if (text.isEmpty()) {
+				return null;
+			}
+			try {
+				return LocalDate.parse(text);
+			}
+			catch (DateTimeParseException e) {
+				return (LocalDate) ctxt.handleWeirdStringValue(LocalDate.class, text, "an ISO-8601 date (such as 2026-10-30) is expected");
+			}
 		}
 	}
 

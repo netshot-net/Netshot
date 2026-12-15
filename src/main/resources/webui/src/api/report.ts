@@ -32,10 +32,10 @@ export type GroupSoftwareComplianceStat = {
   bronzeDeviceCount: number
 }
 
-/** The number of devices reaching their end of sale or of life at a date (0: no date). */
+/** The number of devices reaching their end of sale or of life on a day (YYYY-MM-DD, null: no date). */
 export type HardwareSupportStat = {
   type: "eos" | "eol"
-  date: number
+  date: string | null
   deviceCount: number
 }
 
@@ -153,7 +153,7 @@ async function getHardwareSupportStats(filters: ReportFilters = {}) {
   const types = ["eos", "eol"] as const
   const answers = await Promise.all(
     types.map((type) =>
-      getStats<{ count: number } & Record<string, Date | string | null | number>>("/devices/stats", {
+      getStats<{ count: number } & Record<string, string | null | number>>("/devices/stats", {
         groupBy: `${type}Date`,
         ...deviceFilters(filters),
       })
@@ -162,10 +162,9 @@ async function getHardwareSupportStats(filters: ReportFilters = {}) {
   const stats: HardwareSupportStat[] = []
   answers.forEach((answer, index) => {
     for (const row of answer.results) {
-      const value = row[`${types[index]}Date`]
       stats.push({
         type: types[index],
-        date: value ? new Date(value as Date | string).getTime() : 0,
+        date: row[`${types[index]}Date`] as string | null,
         deviceCount: row.count,
       })
     }

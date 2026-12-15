@@ -300,12 +300,12 @@ public class DeviceRepository {
 	}
 
 	/**
-	 * The time of a change, to the second (as the former Hibernate interceptor did).
+	 * The time of a change, to the millisecond (as the API gives it).
 	 *
 	 * @return the time
 	 */
 	private static Instant now() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	private static Map<String, Object> readOptions(JSONB json) {
@@ -551,8 +551,8 @@ public class DeviceRepository {
 		.inet("cachedIpAddress", DEVICE.CACHED_IP_ADDRESS)
 		.date("creationDate", DEVICE.CREATED_DATE, Option.SORTABLE)
 		.date("changeDate", DEVICE.CHANGE_DATE, Option.SORTABLE)
-		.date("eolDate", DEVICE.EOL_DATE, Option.SORTABLE, Option.GROUPABLE)
-		.date("eosDate", DEVICE.EOS_DATE, Option.SORTABLE, Option.GROUPABLE)
+		.day("eolDate", DEVICE.EOL_DATE, Option.SORTABLE, Option.GROUPABLE)
+		.day("eosDate", DEVICE.EOS_DATE, Option.SORTABLE, Option.GROUPABLE)
 		.date("lastSnapshotSuccessDate", DEVICE.LAST_SNAPSHOT_SUCCESS_DATE, Option.SORTABLE)
 		.date("lastSnapshotFailureDate", DEVICE.LAST_SNAPSHOT_FAILURE_DATE, Option.SORTABLE)
 		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->

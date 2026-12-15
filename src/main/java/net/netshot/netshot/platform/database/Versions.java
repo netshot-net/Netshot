@@ -39,12 +39,12 @@ public final class Versions {
 	}
 
 	/**
-	 * Gets the date of a change being made (to the second, as stored).
+	 * Gets the date of a change being made (to the millisecond, as the API gives it).
 	 *
 	 * @return the current date
 	 */
 	public static Instant now() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	/**

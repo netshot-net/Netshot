@@ -75,12 +75,12 @@ public class VaultInstanceRepository {
 	}
 
 	/**
-	 * The time of a change, to the second (as the former Hibernate interceptor did).
+	 * The time of a change, to the millisecond (as the API gives it).
 	 *
 	 * @return the time
 	 */
 	static Instant now() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	/** The v1 name of the type of the HashiCorp Vault KV v2 instances. */

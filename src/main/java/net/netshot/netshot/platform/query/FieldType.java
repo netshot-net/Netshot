@@ -52,6 +52,8 @@ public enum FieldType {
 	ENUM(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.EMPTY)),
 	/** Date and time, given in ISO-8601 with a time zone ({@code 2026-10-30T10:00:00Z}), or a date (midnight UTC). */
 	DATE(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.LT, Lookup.LTE, Lookup.GT, Lookup.GTE, Lookup.EMPTY)),
+	/** Day, without time, given as an ISO-8601 date ({@code 2026-10-30}); its value is its midnight UTC ({@link Days}). */
+	DAY(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.LT, Lookup.LTE, Lookup.GT, Lookup.GTE, Lookup.EMPTY)),
 	/** IP address (IPv4 or IPv6). */
 	INET(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.NET, Lookup.EMPTY));
 
@@ -122,6 +124,7 @@ public enum FieldType {
 				.orElseThrow(() -> NetshotException.invalidParameter(parameter,
 					"Invalid value '%s' for parameter '%s': expected one of %s".formatted(text, parameter, field.enumValues())));
 			case DATE -> parseDate(parameter, text.trim());
+			case DAY -> parseDay(parameter, text.trim());
 			case INET -> lookup == Lookup.NET ? parseSubnet(parameter, text.trim()) : parseAddress(parameter, text.trim());
 		};
 	}
@@ -149,6 +152,16 @@ public enum FieldType {
 			throw NetshotException.invalidParameter(parameter,
 				"Invalid value '%s' for parameter '%s': an ISO-8601 date (2026-10-30) or date and time with time zone (2026-10-30T10:00:00Z) is expected"
 					.formatted(text, parameter));
+		}
+	}
+
+	private static Instant parseDay(String parameter, String text) {
+		try {
+			return Days.toInstant(LocalDate.parse(text));
+		}
+		catch (DateTimeParseException e) {
+			throw NetshotException.invalidParameter(parameter,
+				"Invalid value '%s' for parameter '%s': an ISO-8601 date (2026-10-30) is expected".formatted(text, parameter));
 		}
 	}
 

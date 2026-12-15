@@ -173,12 +173,12 @@ public class TaskRepository {
 	}
 
 	/**
-	 * Gets the current date, as stored in the change dates (truncated to the second).
+	 * Gets the current date, as stored in the change dates (truncated to the millisecond).
 	 *
 	 * @return the current date
 	 */
 	static Instant changeDateNow() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	private static Map<String, Object> readAttributes(JSONB json) {

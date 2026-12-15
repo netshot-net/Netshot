@@ -43,12 +43,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -74,6 +76,7 @@ import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
+import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.Network6Address;
@@ -2606,6 +2609,14 @@ public class Finder {
 	 */
 	public static class DateAttributeExpression extends AttributeExpression {
 
+		/** The attributes of the devices which are days: the same in any time zone, stored as their midnight UTC. */
+		private static final Set<String> DAY_ATTRIBUTES = Set.of("eosDate", "eolDate");
+
+		// The same local date and time (in the time zone of the server), in UTC
+		private static Instant localAsUtc(Instant instant) {
+			return LocalDateTime.ofInstant(instant, ZoneId.systemDefault()).toInstant(ZoneOffset.UTC);
+		}
+
 		public abstract static class TypedDate {
 			public static TypedDate parse(String text) throws ParseException {
 				try {
@@ -2894,13 +2905,24 @@ public class Finder {
 		@Override
 		protected Condition buildCondition(Table<?> table) {
 			Field<Instant> property = this.valueField(table, "when", Instant.class);
+			Instant start = this.value.getStart();
+			Instant end = this.value.getEnd();
+			if (this.attribute.getDriver() == null && DAY_ATTRIBUTES.contains(this.attribute.getName())) {
+				property = QueryMapping.day(property);
+				start = localAsUtc(start);
+				end = localAsUtc(end);
+				if (end.isAfter(start)) {
+					// The end of a date is the midnight of the next day, which is the value of that day: exclude it
+					end = end.minusMillis(1);
+				}
+			}
 			switch (sign) {
 				case AFTER:
-					return property.ge(this.value.getStart());
+					return property.ge(start);
 				case BEFORE:
-					return property.le(this.value.getEnd());
+					return property.le(end);
 				default:
-					return property.ge(this.value.getStart()).and(property.le(this.value.getEnd()));
+					return property.ge(start).and(property.le(end));
 			}
 		}
 	}

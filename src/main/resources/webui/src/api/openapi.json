@@ -97,10 +97,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, description, level",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "description", "-description", "level", "-level" ]
+            }
           }
         }, {
           "name" : "q",
@@ -1799,10 +1805,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: device, deviceName, rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "device", "-device", "deviceName", "-deviceName", "rule", "-rule", "ruleName", "-ruleName", "policy", "-policy", "policyName", "-policyName", "result", "-result", "checkDate", "-checkDate", "exemptionExpirationDate", "-exemptionExpirationDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -1821,7 +1833,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceComplianceResultExpand"
+            }
+          }
         }, {
           "name" : "device",
           "in" : "query",
@@ -2742,10 +2765,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: ruleName, policy, policyName, result, checkDate, exemptionExpirationDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ruleName", "-ruleName", "policy", "-policy", "policyName", "-policyName", "result", "-result", "checkDate", "-checkDate", "exemptionExpirationDate", "-exemptionExpirationDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -2764,7 +2793,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceComplianceResultExpand"
+            }
+          }
         }, {
           "name" : "rule",
           "in" : "query",
@@ -3415,10 +3455,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, eosDate, eolDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "driver", "-driver", "family", "-family", "partNumber", "-partNumber", "eosDate", "-eosDate", "eolDate", "-eolDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -3437,7 +3483,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HardwareRuleExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -4067,7 +4124,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -4081,7 +4138,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -4091,7 +4148,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__lte",
@@ -4100,7 +4157,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gt",
@@ -4109,7 +4166,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gte",
@@ -4118,7 +4175,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__empty",
@@ -4139,7 +4196,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -4153,7 +4210,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -4163,7 +4220,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__lte",
@@ -4172,7 +4229,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gt",
@@ -4181,7 +4238,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gte",
@@ -4190,7 +4247,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__empty",
@@ -4265,7 +4322,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HardwareRuleExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -4353,7 +4421,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HardwareRuleExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -4413,7 +4492,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HardwareRuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -4545,7 +4635,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HardwareRuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -4635,10 +4736,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name" ]
+            }
           }
         }, {
           "name" : "q",
@@ -4657,7 +4764,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PolicyExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -4979,7 +5097,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PolicyExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -5067,7 +5196,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PolicyExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -5127,7 +5267,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PolicyExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -5259,7 +5410,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PolicyExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -5358,10 +5520,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "enabled", "-enabled", "field", "-field", "driver", "-driver" ]
+            }
           }
         }, {
           "name" : "q",
@@ -5380,7 +5548,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -6220,10 +6399,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "enabled", "-enabled", "field", "-field", "driver", "-driver" ]
+            }
           }
         }, {
           "name" : "q",
@@ -6242,7 +6427,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -7113,7 +7309,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -7201,7 +7408,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -7261,7 +7479,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -7393,7 +7622,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -7492,10 +7732,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "expirationDate", "-expirationDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -7514,7 +7760,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExemptionExpand"
+            }
+          }
         }, {
           "name" : "device",
           "in" : "query",
@@ -7700,7 +7957,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ExemptionExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -7856,10 +8124,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, priority, driver, family, softwareVersion, partNumber, level",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "priority", "-priority", "driver", "-driver", "family", "-family", "softwareVersion", "-softwareVersion", "partNumber", "-partNumber", "level", "-level" ]
+            }
           }
         }, {
           "name" : "q",
@@ -7878,7 +8152,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareRuleExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -8847,7 +9132,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareRuleExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -8935,7 +9231,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareRuleExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -8995,7 +9302,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareRuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -9127,7 +9445,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SoftwareRuleExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -9226,7 +9555,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfigExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -9291,7 +9631,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfigDiffExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -9866,10 +10217,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "changeDate", "-changeDate", "author", "-author" ]
+            }
           }
         }, {
           "name" : "q",
@@ -9888,7 +10245,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfigExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -10357,10 +10725,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "changeDate", "-changeDate", "author", "-author" ]
+            }
           }
         }, {
           "name" : "q",
@@ -10379,7 +10753,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfigExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -10806,10 +11191,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, username, changeDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "username", "-username", "changeDate", "-changeDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -10828,7 +11219,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CredentialSetExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -11443,7 +11845,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CredentialSetExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -11531,7 +11944,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CredentialSetExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -11591,7 +12015,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CredentialSetExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -11723,7 +12158,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CredentialSetExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -11813,10 +12259,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "name", "-name", "description", "-description", "author", "-author", "version", "-version", "priority", "-priority" ]
+            }
           }
         }, {
           "name" : "q",
@@ -12510,10 +12962,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: driver, family, deviceCount",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "driver", "-driver", "family", "-family", "deviceCount", "-deviceCount" ]
+            }
           }
         }, {
           "name" : "q",
@@ -12931,10 +13389,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, description, vrf, virtualDevice, enabled, level3",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "description", "-description", "vrf", "-vrf", "virtualDevice", "-virtualDevice", "enabled", "-enabled", "level3", "-level3" ]
+            }
           }
         }, {
           "name" : "q",
@@ -13853,10 +14317,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, slot, partNumber, serialNumber, firstSeenDate, lastSeenDate, removed",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "slot", "-slot", "partNumber", "-partNumber", "serialNumber", "-serialNumber", "firstSeenDate", "-firstSeenDate", "lastSeenDate", "-lastSeenDate", "removed", "-removed" ]
+            }
           }
         }, {
           "name" : "q",
@@ -14666,7 +15136,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -14748,9 +15229,15 @@
         }, {
           "name" : "include",
           "in" : "query",
-          "description" : "Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), compliance, groups and driverAttributes",
+          "description" : "Excel export only: the extra sheets of the workbook, comma-separated (inventoryHistory: with the removed modules)",
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "interfaces", "inventory", "inventoryHistory", "compliance", "groups", "driverAttributes" ]
+            }
           }
         }, {
           "$ref" : "#/components/parameters/Cursor"
@@ -14759,10 +15246,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "mgmtAddress", "-mgmtAddress", "status", "-status", "family", "-family", "driver", "-driver", "networkClass", "-networkClass", "softwareVersion", "-softwareVersion", "softwareLevel", "-softwareLevel", "serialNumber", "-serialNumber", "location", "-location", "contact", "-contact", "creator", "-creator", "creationDate", "-creationDate", "changeDate", "-changeDate", "eolDate", "-eolDate", "eosDate", "-eosDate", "lastSnapshotSuccessDate", "-lastSnapshotSuccessDate", "lastSnapshotFailureDate", "-lastSnapshotFailureDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -14781,7 +15274,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -16835,7 +17339,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -16849,7 +17353,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -16859,7 +17363,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__lte",
@@ -16868,7 +17372,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gt",
@@ -16877,7 +17381,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gte",
@@ -16886,7 +17390,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__empty",
@@ -16907,7 +17411,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -16921,7 +17425,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -16931,7 +17435,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__lte",
@@ -16940,7 +17444,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gt",
@@ -16949,7 +17453,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gte",
@@ -16958,7 +17462,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__empty",
@@ -17330,7 +17834,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -17415,7 +17930,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -17475,7 +18001,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -17607,7 +18144,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -19790,7 +20338,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -19804,7 +20352,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -19814,7 +20362,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__lte",
@@ -19823,7 +20371,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gt",
@@ -19832,7 +20380,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gte",
@@ -19841,7 +20389,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__empty",
@@ -19862,7 +20410,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -19876,7 +20424,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -19886,7 +20434,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__lte",
@@ -19895,7 +20443,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gt",
@@ -19904,7 +20452,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gte",
@@ -19913,7 +20461,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__empty",
@@ -20273,7 +20821,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -20361,7 +20920,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -20449,7 +21019,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -20528,10 +21109,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, deviceCount",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "name", "-name", "deviceCount", "-deviceCount" ]
+            }
           }
         }, {
           "name" : "q",
@@ -20810,10 +21397,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: partNumber, moduleCount",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "partNumber", "-partNumber", "moduleCount", "-moduleCount" ]
+            }
           }
         }, {
           "name" : "q",
@@ -21092,10 +21685,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: version, deviceCount",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "version", "-version", "deviceCount", "-deviceCount" ]
+            }
           }
         }, {
           "name" : "q",
@@ -21374,10 +21973,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "resultType", "-resultType", "enabled", "-enabled", "driver", "-driver" ]
+            }
           }
         }, {
           "name" : "q",
@@ -21396,7 +22001,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -21975,7 +22591,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -22063,7 +22690,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -22123,7 +22761,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -22255,7 +22904,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -22354,10 +23014,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, diagnosticName, type, creationDate, lastCheckDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "diagnosticName", "-diagnosticName", "type", "-type", "creationDate", "-creationDate", "lastCheckDate", "-lastCheckDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -22376,7 +23042,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiagnosticResultExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -22891,10 +23568,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, changeDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "changeDate", "-changeDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -23853,10 +24536,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, type, changeDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "folder", "-folder", "type", "-type", "changeDate", "-changeDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -25022,10 +25711,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "mgmtAddress", "-mgmtAddress", "status", "-status", "family", "-family", "driver", "-driver", "networkClass", "-networkClass", "softwareVersion", "-softwareVersion", "softwareLevel", "-softwareLevel", "serialNumber", "-serialNumber", "location", "-location", "contact", "-contact", "creator", "-creator", "creationDate", "-creationDate", "changeDate", "-changeDate", "eolDate", "-eolDate", "eosDate", "-eosDate", "lastSnapshotSuccessDate", "-lastSnapshotSuccessDate", "lastSnapshotFailureDate", "-lastSnapshotFailureDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -25044,7 +25739,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -27098,7 +27804,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -27112,7 +27818,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -27122,7 +27828,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__lte",
@@ -27131,7 +27837,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gt",
@@ -27140,7 +27846,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__gte",
@@ -27149,7 +27855,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eolDate__empty",
@@ -27170,7 +27876,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -27184,7 +27890,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
+              "format" : "date"
             }
           }
         }, {
@@ -27194,7 +27900,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__lte",
@@ -27203,7 +27909,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gt",
@@ -27212,7 +27918,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__gte",
@@ -27221,7 +27927,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
+            "format" : "date"
           }
         }, {
           "name" : "eosDate__empty",
@@ -27570,10 +28276,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "enabled", "-enabled" ]
+            }
           }
         }, {
           "name" : "q",
@@ -28465,10 +29177,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "folder", "-folder", "driver", "-driver", "creator", "-creator" ]
+            }
           }
         }, {
           "name" : "q",
@@ -30014,10 +30732,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "type", "-type", "status", "-status", "creator", "-creator", "target", "-target", "priority", "-priority", "scheduleType", "-scheduleType", "scheduleReference", "-scheduleReference", "creationDate", "-creationDate", "changeDate", "-changeDate", "executionDate", "-executionDate", "date", "-date", "activity", "-activity", "childOrder", "-childOrder" ]
+            }
           }
         }, {
           "name" : "q",
@@ -30036,7 +30760,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -31605,7 +32340,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -31664,10 +32410,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "type", "-type", "status", "-status", "creator", "-creator", "target", "-target", "priority", "-priority", "scheduleType", "-scheduleType", "scheduleReference", "-scheduleReference", "creationDate", "-creationDate", "changeDate", "-changeDate", "executionDate", "-executionDate", "date", "-date", "activity", "-activity", "childOrder", "-childOrder" ]
+            }
           }
         }, {
           "name" : "q",
@@ -31686,7 +32438,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         }, {
           "name" : "id",
           "in" : "query",
@@ -33277,7 +34040,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -33362,7 +34136,18 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
-          "$ref" : "#/components/parameters/Expand"
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -35059,10 +35844,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, username, local, level",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "username", "-username", "local", "-local", "level", "-level" ]
+            }
           }
         }, {
           "name" : "q",
@@ -35826,10 +36617,16 @@
         }, {
           "name" : "sort",
           "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, baseUrl, authMethod, changeDate",
+          "description" : "Sort fields, comma-separated, - for a descending order",
           "required" : false,
+          "style" : "form",
+          "explode" : false,
           "schema" : {
-            "type" : "string"
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "id", "-id", "name", "-name", "type", "-type", "baseUrl", "-baseUrl", "authMethod", "-authMethod", "changeDate", "-changeDate" ]
+            }
           }
         }, {
           "name" : "q",
@@ -37108,7 +37905,7 @@
   "components" : {
     "schemas" : {
       "ApiToken" : {
-        "required" : [ "changeDate", "description", "display", "id", "level", "role", "url" ],
+        "required" : [ "creationDate", "description", "display", "id", "level", "role", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -37124,9 +37921,9 @@
             "type" : "string",
             "description" : "The description (or a name made of the ID if there is none)"
           },
-          "changeDate" : {
+          "creationDate" : {
             "type" : "string",
-            "description" : "The date of the creation of the token (it can't change)",
+            "description" : "The date of the creation of the token",
             "format" : "date-time",
             "nullable" : true
           },
@@ -37180,7 +37977,7 @@
         "description" : "Brief view of ApiToken (the default view of the lists, and the form of a reference)"
       },
       "ApiTokenCreated" : {
-        "required" : [ "changeDate", "description", "display", "id", "level", "role", "token", "url" ],
+        "required" : [ "creationDate", "description", "display", "id", "level", "role", "token", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -37196,9 +37993,9 @@
             "type" : "string",
             "description" : "The description (or a name made of the ID if there is none)"
           },
-          "changeDate" : {
+          "creationDate" : {
             "type" : "string",
-            "description" : "The date of the creation of the token (it can't change)",
+            "description" : "The date of the creation of the token",
             "format" : "date-time",
             "nullable" : true
           },
@@ -37709,6 +38506,11 @@
           "name" : "configDiff"
         }
       },
+      "ConfigDiffExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "original", "original.device", "original.device.mgmtDomain", "original.device.accesses.globalCredentialSet", "original.device.accesses.globalCredentialSet.mgmtDomain", "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.communityVault.vaultInstance", "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.mgmtDomain", "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.communityVault.vaultInstance", "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "original.device.ownerGroups", "revised", "revised.device", "revised.device.mgmtDomain", "revised.device.accesses.globalCredentialSet", "revised.device.accesses.globalCredentialSet.mgmtDomain", "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance", "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.mgmtDomain", "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance", "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "revised.device.ownerGroups" ]
+      },
       "ConfigDiffLine" : {
         "required" : [ "line", "position" ],
         "type" : "object",
@@ -37724,6 +38526,11 @@
           }
         },
         "description" : "Line of a configuration, with its position"
+      },
+      "ConfigExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
       },
       "ConfigLongTextAttribute" : {
         "required" : [ "name", "type", "url" ],
@@ -37984,6 +38791,11 @@
           }
         },
         "description" : "Brief view of CredentialSet (the default view of the lists, and the form of a reference)"
+      },
+      "CredentialSetExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "mgmtDomain", "usernameVault.vaultInstance", "passwordVault.vaultInstance", "superPasswordVault.vaultInstance", "privateKeyVault.vaultInstance", "communityVault.vaultInstance", "authKeyVault.vaultInstance", "privKeyVault.vaultInstance" ]
       },
       "CredentialSetPatch" : {
         "type" : "object",
@@ -38450,7 +39262,7 @@
           "eolDate" : {
             "type" : "string",
             "description" : "The end of life date",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eolModule" : {
@@ -38463,7 +39275,7 @@
           "eosDate" : {
             "type" : "string",
             "description" : "The end of sale date",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eosModule" : {
@@ -38871,6 +39683,11 @@
         },
         "description" : "Brief view of DeviceComplianceResult (the default view of the lists, and the form of a reference)"
       },
+      "DeviceComplianceResultExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "rule", "rule.policy", "rule.policy.targetGroups", "policy", "policy.targetGroups" ]
+      },
       "DeviceCreationRequest" : {
         "required" : [ "mgmtAddress", "mgmtDomain" ],
         "type" : "object",
@@ -39149,6 +39966,11 @@
           }
         },
         "description" : "Brief view of DeviceDriver (the default view of the lists, and the form of a reference)"
+      },
+      "DeviceExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "mgmtDomain", "accesses.globalCredentialSet", "accesses.globalCredentialSet.mgmtDomain", "accesses.globalCredentialSet.usernameVault.vaultInstance", "accesses.globalCredentialSet.passwordVault.vaultInstance", "accesses.globalCredentialSet.superPasswordVault.vaultInstance", "accesses.globalCredentialSet.privateKeyVault.vaultInstance", "accesses.globalCredentialSet.communityVault.vaultInstance", "accesses.globalCredentialSet.authKeyVault.vaultInstance", "accesses.globalCredentialSet.privKeyVault.vaultInstance", "accesses.specificCredentialSet.mgmtDomain", "accesses.specificCredentialSet.usernameVault.vaultInstance", "accesses.specificCredentialSet.passwordVault.vaultInstance", "accesses.specificCredentialSet.superPasswordVault.vaultInstance", "accesses.specificCredentialSet.privateKeyVault.vaultInstance", "accesses.specificCredentialSet.communityVault.vaultInstance", "accesses.specificCredentialSet.authKeyVault.vaultInstance", "accesses.specificCredentialSet.privKeyVault.vaultInstance", "ownerGroups" ]
       },
       "DeviceFamily" : {
         "required" : [ "deviceCount", "driver", "family" ],
@@ -39613,6 +40435,11 @@
         },
         "description" : "Brief view of Diagnostic (the default view of the lists, and the form of a reference)"
       },
+      "DiagnosticExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "targetGroup" ]
+      },
       "DiagnosticPatch" : {
         "type" : "object",
         "properties" : {
@@ -39800,6 +40627,11 @@
           }
         },
         "description" : "Result of a diagnostic on a device"
+      },
+      "DiagnosticResultExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "diagnostic", "diagnostic.targetGroup" ]
       },
       "DiagnosticResultType" : {
         "type" : "string",
@@ -40167,6 +40999,11 @@
         },
         "description" : "Exemption of a device from a compliance rule"
       },
+      "ExemptionExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
+      },
       "ExemptionRequest" : {
         "required" : [ "device", "expirationDate" ],
         "type" : "object",
@@ -40441,13 +41278,13 @@
           "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "targetGroup" : {
@@ -40506,13 +41343,13 @@
           "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "targetGroup" : {
@@ -40543,6 +41380,11 @@
         },
         "description" : "Brief view of HardwareRule (the default view of the lists, and the form of a reference)"
       },
+      "HardwareRuleExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "targetGroup" ]
+      },
       "HardwareRulePatch" : {
         "type" : "object",
         "properties" : {
@@ -40555,13 +41397,13 @@
           "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules (null: none)",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules (null: none)",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "targetGroup" : {
@@ -40608,13 +41450,13 @@
           "eosDate" : {
             "type" : "string",
             "description" : "The end-of-sale date of the matching modules (null: none)",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "eolDate" : {
             "type" : "string",
             "description" : "The end-of-life date of the matching modules (null: none)",
-            "format" : "date-time",
+            "format" : "date",
             "nullable" : true
           },
           "targetGroup" : {
@@ -41926,6 +42768,11 @@
         },
         "description" : "Brief view of Policy (the default view of the lists, and the form of a reference)"
       },
+      "PolicyExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "targetGroups" ]
+      },
       "PolicyPatch" : {
         "type" : "object",
         "properties" : {
@@ -42244,6 +43091,11 @@
         }, {
           "$ref" : "#/components/schemas/PythonRuleBrief"
         } ]
+      },
+      "RuleExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "policy", "policy.targetGroups" ]
       },
       "RulePatch" : {
         "description" : "JSON merge patch (RFC 7396) of RuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole",
@@ -42929,6 +43781,11 @@
         },
         "description" : "Brief view of SoftwareRule (the default view of the lists, and the form of a reference)"
       },
+      "SoftwareRuleExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "targetGroup" ]
+      },
       "SoftwareRulePatch" : {
         "type" : "object",
         "properties" : {
@@ -43387,6 +44244,11 @@
           }
         },
         "description" : "Brief view of Task (the default view of the lists, and the form of a reference)"
+      },
+      "TaskExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "group", "parentTask" ]
       },
       "TaskRequest" : {
         "required" : [ "type" ],
@@ -44902,15 +45764,6 @@
         "name" : "omit",
         "in" : "query",
         "description" : "Properties not to write, even required, comma-separated",
-        "required" : false,
-        "schema" : {
-          "type" : "string"
-        }
-      },
-      "Expand" : {
-        "name" : "expand",
-        "in" : "query",
-        "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
         "required" : false,
         "schema" : {
           "type" : "string"

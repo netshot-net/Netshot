@@ -1690,9 +1690,9 @@ export interface components {
             display: string;
             /**
              * Format: date-time
-             * @description The date of the creation of the token (it can't change)
+             * @description The date of the creation of the token
              */
-            changeDate: Date | null;
+            creationDate: Date | null;
             /** @description The description */
             description: string;
             /**
@@ -1735,9 +1735,9 @@ export interface components {
             display: string;
             /**
              * Format: date-time
-             * @description The date of the creation of the token (it can't change)
+             * @description The date of the creation of the token
              */
-            changeDate: Date | null;
+            creationDate: Date | null;
             /** @description The description */
             description: string;
             /**
@@ -2032,6 +2032,11 @@ export interface components {
                 [key: string]: components["schemas"]["ConfigDelta"][];
             };
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        ConfigDiffExpand: "original" | "original.device" | "original.device.mgmtDomain" | "original.device.accesses.globalCredentialSet" | "original.device.accesses.globalCredentialSet.mgmtDomain" | "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.mgmtDomain" | "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "original.device.ownerGroups" | "revised" | "revised.device" | "revised.device.mgmtDomain" | "revised.device.accesses.globalCredentialSet" | "revised.device.accesses.globalCredentialSet.mgmtDomain" | "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.mgmtDomain" | "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "revised.device.ownerGroups";
         /** @description Line of a configuration, with its position */
         ConfigDiffLine: {
             /** @description The line */
@@ -2042,6 +2047,11 @@ export interface components {
              */
             position: number;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        ConfigExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
         /** @description Long text attribute of a configuration (downloaded apart) */
         ConfigLongTextAttribute: {
             /**
@@ -2170,6 +2180,11 @@ export interface components {
             /** @description The domain the set is restricted to (null for all) */
             mgmtDomain: components["schemas"]["DomainBrief"] | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        CredentialSetExpand: "mgmtDomain" | "usernameVault.vaultInstance" | "passwordVault.vaultInstance" | "superPasswordVault.vaultInstance" | "privateKeyVault.vaultInstance" | "communityVault.vaultInstance" | "authKeyVault.vaultInstance" | "privKeyVault.vaultInstance";
         /** @description JSON merge patch (RFC 7396) of CredentialSetRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         CredentialSetPatch: {
             /** @description The name */
@@ -2404,17 +2419,17 @@ export interface components {
             /** @description Whether the device is past its end of sale date */
             endOfSale: boolean;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end of life date
              */
-            eolDate: Date | null;
+            eolDate: string | null;
             /** @description The module responsible for the end of life */
             eolModule: components["schemas"]["DeviceModule"] | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end of sale date
              */
-            eosDate: Date | null;
+            eosDate: string | null;
             /** @description The module responsible for the end of sale */
             eosModule: components["schemas"]["DeviceModule"] | null;
             /**
@@ -2594,6 +2609,11 @@ export interface components {
              */
             checkDate: Date | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        DeviceComplianceResultExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "rule" | "rule.policy" | "rule.policy.targetGroups" | "policy" | "policy.targetGroups";
         /** @description Device to add */
         DeviceCreationRequest: {
             /** @description The management address (IP address or host name) */
@@ -2713,6 +2733,11 @@ export interface components {
             /** @description The version of the driver */
             version: string | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        DeviceExpand: "mgmtDomain" | "accesses.globalCredentialSet" | "accesses.globalCredentialSet.mgmtDomain" | "accesses.globalCredentialSet.usernameVault.vaultInstance" | "accesses.globalCredentialSet.passwordVault.vaultInstance" | "accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "accesses.globalCredentialSet.communityVault.vaultInstance" | "accesses.globalCredentialSet.authKeyVault.vaultInstance" | "accesses.globalCredentialSet.privKeyVault.vaultInstance" | "accesses.specificCredentialSet.mgmtDomain" | "accesses.specificCredentialSet.usernameVault.vaultInstance" | "accesses.specificCredentialSet.passwordVault.vaultInstance" | "accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "accesses.specificCredentialSet.communityVault.vaultInstance" | "accesses.specificCredentialSet.authKeyVault.vaultInstance" | "accesses.specificCredentialSet.privKeyVault.vaultInstance" | "ownerGroups";
         /** @description Device family (driver and family) with its number of devices */
         DeviceFamily: {
             /** @description The name of the device driver */
@@ -2954,6 +2979,11 @@ export interface components {
             /** @description The group of devices the diagnostic is run on (null for none) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        DiagnosticExpand: "targetGroup";
         /** @description JSON merge patch (RFC 7396) of DiagnosticRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         DiagnosticPatch: {
             /** @description The name */
@@ -3028,6 +3058,11 @@ export interface components {
              */
             lastCheckDate: Date | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        DiagnosticResultExpand: "diagnostic" | "diagnostic.targetGroup";
         /**
          * @description Type of the result of a diagnostic:
          *     - `TEXT`: short text
@@ -3242,6 +3277,11 @@ export interface components {
              */
             expirationDate: Date | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        ExemptionExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
         /** @description Exemption of a device from a compliance rule */
         ExemptionRequest: {
             /** @description The ID of the exempted device (the object of a previous read is accepted too) */
@@ -3380,15 +3420,15 @@ export interface components {
             /** @description The part number of the modules */
             partNumber: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-sale date of the matching modules
              */
-            eosDate: Date | null;
+            eosDate: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-life date of the matching modules
              */
-            eolDate: Date | null;
+            eolDate: string | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
@@ -3414,15 +3454,15 @@ export interface components {
             /** @description The part number of the modules */
             partNumber: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-sale date of the matching modules
              */
-            eosDate: Date | null;
+            eosDate: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-life date of the matching modules
              */
-            eolDate: Date | null;
+            eolDate: string | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
@@ -3434,20 +3474,25 @@ export interface components {
             /** @description Whether the part number is a regular expression */
             partNumberRegExp: boolean;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        HardwareRuleExpand: "targetGroup";
         /** @description JSON merge patch (RFC 7396) of HardwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         HardwareRulePatch: {
             /** @description The part number of the modules (null: any) */
             partNumber?: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-sale date of the matching modules (null: none)
              */
-            eosDate?: Date | null;
+            eosDate?: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-life date of the matching modules (null: none)
              */
-            eolDate?: Date | null;
+            eolDate?: string | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
@@ -3464,15 +3509,15 @@ export interface components {
             /** @description The part number of the modules (null: any) */
             partNumber?: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-sale date of the matching modules (null: none)
              */
-            eosDate?: Date | null;
+            eosDate?: string | null;
             /**
-             * Format: date-time
+             * Format: date
              * @description The end-of-life date of the matching modules (null: none)
              */
-            eolDate?: Date | null;
+            eolDate?: string | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
@@ -4167,6 +4212,11 @@ export interface components {
             /** @description The name */
             name: string;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        PolicyExpand: "targetGroups";
         /** @description JSON merge patch (RFC 7396) of PolicyRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         PolicyPatch: {
             /** @description The name */
@@ -4316,6 +4366,11 @@ export interface components {
         } & (components["schemas"]["TextRule"] | components["schemas"]["JavaScriptRule"] | components["schemas"]["PythonRule"]);
         /** @description Brief view of Rule */
         RuleBrief: components["schemas"]["TextRuleBrief"] | components["schemas"]["JavaScriptRuleBrief"] | components["schemas"]["PythonRuleBrief"];
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        RuleExpand: "policy" | "policy.targetGroups";
         /** @description JSON merge patch (RFC 7396) of RuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         RulePatch: components["schemas"]["TextRulePatch"] | components["schemas"]["JavaScriptRulePatch"] | components["schemas"]["PythonRulePatch"];
         /** @description Definition of a compliance rule */
@@ -4694,6 +4749,11 @@ export interface components {
             /** @description Whether the part number is a regular expression */
             partNumberRegExp: boolean;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        SoftwareRuleExpand: "targetGroup";
         /** @description JSON merge patch (RFC 7396) of SoftwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         SoftwareRulePatch: {
             /**
@@ -4944,6 +5004,11 @@ export interface components {
             /** @description The status */
             status: components["schemas"]["TaskStatus"];
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        TaskExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "group" | "parentTask";
         /** @description Task to create */
         TaskRequest: {
             /** @description The type of task (see the type of a task; DISCOVER_DEVICE_TYPE can't be created) */
@@ -5774,8 +5839,6 @@ export interface components {
         Fields: string;
         /** @description Properties not to write, even required, comma-separated */
         Omit: string;
-        /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-        Expand: string;
         /** @description Size of the time buckets */
         StatsInterval: "hour" | "day" | "week" | "month";
         /** @description Start of the range (included) */
@@ -5819,8 +5882,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, description, level */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "description" | "-description" | "level" | "-level")[];
                 /** @description Free text search; fields: description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -6349,8 +6412,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: device, deviceName, rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("device" | "-device" | "deviceName" | "-deviceName" | "rule" | "-rule" | "ruleName" | "-ruleName" | "policy" | "-policy" | "policyName" | "-policyName" | "result" | "-result" | "checkDate" | "-checkDate" | "exemptionExpirationDate" | "-exemptionExpirationDate")[];
                 /** @description Free text search; fields: deviceName, ruleName, policyName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -6362,7 +6425,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceComplianceResultExpand"][];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -6537,8 +6600,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("ruleName" | "-ruleName" | "policy" | "-policy" | "policyName" | "-policyName" | "result" | "-result" | "checkDate" | "-checkDate" | "exemptionExpirationDate" | "-exemptionExpirationDate")[];
                 /** @description Free text search; fields: ruleName, policyName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -6550,7 +6613,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceComplianceResultExpand"][];
                 /** @description Filter: rule equal to */
                 rule?: number[];
                 /** @description Filter: rule not equal to */
@@ -6687,8 +6750,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, eosDate, eolDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "driver" | "-driver" | "family" | "-family" | "partNumber" | "-partNumber" | "eosDate" | "-eosDate" | "eolDate" | "-eolDate")[];
                 /** @description Free text search; fields: family, partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -6700,7 +6763,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["HardwareRuleExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -6866,7 +6929,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["HardwareRuleExpand"][];
             };
             header?: never;
             path?: never;
@@ -6909,7 +6972,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["HardwareRuleExpand"][];
             };
             header?: never;
             path: {
@@ -6947,7 +7010,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["HardwareRuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7027,7 +7090,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["HardwareRuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7076,8 +7139,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name")[];
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -7089,7 +7152,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["PolicyExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -7169,7 +7232,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["PolicyExpand"][];
             };
             header?: never;
             path?: never;
@@ -7212,7 +7275,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["PolicyExpand"][];
             };
             header?: never;
             path: {
@@ -7250,7 +7313,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["PolicyExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7330,7 +7393,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["PolicyExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7379,8 +7442,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "enabled" | "-enabled" | "field" | "-field" | "driver" | "-driver")[];
                 /** @description Free text search; fields: name, text */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -7392,7 +7455,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -7555,8 +7618,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "enabled" | "-enabled" | "field" | "-field" | "driver" | "-driver")[];
                 /** @description Free text search; fields: name, text */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -7568,7 +7631,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -7736,7 +7799,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
             };
             header?: never;
             path?: never;
@@ -7779,7 +7842,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
             };
             header?: never;
             path: {
@@ -7817,7 +7880,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7897,7 +7960,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["RuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7946,8 +8009,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("expirationDate" | "-expirationDate")[];
                 /** @description Free text search */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -7959,7 +8022,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ExemptionExpand"][];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -8021,7 +8084,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ExemptionExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8108,8 +8171,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, priority, driver, family, softwareVersion, partNumber, level */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "priority" | "-priority" | "driver" | "-driver" | "family" | "-family" | "softwareVersion" | "-softwareVersion" | "partNumber" | "-partNumber" | "level" | "-level")[];
                 /** @description Free text search; fields: family, softwareVersion, partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -8121,7 +8184,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["SoftwareRuleExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8307,7 +8370,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["SoftwareRuleExpand"][];
             };
             header?: never;
             path?: never;
@@ -8350,7 +8413,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["SoftwareRuleExpand"][];
             };
             header?: never;
             path: {
@@ -8388,7 +8451,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["SoftwareRuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8468,7 +8531,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["SoftwareRuleExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8520,7 +8583,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ConfigExpand"][];
             };
             header?: never;
             path: {
@@ -8559,7 +8622,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ConfigDiffExpand"][];
             };
             header?: never;
             path: {
@@ -8728,8 +8791,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "changeDate" | "-changeDate" | "author" | "-author")[];
                 /** @description Free text search; fields: author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -8741,7 +8804,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ConfigExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8842,8 +8905,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "changeDate" | "-changeDate" | "author" | "-author")[];
                 /** @description Free text search; fields: author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -8855,7 +8918,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["ConfigExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8954,8 +9017,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, username, changeDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "username" | "-username" | "changeDate" | "-changeDate")[];
                 /** @description Free text search; fields: name, username */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -8967,7 +9030,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["CredentialSetExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -9097,7 +9160,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["CredentialSetExpand"][];
             };
             header?: never;
             path?: never;
@@ -9140,7 +9203,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["CredentialSetExpand"][];
             };
             header?: never;
             path: {
@@ -9178,7 +9241,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["CredentialSetExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -9258,7 +9321,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["CredentialSetExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -9307,8 +9370,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("name" | "-name" | "description" | "-description" | "author" | "-author" | "version" | "-version" | "priority" | "-priority")[];
                 /** @description Free text search; fields: name, description, author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -9467,8 +9530,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: driver, family, deviceCount */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("driver" | "-driver" | "family" | "-family" | "deviceCount" | "-deviceCount")[];
                 /** @description Free text search; fields: driver, family */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -9565,8 +9628,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, description, vrf, virtualDevice, enabled, level3 */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "description" | "-description" | "vrf" | "-vrf" | "virtualDevice" | "-virtualDevice" | "enabled" | "-enabled" | "level3" | "-level3")[];
                 /** @description Free text search; fields: name, description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -9747,8 +9810,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, slot, partNumber, serialNumber, firstSeenDate, lastSeenDate, removed */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "slot" | "-slot" | "partNumber" | "-partNumber" | "serialNumber" | "-serialNumber" | "firstSeenDate" | "-firstSeenDate" | "lastSeenDate" | "-lastSeenDate" | "removed" | "-removed")[];
                 /** @description Free text search; fields: slot, partNumber, serialNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -9920,7 +9983,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -9961,14 +10024,14 @@ export interface operations {
             query?: {
                 /** @description Device search query, in the Netshot query language */
                 query?: string;
-                /** @description Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), compliance, groups and driverAttributes */
-                include?: string;
+                /** @description Excel export only: the extra sheets of the workbook, comma-separated (inventoryHistory: with the removed modules) */
+                include?: ("interfaces" | "inventory" | "inventoryHistory" | "compliance" | "groups" | "driverAttributes")[];
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "mgmtAddress" | "-mgmtAddress" | "status" | "-status" | "family" | "-family" | "driver" | "-driver" | "networkClass" | "-networkClass" | "softwareVersion" | "-softwareVersion" | "softwareLevel" | "-softwareLevel" | "serialNumber" | "-serialNumber" | "location" | "-location" | "contact" | "-contact" | "creator" | "-creator" | "creationDate" | "-creationDate" | "changeDate" | "-changeDate" | "eolDate" | "-eolDate" | "eosDate" | "-eosDate" | "lastSnapshotSuccessDate" | "-lastSnapshotSuccessDate" | "lastSnapshotFailureDate" | "-lastSnapshotFailureDate")[];
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -9980,7 +10043,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -10430,7 +10493,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path?: never;
@@ -10472,7 +10535,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceExpand"][];
             };
             header?: never;
             path: {
@@ -10510,7 +10573,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -10590,7 +10653,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11095,7 +11158,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -11141,7 +11204,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -11187,7 +11250,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -11230,8 +11293,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, deviceCount */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("name" | "-name" | "deviceCount" | "-deviceCount")[];
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -11308,8 +11371,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: partNumber, moduleCount */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("partNumber" | "-partNumber" | "moduleCount" | "-moduleCount")[];
                 /** @description Free text search; fields: partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -11386,8 +11449,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: version, deviceCount */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("version" | "-version" | "deviceCount" | "-deviceCount")[];
                 /** @description Free text search; fields: version */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -11464,8 +11527,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "resultType" | "-resultType" | "enabled" | "-enabled" | "driver" | "-driver")[];
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -11477,7 +11540,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -11599,7 +11662,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticExpand"][];
             };
             header?: never;
             path?: never;
@@ -11642,7 +11705,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticExpand"][];
             };
             header?: never;
             path: {
@@ -11680,7 +11743,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11760,7 +11823,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11809,8 +11872,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, diagnosticName, type, creationDate, lastCheckDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "diagnosticName" | "-diagnosticName" | "type" | "-type" | "creationDate" | "-creationDate" | "lastCheckDate" | "-lastCheckDate")[];
                 /** @description Free text search; fields: diagnosticName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -11822,7 +11885,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DiagnosticResultExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -11939,8 +12002,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, changeDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "changeDate" | "-changeDate")[];
                 /** @description Free text search; fields: name, description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -12276,8 +12339,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, type, changeDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "folder" | "-folder" | "type" | "-type" | "changeDate" | "-changeDate")[];
                 /** @description Free text search; fields: name, folder, query */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -12645,8 +12708,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "mgmtAddress" | "-mgmtAddress" | "status" | "-status" | "family" | "-family" | "driver" | "-driver" | "networkClass" | "-networkClass" | "softwareVersion" | "-softwareVersion" | "softwareLevel" | "-softwareLevel" | "serialNumber" | "-serialNumber" | "location" | "-location" | "contact" | "-contact" | "creator" | "-creator" | "creationDate" | "-creationDate" | "changeDate" | "-changeDate" | "eolDate" | "-eolDate" | "eosDate" | "-eosDate" | "lastSnapshotSuccessDate" | "-lastSnapshotSuccessDate" | "lastSnapshotFailureDate" | "-lastSnapshotFailureDate")[];
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -12658,7 +12721,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["DeviceExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -13105,8 +13168,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "enabled" | "-enabled")[];
                 /** @description Free text search; fields: name, targetUrl */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -13430,8 +13493,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "folder" | "-folder" | "driver" | "-driver" | "creator" | "-creator")[];
                 /** @description Free text search; fields: name, folder, creator */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -14023,8 +14086,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "type" | "-type" | "status" | "-status" | "creator" | "-creator" | "target" | "-target" | "priority" | "-priority" | "scheduleType" | "-scheduleType" | "scheduleReference" | "-scheduleReference" | "creationDate" | "-creationDate" | "changeDate" | "-changeDate" | "executionDate" | "-executionDate" | "date" | "-date" | "activity" | "-activity" | "childOrder" | "-childOrder")[];
                 /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -14036,7 +14099,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -14338,7 +14401,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -14375,8 +14438,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "type" | "-type" | "status" | "-status" | "creator" | "-creator" | "target" | "-target" | "priority" | "-priority" | "scheduleType" | "-scheduleType" | "scheduleReference" | "-scheduleReference" | "creationDate" | "-creationDate" | "changeDate" | "-changeDate" | "executionDate" | "-executionDate" | "date" | "-date" | "activity" | "-activity" | "childOrder" | "-childOrder")[];
                 /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -14388,7 +14451,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -14692,7 +14755,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path?: never;
@@ -14734,7 +14797,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: components["parameters"]["Expand"];
+                expand?: components["schemas"]["TaskExpand"][];
             };
             header?: never;
             path: {
@@ -15101,8 +15164,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, username, local, level */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "username" | "-username" | "local" | "-local" | "level" | "-level")[];
                 /** @description Free text search; fields: username */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -15408,8 +15471,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, baseUrl, authMethod, changeDate */
-                sort?: string;
+                /** @description Sort fields, comma-separated, - for a descending order */
+                sort?: ("id" | "-id" | "name" | "-name" | "type" | "-type" | "baseUrl" | "-baseUrl" | "authMethod" | "-authMethod" | "changeDate" | "-changeDate")[];
                 /** @description Free text search; fields: name, baseUrl, namespace */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */

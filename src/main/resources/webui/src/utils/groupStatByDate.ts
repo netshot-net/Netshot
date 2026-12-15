@@ -23,5 +23,5 @@ export function groupStatByDate(stats: HardwareSupportStat[]) {
     }
   }
 
-  return output.sort((a, b) => a.date - b.date)
+  return output.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""))
 }

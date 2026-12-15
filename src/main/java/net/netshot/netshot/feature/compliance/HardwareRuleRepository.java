@@ -46,8 +46,8 @@ public class HardwareRuleRepository {
 		.bool("familyRegExp", HARDWARE_RULE.FAMILY_REG_EXP)
 		.string("partNumber", HARDWARE_RULE.PART_NUMBER, Option.SORTABLE, Option.SEARCHABLE)
 		.bool("partNumberRegExp", HARDWARE_RULE.PART_NUMBER_REG_EXP)
-		.date("eosDate", HARDWARE_RULE.END_OF_SALE, Option.SORTABLE)
-		.date("eolDate", HARDWARE_RULE.END_OF_LIFE, Option.SORTABLE)
+		.day("eosDate", HARDWARE_RULE.END_OF_SALE, Option.SORTABLE)
+		.day("eolDate", HARDWARE_RULE.END_OF_LIFE, Option.SORTABLE)
 		.defaultSort(SortOrder.asc("id"))
 		.build();
 

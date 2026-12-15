@@ -32,6 +32,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.Explode;
+import io.swagger.v3.oas.annotations.enums.ParameterStyle;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -206,8 +210,9 @@ public class DeviceResource {
 	@ListFilters(ListSchema.DEVICES)
 	public ListResponse<DeviceDto> listDevices(
 		@QueryParam(QUERY) @Parameter(description = "Device search query, in the Netshot query language") String query,
-		@QueryParam(INCLUDE) @Parameter(description = "Excel export only: the extra sheets of the workbook, among interfaces, inventory, "
-			+ "inventoryHistory (with the removed modules), compliance, groups and driverAttributes") String include) {
+		@QueryParam(INCLUDE) @Parameter(description = "Excel export only: the extra sheets of the workbook, comma-separated (inventoryHistory: "
+			+ "with the removed modules)", style = ParameterStyle.FORM, explode = Explode.FALSE, array = @ArraySchema(schema = @Schema(type = "string",
+			allowableValues = {"interfaces", "inventory", "inventoryHistory", "compliance", "groups", "driverAttributes"}))) String include) {
 		if (this.uriInfo.getQueryParameters().containsKey(INCLUDE)) {
 			return this.exportWorkbook(query);
 		}

@@ -14,7 +14,7 @@ import { tKey } from "@/i18n/tKey"
 
 export type HardwareDeviceListButtonProps = {
   type: "eos" | "eol"
-  date: number
+  date: string | null
   domain?: number[]
   group?: number[]
 }
@@ -24,17 +24,17 @@ const columnHelper = createColumnHelper<Schemas["Device"]>()
 export default function HardwareDeviceListDialog(props: HardwareDeviceListButtonProps) {
   const { type, date, domain, group } = props
   const { t } = useTranslation()
-  const { formatDate } = useLocalization()
+  const { formatDay } = useLocalization()
   const dialogConfig = useDialogConfig()
   const isNever = !date
-  const formattedDate = isNever ? t("common.never") : formatDate(date)
+  const formattedDate = isNever ? t("common.never") : formatDay(date)
 
   const dateField = `${type}Date`
   const { rows: data, isPending } = useListAll<Schemas["Device"]>(
     [QUERIES.DEVICE_HARDWARE_STATUS, type, date, domain, group],
     "/devices",
     {
-      [dateField]: isNever ? undefined : new Date(date).toISOString(),
+      [dateField]: date ?? undefined,
       [`${dateField}__empty`]: isNever ? true : undefined,
       mgmtDomain: domain,
       group,

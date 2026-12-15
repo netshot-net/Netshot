@@ -40,10 +40,12 @@ import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
+import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.TestServer;
+import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
@@ -186,5 +188,24 @@ class V1DeviceStatsTest {
 			Answer answer = this.reader.get("/devices/stats?" + query);
 			Assertions.assertEquals(400, answer.status(), query + " -> " + answer);
 		}
+	}
+
+	@Test
+	@DisplayName("The end-of-sale date is a day: grouped as such, without time zone")
+	void byDay() throws Exception {
+		TestWiring.get().core().transactions().run(dsl -> {
+			// The midnight UTC, and the one of Paris (as an older version stored it): the same day
+			dsl.update(Tables.DEVICE).set(Tables.DEVICE.EOS_DATE, Instant.parse("2030-01-01T00:00:00Z")).where(Tables.DEVICE.STATUS.eq("INPRODUCTION")).execute();
+			dsl.update(Tables.DEVICE).set(Tables.DEVICE.EOS_DATE, Instant.parse("2029-12-31T23:00:00Z")).where(Tables.DEVICE.STATUS.eq("DISABLED")).execute();
+		});
+		Assertions.assertEquals(List.of("2030-01-01:3"), rows(this.stats("?groupBy=eosDate"), "eosDate"));
+		Assertions.assertEquals(List.of("null:3"), rows(this.stats("?groupBy=eolDate"), "eolDate"));
+		Assertions.assertEquals(List.of("2030-01-01:3"), rows(this.stats("?groupBy=eosDate&query=%5BEnd%20of%20Sale%20Date%5D%20is%20%222030-01-01%22"), "eosDate"));
+		Assertions.assertEquals(List.of(), rows(this.stats("?groupBy=eosDate&query=%5BEnd%20of%20Sale%20Date%5D%20before%20%222029-12-31%22"), "eosDate"));
+		Assertions.assertEquals(List.of(), rows(this.stats("?groupBy=eosDate&query=%5BEnd%20of%20Sale%20Date%5D%20is%20%222029-12-31%22"), "eosDate"));
+		Assertions.assertEquals(List.of("2030-01-01:3"), rows(this.stats("?groupBy=eosDate&query=%5BEnd%20of%20Sale%20Date%5D%20after%20%222030-01-01%22"), "eosDate"));
+		JsonNode byMonth = this.stats("?interval=month&on=eosDate&from=2029-12-01&to=2030-02-01");
+		Assertions.assertEquals(List.of("2029-12-01T00:00:00.000Z:0", "2030-01-01T00:00:00.000Z:3"), rows(byMonth, "start"));
+		Assertions.assertEquals(400, this.reader.get("/devices/stats?interval=month&on=eosDate&timeZone=America/New_York").status());
 	}
 }

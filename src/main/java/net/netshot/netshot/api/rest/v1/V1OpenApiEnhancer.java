@@ -34,6 +34,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -90,7 +91,6 @@ final class V1OpenApiEnhancer {
 		Map.entry(Selection.VIEW, "View"),
 		Map.entry(Selection.FIELDS, "Fields"),
 		Map.entry(Selection.OMIT, "Omit"),
-		Map.entry(Selection.EXPAND, "Expand"),
 		Map.entry(StatsParams.INTERVAL, "StatsInterval"),
 		Map.entry(StatsParams.FROM, "StatsFrom"),
 		Map.entry(StatsParams.TO, "StatsTo"),
@@ -689,6 +689,20 @@ final class V1OpenApiEnhancer {
 			if (parameters == null) {
 				continue;
 			}
+			for (Parameter parameter : parameters) {
+				Schema<?> items = parameter.getSchema() == null ? null : parameter.getSchema().getItems();
+				if (items == null) {
+					continue;
+				}
+				if (parameter.getExplode() == null) {
+					// Declared by the resource: swagger drops the style of an array
+					parameter.style(Parameter.StyleEnum.FORM).explode(false);
+				}
+				if (Selection.EXPAND.equals(parameter.getName()) && items.getName() != null) {
+					openApi.getComponents().addSchemas(items.getName(), items);
+					parameter.setSchema(new ArraySchema().items(new Schema<>().$ref(items.getName())));
+				}
+			}
 			endpoint.operation().setParameters(parameters.stream()
 				.map(parameter -> parameter.equals(listView) ? new Parameter().$ref("#/components/parameters/" + LIST_VIEW)
 					: parameter.equals(definitions.get(parameter.getName()))
@@ -702,8 +716,8 @@ final class V1OpenApiEnhancer {
 			+ "previous page (opaque); only the limit and the selection parameters can change from a page to the next one");
 		add(operation, ListParams.LIMIT, new IntegerSchema().minimum(BigDecimal.ZERO),
 			"Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise)");
-		add(operation, ListParams.SORT, new StringSchema(), "Sort fields, comma-separated, - for a descending order (name,-changeDate)"
-			+ fieldList(querySchema, FieldSpec::sortable));
+		addValues(operation, ListParams.SORT, fieldNames(querySchema, FieldSpec::sortable).stream().flatMap(name -> Stream.of(name, "-" + name)).toList(),
+			"Sort fields, comma-separated, - for a descending order");
 		add(operation, ListParams.SEARCH, new StringSchema(), "Free text search" + fieldList(querySchema, FieldSpec::searchable));
 		add(operation, ListParams.COUNT, new BooleanSchema(), "true to count the matching items (in count; not counted by default)");
 	}
@@ -760,6 +774,7 @@ final class V1OpenApiEnhancer {
 			}
 			// A date (midnight UTC) or a date and time with offset
 			case DATE -> new StringSchema().description(DATE_VALUE);
+			case DAY -> new StringSchema().format("date");
 			case INET -> new StringSchema().description(lookup == Lookup.NET ? "IP subnet (address/length)" : "IP address");
 		};
 	}
@@ -817,22 +832,38 @@ final class V1OpenApiEnhancer {
 		add(operation, Selection.FIELDS, new StringSchema(), "Properties to write, comma-separated (dotted paths for nested ones); the other ones, even required, are absent from the answer");
 		add(operation, Selection.OMIT, new StringSchema(), "Properties not to write, even required, comma-separated");
 		if (DtoModel.of(representation).hasRefs()) {
-			add(operation, Selection.EXPAND, new StringSchema(), "References to write in their full view (written even when the view or the fields don't include them), comma-separated");
+			// (a named schema: the same references can be expanded in all the operations on this representation)
+			addValues(operation, Selection.EXPAND, DtoModel.of(representation).refPaths(),
+				"References to write in their full view (written even when the view or the fields don't include them), comma-separated")
+				.getSchema().getItems().name(schemaName(representation) + "Expand")
+				.description("The references of a representation which can be expanded (dotted paths for the nested ones)");
 		}
+	}
+
+	/**
+	 * Declares a parameter taking a comma-separated list of known values.
+	 *
+	 * @param operation the operation
+	 * @param name the name of the parameter
+	 * @param values the possible values (empty if they aren't known)
+	 * @param description its description
+	 * @return the parameter
+	 */
+	private static Parameter addValues(Operation operation, String name, List<String> values, String description) {
+		StringSchema value = new StringSchema();
+		value.setEnum(values.isEmpty() ? null : values);
+		return add(operation, name, new ArraySchema().items(value), description).style(Parameter.StyleEnum.FORM).explode(false);
 	}
 
 	private static void addStatsParameters(Operation operation, QuerySchema querySchema) {
 		add(operation, ListParams.SEARCH, new StringSchema(), "Free text search (as in the list)");
-		StringSchema groupField = new StringSchema();
-		List<String> groupable = fieldNames(querySchema, FieldSpec::groupable);
-		groupField.setEnum(groupable.isEmpty() ? null : groupable);
-		add(operation, StatsParams.GROUP_BY, new ArraySchema().items(groupField).maxItems(2), "Fields to count by (up to two), comma-separated")
-			.style(Parameter.StyleEnum.FORM).explode(false);
+		addValues(operation, StatsParams.GROUP_BY, fieldNames(querySchema, FieldSpec::groupable), "Fields to count by (up to two), comma-separated")
+			.getSchema().setMaxItems(2);
 		StringSchema interval = new StringSchema();
 		interval.setEnum(List.of("hour", "day", "week", "month"));
 		add(operation, StatsParams.INTERVAL, interval, "Size of the time buckets");
 		StringSchema on = new StringSchema();
-		List<String> dates = fieldNames(querySchema, field -> field.type() == FieldType.DATE);
+		List<String> dates = fieldNames(querySchema, field -> field.type() == FieldType.DATE || field.type() == FieldType.DAY);
 		on.setEnum(dates.isEmpty() ? null : dates);
 		add(operation, StatsParams.ON, on, "Date field of the time buckets");
 		add(operation, StatsParams.FROM, new StringSchema().description(DATE_VALUE), "Start of the range (included)");

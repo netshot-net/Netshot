@@ -153,7 +153,7 @@ public final class StatsParams {
 			on = defaultOn;
 		}
 		FieldSpec onSpec = schema.field(on);
-		if (onSpec == null || onSpec.type() != FieldType.DATE) {
+		if (onSpec == null || (onSpec.type() != FieldType.DATE && onSpec.type() != FieldType.DAY)) {
 			throw NetshotException.invalidParameter(ON, "Invalid date field '%s'".formatted(on));
 		}
 		ZoneId zone = UTC;
@@ -165,6 +165,9 @@ public final class StatsParams {
 			catch (DateTimeException e) {
 				throw NetshotException.invalidParameter(TIME_ZONE, "Invalid time zone: an IANA name (Europe/Paris) is expected");
 			}
+		}
+		if (onSpec.type() == FieldType.DAY && !zone.getRules().equals(UTC.getRules())) {
+			throw NetshotException.invalidParameter(TIME_ZONE, "'%s' is a day, the same in any time zone: only UTC can be used".formatted(on));
 		}
 		Instant to = date(params, TO, zone);
 		if (to == null) {

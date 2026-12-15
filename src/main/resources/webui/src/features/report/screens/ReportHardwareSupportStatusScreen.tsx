@@ -44,7 +44,7 @@ const DEFAULT_FILTER: FilterForm = {
 
 export default function ReportHardwareSupportStatusScreen() {
   const { t } = useTranslation()
-  const { formatDate, formatMonthYear, timezone } = useLocalization()
+  const { formatDay, formatMonthYear, timezone } = useLocalization()
   const [green500] = useToken("colors", "green.500")
   const [bronze500] = useToken("colors", "bronze.500")
   const [grey500] = useToken("colors", "grey.500")
@@ -150,11 +150,12 @@ export default function ReportHardwareSupportStatusScreen() {
 
     for (let m = -4 * 12; m < 8 * 12; m++) {
       const month = baseMonth.add({ months: m })
-      const monthStart = toZoned(month, tz).toDate().getTime()
-      const monthEnd = toZoned(endOfMonth(month), tz).set({ hour: 23, minute: 59, second: 59, millisecond: 999 }).toDate().getTime()
+      // The days (YYYY-MM-DD) compare as texts
+      const monthStart = month.toString()
+      const monthEnd = endOfMonth(month).toString()
 
       for (const stat of stats) {
-        if (stat.date >= monthStart && stat.date < monthEnd) {
+        if (stat.date && stat.date >= monthStart && stat.date <= monthEnd) {
           if (stat.type === "eos") {
             counts.eos += stat.deviceCount
           } else if (stat.type === "eol") {
@@ -241,7 +242,7 @@ export default function ReportHardwareSupportStatusScreen() {
         cell: (info) => (
           <Text>
             {info.getValue()
-              ? formatDate(info.getValue())
+              ? formatDay(info.getValue()!)
               : t("common.never")}
           </Text>
         ),
@@ -256,7 +257,7 @@ export default function ReportHardwareSupportStatusScreen() {
           return (
             <HardwareDeviceListTrigger
               type="eos"
-              date={info.row.original.date || 0}
+              date={info.row.original.date}
               domain={filter.domain != null ? [filter.domain] : undefined}
               group={filter.group != null ? [filter.group] : undefined}
             >
@@ -277,7 +278,7 @@ export default function ReportHardwareSupportStatusScreen() {
           return (
             <HardwareDeviceListTrigger
               type="eol"
-              date={info.row.original.date || 0}
+              date={info.row.original.date}
               domain={filter.domain != null ? [filter.domain] : undefined}
               group={filter.group != null ? [filter.group] : undefined}
             >
@@ -290,7 +291,7 @@ export default function ReportHardwareSupportStatusScreen() {
         header: t("compliance.hardware.endOfLife"),
       }),
     ],
-    [t, getFormattedCount, filter.domain, filter.group, formatDate]
+    [t, getFormattedCount, filter.domain, filter.group, formatDay]
   )
 
   const data = useMemo(() => groupStatByDate(stats ?? []), [stats])

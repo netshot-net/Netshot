@@ -51,7 +51,7 @@ function SoftwareLevelTag({ colorPalette, children }: { colorPalette?: string; c
 
 export default function DeviceComplianceScreen() {
   const { t } = useTranslation()
-  const { formatDate, formatDateTime } = useLocalization()
+  const { formatDay, formatDateTime } = useLocalization()
   const { device } = useDevice()
   const params = useParams<{ id: string }>()
   const { getColor: getLevelColor } = useSoftwareLevels()
@@ -237,7 +237,7 @@ export default function DeviceComplianceScreen() {
                 {device?.endOfSale ? (
                   <Text>
                     {t("compliance.hardware.endOfSaleSince", {
-                      date: formatDate(device!.eosDate!),
+                      date: formatDay(device!.eosDate!),
                       module: device?.eosModule?.partNumber,
                     })}
                   </Text>
@@ -245,7 +245,7 @@ export default function DeviceComplianceScreen() {
                   <Text>
                     {device?.eosDate
                       ? t("compliance.hardware.notEndOfSaleYetPlanned", {
-                          date: formatDate(device!.eosDate!),
+                          date: formatDay(device!.eosDate!),
                           module: device?.eosModule?.partNumber,
                         })
                       : t("compliance.hardware.notEndOfSaleYet")}
@@ -256,7 +256,7 @@ export default function DeviceComplianceScreen() {
                 {device?.endOfLife ? (
                   <Text>
                     {t("compliance.hardware.endOfLifeSince", {
-                      date: formatDate(device!.eolDate!),
+                      date: formatDay(device!.eolDate!),
                       module: device?.eolModule?.partNumber,
                     })}
                   </Text>
@@ -264,7 +264,7 @@ export default function DeviceComplianceScreen() {
                   <Text>
                     {device?.eolDate
                       ? t("compliance.hardware.notEndOfLifeYetPlanned", {
-                          date: formatDate(device!.eolDate!),
+                          date: formatDay(device!.eolDate!),
                           module: device?.eolModule?.partNumber,
                         })
                       : t("compliance.hardware.notEndOfLifeYet")}

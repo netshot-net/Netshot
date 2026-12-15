@@ -284,7 +284,7 @@ class V1ConventionSweepTest {
 			case "integer" -> "1";
 			default -> description.startsWith("IP subnet") ? "10.0.0.0/8"
 				: description.startsWith("IP address") ? "10.0.0.1"
-				: description.contains("date") ? "2026-01-01" : "a";
+				: description.contains("date") || schema.has("format") && "date".equals(textOf(schema.get("format"))) ? "2026-01-01" : "a";
 		};
 	}
 
@@ -309,6 +309,33 @@ class V1ConventionSweepTest {
 					Assertions.assertNotEquals(400, answer.status(), endpoint.key() + "?" + query + " -> " + answer);
 				}
 				Assertions.assertTrue(filters > 0, endpoint.key() + ": no documented filter");
+			}));
+	}
+
+	@TestFactory
+	@DisplayName("OpenAPI: each documented value of sort and expand is accepted")
+	Stream<DynamicTest> documentedValues() throws Exception {
+		JsonNode document = this.anonymous.get("/openapi.json").json();
+		JsonNode paths = document.get("paths");
+		return V1Resources.endpoints().stream().filter(e -> "GET".equals(e.httpMethod()) && !PUBLIC.contains(e.key()))
+			.map(endpoint -> DynamicTest.dynamicTest(endpoint.key(), () -> {
+				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
+				for (JsonNode parameter : paths.get(endpoint.template()).get("get").path("parameters")) {
+					// (the shared parameters have no list of values)
+					String name = parameter.has("$ref") ? "" : textOf(parameter.get("name"));
+					if (!Set.of("sort", "expand").contains(name)) {
+						continue;
+					}
+					Assertions.assertFalse(parameter.get("explode").asBoolean(), endpoint.key() + ": comma-separated " + name);
+					JsonNode items = parameter.get("schema").get("items");
+					JsonNode values = (items.has("$ref")
+						? document.get("components").get("schemas").get(textOf(items.get("$ref")).substring("#/components/schemas/".length())) : items).get("enum");
+					Assertions.assertNotNull(values, endpoint.key() + ": no value for " + name);
+					for (JsonNode value : values) {
+						Answer answer = send(this.admin, endpoint, path + "?" + name + "=" + textOf(value));
+						Assertions.assertNotEquals(400, answer.status(), endpoint.key() + "?" + name + "=" + textOf(value) + " -> " + answer);
+					}
+				}
 			}));
 	}
 

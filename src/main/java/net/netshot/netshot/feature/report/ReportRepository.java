@@ -56,6 +56,7 @@ import net.netshot.netshot.feature.report.ReportExportSink.ExportedInterface;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedMembership;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedModule;
 import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.query.Days;
 
 /**
  * The queries of the reports (read-only). Every method takes the jOOQ {@link DSLContext} first, none
@@ -196,7 +197,7 @@ public class ReportRepository {
 				r.get(DEVICE.NETWORK_CLASS) == null ? null : Device.NetworkClass.valueOf(r.get(DEVICE.NETWORK_CLASS)),
 				r.get(DEVICE.FAMILY), toDate(r.get(DEVICE.CREATED_DATE)), toDate(r.get(DEVICE.CHANGE_DATE)), r.get(DEVICE.SOFTWARE_VERSION),
 				r.get(DEVICE.SOFTWARE_LEVEL) == null ? null : ConformanceLevel.valueOf(r.get(DEVICE.SOFTWARE_LEVEL)),
-				toDate(r.get(DEVICE.EOS_DATE)), toDate(r.get(DEVICE.EOL_DATE)), r.get(DEVICE.LOCATION), r.get(DEVICE.CONTACT)));
+				Days.of(r.get(DEVICE.EOS_DATE)), Days.of(r.get(DEVICE.EOL_DATE)), r.get(DEVICE.LOCATION), r.get(DEVICE.CONTACT)));
 	}
 
 	/**

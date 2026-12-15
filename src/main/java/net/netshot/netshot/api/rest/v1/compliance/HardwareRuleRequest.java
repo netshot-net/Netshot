@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v1.compliance;
 
-import java.time.Instant;
+import java.time.LocalDate;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -45,9 +45,9 @@ public record HardwareRuleRequest(
 	@Schema(description = "The part number of the modules (null: any)", maxLength = TextLimits.TEXT)
 	String partNumber,
 	@Schema(description = "The end-of-sale date of the matching modules (null: none)")
-	Instant eosDate,
+	LocalDate eosDate,
 	@Schema(description = "The end-of-life date of the matching modules (null: none)")
-	Instant eolDate,
+	LocalDate eolDate,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId targetGroup,
 	@Schema(description = "The name of the driver of the devices (null: any)", maxLength = TextLimits.TEXT)

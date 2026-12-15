@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -250,6 +251,9 @@ public class V1ExceptionMapper implements ExceptionMapper<Throwable> {
 		}
 		if (type == Instant.class) {
 			return "an ISO-8601 date and time with an offset (such as 2026-10-30T09:12:44Z)";
+		}
+		if (type == LocalDate.class) {
+			return "an ISO-8601 date (such as 2026-10-30)";
 		}
 		if (type == Boolean.class || type == boolean.class) {
 			return "true or false";

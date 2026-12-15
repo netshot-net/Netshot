@@ -4,6 +4,7 @@ import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS } from "@/constants"
 import { useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
+import { useLocalization } from "@/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
@@ -17,6 +18,7 @@ export type AddHardwareRuleTriggerProps = { children: React.ReactElement<Record<
 
 export default function AddHardwareRuleTrigger({ children, ...rest }: AddHardwareRuleTriggerProps) {
   const { t } = useTranslation()
+  const { timestampToDay } = useLocalization()
   const toast = useToast()
   const queryClient = useQueryClient()
   const dialog = useFormDialogWithMutation()
@@ -57,8 +59,8 @@ export default function AddHardwareRuleTrigger({ children, ...rest }: AddHardwar
           targetGroup: values.targetGroup ?? undefined,
           partNumber: values.partNumber,
           partNumberRegExp: values.partNumberRegExp,
-          eolDate: values.eolDate ? new Date(values.eolDate) : undefined,
-          eosDate: values.eosDate ? new Date(values.eosDate) : undefined,
+          eolDate: values.eolDate ? timestampToDay(values.eolDate) : undefined,
+          eosDate: values.eosDate ? timestampToDay(values.eosDate) : undefined,
         })
 
         dialogRef.close()

@@ -9,6 +9,7 @@ The Web UI is built on the v1 API: any feature of the Web UI has its endpoints h
 Requests and responses are JSON (default), XML or YAML, chosen with the `Content-Type` and `Accept` headers. The three formats carry the same representation:
 
 - Dates are ISO-8601 strings in UTC, with milliseconds: `2026-10-30T09:12:44.000Z`. Dates in requests and filters may have any offset (`2026-10-30T10:00:00+01:00`); a date without offset is refused.
+- The properties which are days (the end-of-sale and end-of-life dates) are dates without time, the same in any time zone, in the representations, requests and filters: `2030-01-01` (a date and time is refused).
 - Every property is written, `null` included (`xsi:nil="true"` in XML).
 - In XML, the root element is the kind of object (`<domain>`, `<device>`, `<list>` for a page, `<problem>` for an error), and a list is the repetition of its element, without wrapper (`<tags>core</tags><tags>edge</tags>`), in requests as in responses.
 
@@ -85,7 +86,7 @@ The OpenAPI document declares the filters of each list (one parameter per proper
 - `view=brief` or `view=full`: a list answers the brief view of its items by default, a single object its full view.
 - `fields=name,mgmtDomain.description`: only these properties (and `id`); a dotted path selects in a nested object.
 - `omit=attributes,accesses`: every property but these.
-- `expand=mgmtDomain,ownerGroups`: the full view of these referenced objects instead of their brief view. An expanded reference is written even when the view or `fields` doesn't include it (`GET /api/v1/devices?expand=mgmtDomain` gives the brief view of the devices with their full domain); expanding an omitted property is refused (400), and so is `expand` on an object which refers to no other one.
+- `expand=mgmtDomain,ownerGroups`: the full view of these referenced objects instead of their brief view (the OpenAPI document lists the references of each representation, `DeviceExpand`...). An expanded reference is written even when the view or `fields` doesn't include it (`GET /api/v1/devices?expand=mgmtDomain` gives the brief view of the devices with their full domain); expanding an omitted property is refused (400), and so is `expand` on an object which refers to no other one.
 
 These parameters also apply to the answer of a change (`POST`, `PUT`, `PATCH`): an invalid one is refused (400) before anything is changed. An operation without an object to answer (a deletion, a download, the statistics) doesn't take them.
 
@@ -167,7 +168,7 @@ curl -H "X-Netshot-API-Token: <token>" \
 
 With a `query`, the list (`/devices`, `/groups/{id}/devices`) also gives the query as it is applied, in its canonical form, as `query` next to `results` (`"query": "[Family] is \"Cisco ISR\""`); an invalid query is a 400 (`NETSHOT_INVALID_SEARCH_STRING`, on the `query` parameter).
 
-`GET /api/v1/devices/stats` counts the devices (see [Statistics](#statistics)): `groupBy` `status`, `mgmtDomain`, `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `location`, `eolDate`, `eosDate`, `group`, `tag`, `compliant`; time buckets on `creationDate` (default), `changeDate`, `eolDate`, `eosDate`, `lastSnapshotSuccessDate` or `lastSnapshotFailureDate`. For instance the compliance of the devices of each group: `/api/v1/devices/stats?groupBy=group,compliant`.
+`GET /api/v1/devices/stats` counts the devices (see [Statistics](#statistics)): `groupBy` `status`, `mgmtDomain`, `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `location`, `eolDate`, `eosDate`, `group`, `tag`, `compliant`; time buckets on `creationDate` (default), `changeDate`, `eolDate`, `eosDate` (days: in UTC only), `lastSnapshotSuccessDate` or `lastSnapshotFailureDate`. For instance the compliance of the devices of each group: `/api/v1/devices/stats?groupBy=group,compliant`.
 
 `lastSnapshotSuccessDate` and `lastSnapshotFailureDate` (full view; null if never) tell when the last snapshot of the device succeeded and failed. They are maintained by the snapshot tasks (a cancelled snapshot changes neither) and read-only; at upgrade, they are initialized from the task history. They can be filtered and sorted on, for instance the devices in production without successful snapshot for a week: `/api/v1/devices?status=INPRODUCTION&lastSnapshotSuccessDate__lt=2026-10-25T00:00:00Z&sort=lastSnapshotSuccessDate`.
 
@@ -299,7 +300,7 @@ The compliance resources are read with the read-only level, changed with the rea
 
 **Software rules** (`/api/v1/compliance/software-rules`): list, get, create, replace, update, delete. Properties: `priority`, `level` (`GOLD`, `SILVER`, `BRONZE`), `targetGroup`, `driver`, `family`, `familyRegExp`, `softwareVersion`, `softwareVersionRegExp`, `partNumber`, `partNumberRegExp`. The rules are checked in order and the first match wins: `priority` is the position of the rule, from 1. A new rule is the last one unless `priority` is given; writing `priority` moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.
 
-**Hardware rules** (`/api/v1/compliance/hardware-rules`): list, get, create, replace, update, delete. Properties: `partNumber`, `partNumberRegExp`, `eosDate` (end of sale), `eolDate` (end of life), `targetGroup`, `driver`, `family`, `familyRegExp`; filters on all of them. For the software and hardware rules, an unknown group or driver, or an invalid regular expression, is a 400.
+**Hardware rules** (`/api/v1/compliance/hardware-rules`): list, get, create, replace, update, delete. Properties: `partNumber`, `partNumberRegExp`, `eosDate` (end of sale) and `eolDate` (end of life), as days (`2030-01-01`), `targetGroup`, `driver`, `family`, `familyRegExp`; filters on all of them. For the software and hardware rules, an unknown group or driver, or an invalid regular expression, is a 400.
 
 **Compliance results of a device**: `GET /api/v1/devices/{id}/compliance-results` lists the rules of the policies applying to the device (through its groups): `rule` and `policy` references, `result` (null if never checked), `comment`, `checkDate`, `exemptionExpirationDate`. Filters: `rule`, `ruleName`, `policy`, `policyName`, `result`, `checkDate`, `exemptionExpirationDate`; `q` searches the rule and policy names. An unknown device is a 404.
 

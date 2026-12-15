@@ -21,8 +21,10 @@ package net.netshot.netshot.feature.inventory.device;
 import static net.netshot.netshot.platform.database.schema.Tables.CHECK_RESULT;
 import static net.netshot.netshot.platform.database.schema.Tables.DEVICE;
 
+import java.time.Instant;
 import java.util.List;
 
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.SelectField;
@@ -30,6 +32,7 @@ import org.jooq.impl.DSL;
 
 import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.platform.database.QueryMapping;
 
 /**
  * The few attributes of a device needed to list devices, projected by
@@ -61,11 +64,11 @@ public record DeviceSummary(
 	Device.NetworkClass networkClass) {
 
 	/** Whether the device is past its end of life date (jOOQ). */
-	private static final Field<Boolean> EOL = DSL.when(DSL.condition("{0} < current_date", DEVICE.EOL_DATE), DSL.inline(true))
+	private static final Field<Boolean> EOL = DSL.when(past(DEVICE.EOL_DATE), DSL.inline(true))
 		.otherwise(DSL.inline(false)).as("eol");
 
 	/** Whether the device is past its end of sale date (jOOQ). */
-	private static final Field<Boolean> EOS = DSL.when(DSL.condition("{0} < current_date", DEVICE.EOS_DATE), DSL.inline(true))
+	private static final Field<Boolean> EOS = DSL.when(past(DEVICE.EOS_DATE), DSL.inline(true))
 		.otherwise(DSL.inline(false)).as("eos");
 
 	/** Whether the device has no non-conforming configuration compliance result (jOOQ). */
@@ -76,6 +79,10 @@ public record DeviceSummary(
 	/** The columns projecting the devices ({@code DEVICE} table) into summaries, read by {@link #fromRecord}. */
 	public static final List<SelectField<?>> FIELDS = List.of(DEVICE.ID, DEVICE.NAME, DEVICE.FAMILY, DEVICE.MGMT_ADDRESS,
 		DEVICE.STATUS, DEVICE.DRIVER, EOL, EOS, CONFIG_COMPLIANT, DEVICE.SOFTWARE_LEVEL, DEVICE.NETWORK_CLASS);
+
+	private static Condition past(Field<Instant> day) {
+		return DSL.condition("{0} < date_trunc('day', now() AT TIME ZONE 'UTC')", QueryMapping.day(day));
+	}
 
 	private static <E extends Enum<E>> E toEnum(Class<E> type, String name) {
 		return name == null ? null : Enum.valueOf(type, name);

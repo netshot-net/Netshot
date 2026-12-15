@@ -22,6 +22,7 @@ import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
 import static net.netshot.netshot.testing.api.v1.V1Json.object;
 import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -99,14 +100,14 @@ class V1HardwareRuleResourceTest {
 	void list() throws Exception {
 		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", object(
 			"partNumber", "WS-C3750",
-			"eosDate", "2030-01-01T00:00:00Z",
-			"eolDate", "2035-01-01T00:00:00Z")).status());
+			"eosDate", "2030-01-01",
+			"eolDate", "2035-01-01")).status());
 		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", object(
 			"partNumber", "N9K-.*",
 			"partNumberRegExp", true,
 			"driver", "CiscoIOS12",
 			"targetGroup", this.core.id(),
-			"eolDate", "2031-01-01T00:00:00Z")).status());
+			"eolDate", "2031-01-01")).status());
 
 		JsonNode page = this.reader.get("/compliance/hardware-rules?sort=partNumber").json();
 		Assertions.assertEquals(2, page.get("results").size());
@@ -118,7 +119,7 @@ class V1HardwareRuleResourceTest {
 		Assertions.assertEquals(List.of("N9K-.*"),
 			values(this.reader.get("/compliance/hardware-rules?targetGroup=" + this.core.id()).json(), "partNumber"));
 		Assertions.assertEquals(List.of("WS-C3750"),
-			values(this.reader.get("/compliance/hardware-rules?eosDate__gt=2029-01-01T00:00:00Z").json(), "partNumber"));
+			values(this.reader.get("/compliance/hardware-rules?eosDate__gt=2029-01-01").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"), values(this.reader.get("/compliance/hardware-rules?partNumberRegExp=true").json(), "partNumber"));
 		Assertions.assertEquals(400, this.reader.get("/compliance/hardware-rules?eolDate=yesterday").status());
 
@@ -128,11 +129,34 @@ class V1HardwareRuleResourceTest {
 	}
 
 	@Test
+	@DisplayName("The end-of-sale and end-of-life dates are days: without time, the nearest UTC midnight for the ones stored otherwise")
+	void days() throws Exception {
+		Assertions.assertEquals(201, this.admin.post("/compliance/hardware-rules", object("partNumber", "A", "eosDate", "2030-01-01")).status());
+		// As the legacy API stores the midnight of Paris and of New York
+		Instant paris = Instant.parse("2029-12-31T23:00:00Z");
+		Instant newYork = Instant.parse("2030-01-01T05:00:00Z");
+		for (Instant midnight : List.of(paris, newYork)) {
+			TestWiring.get().core().transactions().run(dsl -> dsl.insertInto(Tables.HARDWARE_RULE).set(dsl.selectFrom(Tables.HARDWARE_RULE)
+				.where(Tables.HARDWARE_RULE.PART_NUMBER.eq("A")).fetchOne().with(Tables.HARDWARE_RULE.ID, midnight.getEpochSecond())
+				.with(Tables.HARDWARE_RULE.PART_NUMBER, "B").with(Tables.HARDWARE_RULE.END_OF_SALE, midnight)).execute());
+		}
+		JsonNode page = this.reader.get("/compliance/hardware-rules?eosDate=2030-01-01").json();
+		Assertions.assertEquals(List.of("2030-01-01", "2030-01-01", "2030-01-01"), values(page, "eosDate"));
+		Assertions.assertEquals(0, this.reader.get("/compliance/hardware-rules?eosDate__lt=2030-01-01").json().get("results").size());
+		// The day of a date and time depends on the time zone: refused
+		Answer refused = this.admin.post("/compliance/hardware-rules", object("partNumber", "C", "eosDate", "2030-01-01T00:00:00Z"));
+		Assertions.assertEquals(400, refused.status(), refused.toString());
+		Assertions.assertEquals("eosDate", textOf(refused.json().get("errors").get(0).get("field")));
+		Assertions.assertTrue(textOf(refused.json().get("detail")).contains("an ISO-8601 date (such as 2026-10-30)"), refused.toString());
+		Assertions.assertEquals(400, this.reader.get("/compliance/hardware-rules?eosDate=2030-01-01T00:00:00Z").status());
+	}
+
+	@Test
 	@DisplayName("Create, read, replace, patch and delete")
 	void lifecycle() throws Exception {
 		Answer created = this.admin.post("/compliance/hardware-rules", object(
 			"partNumber", "WS-C3750",
-			"eosDate", "2030-01-01T00:00:00Z",
+			"eosDate", "2030-01-01",
 			"targetGroup", this.core.id()));
 		Assertions.assertEquals(201, created.status(), created.toString());
 		long id = longOf(created.json().get("id"));
@@ -141,10 +165,10 @@ class V1HardwareRuleResourceTest {
 		Assertions.assertTrue(created.json().get("eolDate").isNull());
 
 		JsonNode read = this.admin.get("/compliance/hardware-rules/" + id).json();
-		((ObjectNode) read).put("eolDate", "2036-01-01T00:00:00Z");
+		((ObjectNode) read).put("eolDate", "2036-01-01");
 		Answer replaced = this.admin.put("/compliance/hardware-rules/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
-		Assertions.assertTrue(textOf(replaced.json().get("eolDate")).startsWith("2036-01-01"));
+		Assertions.assertEquals("2036-01-01", textOf(replaced.json().get("eolDate")));
 		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("targetGroup").get("id")));
 
 		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("targetGroup", null, "family", "Catalyst", "eosDate", null));

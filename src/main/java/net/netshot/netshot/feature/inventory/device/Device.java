@@ -41,6 +41,7 @@ import net.netshot.netshot.feature.driver.DrivenDevice;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.platform.query.Days;
 
 /**
  * A device, as it is loaded with everything most of the use cases read: its domain, its
@@ -469,7 +470,7 @@ public record Device(
 	 * @return true if the device is end of life
 	 */
 	public boolean isEndOfLife() {
-		return this.eolDate != null && this.eolDate.isBefore(Instant.now());
+		return Days.isPast(this.eolDate);
 	}
 
 	/**
@@ -478,7 +479,7 @@ public record Device(
 	 * @return true if the device is end of sale
 	 */
 	public boolean isEndOfSale() {
-		return this.eosDate != null && this.eosDate.isBefore(Instant.now());
+		return Days.isPast(this.eosDate);
 	}
 
 	@Override

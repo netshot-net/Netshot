@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.api.rest.v1.device;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -56,6 +55,7 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttri
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.feature.inventory.search.SearchService;
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.query.Days;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**
@@ -105,10 +105,6 @@ public class DeviceMapper {
 		return driver == null ? "Unknown driver" : driver.getDescription();
 	}
 
-	private boolean isPast(Instant date) {
-		return date != null && date.isBefore(Instant.now());
-	}
-
 	/**
 	 * Gives the representation of a device by its ID only (not loaded: a device deleted meanwhile, or a reference
 	 * not written).
@@ -156,8 +152,8 @@ public class DeviceMapper {
 			driverDescription(driverRegistry, device.driver()), device.networkClass(), device.softwareVersion(),
 			device.softwareLevel(), device.serialNumber(), device.location(), device.contact(), device.comments(),
 			device.cachedIpAddress() == null ? null : device.cachedIpAddress().getHostAddress(),
-			device.compliant(), isPast(device.eolDate()), isPast(device.eosDate()),
-			device.eolDate(), toDto(device.eolModule()), device.eosDate(), toDto(device.eosModule()),
+			device.compliant(), device.isEndOfLife(), device.isEndOfSale(),
+			Days.of(device.eolDate()), toDto(device.eolModule()), Days.of(device.eosDate()), toDto(device.eosModule()),
 			device.lastSnapshotSuccessDate(), device.lastSnapshotFailureDate(),
 			device.tags(), device.virtualDevices(), device.vrfInstances(), device.options(),
 			device.attributes() == null ? null : device.attributes().stream().map(this::toDto).toList(),

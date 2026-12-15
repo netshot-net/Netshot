@@ -2579,4 +2579,20 @@
 		]]></sql>
 		<sql>DROP TABLE task_type_names</sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_22">
+		<!-- The end-of-sale and end-of-life dates are days, the same in any time zone, stored as their midnight UTC. The Web UI
+			stored the midnight of the time zone of the user: these dates are moved to the nearest midnight UTC. -->
+		<sql><![CDATA[
+			UPDATE hardware_rule SET
+				end_of_sale = date_trunc('day', end_of_sale + interval '12 hours'),
+				end_of_life = date_trunc('day', end_of_life + interval '12 hours')
+			WHERE end_of_sale <> date_trunc('day', end_of_sale) OR end_of_life <> date_trunc('day', end_of_life)
+		]]></sql>
+		<sql><![CDATA[
+			UPDATE device SET
+				eos_date = date_trunc('day', eos_date + interval '12 hours'),
+				eol_date = date_trunc('day', eol_date + interval '12 hours')
+			WHERE eos_date <> date_trunc('day', eos_date) OR eol_date <> date_trunc('day', eol_date)
+		]]></sql>
+	</changeSet>
 </databaseChangeLog>

@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v0.report;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -50,6 +51,7 @@ import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.Criterion;
+import net.netshot.netshot.platform.query.Days;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
 import net.netshot.netshot.platform.query.SortOrder;
@@ -225,7 +227,7 @@ final class V0Reports {
 	private List<HardwareSupportCount> supportCounts(EndOfSupport milestone, Set<Long> domains, Set<Long> groups) {
 		// By date, the devices without date last
 		return this.countDevices(devices(domains, groups), milestone.property()).entrySet().stream()
-			.map(entry -> new HardwareSupportCount(date((Instant) entry.getKey()), entry.getValue()))
+			.map(entry -> new HardwareSupportCount(date(Days.toInstant((LocalDate) entry.getKey())), entry.getValue()))
 			.sorted(Comparator.comparing(HardwareSupportCount::eoxDate, Comparator.nullsLast(Comparator.naturalOrder())))
 			.collect(Collectors.toCollection(ArrayList::new));
 	}

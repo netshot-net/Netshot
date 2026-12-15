@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.device;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -128,11 +129,11 @@ public record DeviceDto(
 	@Schema(description = "Whether the device is past its end of sale date")
 	@Brief @Nonnull Boolean endOfSale,
 	@Schema(description = "The end of life date")
-	Instant eolDate,
+	LocalDate eolDate,
 	@Schema(description = "The module responsible for the end of life")
 	DeviceModuleDto eolModule,
 	@Schema(description = "The end of sale date")
-	Instant eosDate,
+	LocalDate eosDate,
 	@Schema(description = "The module responsible for the end of sale")
 	DeviceModuleDto eosModule,
 	@Schema(description = "When the last snapshot succeeded (null if never)")

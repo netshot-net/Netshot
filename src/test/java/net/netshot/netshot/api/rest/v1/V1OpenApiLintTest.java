@@ -204,7 +204,8 @@ class V1OpenApiLintTest {
 			if (schema.getValue().getDescription() == null && !name.startsWith("ListResponse")) {
 				errors.add(name + ": no description");
 			}
-			if (schema.getValue().getEnum() != null) {
+			// (the references which can be expanded are names of properties, described there)
+			if (schema.getValue().getEnum() != null && !name.endsWith("Expand")) {
 				for (Object value : schema.getValue().getEnum()) {
 					if (!String.valueOf(schema.getValue().getDescription()).contains("`" + value + "`")) {
 						errors.add(name + ": the value " + value + " isn't described (V1OpenApiEnums)");
@@ -231,7 +232,7 @@ class V1OpenApiLintTest {
 					errors.add(name + "." + property + ": never null, declared nullable (@Nonnull)");
 				}
 				if ((name.endsWith("Request") || name.endsWith("Patch")) && !NOT_STORED.contains(name) && "string".equals(value.getType())
-					&& value.getEnum() == null && !"date-time".equals(value.getFormat()) && value.getMaxLength() == null
+					&& value.getEnum() == null && !Set.of("date", "date-time").contains(String.valueOf(value.getFormat())) && value.getMaxLength() == null
 					&& !UNLIMITED_TEXTS.contains(property) && !UNLIMITED_TEXTS.contains(name + "." + property)) {
 					errors.add(name + "." + property + ": no maximum length (@Schema(maxLength), TextLimits)");
 				}

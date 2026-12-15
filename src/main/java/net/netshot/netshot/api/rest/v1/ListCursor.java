@@ -178,7 +178,7 @@ final class ListCursor {
 			case INTEGER, REFERENCE -> node.isIntegralNumber() ? node.asLong() : null;
 			case STRING, ENUM -> node.isTextual() ? node.asText() : null;
 			case BOOLEAN -> node.isBoolean() ? node.asBoolean() : null;
-			case DATE -> {
+			case DATE, DAY -> {
 				try {
 					yield node.isTextual() ? Instant.parse(node.asText()) : null;
 				}

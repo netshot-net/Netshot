@@ -28,6 +28,7 @@ import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.feature.compliance.HardwareRule;
+import net.netshot.netshot.platform.query.Days;
 
 /**
  * Maps the hardware rules to their v1 representation, and the requests to the rules the service takes.
@@ -69,8 +70,8 @@ public class HardwareRuleMapper {
 			}
 		}
 		return new HardwareRuleDto(rule.id(), this.links.of(PATH, rule.id()), display.toString(), rule.version(), rule.changeDate(),
-			rule.partNumber(), rule.endOfSale(),
-			rule.endOfLife(), rule.targetGroupId() == null ? null : groups.apply(rule.targetGroupId()), rule.driver(), rule.family(),
+			rule.partNumber(), Days.of(rule.endOfSale()),
+			Days.of(rule.endOfLife()), rule.targetGroupId() == null ? null : groups.apply(rule.targetGroupId()), rule.driver(), rule.family(),
 			rule.familyRegExp(), rule.partNumberRegExp());
 	}
 
@@ -81,7 +82,8 @@ public class HardwareRuleMapper {
 	 * @return the request
 	 */
 	public HardwareRuleRequest toRequest(HardwareRule rule) {
-		return new HardwareRuleRequest(rule.partNumber(), rule.endOfSale(), rule.endOfLife(), rule.targetGroupId() == null ? null : new RefId(rule.targetGroupId()), rule.driver(),
+		return new HardwareRuleRequest(rule.partNumber(), Days.of(rule.endOfSale()), Days.of(rule.endOfLife()),
+			rule.targetGroupId() == null ? null : new RefId(rule.targetGroupId()), rule.driver(),
 			rule.family(), rule.familyRegExp(), rule.partNumberRegExp());
 	}
 
@@ -109,8 +111,8 @@ public class HardwareRuleMapper {
 			.familyRegExp(request.familyRegExp())
 			.partNumber(orEmpty(request.partNumber()))
 			.partNumberRegExp(request.partNumberRegExp())
-			.endOfSale(request.eosDate())
-			.endOfLife(request.eolDate())
+			.endOfSale(Days.toInstant(request.eosDate()))
+			.endOfLife(Days.toInstant(request.eolDate()))
 			.build();
 	}
 }

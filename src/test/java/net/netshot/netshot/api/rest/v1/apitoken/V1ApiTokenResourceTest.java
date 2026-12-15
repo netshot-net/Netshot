@@ -87,7 +87,7 @@ class V1ApiTokenResourceTest {
 		JsonNode created = answer.json();
 		long id = longOf(created.get("id"));
 		Assertions.assertEquals("/api/v1/api-tokens/" + id, answer.header("Location"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "changeDate", "description", "level", "role", "token"), names(created));
+		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "description", "level", "role", "token"), names(created));
 		Assertions.assertEquals("CI robot", textOf(created.get("display")));
 		Assertions.assertEquals("read-write", textOf(created.get("role")));
 		String value = textOf(created.get("token"));
@@ -104,7 +104,7 @@ class V1ApiTokenResourceTest {
 		// ... but its value is never given again
 		Answer get = this.admin.get("/api-tokens/" + id);
 		Assertions.assertEquals(200, get.status(), get.toString());
-		Assertions.assertEquals(Set.of("id", "url", "display", "changeDate", "description", "level", "role"), names(get.json()));
+		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "description", "level", "role"), names(get.json()));
 		Assertions.assertFalse(get.body().contains(value));
 		Answer list = this.admin.get("/api-tokens?view=full&limit=100");
 		Assertions.assertFalse(list.body().contains(value));

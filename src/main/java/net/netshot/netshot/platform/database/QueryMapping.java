@@ -49,6 +49,7 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import net.netshot.netshot.platform.query.Criterion;
+import net.netshot.netshot.platform.query.Days;
 import net.netshot.netshot.platform.query.FieldSpec;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.Interval;
@@ -360,6 +361,16 @@ public final class QueryMapping {
 	}
 
 	/**
+	 * Gets the day a column holds, as {@link Days} reads it.
+	 *
+	 * @param column the column
+	 * @return the midnight (UTC) of the day
+	 */
+	public static Field<Instant> day(Field<Instant> column) {
+		return DSL.field("date_trunc('day', {0} + interval '12 hours')", column.getDataType(), column);
+	}
+
+	/**
 	 * Counts the objects matching a list query, by the values of fields and/or by time buckets
 	 * ({@link StatsQuery}). With time buckets, every bucket of the range is in the result, with a count of 0 if no
 	 * object falls in it, for each combination of the grouped values found.
@@ -391,7 +402,7 @@ public final class QueryMapping {
 		List<Instant> starts = null;
 		if (stats.interval() != null) {
 			Mapped on = this.fields.get(stats.on());
-			if (on == null || on.column() == null || on.spec().type() != FieldType.DATE) {
+			if (on == null || on.column() == null || (on.spec().type() != FieldType.DATE && on.spec().type() != FieldType.DAY)) {
 				throw new IllegalArgumentException("Can't count by time on " + stats.on());
 			}
 			Field<Instant> column = (Field<Instant>) on.column();
@@ -428,8 +439,10 @@ public final class QueryMapping {
 		List<StatsRow> rows = new ArrayList<>();
 		for (Record r : from.where(condition).groupBy(groupFields).fetch()) {
 			List<Object> values = new ArrayList<>();
-			for (Field<?> key : keys) {
-				values.add(r.get(key));
+			for (int i = 0; i < keys.size(); i++) {
+				Object value = r.get(keys.get(i));
+				values.add(value instanceof Instant day && this.fields.get(stats.groupBy().get(i)).spec().type() == FieldType.DAY
+					? Days.of(day) : value);
 			}
 			Instant start = null;
 			if (bucketAlias != null) {
@@ -657,6 +670,18 @@ public final class QueryMapping {
 		 */
 		public Builder date(String name, Field<Instant> column, Option... options) {
 			return this.column(name, FieldType.DATE, column, List.of(), options);
+		}
+
+		/**
+		 * Declares a day (a date without time) stored as a date and time ({@link QueryMapping#day}).
+		 *
+		 * @param name the name of the field
+		 * @param column the column
+		 * @param options the options
+		 * @return this builder
+		 */
+		public Builder day(String name, Field<Instant> column, Option... options) {
+			return this.column(name, FieldType.DAY, QueryMapping.day(column), List.of(), options);
 		}
 
 		/**

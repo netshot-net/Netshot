@@ -3,6 +3,7 @@ import {
   DateFormatter,
   fromAbsolute,
   fromDate,
+  parseDate,
   toCalendarDate,
   toCalendarDateTime,
   type DateValue,
@@ -197,6 +198,20 @@ export function useLocalization() {
     return toCalendarDate(fromAbsolute(timestamp, timezone))
   }, [timezone])
 
+  /** A day of the API (YYYY-MM-DD, the same in any time zone) as the timestamp of its start, which a date field takes. */
+  const dayToTimestamp = useCallback((day: string): number => {
+    return calendarDateToTimestamp(parseDate(day))
+  }, [calendarDateToTimestamp])
+
+  /** The day (YYYY-MM-DD) of the timestamp of a date field. */
+  const timestampToDay = useCallback((timestamp: number): string => {
+    return toCalendarDate(fromAbsolute(timestamp, timezone)).toString()
+  }, [timezone])
+
+  const formatDay = useCallback((day: string) => {
+    return formatDate(dayToTimestamp(day))
+  }, [formatDate, dayToTimestamp])
+
   const calendarDateTimeToTimestamp = useCallback((value: CalendarDateTime): number => {
     return value.toDate(timezone).getTime()
   }, [timezone])
@@ -214,6 +229,7 @@ export function useLocalization() {
     formatNumber,
     formatFileSize,
     formatDate,
+    formatDay,
     formatDayMonth,
     formatMonthYear,
     formatDateTime,
@@ -226,6 +242,8 @@ export function useLocalization() {
     startOfNextDay,
     calendarDateToTimestamp,
     numberToCalendarDate,
+    dayToTimestamp,
+    timestampToDay,
     calendarDateTimeToTimestamp,
     numberToCalendarDateTime,
   }

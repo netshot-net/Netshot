@@ -62,12 +62,12 @@ public class DomainRepository {
 	}
 
 	/**
-	 * The time of a change, to the second (as the former Hibernate interceptor did).
+	 * The time of a change, to the millisecond (as the API gives it).
 	 *
 	 * @return the time
 	 */
 	private static Instant now() {
-		return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+		return Instant.now().truncatedTo(ChronoUnit.MILLIS);
 	}
 
 	/** The fields the domain lists can be filtered and sorted on. */

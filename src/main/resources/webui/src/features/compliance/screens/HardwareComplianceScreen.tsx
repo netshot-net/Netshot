@@ -23,7 +23,7 @@ const columnHelper = createColumnHelper<Schemas["HardwareRuleBrief"]>()
 
 export default function HardwareComplianceScreen() {
   const { t } = useTranslation()
-  const { formatDate } = useLocalization()
+  const { formatDay } = useLocalization()
   const searchBox = useSearchQuery()
   const { getOptionByDriver } = useDeviceDriverOptions()
 
@@ -117,7 +117,7 @@ export default function HardwareComplianceScreen() {
       columnHelper.accessor("eosDate", {
         cell: (info) => {
           const value = info.getValue()
-          return <Text>{value ? formatDate(value) : t("common.nA")}</Text>
+          return <Text>{value ? formatDay(value) : t("common.nA")}</Text>
         },
         header: t("compliance.hardware.endOfSale"),
         size: 10000,
@@ -125,7 +125,7 @@ export default function HardwareComplianceScreen() {
       columnHelper.accessor("eolDate", {
         cell: (info) => {
           const value = info.getValue()
-          return <Text>{value ? formatDate(value) : t("common.nA")}</Text>
+          return <Text>{value ? formatDay(value) : t("common.nA")}</Text>
         },
         header: t("compliance.hardware.endOfLife"),
         size: 10000,
@@ -164,7 +164,7 @@ export default function HardwareComplianceScreen() {
         size: 200,
       }),
     ],
-    [t, formatDate, getOptionByDriver]
+    [t, formatDay, getOptionByDriver]
   )
 
   return (

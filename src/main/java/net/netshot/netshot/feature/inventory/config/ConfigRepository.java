@@ -207,14 +207,14 @@ public class ConfigRepository {
 
 	/**
 	 * Stores a new configuration, with its attributes (and their long texts). Its change date is
-	 * now (to the second) if it has none.
+	 * now (to the millisecond) if it has none.
 	 *
 	 * @param dsl the jOOQ context
 	 * @param config the configuration (its ID and version are ignored)
 	 * @return the ID of the stored configuration
 	 */
 	public long add(DSLContext dsl, Config config) {
-		Instant changeDate = config.changeDate() == null ? Instant.now().truncatedTo(ChronoUnit.SECONDS) : config.changeDate();
+		Instant changeDate = config.changeDate() == null ? Instant.now().truncatedTo(ChronoUnit.MILLIS) : config.changeDate();
 		long id = dsl.insertInto(CONFIG)
 			.set(CONFIG.VERSION, 0)
 			.set(CONFIG.DEVICE, config.deviceId())

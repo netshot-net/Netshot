@@ -23,6 +23,7 @@ import java.io.OutputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -117,6 +118,8 @@ public class XlsxListWriter implements MessageBodyWriter<ListResponse<?>> {
 		titleStyle.setFont(bold);
 		CellStyle dateStyle = workBook.createCellStyle();
 		dateStyle.setDataFormat(workBook.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd hh:mm:ss"));
+		CellStyle dayStyle = workBook.createCellStyle();
+		dayStyle.setDataFormat(workBook.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd"));
 		int[] widths = new int[table.columns().size()];
 		Row header = sheet.createRow(0);
 		for (int i = 0; i < widths.length; i++) {
@@ -129,7 +132,7 @@ public class XlsxListWriter implements MessageBodyWriter<ListResponse<?>> {
 		for (List<JsonNode> values : table.rows()) {
 			Row row = sheet.createRow(y++);
 			for (int i = 0; i < widths.length; i++) {
-				int length = writeCell(row.createCell(i), values.get(i), dateStyle);
+				int length = writeCell(row.createCell(i), values.get(i), dateStyle, dayStyle);
 				widths[i] = Math.max(widths[i], length);
 			}
 		}
@@ -149,9 +152,10 @@ public class XlsxListWriter implements MessageBodyWriter<ListResponse<?>> {
 	 * @param cell the cell
 	 * @param value the value (null for an empty cell)
 	 * @param dateStyle the style of the dates
+	 * @param dayStyle the style of the days (dates without time)
 	 * @return the length of the text of the cell (to size the column)
 	 */
-	private static int writeCell(Cell cell, JsonNode value, CellStyle dateStyle) {
+	private static int writeCell(Cell cell, JsonNode value, CellStyle dateStyle, CellStyle dayStyle) {
 		if (value == null || value.isNull() || value.isMissingNode()) {
 			return 0;
 		}
@@ -168,6 +172,11 @@ public class XlsxListWriter implements MessageBodyWriter<ListResponse<?>> {
 			cell.setCellValue(LocalDateTime.ofInstant(Instant.parse(text), ZoneOffset.UTC));
 			cell.setCellStyle(dateStyle);
 			return 19;
+		}
+		if (ExportTable.isDay(text)) {
+			cell.setCellValue(LocalDate.parse(text));
+			cell.setCellStyle(dayStyle);
+			return 10;
 		}
 		cell.setCellValue(text.length() > ExportTable.MAX_TEXT_LENGTH ? text.substring(0, ExportTable.MAX_TEXT_LENGTH) : text);
 		return text.length();

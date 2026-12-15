@@ -5,6 +5,7 @@ import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS } from "@/constants"
 import { useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
+import { useLocalization } from "@/i18n"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 import { useForm } from "react-hook-form"
@@ -19,6 +20,7 @@ export type EditHardwareRuleTriggerProps = { rule: Schemas["HardwareRuleBrief"];
 
 export default function EditHardwareRuleTrigger({ rule, children, ...rest }: EditHardwareRuleTriggerProps) {
   const { t } = useTranslation()
+  const { dayToTimestamp, timestampToDay } = useLocalization()
   const toast = useToast()
   const queryClient = useQueryClient()
   const dialog = useFormDialogWithMutation()
@@ -31,10 +33,10 @@ export default function EditHardwareRuleTrigger({ rule, children, ...rest }: Edi
       targetGroup: rule.targetGroup?.id ?? null,
       partNumber: rule?.partNumber ?? "",
       partNumberRegExp: rule?.partNumberRegExp ?? false,
-      eolDate: rule?.eolDate?.getTime(),
-      eosDate: rule?.eosDate?.getTime(),
+      eolDate: rule.eolDate ? dayToTimestamp(rule.eolDate) : undefined,
+      eosDate: rule.eosDate ? dayToTimestamp(rule.eosDate) : undefined,
     }
-  }, [rule])
+  }, [rule, dayToTimestamp])
 
   const form = useForm<HardwareRuleFormValues>({
     mode: "onChange",
@@ -65,8 +67,8 @@ export default function EditHardwareRuleTrigger({ rule, children, ...rest }: Edi
           targetGroup: values.targetGroup ?? undefined,
           partNumber: values.partNumber,
           partNumberRegExp: values.partNumberRegExp,
-          eolDate: values.eolDate ? new Date(values.eolDate) : undefined,
-          eosDate: values.eosDate ? new Date(values.eosDate) : undefined,
+          eolDate: values.eolDate ? timestampToDay(values.eolDate) : undefined,
+          eosDate: values.eosDate ? timestampToDay(values.eosDate) : undefined,
         })
 
         dialogRef.close()
