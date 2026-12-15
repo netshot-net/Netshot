@@ -68,7 +68,7 @@ public class HardwareRuleResource {
 	private final DriverRegistry driverRegistry;
 
 	/** An unknown target group, as v0 always reported it. */
-	private static final V0Errors.Translation INVALID_GROUP = V0Errors.target("group", ErrorCode.NETSHOT_INVALID_GROUP, "Invalid group");
+	private static final V0Errors.Translation INVALID_GROUP = V0Errors.target("targetGroup", ErrorCode.NETSHOT_INVALID_GROUP, "Invalid group");
 
 	@Context
 	private HttpServletRequest request;

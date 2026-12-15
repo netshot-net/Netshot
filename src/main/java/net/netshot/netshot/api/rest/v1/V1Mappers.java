@@ -28,6 +28,8 @@ import java.time.format.DateTimeParseException;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.core.StreamReadFeature;
+import com.fasterxml.jackson.databind.AnnotationIntrospector;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonDeserializer;
@@ -35,6 +37,7 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.cfg.MapperBuilder;
+import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
@@ -51,7 +54,9 @@ import jakarta.ws.rs.core.MediaType;
  * <li>dates ({@link Instant}) are ISO-8601 strings in UTC with milliseconds ({@code 2026-10-30T09:12:44.000Z}),
  * and are read from ISO-8601 with any offset;</li>
  * <li>null properties are written (a representation always has the same properties);</li>
- * <li>unknown properties of a request body are refused;</li>
+ * <li>unknown properties of a request body are refused, and the nulls where a value is required ({@link RequestNulls});</li>
+ * <li>a request body is read strictly: no property given twice (JSON, YAML), nothing after the body, no decimals for an
+ * integer, no number for an enumeration;</li>
  * <li>XML: no wrapper element around the lists (a list is the repetition of its element, in requests and in
  * responses), nulls are written and read as {@code xsi:nil="true"}, a single element is accepted for a list.</li>
  * </ul>
@@ -74,7 +79,9 @@ public final class V1Mappers {
 	private static final DateTimeFormatter DATE_FORMAT =
 		DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC);
 
-	private static final JsonMapper JSON = configure(JsonMapper.builder()).build();
+	private static final JsonMapper JSON = configure(JsonMapper.builder())
+		.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+		.build();
 
 	private static final XmlMapper XML = configure(XmlMapper.builder())
 		.defaultUseWrapper(false)
@@ -84,6 +91,7 @@ public final class V1Mappers {
 		.build();
 
 	private static final YAMLMapper YAML = configure(YAMLMapper.builder())
+		.enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
 		.disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
 		.build();
 
@@ -97,7 +105,10 @@ public final class V1Mappers {
 		return builder
 			.addModule(dates)
 			.addHandler(new ReadOnlyProperties())
-			.enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+			.annotationIntrospector(AnnotationIntrospector.pair(new RequestNulls(), new JacksonAnnotationIntrospector()))
+			.enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+				DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
+			.disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
 			.disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES);
 	}
 

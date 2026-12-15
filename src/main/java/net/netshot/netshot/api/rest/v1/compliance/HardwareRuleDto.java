@@ -37,7 +37,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param partNumber the part number of the modules
  * @param eosDate the end-of-sale date of the matching modules
  * @param eolDate the end-of-life date of the matching modules
- * @param group the group the rule applies to (null for all the devices)
+ * @param targetGroup the group the rule applies to (null for all the devices)
  * @param driver the name of the driver of the devices (null for any)
  * @param family the family of the devices (empty for any)
  * @param familyRegExp whether the family is a regular expression
@@ -62,7 +62,7 @@ public record HardwareRuleDto(
 	@Schema(description = "The end-of-life date of the matching modules")
 	@Brief Instant eolDate,
 	@Schema(description = "The group the rule applies to (null for all the devices)")
-	@Brief @Ref GroupDto group,
+	@Brief @Ref GroupDto targetGroup,
 	@Schema(description = "The name of the driver of the devices (null for any)")
 	@Brief String driver,
 	@Schema(description = "The family of the devices (empty for any)")

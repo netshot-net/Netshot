@@ -40,7 +40,7 @@ public class HardwareRuleRepository {
 
 	/** The fields the hardware rule lists can be filtered and sorted on. */
 	static final QueryMapping LIST = QueryMapping.builder(HARDWARE_RULE.ID)
-		.reference("group", HARDWARE_RULE.TARGET_GROUP)
+		.reference("targetGroup", HARDWARE_RULE.TARGET_GROUP)
 		.string("driver", HARDWARE_RULE.DRIVER, Option.SORTABLE)
 		.string("family", HARDWARE_RULE.FAMILY, Option.SORTABLE, Option.SEARCHABLE)
 		.bool("familyRegExp", HARDWARE_RULE.FAMILY_REG_EXP)

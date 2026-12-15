@@ -61,7 +61,7 @@ export default function SoftwareComplianceScreen() {
   const isDraggable = (user?.level || 0) >= Level.ReadWrite && !isSearching
 
   const columns = [
-    columnHelper.accessor("group", {
+    columnHelper.accessor("targetGroup", {
       cell: (info) => {
         const value = info.getValue()
         if (!value) {

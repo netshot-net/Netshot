@@ -32,7 +32,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param partNumber the part number of the modules (null: any)
  * @param eosDate the end-of-sale date of the matching modules (null: none)
  * @param eolDate the end-of-life date of the matching modules (null: none)
- * @param group the ID of the group the rule applies to (null: all the devices)
+ * @param targetGroup the ID of the group the rule applies to (null: all the devices)
  * @param driver the name of the driver of the devices (null: any)
  * @param family the family of the devices (null: any)
  * @param familyRegExp whether the family is a regular expression (false if absent)
@@ -48,7 +48,7 @@ public record HardwareRuleRequest(
 	@Schema(description = "The end-of-life date of the matching modules (null: none)")
 	Instant eolDate,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
-	RefId group,
+	RefId targetGroup,
 	@Schema(description = "The name of the driver of the devices (null: any)")
 	String driver,
 	@Schema(description = "The family of the devices (null: any)")

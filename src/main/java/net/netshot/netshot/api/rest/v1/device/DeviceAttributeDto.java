@@ -20,7 +20,6 @@ package net.netshot.netshot.api.rest.v1.device;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
-import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
 
 /**
  * An attribute of a device, collected by its driver.
@@ -33,7 +32,7 @@ import net.netshot.netshot.feature.driver.AttributeDefinition.AttributeType;
 public record DeviceAttributeDto(
 	@Schema(description = "The name of the attribute (as defined by the driver)")
 	@Nonnull String name,
-	@Schema(description = "TEXT, LONGTEXT, NUMERIC or BINARY", implementation = AttributeType.class)
+	@Schema(description = "TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DeviceAttributeType.class)
 	@Nonnull String type,
 	@Schema(description = "The value (a string, a number or a boolean)")
 	Object value) {

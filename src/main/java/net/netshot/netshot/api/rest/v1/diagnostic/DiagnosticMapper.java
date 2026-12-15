@@ -24,6 +24,7 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
@@ -133,7 +134,7 @@ public class DiagnosticMapper {
 	 *
 	 * @param request the request
 	 * @return the definition
-	 * @throws NetshotException if the name, type or result type is invalid
+	 * @throws NetshotException if the name, type, result type or pattern is invalid, or a property doesn't apply to the type
 	 */
 	public DiagnosticDefinition toDefinition(DiagnosticRequest request) {
 		if (request.name() == null) {
@@ -147,6 +148,17 @@ public class DiagnosticMapper {
 		};
 		if (request.resultType() == null || !RESULT_TYPES.contains(request.resultType())) {
 			throw NetshotException.invalidParameter("resultType", "Invalid result type: TEXT, LONGTEXT, NUMERIC or BINARY is expected");
+		}
+		if ("SIMPLE".equals(request.type())) {
+			RequestChecks.notApplicable("script", request.script(), request.type());
+			RequestChecks.regExp("modifierPattern", request.modifierPattern());
+		}
+		else {
+			RequestChecks.notApplicable("driver", request.driver(), request.type());
+			RequestChecks.notApplicable("cliMode", request.cliMode(), request.type());
+			RequestChecks.notApplicable("command", request.command(), request.type());
+			RequestChecks.notApplicable("modifierPattern", request.modifierPattern(), request.type());
+			RequestChecks.notApplicable("modifierReplacement", request.modifierReplacement(), request.type());
 		}
 		String pattern = request.modifierPattern();
 		String replacement = request.modifierReplacement() == null && pattern != null ? "" : request.modifierReplacement();

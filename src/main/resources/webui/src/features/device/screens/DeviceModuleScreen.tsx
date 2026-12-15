@@ -33,7 +33,7 @@ export default function DeviceModuleScreen() {
     // The current modules, or all of them (removed ones included) for the history
     queryFn: async () =>
       listAll<DeviceModule>(`/devices/${params.id}/modules`, {
-        removed: history || undefined,
+        includeRemoved: history || undefined,
         view: "full",
       }),
     select: useCallback(

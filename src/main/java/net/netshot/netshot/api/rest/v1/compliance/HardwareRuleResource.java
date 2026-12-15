@@ -113,7 +113,7 @@ public class HardwareRuleResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), HardwareRuleDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, HardwareRuleDto.class);
 		ListResult<HardwareRule> rules = this.hardwareRuleService.list(query);
-		var groups = this.refs.groups(selection, "group", rules.items().stream().map(HardwareRule::targetGroupId).toList());
+		var groups = this.refs.groups(selection, "targetGroup", rules.items().stream().map(HardwareRule::targetGroupId).toList());
 		return ListResponse.of(this.uriInfo, query, rules, r -> this.hardwareRuleMapper.toDto(r, groups));
 	}
 
@@ -214,7 +214,7 @@ public class HardwareRuleResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), HardwareRuleDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, HardwareRuleDto.class);
 		V1Response.etag(this.request, rule.version());
-		return this.hardwareRuleMapper.toDto(rule, this.refs.groups(selection, "group",
+		return this.hardwareRuleMapper.toDto(rule, this.refs.groups(selection, "targetGroup",
 			rule.targetGroupId() == null ? List.of() : List.of(rule.targetGroupId())));
 	}
 }

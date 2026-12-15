@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 
@@ -53,6 +54,7 @@ import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
 import net.netshot.netshot.api.rest.v1.ListSchema;
 import net.netshot.netshot.api.rest.v1.MergePatch;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
@@ -64,8 +66,10 @@ import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.diagnostic.Diagnostic;
 import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
 import net.netshot.netshot.feature.diagnostic.DiagnosticService;
+import net.netshot.netshot.feature.diagnostic.SimpleDiagnostic;
 import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.group.GroupService;
+import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 
@@ -83,6 +87,7 @@ public class DiagnosticResource {
 	private final V1Links links;
 	private final DiagnosticMapper diagnosticMapper;
 	private final GroupMapper groupMapper;
+	private final RequestChecks requestChecks;
 
 	@Context
 	private HttpServletRequest request;
@@ -103,10 +108,12 @@ public class DiagnosticResource {
 	 * @param links the paths of the v1 objects
 	 * @param diagnosticMapper maps the diagnostic objects
 	 * @param groupMapper maps the group objects
+	 * @param requestChecks the checks of the requests
 	 */
 	@Inject
 	public DiagnosticResource(DiagnosticService diagnosticService, GroupService groupService, DriverRegistry driverRegistry,
-		ListParams lists, V1Links links, DiagnosticMapper diagnosticMapper, GroupMapper groupMapper) {
+		ListParams lists, V1Links links, DiagnosticMapper diagnosticMapper, GroupMapper groupMapper,
+		RequestChecks requestChecks) {
 		this.diagnosticService = diagnosticService;
 		this.groupService = groupService;
 		this.driverRegistry = driverRegistry;
@@ -114,6 +121,7 @@ public class DiagnosticResource {
 		this.links = links;
 		this.diagnosticMapper = diagnosticMapper;
 		this.groupMapper = groupMapper;
+		this.requestChecks = requestChecks;
 	}
 
 	/**
@@ -186,7 +194,7 @@ public class DiagnosticResource {
 	@V1Success(201)
 	public DiagnosticDto createDiagnostic(DiagnosticRequest diagnosticRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		Diagnostic diagnostic = this.diagnosticService.create(this.diagnosticMapper.toDefinition(diagnosticRequest));
+		Diagnostic diagnostic = this.diagnosticService.create(this.checked(this.diagnosticMapper.toDefinition(diagnosticRequest), null));
 		V1Response.location(this.request, this.links.of(DiagnosticMapper.PATH, diagnostic.id()));
 		return this.respond(diagnostic);
 	}
@@ -210,7 +218,7 @@ public class DiagnosticResource {
 		DiagnosticRequest diagnosticRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		DiagnosticDefinition definition = this.diagnosticMapper.toDefinition(diagnosticRequest);
-		return this.respond(this.diagnosticService.update(id, _ -> definition, V1Response.ifMatch(this.headers)));
+		return this.respond(this.diagnosticService.update(id, current -> this.checked(definition, current), V1Response.ifMatch(this.headers)));
 	}
 
 	/**
@@ -230,8 +238,9 @@ public class DiagnosticResource {
 	public DiagnosticDto updateDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id,
 		@io.swagger.v3.oas.annotations.parameters.RequestBody(description = "The properties to change") JsonNode patch) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
-		return this.respond(this.diagnosticService.update(id, MergePatch.of(patch, this.headers.getMediaType(), DiagnosticRequest.class,
-			this.diagnosticMapper::toRequest, this.diagnosticMapper::toDefinition), V1Response.ifMatch(this.headers)));
+		Function<Diagnostic, DiagnosticDefinition> change = MergePatch.of(patch, this.headers.getMediaType(), DiagnosticRequest.class,
+			this.diagnosticMapper::toRequest, this.diagnosticMapper::toDefinition);
+		return this.respond(this.diagnosticService.update(id, current -> this.checked(change.apply(current), current), V1Response.ifMatch(this.headers)));
 	}
 
 	/**
@@ -247,6 +256,25 @@ public class DiagnosticResource {
 	public void deleteDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		this.diagnosticService.delete(id, V1Response.ifMatch(this.headers));
+	}
+
+	/**
+	 * Checks the driver of a simple diagnostic: it needs one, which exists (the diagnostics without driver the legacy
+	 * API accepts can still be changed).
+	 *
+	 * @param definition the definition of the diagnostic
+	 * @param current the diagnostic as it is, null for a new one
+	 * @return the definition
+	 */
+	private DiagnosticDefinition checked(DiagnosticDefinition definition, Diagnostic current) {
+		if ("SimpleDiagnostic".equals(definition.type())) {
+			String currentDriver = current instanceof SimpleDiagnostic simple ? simple.deviceDriver() : null;
+			if (definition.deviceDriver().isEmpty() && (currentDriver == null || !currentDriver.isEmpty())) {
+				throw NetshotException.invalidParameter("driver", "The driver is required for the type SIMPLE.");
+			}
+			this.requestChecks.driver(definition.deviceDriver(), currentDriver);
+		}
+		return definition;
 	}
 
 	private DiagnosticDto respond(Diagnostic diagnostic) {

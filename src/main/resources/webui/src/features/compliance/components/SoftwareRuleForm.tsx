@@ -73,7 +73,7 @@ export default function SoftwareRuleForm(props: SoftwareRuleFormProps) {
   }, [form, versionRegExp])
   return (
     <Stack gap="5">
-      <TreeGroupSelector control={form.control} name="group" withAny />
+      <TreeGroupSelector control={form.control} name="targetGroup" withAny />
       <DeviceDriverSelect
         control={form.control}
         name="driver"

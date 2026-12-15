@@ -124,7 +124,7 @@ public class HardwareRuleService {
 
 	private void check(DSLContext dsl, HardwareRule rule) {
 		if (rule.targetGroupId() != null && this.groupRepository.find(dsl, rule.targetGroupId()) == null) {
-			throw NetshotException.invalidParameter("group", "The group doesn't exist.");
+			throw NetshotException.invalidParameter("targetGroup", "The group doesn't exist.");
 		}
 		if (rule.driver() != null && this.driverRegistry.getDriverByName(rule.driver()) == null) {
 			throw NetshotException.invalidParameter("driver", "Unknown device driver.");

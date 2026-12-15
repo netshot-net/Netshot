@@ -25,6 +25,7 @@ import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
@@ -91,7 +92,7 @@ public class GroupMapper {
 	 *
 	 * @param request the request
 	 * @return the definition
-	 * @throws NetshotException if the type is unknown
+	 * @throws NetshotException if the type is unknown, or a property doesn't apply to it
 	 */
 	public GroupDefinition toDefinition(GroupRequest request) {
 		String type = switch (request.type() == null ? "" : request.type()) {
@@ -99,6 +100,12 @@ public class GroupMapper {
 			case "DYNAMIC" -> "DynamicDeviceGroup";
 			default -> throw NetshotException.invalidParameter("type", "Invalid group type: STATIC or DYNAMIC is expected");
 		};
+		if ("STATIC".equals(request.type())) {
+			RequestChecks.notApplicable("query", request.query(), request.type());
+		}
+		else {
+			RequestChecks.notApplicable("devices", request.devices(), request.type());
+		}
 		return new GroupDefinition(type, request.name(), deviceIds(request.devices()), request.query(),
 			request.folder() == null ? "" : request.folder(), request.hiddenFromReports());
 	}
@@ -106,9 +113,6 @@ public class GroupMapper {
 	private List<Long> deviceIds(List<RefId> devices) {
 		if (devices == null) {
 			return null;
-		}
-		if (devices.contains(null)) {
-			throw NetshotException.invalidParameter("devices", "A device reference can't be null.");
 		}
 		return devices.stream().map(RefId::id).toList();
 	}

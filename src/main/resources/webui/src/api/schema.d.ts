@@ -104,7 +104,7 @@ export interface paths {
         put?: never;
         /**
          * Log in
-         * @description Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens. No authentication is needed.
+         * @description Logs in with a username and a password, or an OIDC authorization code with its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401, which drops the previous session too (the other errors leave it as it is). An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not comply with the password policy is a 400. Useless when using API tokens. No authentication is needed.
          */
         post: operations["login"];
         /**
@@ -629,7 +629,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a credential set
-         * @description Deletes a global credential set, which must not be used by any device or task. With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).
+         * @description Deletes a global credential set, even if it is in use: the device accesses and the tasks using it lose it. With If-Match, the credential set must still be at the given revision (ETag). Required permission level: admin (1000).
          */
         delete: operations["deleteCredentialSet"];
         options?: never;
@@ -730,7 +730,7 @@ export interface paths {
         };
         /**
          * List the modules of a device
-         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only, unless removed=true, which lists the modules removed from the device (kept for the history) too, flagged removed. Required permission level: read-only (10).
+         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).
          */
         get: operations["listDeviceModules"];
         put?: never;
@@ -2508,10 +2508,19 @@ export interface components {
             /** @description The name of the attribute (as defined by the driver) */
             name: string;
             /** @description TEXT, LONGTEXT, NUMERIC or BINARY */
-            type: components["schemas"]["AttributeType"];
+            type: components["schemas"]["DeviceAttributeType"];
             /** @description The value (a string, a number or a boolean) */
             value: (string | number | boolean) | null;
         };
+        /**
+         * @description Type of an attribute of a device:
+         *     - `TEXT`: short text
+         *     - `LONGTEXT`: long text
+         *     - `NUMERIC`: number
+         *     - `BINARY`: true or false
+         * @enum {string}
+         */
+        DeviceAttributeType: "TEXT" | "LONGTEXT" | "NUMERIC" | "BINARY";
         /** @description Brief view of Device (the default view of the lists, and the form of a reference) */
         DeviceBrief: {
             /**
@@ -2640,7 +2649,10 @@ export interface components {
             community?: string | null;
             /** @description Where to read the SNMP community from */
             communityVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The SNMP v3 authentication protocol */
+            /**
+             * @description The SNMP v3 authentication protocol
+             * @default NONE
+             */
             authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
             /**
              * Format: password
@@ -2649,7 +2661,10 @@ export interface components {
             authKey?: string | null;
             /** @description Where to read the SNMP v3 authentication key from */
             authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The SNMP v3 privacy protocol */
+            /**
+             * @description The SNMP v3 privacy protocol
+             * @default NONE
+             */
             privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
             /**
              * Format: password
@@ -2904,7 +2919,7 @@ export interface components {
             targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The script (JAVASCRIPT and PYTHON) */
             script: string | null;
-            /** @description The name of the driver the command is for, empty for any (SIMPLE) */
+            /** @description The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run) */
             driver: string | null;
             /** @description The description of the driver (SIMPLE) */
             driverDescription: string | null;
@@ -2951,20 +2966,20 @@ export interface components {
             enabled?: boolean | null;
             /** @description The target group: its ID, or an object with its ID (such as the one read) */
             targetGroup?: components["schemas"]["RefId"] | null;
-            /** @description The script (JAVASCRIPT and PYTHON) */
+            /** @description The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE) */
             script?: string | null;
-            /** @description The name of the driver the command is for (SIMPLE; null: any driver) */
+            /** @description The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required) */
             driver?: string | null;
-            /** @description The CLI mode the command is run in (SIMPLE) */
+            /** @description The CLI mode the command is run in (SIMPLE: required) */
             cliMode?: string | null;
-            /** @description The CLI command (SIMPLE) */
+            /** @description The CLI command (SIMPLE: required) */
             command?: string | null;
             /** @description The regular expression replaced in the output (SIMPLE; null: none) */
             modifierPattern?: string | null;
             /** @description The replacement of the pattern (SIMPLE; null: empty) */
             modifierReplacement?: string | null;
         };
-        /** @description Definition of a diagnostic */
+        /** @description Definition of a diagnostic (a property which doesn't apply to its type is refused) */
         DiagnosticRequest: {
             /** @description The name */
             name: string;
@@ -2979,13 +2994,13 @@ export interface components {
             enabled?: boolean | null;
             /** @description The target group: its ID, or an object with its ID (such as the one read) */
             targetGroup?: components["schemas"]["RefId"] | null;
-            /** @description The script (JAVASCRIPT and PYTHON) */
+            /** @description The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE) */
             script?: string | null;
-            /** @description The name of the driver the command is for (SIMPLE; null: any driver) */
+            /** @description The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required) */
             driver?: string | null;
-            /** @description The CLI mode the command is run in (SIMPLE) */
+            /** @description The CLI mode the command is run in (SIMPLE: required) */
             cliMode?: string | null;
-            /** @description The CLI command (SIMPLE) */
+            /** @description The CLI command (SIMPLE: required) */
             command?: string | null;
             /** @description The regular expression replaced in the output (SIMPLE; null: none) */
             modifierPattern?: string | null;
@@ -3375,7 +3390,7 @@ export interface components {
              */
             eolDate: Date | null;
             /** @description The group the rule applies to (null for all the devices) */
-            group: components["schemas"]["GroupBrief"] | null;
+            targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
             driver: string | null;
             /** @description The family of the devices (empty for any) */
@@ -3409,7 +3424,7 @@ export interface components {
              */
             eolDate: Date | null;
             /** @description The group the rule applies to (null for all the devices) */
-            group: components["schemas"]["GroupBrief"] | null;
+            targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
             driver: string | null;
             /** @description The family of the devices (empty for any) */
@@ -3434,7 +3449,7 @@ export interface components {
              */
             eolDate?: Date | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
-            group?: components["schemas"]["RefId"] | null;
+            targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
             /** @description The family of the devices (null: any) */
@@ -3459,7 +3474,7 @@ export interface components {
              */
             eolDate?: Date | null;
             /** @description The ID of the group the rule applies to (null: all the devices) */
-            group?: components["schemas"]["RefId"] | null;
+            targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
             /** @description The family of the devices (null: any) */
@@ -3615,7 +3630,7 @@ export interface components {
             name?: string;
             /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The script (null: the template script) */
             script?: string | null;
@@ -3634,7 +3649,7 @@ export interface components {
              * @default false
              */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The script (null: the template script) */
             script?: string | null;
@@ -4260,7 +4275,7 @@ export interface components {
             name?: string;
             /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The script (null: the template script) */
             script?: string | null;
@@ -4279,7 +4294,7 @@ export interface components {
              * @default false
              */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The script (null: the template script) */
             script?: string | null;
@@ -4628,7 +4643,7 @@ export interface components {
             /** @description The conformance level of the matching devices */
             level: components["schemas"]["ConformanceLevel"] | null;
             /** @description The group the rule applies to (null for all the devices) */
-            group: components["schemas"]["GroupBrief"] | null;
+            targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
             driver: string | null;
             /** @description The family of the devices (empty for any) */
@@ -4663,7 +4678,7 @@ export interface components {
             /** @description The conformance level of the matching devices */
             level: components["schemas"]["ConformanceLevel"] | null;
             /** @description The group the rule applies to (null for all the devices) */
-            group: components["schemas"]["GroupBrief"] | null;
+            targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The name of the driver of the devices (null for any) */
             driver: string | null;
             /** @description The family of the devices (empty for any) */
@@ -4686,10 +4701,10 @@ export interface components {
              * @description The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule
              */
             priority?: number | null;
-            /** @description The conformance level of the matching devices */
+            /** @description The conformance level of the matching devices: GOLD, SILVER or BRONZE */
             level?: components["schemas"]["ConformanceLevel"];
             /** @description The ID of the group the rule applies to (null: all the devices) */
-            group?: components["schemas"]["RefId"] | null;
+            targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
             /** @description The family of the devices (null: any) */
@@ -4712,10 +4727,10 @@ export interface components {
              * @description The position of the rule among the software rules, from 1 (clamped to the number of rules): the rule is moved there and the other rules shift. Absent: the last position for a new rule, the current one for an existing rule
              */
             priority?: number | null;
-            /** @description The conformance level of the matching devices */
+            /** @description The conformance level of the matching devices: GOLD, SILVER or BRONZE */
             level: components["schemas"]["ConformanceLevel"];
             /** @description The ID of the group the rule applies to (null: all the devices) */
-            group?: components["schemas"]["RefId"] | null;
+            targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
             /** @description The family of the devices (null: any) */
@@ -5134,7 +5149,7 @@ export interface components {
             name?: string;
             /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The field to match the text in */
             field?: string | null;
@@ -5169,7 +5184,7 @@ export interface components {
              * @default false
              */
             enabled?: boolean | null;
-            /** @description The ID of the policy (it can't change) */
+            /** @description The ID of the policy (required to create a rule; it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The field to match the text in */
             field?: string | null;
@@ -5361,12 +5376,12 @@ export interface components {
              * @enum {string}
              */
             type: "HASHICORP_KV2";
-            /** @description The base URL of the server */
-            baseUrl: string;
+            /** @description The base URL of the server (null, as the other settings, in a reference to an instance the user can't see) */
+            baseUrl: string | null;
             /** @description The namespace (Vault Enterprise) */
             namespace: string | null;
             /** @description How the HTTPS certificate of the server is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"];
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
             httpsCustomCaCertificate: string | null;
             /** @description The mount path of the KV v2 secrets engine */
@@ -5412,10 +5427,10 @@ export interface components {
              * @enum {string}
              */
             type: "HASHICORP_KV2";
-            /** @description The base URL of the server */
-            baseUrl: string;
+            /** @description The base URL of the server (null, as the other settings, in a reference to an instance the user can't see) */
+            baseUrl: string | null;
             /** @description How the HTTPS certificate of the server is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"];
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The authentication method (APPROLE or JWT) */
             authMethod: components["schemas"]["VaultAuthMethod"] | null;
             /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances */
@@ -6700,12 +6715,12 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: group equal to */
-                group?: number[];
-                /** @description Filter: group not equal to */
-                group__n?: number[];
-                /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
-                group__empty?: boolean;
+                /** @description Filter: targetGroup equal to */
+                targetGroup?: number[];
+                /** @description Filter: targetGroup not equal to */
+                targetGroup__n?: number[];
+                /** @description Filter: targetGroup is empty (null, or an empty string) for true, isn't for false */
+                targetGroup__empty?: boolean;
                 /** @description Filter: driver equal to */
                 driver?: string[];
                 /** @description Filter: driver not equal to */
@@ -8168,12 +8183,12 @@ export interface operations {
                 priority__gte?: number;
                 /** @description Filter: priority is empty (null, or an empty string) for true, isn't for false */
                 priority__empty?: boolean;
-                /** @description Filter: group equal to */
-                group?: number[];
-                /** @description Filter: group not equal to */
-                group__n?: number[];
-                /** @description Filter: group is empty (null, or an empty string) for true, isn't for false */
-                group__empty?: boolean;
+                /** @description Filter: targetGroup equal to */
+                targetGroup?: number[];
+                /** @description Filter: targetGroup not equal to */
+                targetGroup__n?: number[];
+                /** @description Filter: targetGroup is empty (null, or an empty string) for true, isn't for false */
+                targetGroup__empty?: boolean;
                 /** @description Filter: driver equal to */
                 driver?: string[];
                 /** @description Filter: driver not equal to */
@@ -9783,6 +9798,8 @@ export interface operations {
     listDeviceModules: {
         parameters: {
             query?: {
+                /** @description Whether to list the modules removed from the device too (false by default) */
+                includeRemoved?: boolean;
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */

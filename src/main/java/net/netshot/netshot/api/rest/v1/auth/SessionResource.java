@@ -118,7 +118,8 @@ public class SessionResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Log in", description = "Logs in with a username and a password, or an OIDC authorization code with "
 		+ "its redirect URI, and creates a session: the session cookie is set in the response, and the previous session of "
-		+ "the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401. "
+		+ "the client (if any) is dropped. Answers 201 with the session. A wrong user name, password or code is a 401, "
+		+ "which drops the previous session too (the other errors leave it as it is). "
 		+ "An expired password is a 403 (give a newPassword to change it while logging in); a new password which does not "
 		+ "comply with the password policy is a 400. Useless when using API tokens.")
 	@V1Success(201)

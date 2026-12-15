@@ -19,7 +19,7 @@ export type SoftwareRuleFormValues = {
   driver: DeviceDriver["name"] | null
   family: string
   familyRegExp: boolean
-  group: number | null
+  targetGroup: number | null
   level: DeviceSoftwareLevel
   partNumber: string
   partNumberRegExp: boolean
@@ -35,5 +35,5 @@ export type HardwareRuleFormValues = {
   familyRegExp: boolean
   partNumber: string
   partNumberRegExp: boolean
-  group: number | null
+  targetGroup: number | null
 }

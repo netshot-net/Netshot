@@ -39,7 +39,7 @@ export default function HardwareComplianceScreen() {
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor("group", {
+      columnHelper.accessor("targetGroup", {
         cell: (info) => {
           const value = info.getValue()
           if (!value) {

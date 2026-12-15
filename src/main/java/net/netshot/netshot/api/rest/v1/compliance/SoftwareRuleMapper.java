@@ -23,11 +23,14 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.feature.compliance.RankedSoftwareRule;
 import net.netshot.netshot.feature.compliance.SoftwareRule;
+import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
+import net.netshot.netshot.platform.error.NetshotException;
 
 /**
  * Maps the software rules to their v1 representation, and the requests to the rules the service takes.
@@ -95,10 +98,23 @@ public class SoftwareRuleMapper {
 	 *
 	 * @param request the request
 	 * @return the rule
+	 * @throws NetshotException if a level or a regular expression is invalid
 	 */
 	public SoftwareRule toRule(SoftwareRuleRequest request) {
+		if (request.level() == ConformanceLevel.UNKNOWN) {
+			throw NetshotException.invalidParameter("level", "Invalid level: GOLD, SILVER or BRONZE is expected");
+		}
+		if (request.familyRegExp()) {
+			RequestChecks.regExp("family", request.family());
+		}
+		if (request.softwareVersionRegExp()) {
+			RequestChecks.regExp("softwareVersion", request.softwareVersion());
+		}
+		if (request.partNumberRegExp()) {
+			RequestChecks.regExp("partNumber", request.partNumber());
+		}
 		return SoftwareRule.builder()
-			.targetGroupId(request.group() == null ? null : request.group().id())
+			.targetGroupId(request.targetGroup() == null ? null : request.targetGroup().id())
 			.driver(request.driver() == null || request.driver().isEmpty() ? null : request.driver())
 			.family(orEmpty(request.family()))
 			.familyRegExp(request.familyRegExp())

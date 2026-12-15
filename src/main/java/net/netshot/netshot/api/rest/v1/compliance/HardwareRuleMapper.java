@@ -23,6 +23,7 @@ import java.util.function.LongFunction;
 import jakarta.inject.Inject;
 
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
@@ -89,14 +90,20 @@ public class HardwareRuleMapper {
 	}
 
 	/**
-	 * Maps a request to the rule the service takes (without ID).
+	 * Maps a request to the rule the service takes (without ID). An invalid regular expression is refused.
 	 *
 	 * @param request the request
 	 * @return the rule
 	 */
 	public HardwareRule toRule(HardwareRuleRequest request) {
+		if (request.familyRegExp()) {
+			RequestChecks.regExp("family", request.family());
+		}
+		if (request.partNumberRegExp()) {
+			RequestChecks.regExp("partNumber", request.partNumber());
+		}
 		return HardwareRule.builder()
-			.targetGroupId(request.group() == null ? null : request.group().id())
+			.targetGroupId(request.targetGroup() == null ? null : request.targetGroup().id())
 			.driver(request.driver() == null || request.driver().isEmpty() ? null : request.driver())
 			.family(orEmpty(request.family()))
 			.familyRegExp(request.familyRegExp())

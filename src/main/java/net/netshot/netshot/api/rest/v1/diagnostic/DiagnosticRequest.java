@@ -26,21 +26,22 @@ import net.netshot.netshot.api.rest.v1.RefId;
 
 /**
  * The definition of a diagnostic, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
- * {@code PATCH}). The read-only properties of the representation ({@link DiagnosticDto}) are ignored.
+ * {@code PATCH}). The properties which don't apply to the type are refused. The read-only properties of the
+ * representation ({@link DiagnosticDto}) are ignored.
  *
  * @param name the name
  * @param type SIMPLE, JAVASCRIPT or PYTHON (it can't change)
  * @param resultType the type of the result: TEXT, LONGTEXT, NUMERIC or BINARY
  * @param enabled whether the diagnostic is run (false if absent)
  * @param targetGroup the group of devices the diagnostic is run on, by ID (null: none)
- * @param script the script (JAVASCRIPT and PYTHON)
- * @param driver the name of the driver the command is for (SIMPLE; null: any driver)
- * @param cliMode the CLI mode the command is run in (SIMPLE)
- * @param command the CLI command (SIMPLE)
+ * @param script the script (JAVASCRIPT and PYTHON: required)
+ * @param driver the name of the driver the command is for (SIMPLE: required)
+ * @param cliMode the CLI mode the command is run in (SIMPLE: required)
+ * @param command the CLI command (SIMPLE: required)
  * @param modifierPattern the regular expression replaced in the output (SIMPLE; null: none)
  * @param modifierReplacement the replacement of the pattern (SIMPLE; null: empty)
  */
-@Schema(name = "DiagnosticRequest", description = "Definition of a diagnostic")
+@Schema(name = "DiagnosticRequest", description = "Definition of a diagnostic (a property which doesn't apply to its type is refused)")
 @ReadOnlyFrom(DiagnosticDto.class)
 public record DiagnosticRequest(
 	@Schema(description = "The name")
@@ -50,13 +51,13 @@ public record DiagnosticRequest(
 	@Schema(description = "Whether the diagnostic is run", defaultValue = "false")
 	boolean enabled,
 	@Schema(description = "The target group: its ID, or an object with its ID (such as the one read)") RefId targetGroup,
-	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
+	@Schema(description = "The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE)")
 	String script,
-	@Schema(description = "The name of the driver the command is for (SIMPLE; null: any driver)")
+	@Schema(description = "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)")
 	String driver,
-	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
+	@Schema(description = "The CLI mode the command is run in (SIMPLE: required)")
 	String cliMode,
-	@Schema(description = "The CLI command (SIMPLE)")
+	@Schema(description = "The CLI command (SIMPLE: required)")
 	String command,
 	@Schema(description = "The regular expression replaced in the output (SIMPLE; null: none)")
 	String modifierPattern,

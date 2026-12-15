@@ -41,7 +41,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param enabled whether the diagnostic is run
  * @param targetGroup the group of devices the diagnostic is run on (null for none)
  * @param script the script (JAVASCRIPT and PYTHON)
- * @param driver the name of the driver the command is for, empty for any (SIMPLE)
+ * @param driver the name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)
  * @param driverDescription the description of the driver (SIMPLE)
  * @param cliMode the CLI mode the command is run in (SIMPLE)
  * @param command the CLI command (SIMPLE)
@@ -70,7 +70,7 @@ public record DiagnosticDto(
 	@Brief @Ref GroupDto targetGroup,
 	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
-	@Schema(description = "The name of the driver the command is for, empty for any (SIMPLE)")
+	@Schema(description = "The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)")
 	String driver,
 	@Schema(description = "The description of the driver (SIMPLE)")
 	String driverDescription,

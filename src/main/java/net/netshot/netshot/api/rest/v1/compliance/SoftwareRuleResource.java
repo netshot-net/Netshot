@@ -116,7 +116,7 @@ public class SoftwareRuleResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), SoftwareRuleDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, SoftwareRuleDto.class);
 		ListResult<RankedSoftwareRule> rules = this.softwareRuleService.list(query);
-		var groups = this.refs.groups(selection, "group", rules.items().stream().map(r -> r.rule().targetGroupId()).toList());
+		var groups = this.refs.groups(selection, "targetGroup", rules.items().stream().map(r -> r.rule().targetGroupId()).toList());
 		return ListResponse.of(this.uriInfo, query, rules, r -> this.softwareRuleMapper.toDto(r, groups));
 	}
 
@@ -229,7 +229,7 @@ public class SoftwareRuleResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), SoftwareRuleDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, SoftwareRuleDto.class);
 		V1Response.etag(this.request, rule.rule().version());
-		return this.softwareRuleMapper.toDto(rule, this.refs.groups(selection, "group",
+		return this.softwareRuleMapper.toDto(rule, this.refs.groups(selection, "targetGroup",
 			rule.rule().targetGroupId() == null ? List.of() : List.of(rule.rule().targetGroupId())));
 	}
 }
