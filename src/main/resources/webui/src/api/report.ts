@@ -109,7 +109,7 @@ async function getGroupConfigComplianceStats(filters: ReportFilters = {}) {
         groupBy: "group,device",
         result: "NONCONFORMING",
         policy: policies,
-        domain: filters.domain,
+        mgmtDomain: filters.domain,
         group: filters.group,
       }),
     ])
@@ -178,7 +178,7 @@ async function getConfigChanges(filters: ConfigChangeFilters) {
   return listAll<ConfigChange>("/configs", {
     changeDate__gte: new Date(filters.from).toISOString(),
     changeDate__lt: new Date(filters.to).toISOString(),
-    domain: filters.domain,
+    mgmtDomain: filters.domain,
     group: filters.group,
     fields: "device.name,device.networkClass,changeDate,author",
   })
@@ -191,7 +191,7 @@ async function getConfigChangeBins(filters: ConfigChangeFilters, timeZone: strin
     from: new Date(filters.from).toISOString(),
     to: new Date(filters.to).toISOString(),
     timeZone,
-    domain: filters.domain,
+    mgmtDomain: filters.domain,
     group: filters.group,
   })
   return stats.results.map((row): ConfigChangeBin => ({ from: row.start.getTime(), count: row.count }))

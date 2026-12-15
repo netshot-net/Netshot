@@ -125,7 +125,7 @@ public class ConfigRepository {
 		.reference("device", CONFIG.DEVICE, Option.GROUPABLE)
 		.date("changeDate", CONFIG.CHANGE_DATE, Option.SORTABLE)
 		.string("author", CONFIG.AUTHOR, Option.SORTABLE, Option.SEARCHABLE, Option.GROUPABLE)
-		.custom("domain", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
+		.custom("mgmtDomain", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE).where(DEVICE.ID.eq(CONFIG.DEVICE))
 				.and(DEVICE.MGMT_DOMAIN.in(values.stream().map(Long.class::cast).toList()))))
 		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->

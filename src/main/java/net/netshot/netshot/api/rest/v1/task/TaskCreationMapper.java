@@ -243,10 +243,10 @@ public class TaskCreationMapper {
 			return result;
 		}
 
-		// The ID of a reference: an ID, or an object with only an ID (null if neither)
+		// The ID of a reference: an ID, or an object with an ID, such as the one read (null if neither)
 		private static Object refId(Object reference) {
 			if (reference instanceof Map<?, ?> object) {
-				return object.size() == 1 ? object.get("id") : null;
+				return object.get("id");
 			}
 			return reference;
 		}

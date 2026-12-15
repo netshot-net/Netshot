@@ -167,7 +167,7 @@ public final class ConfigMapper {
 			criteria.add(new Criterion("changeDate", Lookup.LT, List.of(Instant.ofEpochMilli(before))));
 		}
 		if (!domainIds.isEmpty()) {
-			criteria.add(new Criterion("domain", Lookup.EXACT, List.copyOf(domainIds)));
+			criteria.add(new Criterion("mgmtDomain", Lookup.EXACT, List.copyOf(domainIds)));
 		}
 		if (!groupIds.isEmpty()) {
 			criteria.add(new Criterion("group", Lookup.EXACT, List.copyOf(groupIds)));

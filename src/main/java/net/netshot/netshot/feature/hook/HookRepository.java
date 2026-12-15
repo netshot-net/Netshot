@@ -75,9 +75,9 @@ public class HookRepository {
 	/** The fields the hook lists can be filtered and sorted on. */
 	static final QueryMapping LIST = QueryMapping.builder(HOOK.ID)
 		.string("name", HOOK.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.string("type", HOOK.TYPE, Option.SORTABLE)
+		.enumeration("type", HOOK.TYPE, List.of(WEB), Option.SORTABLE)
 		.bool("enabled", HOOK.ENABLED, Option.SORTABLE)
-		.string("url", HOOK.URL, Option.SEARCHABLE)
+		.string("targetUrl", HOOK.URL, Option.SEARCHABLE)
 		.build();
 
 	/**

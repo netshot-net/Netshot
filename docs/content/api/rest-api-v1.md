@@ -200,7 +200,7 @@ The interfaces and modules have an `id` and a `display`, but no `url` (they aren
 
 ### Configurations
 
-`GET /api/v1/configs` (read-only level) lists the configurations of all the devices, the latest first, in their brief view by default (`device` reference, `changeDate`, `author`). Filters: `id`, `device`, `changeDate`, `author`, `domain`, `group`; `q` searches the author. `GET /api/v1/devices/{id}/configs` is the same list for a device.
+`GET /api/v1/configs` (read-only level) lists the configurations of all the devices, the latest first, in their brief view by default (`device` reference, `changeDate`, `author`). Filters: `id`, `device`, `changeDate`, `author`, `mgmtDomain`, `group`; `q` searches the author. `GET /api/v1/devices/{id}/configs` is the same list for a device.
 
 - `GET /api/v1/configs/stats` counts the configurations (the configuration changes, see [Statistics](#statistics)): `groupBy` `device` or `author`; time buckets on `changeDate`. For instance the changes of the last 7 days, by day: `/api/v1/configs/stats?interval=day`.
 - `GET /api/v1/configs/{id}` gives a configuration with its `attributes` (`name`, `type`, and the `value` of the numeric, text and binary ones; for the long texts and files, the `url` to download them: they are never inlined).
@@ -219,7 +219,7 @@ Read-only lists of the values found in the inventory (read-only level), with fil
 
 ### Groups
 
-`/api/v1/groups`: list and get (read-only level), create, replace, update and delete (read-write level). `type` is `STATIC` or `DYNAMIC` and can't change. The devices of a static group are given by `devices` (their IDs, in order), which is write-only: it isn't part of the group representation, and when it is absent from a `PUT` or a `PATCH` the members are unchanged. The members of a dynamic group follow its `query`, which is required (400 when it is absent or `null`); an empty query selects all the devices.
+`/api/v1/groups`: list and get (read-only level), create, replace, update and delete (read-write level). `type` is `STATIC` or `DYNAMIC` and can't change. The devices of a static group are given by `devices` (references, in order: their IDs, or objects with an `id`), which is write-only: it isn't part of the group representation, and when it is absent from a `PUT` or a `PATCH` the members are unchanged. The members of a dynamic group follow its `query`, which is required (400 when it is absent or `null`); an empty query selects all the devices.
 
 `GET /api/v1/groups/{id}/devices` lists the devices of a group, with the parameters of the device list (it is the device list filtered on `group={id}`).
 
@@ -301,11 +301,11 @@ The compliance resources are read with the read-only level, changed with the rea
 
 ### Compliance results
 
-`GET /api/v1/compliance-results` (read-only level) lists the compliance results across the devices: the result of the last check of each rule on each device, one row per device and rule (paginated). A result links a device and a rule: it has no `id` nor `url` (and no `id` filter), and a list of results always ends its order with the device and the rule, so that the pages are stable. Properties: `device`, `rule`, `policy` (references), `result` (`CONFORMING`, `NONCONFORMING`, `EXEMPTED`, `INVALIDRULE`, `DISABLED`, `NOTAPPLICABLE`), `comment`, `checkDate`, `exemptionExpirationDate`; the brief view has `device`, `rule`, `policy`, `result` and `checkDate`. Filters: `device`, `deviceName`, `domain`, `group` (the groups of the device), `rule`, `ruleName`, `policy`, `policyName`, `result`, `checkDate`, `exemptionExpirationDate`; `q` searches the device, rule and policy names. Default order: device (ID), then rule (ID).
+`GET /api/v1/compliance-results` (read-only level) lists the compliance results across the devices: the result of the last check of each rule on each device, one row per device and rule (paginated). A result links a device and a rule: it has no `id` nor `url` (and no `id` filter), and a list of results always ends its order with the device and the rule, so that the pages are stable. Properties: `device`, `rule`, `policy` (references), `result` (`CONFORMING`, `NONCONFORMING`, `EXEMPTED`, `INVALIDRULE`, `DISABLED`, `NOTAPPLICABLE`), `comment`, `checkDate`, `exemptionExpirationDate`; the brief view has `device`, `rule`, `policy`, `result` and `checkDate`. Filters: `device`, `deviceName`, `mgmtDomain`, `group` (the groups of the device), `rule`, `ruleName`, `policy`, `policyName`, `result`, `checkDate`, `exemptionExpirationDate`; `q` searches the device, rule and policy names. Default order: device (ID), then rule (ID).
 
 `GET /api/v1/devices/{id}/compliance-results` lists the results of a device; unlike the list above, it also lists the rules which apply to the device but were never checked on it (with a null `result`).
 
-`GET /api/v1/compliance-results/stats` counts the results (see [Statistics](#statistics)): `groupBy` `result`, `policy`, `rule`, `device`, `group`, `domain`; time buckets on `checkDate` (default) or `exemptionExpirationDate`. For instance `/api/v1/compliance-results/stats?groupBy=policy,result`.
+`GET /api/v1/compliance-results/stats` counts the results (see [Statistics](#statistics)): `groupBy` `result`, `policy`, `rule`, `device`, `group`, `mgmtDomain`; time buckets on `checkDate` (default) or `exemptionExpirationDate`. For instance `/api/v1/compliance-results/stats?groupBy=policy,result`.
 
 ### Reports
 
@@ -341,7 +341,7 @@ The v1 API has no report endpoints: the reports of the legacy API are queries on
 
 ### Hooks
 
-`/api/v1/hooks`: list, get, create, replace, update and delete (admin level). A hook has a `type` (`WEB`: posts the event to a URL), a `name`, `enabled` (true if absent), its `triggers` (`[{"type": "POST_TASK", "item": "TAKE_SNAPSHOT"}]`: the `item` of a `POST_TASK` trigger is a type of task, as the `type` of the tasks; replaced as a whole) and, for a `WEB` hook, `action` (`POST_JSON`, `POST_XML` or `POST_YAML`), `targetUrl`, `httpsCaTrustMode` and `httpsCustomCaCertificate`. The `targetUrl` is returned: it shouldn't carry credentials. The type of a hook can't change. With `If-Match`. Filters: `id`, `name`, `type`, `enabled`, `url`.
+`/api/v1/hooks`: list, get, create, replace, update and delete (admin level). A hook has a `type` (`WEB`: posts the event to a URL), a `name`, `enabled` (true if absent), its `triggers` (`[{"type": "POST_TASK", "item": "TAKE_SNAPSHOT"}]`: the `item` of a `POST_TASK` trigger is a type of task, as the `type` of the tasks; replaced as a whole) and, for a `WEB` hook, `action` (`POST_JSON`, `POST_XML` or `POST_YAML`), `targetUrl`, `httpsCaTrustMode` and `httpsCustomCaCertificate`. The `targetUrl` is returned: it shouldn't carry credentials. The type of a hook can't change. With `If-Match`. Filters: `id`, `name`, `type`, `enabled`, `targetUrl`.
 
 ### System
 

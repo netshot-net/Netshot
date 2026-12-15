@@ -146,7 +146,7 @@ export interface paths {
         };
         /**
          * List the compliance results
-         * @description Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names. Required permission level: read-only (10).
+         * @description Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, mgmtDomain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names. Required permission level: read-only (10).
          */
         get: operations["listComplianceResults"];
         put?: never;
@@ -3313,8 +3313,8 @@ export interface components {
             hiddenFromReports?: boolean | null;
             /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
             query?: string | null;
-            /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
-            devices?: number[] | null;
+            /** @description The devices of a static group, in order (write-only: absent means unchanged) */
+            devices?: components["schemas"]["RefId"][] | null;
         };
         /** @description Definition of a device group */
         GroupRequest: {
@@ -3331,8 +3331,8 @@ export interface components {
             hiddenFromReports?: boolean | null;
             /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
             query?: string | null;
-            /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
-            devices?: number[] | null;
+            /** @description The devices of a static group, in order (write-only: absent means unchanged) */
+            devices?: components["schemas"]["RefId"][] | null;
         };
         /**
          * @description Type of device group:
@@ -6156,7 +6156,7 @@ export interface operations {
                 /** @description Free text search (as in the list) */
                 q?: string;
                 /** @description Fields to count by (up to two), comma-separated */
-                groupBy?: ("device" | "domain" | "group" | "rule" | "policy" | "result")[];
+                groupBy?: ("device" | "mgmtDomain" | "group" | "rule" | "policy" | "result")[];
                 /** @description Size of the time buckets */
                 interval?: components["parameters"]["StatsInterval"];
                 /** @description Date field of the time buckets */
@@ -6199,12 +6199,12 @@ export interface operations {
                 deviceName__iregex?: string[];
                 /** @description Filter: deviceName is empty (null, or an empty string) for true, isn't for false */
                 deviceName__empty?: boolean;
-                /** @description Filter: domain equal to */
-                domain?: number[];
-                /** @description Filter: domain not equal to */
-                domain__n?: number[];
-                /** @description Filter: domain is empty (null, or an empty string) for true, isn't for false */
-                domain__empty?: boolean;
+                /** @description Filter: mgmtDomain equal to */
+                mgmtDomain?: number[];
+                /** @description Filter: mgmtDomain not equal to */
+                mgmtDomain__n?: number[];
+                /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
+                mgmtDomain__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -6382,12 +6382,12 @@ export interface operations {
                 deviceName__iregex?: string[];
                 /** @description Filter: deviceName is empty (null, or an empty string) for true, isn't for false */
                 deviceName__empty?: boolean;
-                /** @description Filter: domain equal to */
-                domain?: number[];
-                /** @description Filter: domain not equal to */
-                domain__n?: number[];
-                /** @description Filter: domain is empty (null, or an empty string) for true, isn't for false */
-                domain__empty?: boolean;
+                /** @description Filter: mgmtDomain equal to */
+                mgmtDomain?: number[];
+                /** @description Filter: mgmtDomain not equal to */
+                mgmtDomain__n?: number[];
+                /** @description Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false */
+                mgmtDomain__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -8722,10 +8722,10 @@ export interface operations {
                 author__iregex?: string[];
                 /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
                 author__empty?: boolean;
-                /** @description Filter: domain equal to */
-                domain?: number[];
-                /** @description Filter: domain not equal to */
-                domain__n?: number[];
+                /** @description Filter: mgmtDomain equal to */
+                mgmtDomain?: number[];
+                /** @description Filter: mgmtDomain not equal to */
+                mgmtDomain__n?: number[];
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -8831,10 +8831,10 @@ export interface operations {
                 author__iregex?: string[];
                 /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
                 author__empty?: boolean;
-                /** @description Filter: domain equal to */
-                domain?: number[];
-                /** @description Filter: domain not equal to */
-                domain__n?: number[];
+                /** @description Filter: mgmtDomain equal to */
+                mgmtDomain?: number[];
+                /** @description Filter: mgmtDomain not equal to */
+                mgmtDomain__n?: number[];
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -8939,10 +8939,10 @@ export interface operations {
                 author__iregex?: string[];
                 /** @description Filter: author is empty (null, or an empty string) for true, isn't for false */
                 author__empty?: boolean;
-                /** @description Filter: domain equal to */
-                domain?: number[];
-                /** @description Filter: domain not equal to */
-                domain__n?: number[];
+                /** @description Filter: mgmtDomain equal to */
+                mgmtDomain?: number[];
+                /** @description Filter: mgmtDomain not equal to */
+                mgmtDomain__n?: number[];
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -13191,7 +13191,7 @@ export interface operations {
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled */
                 sort?: string;
-                /** @description Free text search; fields: name, url */
+                /** @description Free text search; fields: name, targetUrl */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
                 count?: components["parameters"]["Count"];
@@ -13240,59 +13240,39 @@ export interface operations {
                 /** @description Filter: name is empty (null, or an empty string) for true, isn't for false */
                 name__empty?: boolean;
                 /** @description Filter: type equal to */
-                type?: string[];
+                type?: "WEB"[];
                 /** @description Filter: type not equal to */
-                type__n?: string[];
-                /** @description Filter: type equal to, ignoring the case */
-                type__ie?: string[];
-                /** @description Filter: type not equal to, ignoring the case */
-                type__nie?: string[];
-                /** @description Filter: type contains, ignoring the case */
-                type__ic?: string[];
-                /** @description Filter: type doesn't contain, ignoring the case */
-                type__nic?: string[];
-                /** @description Filter: type starts with, ignoring the case */
-                type__isw?: string[];
-                /** @description Filter: type doesn't start with, ignoring the case */
-                type__nisw?: string[];
-                /** @description Filter: type ends with, ignoring the case */
-                type__iew?: string[];
-                /** @description Filter: type doesn't end with, ignoring the case */
-                type__niew?: string[];
-                /** @description Filter: type matches the (POSIX) regular expression */
-                type__regex?: string[];
-                /** @description Filter: type matches the (POSIX) regular expression, ignoring the case */
-                type__iregex?: string[];
+                type__n?: "WEB"[];
                 /** @description Filter: type is empty (null, or an empty string) for true, isn't for false */
                 type__empty?: boolean;
                 /** @description Filter: enabled equal to */
                 enabled?: boolean[];
-                /** @description Filter: url equal to */
-                url?: string[];
-                /** @description Filter: url not equal to */
-                url__n?: string[];
-                /** @description Filter: url equal to, ignoring the case */
-                url__ie?: string[];
-                /** @description Filter: url not equal to, ignoring the case */
-                url__nie?: string[];
-                /** @description Filter: url contains, ignoring the case */
-                url__ic?: string[];
-                /** @description Filter: url doesn't contain, ignoring the case */
-                url__nic?: string[];
-                /** @description Filter: url starts with, ignoring the case */
-                url__isw?: string[];
-                /** @description Filter: url doesn't start with, ignoring the case */
-                url__nisw?: string[];
-                /** @description Filter: url ends with, ignoring the case */
-                url__iew?: string[];
-                /** @description Filter: url doesn't end with, ignoring the case */
-                url__niew?: string[];
-                /** @description Filter: url matches the (POSIX) regular expression */
-                url__regex?: string[];
-                /** @description Filter: url matches the (POSIX) regular expression, ignoring the case */
-                url__iregex?: string[];
-                /** @description Filter: url is empty (null, or an empty string) for true, isn't for false */
-                url__empty?: boolean;
+                /** @description Filter: targetUrl equal to */
+                targetUrl?: string[];
+                /** @description Filter: targetUrl not equal to */
+                targetUrl__n?: string[];
+                /** @description Filter: targetUrl equal to, ignoring the case */
+                targetUrl__ie?: string[];
+                /** @description Filter: targetUrl not equal to, ignoring the case */
+                targetUrl__nie?: string[];
+                /** @description Filter: targetUrl contains, ignoring the case */
+                targetUrl__ic?: string[];
+                /** @description Filter: targetUrl doesn't contain, ignoring the case */
+                targetUrl__nic?: string[];
+                /** @description Filter: targetUrl starts with, ignoring the case */
+                targetUrl__isw?: string[];
+                /** @description Filter: targetUrl doesn't start with, ignoring the case */
+                targetUrl__nisw?: string[];
+                /** @description Filter: targetUrl ends with, ignoring the case */
+                targetUrl__iew?: string[];
+                /** @description Filter: targetUrl doesn't end with, ignoring the case */
+                targetUrl__niew?: string[];
+                /** @description Filter: targetUrl matches the (POSIX) regular expression */
+                targetUrl__regex?: string[];
+                /** @description Filter: targetUrl matches the (POSIX) regular expression, ignoring the case */
+                targetUrl__iregex?: string[];
+                /** @description Filter: targetUrl is empty (null, or an empty string) for true, isn't for false */
+                targetUrl__empty?: boolean;
             };
             header?: never;
             path?: never;
