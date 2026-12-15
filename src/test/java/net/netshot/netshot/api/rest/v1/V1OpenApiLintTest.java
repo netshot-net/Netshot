@@ -67,7 +67,7 @@ class V1OpenApiLintTest {
 
 	/** The texts of the requests without maximum length: a closed list of values, stored as such (scripts, certificates...), hashed, or not stored. */
 	private static final Set<String> UNLIMITED_TEXTS = Set.of("type", "script", "text", "sshTrustedHostKeys", "httpsCustomCaCertificate", "next",
-		"token", "server4Address", "UserRequest.password", "UserPatch.password");
+		"token", "server4Address", "server6Address", "UserRequest.password", "UserPatch.password");
 
 	/** The requests of which nothing is stored as given. */
 	private static final Set<String> NOT_STORED = Set.of("SessionRequest", "PasswordChangeRequest");
