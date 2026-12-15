@@ -179,7 +179,7 @@ class ConfigServiceTest {
 		Assertions.assertEquals(Set.of(this.first),
 			ids(this.list(Page.ALL, of("changeDate", Lookup.LT, Instant.ofEpochMilli(D2021)))), "before is exclusive");
 		Assertions.assertEquals(Set.of(this.first, this.second, this.third, this.snmpConfig),
-			ids(this.list(Page.ALL, of("domain", Lookup.EXACT, this.domainId))));
+			ids(this.list(Page.ALL, of("mgmtDomain", Lookup.EXACT, this.domainId))));
 		Assertions.assertEquals(Set.of(this.first, this.second, this.third),
 			ids(this.list(Page.ALL, of("group", Lookup.EXACT, this.groupId))));
 		Assertions.assertEquals(1, this.list(new Page(0, 1)).size());
