@@ -87,6 +87,8 @@ Role mapping and IdP metadata refresh behavior are also configurable — see the
 
 API tokens let scripts and external tools call the REST API without a session cookie. Click **Add**, choose a permission level (same levels as user accounts), and give it a description to identify it in the list later. **Copy the token immediately** — it can't be retrieved again once created.
 
+A token can expire: in 30 or 90 days, in 1 year (the default choice), on a given date, or never. The expiration can't be changed afterwards. From its expiration date, the token is refused as an unknown one (the AAA log tells why), and it stays in the list, marked _Expired_, until it is removed: create a new token and switch the scripts to it before the expiration. The tokens created before this feature, or by the legacy API, never expire.
+
 See [REST API](../api/rest-api.md) for how to use a token.
 
 ## Device domains

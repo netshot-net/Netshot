@@ -83,6 +83,11 @@ public class ApiToken extends TableImpl<ApiTokenRecord> {
 	 */
 	public final TableField<ApiTokenRecord, Instant> CHANGE_DATE = createField(DSL.name("change_date"), SQLDataType.LOCALDATETIME(6), this, "", new UtcInstantConverter());
 
+	/**
+	 * The column <code>api_token.expiration_date</code>.
+	 */
+	public final TableField<ApiTokenRecord, Instant> EXPIRATION_DATE = createField(DSL.name("expiration_date"), SQLDataType.LOCALDATETIME(6), this, "", new UtcInstantConverter());
+
 	private ApiToken(Name alias, Table<ApiTokenRecord> aliased) {
 		this(alias, aliased, (Field<?>[]) null, null);
 	}

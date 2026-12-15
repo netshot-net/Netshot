@@ -2595,4 +2595,10 @@
 			WHERE eos_date <> date_trunc('day', eos_date) OR eol_date <> date_trunc('day', eol_date)
 		]]></sql>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_25">
+		<!-- When an API token stops being accepted (null: never, as the existing tokens) -->
+		<addColumn tableName="api_token">
+			<column name="expiration_date" type="datetime"/>
+		</addColumn>
+	</changeSet>
 </databaseChangeLog>

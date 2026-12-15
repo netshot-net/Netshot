@@ -31,6 +31,7 @@ import jakarta.annotation.Nonnull;
  * @param url the path of the API token
  * @param display the description (or a name made of the ID if there is none)
  * @param creationDate the date of the creation of the token (it can't change)
+ * @param expirationDate the date from which the token isn't accepted anymore (null: it never expires)
  * @param description the description
  * @param level the permission level
  * @param role the name of the highest role the level gives
@@ -46,6 +47,8 @@ public record ApiTokenCreatedDto(
 	@Nonnull String display,
 	@Schema(description = "The date of the creation of the token")
 	Instant creationDate,
+	@Schema(description = "The date from which the token isn't accepted anymore (null: it never expires)")
+	Instant expirationDate,
 	@Schema(description = "The description")
 	@Nonnull String description,
 	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")

@@ -61,7 +61,7 @@ public class ApiTokenMapper {
 			return null;
 		}
 		return new ApiTokenDto(token.id(), this.links.of(AuthMapper.API_TOKENS_PATH, token.id()), ApiTokenNames.display(token),
-			token.changeDate(), token.description(), token.level(), this.authMapper.roleOf(token.level()));
+			token.changeDate(), token.expirationDate(), token.description(), token.level(), this.authMapper.roleOf(token.level()));
 	}
 
 	/**
@@ -73,6 +73,6 @@ public class ApiTokenMapper {
 	 */
 	public ApiTokenCreatedDto toCreatedDto(ApiToken token, String value) {
 		return new ApiTokenCreatedDto(token.id(), this.links.of(AuthMapper.API_TOKENS_PATH, token.id()), ApiTokenNames.display(token),
-			token.changeDate(), token.description(), token.level(), this.authMapper.roleOf(token.level()), value);
+			token.changeDate(), token.expirationDate(), token.description(), token.level(), this.authMapper.roleOf(token.level()), value);
 	}
 }

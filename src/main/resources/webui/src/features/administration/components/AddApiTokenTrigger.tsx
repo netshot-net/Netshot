@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next"
 import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
-import ApiTokenFormComponent, { ApiTokenForm } from "./ApiTokenForm"
+import ApiTokenFormComponent, { ApiTokenForm, expirationDateOf } from "./ApiTokenForm"
 
 export type AddApiTokenTriggerProps = { children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
@@ -31,6 +31,8 @@ export default function AddApiTokenTrigger({ children, ...rest }: AddApiTokenTri
       description: "",
       level: userLevelOptions.getFirst().value?.toString(),
       token: generateToken(),
+      expiration: "365",
+      expirationDate: null,
     },
   })
 
@@ -57,6 +59,7 @@ export default function AddApiTokenTrigger({ children, ...rest }: AddApiTokenTri
           description: values.description,
           level: +values.level,
           token: values.token,
+          expirationDate: expirationDateOf(values),
         })
 
         dialogRef.close()

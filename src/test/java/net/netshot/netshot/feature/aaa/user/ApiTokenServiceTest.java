@@ -18,6 +18,10 @@
  */
 package net.netshot.netshot.feature.aaa.user;
 
+import static net.netshot.netshot.platform.database.schema.Tables.API_TOKEN;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
@@ -81,7 +85,7 @@ class ApiTokenServiceTest {
 	@DisplayName("Authenticate: a known token gives its API token (value trimmed), an unknown one gives null")
 	void authenticate() {
 		String authToken = "Q1w2E3r4T5y6U7i8O9p0AaSsDdFfGgHh";
-		ApiToken created = this.service.create("Auth", authToken, 10);
+		ApiToken created = this.service.create("Auth", authToken, 10, null);
 		ApiToken found = this.service.authenticate("  " + authToken + " ", "127.0.0.1");
 		Assertions.assertNotNull(found);
 		Assertions.assertEquals(created.id(), found.id());
@@ -92,7 +96,7 @@ class ApiTokenServiceTest {
 	@Test
 	@DisplayName("Create: only the hash of the token is stored, the description is trimmed")
 	void create() {
-		ApiToken created = this.service.create("  Monitoring  ", TOKEN, 50);
+		ApiToken created = this.service.create("  Monitoring  ", TOKEN, 50, null);
 		Assertions.assertTrue(created.id() > 0);
 		ApiToken stored = this.reload(created.id());
 		Assertions.assertEquals("Monitoring", stored.description());
@@ -104,8 +108,8 @@ class ApiTokenServiceTest {
 	@Test
 	@DisplayName("Create: a missing or blank description is stored as empty")
 	void createBlankDescription() {
-		Assertions.assertEquals("", this.reload(this.service.create(null, OTHER_TOKEN, 10).id()).description());
-		Assertions.assertEquals("", this.reload(this.service.create("   ", this.newToken(), 10).id()).description());
+		Assertions.assertEquals("", this.reload(this.service.create(null, OTHER_TOKEN, 10, null).id()).description());
+		Assertions.assertEquals("", this.reload(this.service.create("   ", this.newToken(), 10, null).id()).description());
 	}
 
 	@Test
@@ -113,7 +117,7 @@ class ApiTokenServiceTest {
 	void createInvalidToken() {
 		int before = this.service.list(ListQuery.ALL).items().size();
 		for (String invalid : new String[] {null, "", "short", TOKEN + "x", TOKEN.substring(1), "!" + TOKEN.substring(1), TOKEN.substring(1) + " "}) {
-			NetshotException error = assertError(ErrorCode.NETSHOT_INVALID_API_TOKEN_FORMAT, () -> this.service.create("d", invalid, 10));
+			NetshotException error = assertError(ErrorCode.NETSHOT_INVALID_API_TOKEN_FORMAT, () -> this.service.create("d", invalid, 10, null));
 			Assertions.assertEquals("Invalid token format.", error.getMessage());
 		}
 		Assertions.assertEquals(before, this.service.list(ListQuery.ALL).items().size());
@@ -123,18 +127,39 @@ class ApiTokenServiceTest {
 	@DisplayName("Create: a token value already registered is refused, and nothing is stored")
 	void createDuplicate() {
 		String token = this.newToken();
-		ApiToken first = this.service.create("one", token, 10);
+		ApiToken first = this.service.create("one", token, 10, null);
 		int before = this.service.list(ListQuery.ALL).items().size();
-		assertError(ErrorCode.NETSHOT_DUPLICATE_API_TOKEN, () -> this.service.create("two", token, 1000));
+		assertError(ErrorCode.NETSHOT_DUPLICATE_API_TOKEN, () -> this.service.create("two", token, 1000, null));
 		Assertions.assertEquals(before, this.service.list(ListQuery.ALL).items().size());
 		Assertions.assertEquals(first.id(), this.service.authenticate(token, "127.0.0.1").id());
+	}
+
+	@Test
+	@DisplayName("Expiration: an expired token isn't accepted anymore, but still listed; the date must be in the future")
+	void expiration() {
+		String token = this.newToken();
+		Instant expirationDate = Instant.now().plusSeconds(3600).truncatedTo(ChronoUnit.MILLIS);
+		ApiToken created = this.service.create("expiring", token, 10, expirationDate);
+		Assertions.assertEquals(expirationDate, this.reload(created.id()).expirationDate());
+		Assertions.assertFalse(created.isExpired());
+		Assertions.assertNotNull(this.service.authenticate(token, "127.0.0.1"));
+
+		this.transactions.run(dsl -> dsl.update(API_TOKEN).set(API_TOKEN.EXPIRATION_DATE, Instant.now().minusSeconds(1))
+			.where(API_TOKEN.ID.eq(created.id())).execute());
+		Assertions.assertNull(this.service.authenticate(token, "127.0.0.1"));
+		Assertions.assertTrue(this.service.get(created.id()).isExpired());
+
+		NetshotException error = assertError(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER,
+			() -> this.service.create("past", this.newToken(), 10, Instant.now().minusSeconds(1)));
+		Assertions.assertEquals("The expiration date must be in the future.", error.getMessage());
+		Assertions.assertNull(this.service.create("forever", this.newToken(), 10, null).expirationDate());
 	}
 
 	@Test
 	@DisplayName("List: the tokens can be paged")
 	void list() {
 		for (int i = 0; i < 3; i++) {
-			this.service.create("list" + i, this.newToken(), 10);
+			this.service.create("list" + i, this.newToken(), 10, null);
 		}
 		List<ApiToken> all = this.service.list(ListQuery.ALL).items();
 		Assertions.assertTrue(all.size() >= 3);
@@ -144,7 +169,7 @@ class ApiTokenServiceTest {
 	@Test
 	@DisplayName("Delete removes the token, and reports an unknown one")
 	void delete() {
-		ApiToken created = this.service.create("to delete", this.newToken(), 10);
+		ApiToken created = this.service.create("to delete", this.newToken(), 10, null);
 		this.service.delete(created.id());
 		Assertions.assertNull(this.reload(created.id()));
 		assertError(ErrorCode.NETSHOT_API_TOKEN_NOT_FOUND, () -> this.service.delete(created.id()));

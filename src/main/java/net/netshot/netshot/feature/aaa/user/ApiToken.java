@@ -32,8 +32,9 @@ import net.netshot.netshot.platform.crypto.Sha2BasedHash;
  * @param hashedToken the hash of the token value
  * @param level the authorization level
  * @param changeDate the date of the creation of the token (it can't change)
+ * @param expirationDate the date from which the token isn't accepted anymore (null: it never expires)
  */
-public record ApiToken(long id, String description, String hashedToken, int level, Instant changeDate) implements User {
+public record ApiToken(long id, String description, String hashedToken, int level, Instant changeDate, Instant expirationDate) implements User {
 
 	public static String hashToken(String token) {
 		Sha2BasedHash hash = new Sha2BasedHash();
@@ -73,7 +74,7 @@ public record ApiToken(long id, String description, String hashedToken, int leve
 	}
 
 	/**
-	 * Builds an API token from its clear value, not stored yet.
+	 * Builds an API token which never expires from its clear value, not stored yet.
 	 *
 	 * @param description the description
 	 * @param token the clear token value
@@ -81,7 +82,20 @@ public record ApiToken(long id, String description, String hashedToken, int leve
 	 * @return the API token
 	 */
 	public static ApiToken of(String description, String token, int level) {
-		return new ApiToken(0, description, hashToken(token), level, null);
+		return of(description, token, level, null);
+	}
+
+	/**
+	 * Builds an API token from its clear value, not stored yet.
+	 *
+	 * @param description the description
+	 * @param token the clear token value
+	 * @param level the authorization level
+	 * @param expirationDate the date from which the token isn't accepted anymore (null: it never expires)
+	 * @return the API token
+	 */
+	public static ApiToken of(String description, String token, int level, Instant expirationDate) {
+		return new ApiToken(0, description, hashToken(token), level, null, expirationDate);
 	}
 
 	/**
@@ -91,7 +105,16 @@ public record ApiToken(long id, String description, String hashedToken, int leve
 	 * @return the API token
 	 */
 	public ApiToken withId(long newId) {
-		return new ApiToken(newId, this.description, this.hashedToken, this.level, this.changeDate);
+		return new ApiToken(newId, this.description, this.hashedToken, this.level, this.changeDate, this.expirationDate);
+	}
+
+	/**
+	 * Tells whether the token has expired: it isn't accepted anymore.
+	 *
+	 * @return true if its expiration date is reached
+	 */
+	public boolean isExpired() {
+		return this.expirationDate != null && !Instant.now().isBefore(this.expirationDate);
 	}
 
 	/*(non-Javadoc)

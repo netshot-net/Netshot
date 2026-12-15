@@ -19,6 +19,9 @@
 package net.netshot.netshot.feature.aaa.user;
 
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 import org.jooq.exception.DataAccessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -109,7 +112,7 @@ public class ApiTokenService {
 	 *
 	 * @param token the clear token value, as received
 	 * @param remoteAddress the address of the client (for the audit log)
-	 * @return the API token, or null if the value is unknown
+	 * @return the API token, or null if the value is unknown or the token has expired
 	 * @throws NetshotException if the database can't be accessed
 	 */
 	public ApiToken authenticate(String token, String remoteAddress) {
@@ -126,6 +129,10 @@ public class ApiTokenService {
 		if (apiToken == null) {
 			AAA_LOG.warn("API token authentication failure from {}.", remoteAddress);
 		}
+		else if (apiToken.isExpired()) {
+			AAA_LOG.warn("API token authentication failure from {}: {} expired on {}.", remoteAddress, apiToken, apiToken.expirationDate());
+			return null;
+		}
 		else {
 			AAA_LOG.info("Successful API token usage {} from {}.", apiToken, remoteAddress);
 		}
@@ -138,10 +145,11 @@ public class ApiTokenService {
 	 * @param description the description (a blank one is stored as empty)
 	 * @param token the clear token value (32 alphanumeric characters)
 	 * @param level the authorization level
+	 * @param expirationDate the date from which the token isn't accepted anymore (null: it never expires)
 	 * @return the new API token
-	 * @throws NetshotException if the token has an invalid format, or is already registered
+	 * @throws NetshotException if the token has an invalid format, or is already registered, or the expiration date is past
 	 */
-	public ApiToken create(String description, String token, int level) {
+	public ApiToken create(String description, String token, int level, Instant expirationDate) {
 		if (description == null || description.trim().isEmpty()) {
 			description = "";
 		}
@@ -152,7 +160,12 @@ public class ApiTokenService {
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_API_TOKEN_FORMAT, "Invalid token format.");
 		}
 
-		ApiToken valid = ApiToken.of(description, token, level);
+		Instant expiration = expirationDate == null ? null : expirationDate.truncatedTo(ChronoUnit.MILLIS);
+		if (expiration != null && !expiration.isAfter(Instant.now())) {
+			throw NetshotException.invalidParameter("expirationDate", "The expiration date must be in the future.");
+		}
+
+		ApiToken valid = ApiToken.of(description, token, level, expiration);
 
 		ApiToken apiToken;
 		try {

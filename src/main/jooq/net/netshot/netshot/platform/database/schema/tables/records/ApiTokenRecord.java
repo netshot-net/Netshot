@@ -90,6 +90,20 @@ public class ApiTokenRecord extends UpdatableRecordImpl<ApiTokenRecord> {
 		return (Instant) get(4);
 	}
 
+	/**
+	 * Setter for <code>api_token.expiration_date</code>.
+	 */
+	public void setExpirationDate(Instant value) {
+		set(5, value);
+	}
+
+	/**
+	 * Getter for <code>api_token.expiration_date</code>.
+	 */
+	public Instant getExpirationDate() {
+		return (Instant) get(5);
+	}
+
 	// -------------------------------------------------------------------------
 	// Primary key information
 	// -------------------------------------------------------------------------
@@ -113,7 +127,7 @@ public class ApiTokenRecord extends UpdatableRecordImpl<ApiTokenRecord> {
 	/**
 	 * Create a detached, initialised ApiTokenRecord
 	 */
-	public ApiTokenRecord(Long id, String hashedToken, Integer level, String description, Instant changeDate) {
+	public ApiTokenRecord(Long id, String hashedToken, Integer level, String description, Instant changeDate, Instant expirationDate) {
 		super(ApiToken.API_TOKEN);
 
 		setId(id);
@@ -121,6 +135,7 @@ public class ApiTokenRecord extends UpdatableRecordImpl<ApiTokenRecord> {
 		setLevel(level);
 		setDescription(description);
 		setChangeDate(changeDate);
+		setExpirationDate(expirationDate);
 		resetTouchedOnNotNull();
 	}
 }

@@ -132,7 +132,7 @@ public class ApiTokenResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Create an API token", description = "Creates an API token, with a random value or the one given "
 		+ "(32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of "
-		+ "it, so it can't be read afterwards.")
+		+ "it, so it can't be read afterwards. The token never expires, unless an expiration date is given.")
 	@V1Success(201)
 	public ApiTokenCreatedDto createApiToken(ApiTokenRequest tokenRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
@@ -140,7 +140,7 @@ public class ApiTokenResource {
 		if (value == null) {
 			throw NetshotException.invalidParameter("token", "The token value can't be null");
 		}
-		ApiToken token = this.apiTokenService.create(tokenRequest.description(), value, tokenRequest.level());
+		ApiToken token = this.apiTokenService.create(tokenRequest.description(), value, tokenRequest.level(), tokenRequest.expirationDate());
 		V1Response.location(this.request, this.links.of(AuthMapper.API_TOKENS_PATH, token.id()));
 		return this.apiTokenMapper.toCreatedDto(token, value);
 	}

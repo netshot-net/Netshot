@@ -4,9 +4,10 @@ import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
 import { Level } from "@/types"
 import { useSearchQuery, useUserLevelOptions } from "@/hooks"
-import { Button, Heading, IconButton, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
+import { useLocalization } from "@/i18n"
+import { Badge, Button, Heading, IconButton, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
 import { createColumnHelper } from "@tanstack/react-table"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { LuPlus, LuTrash } from "react-icons/lu"
 import { useTranslation } from "react-i18next"
 import AddApiTokenTrigger from "../components/AddApiTokenTrigger"
@@ -18,6 +19,8 @@ const columnHelper = createColumnHelper<ApiToken>()
 
 export default function AdministrationApiTokenScreen() {
   const { t } = useTranslation()
+  const { formatDate, formatDateTime } = useLocalization()
+  const [now] = useState(() => new Date())
   const searchBox = useSearchQuery()
   const userLevelOptions = useUserLevelOptions()
 
@@ -40,6 +43,26 @@ export default function AdministrationApiTokenScreen() {
       columnHelper.accessor("level", {
         cell: (info) => <Text>{userLevelOptions.getByValue(info.getValue() as Level)?.label}</Text>,
         header: t("user.permissionLevel"),
+        enableSorting: true,
+        size: 10000,
+        minSize: 200,
+      }),
+      columnHelper.accessor("expirationDate", {
+        cell: (info) => {
+          const date = info.getValue()
+          if (!date) {
+            return <Text>{t("common.never")}</Text>
+          }
+          return (
+            <Stack direction="row" alignItems="center" gap="2">
+              <Tooltip content={formatDateTime(date)}>
+                <Text>{formatDate(date)}</Text>
+              </Tooltip>
+              {date <= now && <Badge colorPalette="red">{t("api.expiration.expired")}</Badge>}
+            </Stack>
+          )
+        },
+        header: t("api.expiration.label"),
         enableSorting: true,
         size: 10000,
         minSize: 200,
@@ -69,7 +92,7 @@ export default function AdministrationApiTokenScreen() {
         minSize: 50,
       }),
     ],
-    [t, userLevelOptions]
+    [t, userLevelOptions, formatDate, formatDateTime, now]
   )
 
   return (

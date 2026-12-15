@@ -38,13 +38,15 @@ public class ApiTokenRepository {
 
 	private static ApiToken toApiToken(Record r) {
 		return new ApiToken(r.get(API_TOKEN.ID), r.get(API_TOKEN.DESCRIPTION), r.get(API_TOKEN.HASHED_TOKEN), r.get(API_TOKEN.LEVEL),
-			r.get(API_TOKEN.CHANGE_DATE));
+			r.get(API_TOKEN.CHANGE_DATE), r.get(API_TOKEN.EXPIRATION_DATE));
 	}
 
 	/** The fields the API token lists can be filtered and sorted on. */
 	static final QueryMapping LIST = QueryMapping.builder(API_TOKEN.ID)
 		.string("description", API_TOKEN.DESCRIPTION, Option.SORTABLE, Option.SEARCHABLE)
 		.integer("level", API_TOKEN.LEVEL, Option.SORTABLE)
+		.date("creationDate", API_TOKEN.CHANGE_DATE, Option.SORTABLE)
+		.date("expirationDate", API_TOKEN.EXPIRATION_DATE, Option.SORTABLE)
 		.build();
 
 	/**
@@ -119,6 +121,7 @@ public class ApiTokenRepository {
 			.set(API_TOKEN.HASHED_TOKEN, apiToken.hashedToken())
 			.set(API_TOKEN.LEVEL, apiToken.level())
 			.set(API_TOKEN.CHANGE_DATE, Versions.now())
+			.set(API_TOKEN.EXPIRATION_DATE, apiToken.expirationDate())
 			.returning(API_TOKEN.ID)
 			.fetchOne(API_TOKEN.ID);
 	}

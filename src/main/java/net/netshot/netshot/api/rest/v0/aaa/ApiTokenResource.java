@@ -93,7 +93,7 @@ public class ApiTokenResource {
 	public ApiTokenDto addApiToken(ApiTokenRequest rsApiToken) {
 		log.debug("REST request, add API token");
 		ApiTokenDto apiToken = UserMapper.toDto(
-			this.apiTokenService.create(rsApiToken.description(), rsApiToken.token(), rsApiToken.level()));
+			this.apiTokenService.create(rsApiToken.description(), rsApiToken.token(), rsApiToken.level(), null));
 		ResponseCodeFilter.suggest(this.request, Response.Status.CREATED);
 		return apiToken;
 	}

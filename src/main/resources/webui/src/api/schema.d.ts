@@ -16,7 +16,7 @@ export interface paths {
         put?: never;
         /**
          * Create an API token
-         * @description Creates an API token, with a random value or the one given (32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of it, so it can't be read afterwards. Required permission level: admin (1000).
+         * @description Creates an API token, with a random value or the one given (32 alphanumeric characters). The value is in the answer, and ONLY in that answer: Netshot only keeps a hash of it, so it can't be read afterwards. The token never expires, unless an expiration date is given. Required permission level: admin (1000).
          */
         post: operations["createApiToken"];
         delete?: never;
@@ -1693,6 +1693,11 @@ export interface components {
              * @description The date of the creation of the token
              */
             creationDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The date from which the token isn't accepted anymore (null: it never expires)
+             */
+            expirationDate: Date | null;
             /** @description The description */
             description: string;
             /**
@@ -1714,6 +1719,11 @@ export interface components {
             url: string;
             /** @description The description (or a name made of the ID if there is none) */
             display: string;
+            /**
+             * Format: date-time
+             * @description The date from which the token isn't accepted anymore (null: it never expires)
+             */
+            expirationDate: Date | null;
             /** @description The description */
             description: string;
             /**
@@ -1738,6 +1748,11 @@ export interface components {
              * @description The date of the creation of the token
              */
             creationDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The date from which the token isn't accepted anymore (null: it never expires)
+             */
+            expirationDate: Date | null;
             /** @description The description */
             description: string;
             /**
@@ -1762,6 +1777,11 @@ export interface components {
              * @description The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)
              */
             level: number;
+            /**
+             * Format: date-time
+             * @description The date from which the token isn't accepted anymore, in the future (null: it never expires)
+             */
+            expirationDate?: Date | null;
             /** @description The token value to register (32 alphanumeric characters), if it isn't to be generated: only given at creation, and never returned afterwards */
             token?: string | null;
         };
@@ -5883,7 +5903,7 @@ export interface operations {
                 /** @description Number of items of the page (0: all the items); by default, the page size of the server (100 unless configured otherwise) */
                 limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order */
-                sort?: ("id" | "-id" | "description" | "-description" | "level" | "-level")[];
+                sort?: ("id" | "-id" | "description" | "-description" | "level" | "-level" | "creationDate" | "-creationDate" | "expirationDate" | "-expirationDate")[];
                 /** @description Free text search; fields: description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
@@ -5946,6 +5966,34 @@ export interface operations {
                 level__gte?: number;
                 /** @description Filter: level is empty (null, or an empty string) for true, isn't for false */
                 level__empty?: boolean;
+                /** @description Filter: creationDate equal to */
+                creationDate?: string[];
+                /** @description Filter: creationDate not equal to */
+                creationDate__n?: string[];
+                /** @description Filter: creationDate lower than */
+                creationDate__lt?: string;
+                /** @description Filter: creationDate lower than or equal to */
+                creationDate__lte?: string;
+                /** @description Filter: creationDate greater than */
+                creationDate__gt?: string;
+                /** @description Filter: creationDate greater than or equal to */
+                creationDate__gte?: string;
+                /** @description Filter: creationDate is empty (null, or an empty string) for true, isn't for false */
+                creationDate__empty?: boolean;
+                /** @description Filter: expirationDate equal to */
+                expirationDate?: string[];
+                /** @description Filter: expirationDate not equal to */
+                expirationDate__n?: string[];
+                /** @description Filter: expirationDate lower than */
+                expirationDate__lt?: string;
+                /** @description Filter: expirationDate lower than or equal to */
+                expirationDate__lte?: string;
+                /** @description Filter: expirationDate greater than */
+                expirationDate__gt?: string;
+                /** @description Filter: expirationDate greater than or equal to */
+                expirationDate__gte?: string;
+                /** @description Filter: expirationDate is empty (null, or an empty string) for true, isn't for false */
+                expirationDate__empty?: boolean;
             };
             header?: never;
             path?: never;

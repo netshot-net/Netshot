@@ -23,6 +23,8 @@ import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
 import static net.netshot.netshot.testing.api.v1.V1Json.object;
 import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -35,8 +37,10 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import net.netshot.netshot.feature.aaa.user.UiUser;
+import net.netshot.netshot.platform.database.schema.Tables;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestServer;
+import net.netshot.netshot.testing.TestWiring;
 import net.netshot.netshot.testing.api.v1.V1Client;
 import net.netshot.netshot.testing.api.v1.V1Client.Answer;
 import net.netshot.netshot.testing.api.v1.V1Endpoints;
@@ -87,7 +91,7 @@ class V1ApiTokenResourceTest {
 		JsonNode created = answer.json();
 		long id = longOf(created.get("id"));
 		Assertions.assertEquals("/api/v1/api-tokens/" + id, answer.header("Location"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "description", "level", "role", "token"), names(created));
+		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "expirationDate", "description", "level", "role", "token"), names(created));
 		Assertions.assertEquals("CI robot", textOf(created.get("display")));
 		Assertions.assertEquals("read-write", textOf(created.get("role")));
 		String value = textOf(created.get("token"));
@@ -104,7 +108,7 @@ class V1ApiTokenResourceTest {
 		// ... but its value is never given again
 		Answer get = this.admin.get("/api-tokens/" + id);
 		Assertions.assertEquals(200, get.status(), get.toString());
-		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "description", "level", "role"), names(get.json()));
+		Assertions.assertEquals(Set.of("id", "url", "display", "creationDate", "expirationDate", "description", "level", "role"), names(get.json()));
 		Assertions.assertFalse(get.body().contains(value));
 		Answer list = this.admin.get("/api-tokens?view=full&limit=100");
 		Assertions.assertFalse(list.body().contains(value));
@@ -141,13 +145,40 @@ class V1ApiTokenResourceTest {
 		Assertions.assertEquals(200, all.status(), all.toString());
 		JsonNode page = all.json();
 		Assertions.assertEquals(TestServer.API_TOKENS.size(), page.get("results").size());
-		Assertions.assertEquals(Set.of("id", "url", "display", "description", "level"), names(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "expirationDate", "description", "level"), names(page.get("results").get(0)));
 
 		Assertions.assertEquals(1, this.admin.get("/api-tokens?level=1000").json().get("results").size());
 		Assertions.assertEquals(2, this.admin.get("/api-tokens?level__gte=500").json().get("results").size());
 		Assertions.assertEquals(TestServer.API_TOKENS.size(), this.admin.get("/api-tokens?q=test").json().get("results").size());
 		Assertions.assertEquals(1000, intOf(this.admin.get("/api-tokens?sort=-level&limit=1").json().get("results").get(0).get("level")));
 		Assertions.assertEquals(400, this.admin.get("/api-tokens?hashedToken=x").status());
+	}
+
+	@Test
+	@DisplayName("Expiration: 401 from the expiration date, the token remains listed")
+	void expiration() throws Exception {
+		Instant expirationDate = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MILLIS);
+		Answer created = this.admin.post("/api-tokens", object("description", "expiring", "level", 10, "expirationDate", expirationDate.toString()));
+		Assertions.assertEquals(201, created.status(), created.toString());
+		Assertions.assertEquals(expirationDate, Instant.parse(textOf(created.json().get("expirationDate"))));
+		long id = longOf(created.json().get("id"));
+		String value = textOf(created.json().get("token"));
+		Assertions.assertEquals(200, this.me(value).status());
+		Assertions.assertTrue(this.admin.post("/api-tokens", object("level", 10)).json().get("expirationDate").isNull(), "Never by default");
+
+		TestWiring.get().core().transactions().run(dsl -> dsl.update(Tables.API_TOKEN)
+			.set(Tables.API_TOKEN.EXPIRATION_DATE, Instant.now().minusSeconds(1)).where(Tables.API_TOKEN.ID.eq(id)).execute());
+		Answer expired = this.me(value);
+		Assertions.assertEquals(401, expired.status(), expired.toString());
+		Assertions.assertFalse(expired.body().contains("expire"), "The reason is only in the audit log: " + expired);
+		JsonNode past = this.admin.get("/api-tokens?expirationDate__lt=" + Instant.now()).json().get("results");
+		Assertions.assertEquals(1, past.size());
+		Assertions.assertEquals(id, longOf(past.get(0).get("id")));
+		Assertions.assertEquals(id, longOf(this.admin.get("/api-tokens?sort=expirationDate&limit=1").json().get("results").get(0).get("id")));
+
+		Answer refused = this.admin.post("/api-tokens", object("level", 10, "expirationDate", "2020-01-01T00:00:00Z"));
+		Assertions.assertEquals(400, refused.status(), refused.toString());
+		Assertions.assertTrue(refused.body().contains("expirationDate"), refused.toString());
 	}
 
 	@Test

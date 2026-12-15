@@ -21,7 +21,7 @@ An interactive API browser is built into the Web UI — open it from the **Help*
 
 ### API tokens
 
-Generate a token from the Admin page's [API Tokens](../user-guide/administration.md#api-tokens) section. Copy it immediately; it can't be retrieved again once created.
+Generate a token from the Admin page's [API Tokens](../user-guide/administration.md#api-tokens) section. Copy it immediately; it can't be retrieved again once created. A token with an expiration date gets `401` answers from this date on.
 
 Pass it as the `X-Netshot-API-Token` header on every request — this is the recommended method for scripts and integrations, and doesn't require session/cookie handling. The standard `Authorization: Bearer <token>` header is accepted too.
 

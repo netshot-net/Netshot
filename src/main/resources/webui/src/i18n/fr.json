@@ -918,7 +918,18 @@
       "none": "Il n'y a pas de token API",
       "tokenCopied": "Token copié",
       "aboutToRemove": "Êtes-vous sûr de vouloir supprimer le token API <bold>{{description}}</bold> ?",
-      "canCreate": "Vous pouvez créer des tokens pour utiliser l'API REST intégrée de Netshot"
+      "canCreate": "Vous pouvez créer des tokens pour utiliser l'API REST intégrée de Netshot",
+      "expiration": {
+        "label": "Expiration",
+        "date": "Date d'expiration",
+        "inDays_one": "Dans {{count}} jour",
+        "inDays_other": "Dans {{count}} jours",
+        "inOneYear": "Dans 1 an",
+        "customDate": "À une date donnée",
+        "never": "Jamais",
+        "expired": "Expiré",
+        "mustBeFuture": "La date d'expiration doit être dans le futur"
+      }
     },
     "credential": {
       "authType": "Type d'authentification",

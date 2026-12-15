@@ -342,7 +342,7 @@ The v1 API has no report endpoints: the reports of the legacy API are queries on
 
 ### API tokens
 
-`/api/v1/api-tokens`: list, get, create and delete (admin level). `POST` takes `{"description": "...", "level": 100}`, and optionally the `token` value to register (32 alphanumeric characters; a random one is generated otherwise). The `201` answer holds the value in `token`: it is the only time it is given (Netshot only keeps a hash of it), and the answer is not cacheable. Filters: `id`, `description`, `level`.
+`/api/v1/api-tokens`: list, get, create and delete (admin level). `POST` takes `{"description": "...", "level": 100}`, and optionally the `token` value to register (32 alphanumeric characters; a random one is generated otherwise). An optional `expirationDate` (in the future) tells when the token stops being accepted: its requests then get a `401`, and the token remains listed until it is deleted. Without it, the token never expires. It can't be changed afterwards. The `201` answer holds the value in `token`: it is the only time it is given (Netshot only keeps a hash of it), and the answer is not cacheable. Filters: `id`, `description`, `level`, `creationDate`, `expirationDate`.
 
 ### Hooks
 
