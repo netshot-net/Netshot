@@ -41,10 +41,10 @@ public record ServiceDto(
 	@Nonnull String display,
 	@Schema(description = "The identifier of the service, stable (e.g. syslog-server)")
 	@Nonnull String name,
-	@Schema(description = "The state (NEW, STARTING, RUNNING, STOPPING, STOPPED or FAILED)", implementation = ServiceState.class) String state,
+	@Schema(description = "The state (NEW, STARTING, RUNNING, STOPPING, STOPPED or FAILED)", implementation = ServiceState.class) @Nonnull String state,
 	@Schema(description = "Whether the service is running and works as expected")
 	boolean healthy,
 	@Schema(description = "The error which made the service fail (null if none)", nullable = true) String error,
 	@Schema(description = "The statistics of the service (free-form, they depend on the service)")
-	Map<String, Object> stats) {
+	@Nonnull Map<String, Object> stats) {
 }

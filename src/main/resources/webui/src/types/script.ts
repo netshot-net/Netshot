@@ -1,4 +1,4 @@
-import type { Brief, Schemas } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import type { DriverOptionType } from "./device"
 
 /** A user input a script asks for (the enum of the UI has the values of the API). */
@@ -9,7 +9,7 @@ export type ScriptUserInputDefinition = Omit<Schemas["UserInputDefinition"], "ty
 }
 
 /** A saved script in its brief view (the script lists): no code and no user inputs. */
-export type ScriptBrief = Brief["Script"] & {
+export type ScriptBrief = Schemas["ScriptBrief"] & {
   id: number
   name: string
   driver: string

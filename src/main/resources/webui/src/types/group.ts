@@ -1,4 +1,4 @@
-import type { Brief, Schemas } from "@/api/client"
+import type { Schemas } from "@/api/client"
 
 export enum GroupType {
   Static = "STATIC",
@@ -16,7 +16,7 @@ export type Group = Omit<Schemas["Group"], "name" | "folder" | "type"> & {
 }
 
 /** A device group in its brief view (the group lists and trees). */
-export type GroupBrief = Omit<Brief["Group"], "name" | "folder" | "type"> & {
+export type GroupBrief = Omit<Schemas["GroupBrief"], "name" | "folder" | "type"> & {
   name: string
   folder: string
   type: GroupType

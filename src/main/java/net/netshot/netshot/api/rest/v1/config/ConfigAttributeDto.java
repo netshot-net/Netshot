@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * An attribute of a configuration (a value collected by the device driver). The {@code type} property tells the
@@ -55,7 +56,7 @@ public sealed interface ConfigAttributeDto {
 	@Schema(name = "ConfigNumericAttribute", description = "Numeric attribute of a configuration")
 	record Numeric(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The value")
 	Double number) implements ConfigAttributeDto {
 	}
@@ -69,7 +70,7 @@ public sealed interface ConfigAttributeDto {
 	@Schema(name = "ConfigTextAttribute", description = "Text attribute of a configuration")
 	record Text(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The value")
 	String text) implements ConfigAttributeDto {
 	}
@@ -83,9 +84,9 @@ public sealed interface ConfigAttributeDto {
 	@Schema(name = "ConfigLongTextAttribute", description = "Long text attribute of a configuration (downloaded apart)")
 	record LongText(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The path to download the text")
-	String url) implements ConfigAttributeDto {
+	@Nonnull String url) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -97,7 +98,7 @@ public sealed interface ConfigAttributeDto {
 	@Schema(name = "ConfigBinaryAttribute", description = "Binary (true/false) attribute of a configuration")
 	record Binary(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The value")
 	Boolean assumption) implements ConfigAttributeDto {
 	}
@@ -114,7 +115,7 @@ public sealed interface ConfigAttributeDto {
 	@Schema(name = "ConfigBinaryFileAttribute", description = "File attribute of a configuration (downloaded apart)")
 	record BinaryFile(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The original name of the file")
 	String originalName,
 	@Schema(description = "The size of the file, in bytes")
@@ -122,6 +123,6 @@ public sealed interface ConfigAttributeDto {
 	@Schema(description = "The checksum of the file (sha256:)")
 	String checksum,
 	@Schema(description = "The path to download the file")
-	String url) implements ConfigAttributeDto {
+	@Nonnull String url) implements ConfigAttributeDto {
 	}
 }

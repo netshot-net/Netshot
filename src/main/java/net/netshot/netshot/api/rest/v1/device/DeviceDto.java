@@ -80,7 +80,7 @@ public record DeviceDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the device")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -104,7 +104,7 @@ public record DeviceDto(
 	@Schema(description = "The name of the driver")
 	@Brief String driver,
 	@Schema(description = "The description of the driver")
-	@Brief String driverDescription,
+	@Brief @Nonnull String driverDescription,
 	@Schema(description = "The network class")
 	@Brief Device.NetworkClass networkClass,
 	@Schema(description = "The software version")
@@ -124,9 +124,9 @@ public record DeviceDto(
 	@Schema(description = "Whether the device has no non-conforming configuration compliance result")
 	@Brief Boolean compliant,
 	@Schema(description = "Whether the device is past its end of life date")
-	@Brief Boolean endOfLife,
+	@Brief @Nonnull Boolean endOfLife,
 	@Schema(description = "Whether the device is past its end of sale date")
-	@Brief Boolean endOfSale,
+	@Brief @Nonnull Boolean endOfSale,
 	@Schema(description = "The end of life date")
 	Instant eolDate,
 	@Schema(description = "The module responsible for the end of life")
@@ -140,19 +140,19 @@ public record DeviceDto(
 	@Schema(description = "When the last snapshot failed (null if never)")
 	Instant lastSnapshotFailureDate,
 	@Schema(description = "The tags")
-	Set<String> tags,
+	@Nonnull Set<String> tags,
 	@Schema(description = "The names of the virtual devices")
-	Set<String> virtualDevices,
+	@Nonnull Set<String> virtualDevices,
 	@Schema(description = "The names of the VRF instances")
-	Set<String> vrfInstances,
+	@Nonnull Set<String> vrfInstances,
 	@Schema(description = "The values of the driver options")
-	Map<String, Object> options,
+	@Nonnull Map<String, Object> options,
 	@Schema(description = "The attributes collected by the driver")
-	List<DeviceAttributeDto> attributes,
+	@Nonnull List<DeviceAttributeDto> attributes,
 	@Schema(description = "The per-access settings")
-	List<DeviceAccessDto> accesses,
+	@Nonnull List<DeviceAccessDto> accesses,
 	@Schema(description = "The groups the device belongs to")
-	@Ref List<GroupDto> ownerGroups) {
+	@Ref @Nonnull List<GroupDto> ownerGroups) {
 
 	/** The properties a device summary (the light list query) can fill. */
 	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "name", "mgmtAddress", "status",

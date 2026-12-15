@@ -24,6 +24,7 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -46,6 +47,7 @@ import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import io.swagger.v3.oas.models.tags.Tag;
 import jakarta.annotation.Nonnull;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.Path;
@@ -59,7 +61,7 @@ import net.netshot.netshot.platform.query.QuerySchema;
  * <ul>
  * <li>the properties of the representations (answers) are all written, null included: they are marked required, and
  * nullable unless their type is primitive or they are {@link Nonnull} (the request types are left as they are: their
- * absent properties have a meaning);</li>
+ * absent properties have a meaning, only those needed are required);</li>
  * <li>the common parameters of the lists (paging, sort, search, selection), of the statistics, and the selection
  * parameters of the operations answering a single representation;</li>
  * <li>the filters of the lists and statistics (a parameter per field and lookup), and the fields they can be sorted,
@@ -67,6 +69,7 @@ import net.netshot.netshot.platform.query.QuerySchema;
  * <li>the optional properties of the requests can be null (null clears them);</li>
  * <li>a Java {@code Object} (any JSON value, as the values of the driver options) is any value, not an empty object;</li>
  * <li>the type value of each subtype of a polymorphic representation;</li>
+ * <li>the shared definitions of the common parameters, and the order of the tags;</li>
  * <li>the shared schemas, the brief views and the merge patches ({@link V1OpenApiSchemas});</li>
  * <li>the answers, conditional requests, errors and authentication of the operations ({@link V1OpenApiResponses}).</li>
  * </ul>
@@ -75,6 +78,28 @@ final class V1OpenApiEnhancer {
 
 	/** The name of the schema of the devices, whose lists can have a search query. */
 	private static final String DEVICE_SCHEMA = "Device";
+
+	/** The common query parameters, which have a shared definition: its name by parameter. */
+	private static final Map<String, String> SHARED_PARAMETERS = Map.ofEntries(
+		Map.entry(ListParams.CURSOR, "Cursor"),
+		Map.entry(ListParams.LIMIT, "Limit"),
+		Map.entry(ListParams.COUNT, "Count"),
+		Map.entry(Selection.VIEW, "View"),
+		Map.entry(Selection.FIELDS, "Fields"),
+		Map.entry(Selection.OMIT, "Omit"),
+		Map.entry(Selection.EXPAND, "Expand"),
+		Map.entry(StatsParams.INTERVAL, "StatsInterval"),
+		Map.entry(StatsParams.FROM, "StatsFrom"),
+		Map.entry(StatsParams.TO, "StatsTo"),
+		Map.entry(StatsParams.TIME_ZONE, "StatsTimeZone"));
+
+	/** The tags, in the order of the document: the inventory first, the administration last. */
+	private static final List<String> TAGS = List.of("Devices", "Device drivers", "Groups", "Domains", "Configurations", "Tasks",
+		"Diagnostics", "Scripts", "Compliance policies", "Compliance rules", "Software rules", "Hardware rules", "Compliance results",
+		"Credential sets", "Vault instances", "Hooks", "Authentication", "Users", "API tokens", "System");
+
+	/** What a date parameter accepts (more than the date-time format). */
+	private static final String DATE_VALUE = "ISO-8601 date or date and time with offset";
 
 	private V1OpenApiEnhancer() {
 	}
@@ -90,6 +115,7 @@ final class V1OpenApiEnhancer {
 		Map<String, Class<?>> answers = new LinkedHashMap<>();
 		Map<String, Class<?>> polymorphic = new LinkedHashMap<>();
 		Map<String, Class<?>> requests = new LinkedHashMap<>();
+		Set<String> fullItems = new HashSet<>();
 		List<V1OpenApiResponses.Endpoint> endpoints = new ArrayList<>();
 		// The errors, which no operation returns as such
 		collect(ProblemDto.class, answers, polymorphic, new HashSet<>());
@@ -105,6 +131,10 @@ final class V1OpenApiEnhancer {
 				collect(method.getGenericReturnType(), answers, polymorphic, new HashSet<>());
 				for (Type parameter : method.getGenericParameterTypes()) {
 					collectRequest(parameter, requests, polymorphic, new HashSet<>());
+				}
+				if (method.isAnnotationPresent(FullItems.class) && method.getGenericReturnType() instanceof ParameterizedType list
+					&& list.getActualTypeArguments()[0] instanceof Class<?> item) {
+					fullItems.add("ListResponse" + schemaName(item));
 				}
 				String path = pathOf(resource, method);
 				Operation operation = operation(openApi, path, httpMethod);
@@ -140,6 +170,7 @@ final class V1OpenApiEnhancer {
 		}
 		for (Map.Entry<String, Class<?>> record : requests.entrySet()) {
 			describe(schemas.get(record.getKey()), record.getValue());
+			require(schemas.get(record.getKey()), record.getValue());
 		}
 		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
 			Schema<?> schema = schemas.get(answer.getKey());
@@ -162,8 +193,14 @@ final class V1OpenApiEnhancer {
 				flattenSubtypes(schemas, entry.getValue(), base);
 			}
 		}
-		V1OpenApiSchemas.complete(openApi, answers, requests, polymorphic);
+		V1OpenApiSchemas.complete(openApi, answers, requests, polymorphic, fullItems);
 		V1OpenApiResponses.complete(openApi, endpoints);
+		shareParameters(openApi, endpoints);
+		if (openApi.getTags() != null) {
+			List<Tag> tags = new ArrayList<>(openApi.getTags());
+			tags.sort(Comparator.comparingInt(tag -> TAGS.contains(tag.getName()) ? TAGS.indexOf(tag.getName()) : TAGS.size()));
+			openApi.setTags(tags);
+		}
 		// By name: the order the schemas are found in depends on the caches of swagger (stable document)
 		openApi.getComponents().setSchemas(new TreeMap<>(openApi.getComponents().getSchemas()));
 	}
@@ -278,6 +315,44 @@ final class V1OpenApiEnhancer {
 			else {
 				property.setDescription(annotation.description());
 			}
+		}
+	}
+
+	/**
+	 * Marks the properties a request needs ({@code @JsonProperty(required = true)}) required: swagger loses them in the
+	 * subtypes of a polymorphic request, whose properties are in a part of allOf.
+	 *
+	 * @param schema the schema of the request (null if absent)
+	 * @param record the record of the request
+	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static void require(Schema schema, Class<?> record) {
+		if (schema == null || !record.isRecord()) {
+			return;
+		}
+		if (schema.getAllOf() != null) {
+			for (Object part : schema.getAllOf()) {
+				require((Schema) part, record);
+			}
+		}
+		Map<String, Schema> properties = schema.getProperties();
+		if (properties == null) {
+			return;
+		}
+		List<String> required = schema.getRequired() == null ? new ArrayList<>() : new ArrayList<>(schema.getRequired());
+		for (RecordComponent component : record.getRecordComponents()) {
+			// (@JsonProperty doesn't apply to a record component: it is on the accessor)
+			JsonProperty jsonProperty = component.getAccessor().getAnnotation(JsonProperty.class);
+			if (jsonProperty == null || !jsonProperty.required()) {
+				continue;
+			}
+			String name = jsonProperty.value().isEmpty() ? component.getName() : jsonProperty.value();
+			if (properties.containsKey(name) && !required.contains(name)) {
+				required.add(name);
+			}
+		}
+		if (!required.isEmpty()) {
+			schema.setRequired(required);
 		}
 	}
 
@@ -566,6 +641,36 @@ final class V1OpenApiEnhancer {
 		operation.setParameters(parameters);
 	}
 
+	/**
+	 * Moves the common query parameters, repeated by most operations, to the shared components.
+	 *
+	 * @param openApi the document
+	 * @param endpoints the operations
+	 */
+	private static void shareParameters(OpenAPI openApi, List<V1OpenApiResponses.Endpoint> endpoints) {
+		// The definitions, as any operation has them (but one which declares the parameter itself, with another meaning)
+		Operation any = new Operation();
+		addListParameters(any, null);
+		addStatsParameters(any, null);
+		Map<String, Parameter> definitions = new LinkedHashMap<>();
+		for (Parameter parameter : any.getParameters()) {
+			if (SHARED_PARAMETERS.containsKey(parameter.getName())) {
+				definitions.put(parameter.getName(), parameter);
+				openApi.getComponents().addParameters(SHARED_PARAMETERS.get(parameter.getName()), parameter);
+			}
+		}
+		for (V1OpenApiResponses.Endpoint endpoint : endpoints) {
+			List<Parameter> parameters = endpoint.operation().getParameters();
+			if (parameters == null) {
+				continue;
+			}
+			endpoint.operation().setParameters(parameters.stream()
+				.map(parameter -> parameter.equals(definitions.get(parameter.getName()))
+					? new Parameter().$ref("#/components/parameters/" + SHARED_PARAMETERS.get(parameter.getName())) : parameter)
+				.toList());
+		}
+	}
+
 	private static void addListParameters(Operation operation, QuerySchema querySchema) {
 		add(operation, ListParams.CURSOR, new StringSchema(), "Position to continue the list from: the cursor of the next link of the "
 			+ "previous page (opaque); only the limit and the selection parameters can change from a page to the next one");
@@ -630,7 +735,7 @@ final class V1OpenApiEnhancer {
 				yield values;
 			}
 			// A date (midnight UTC) or a date and time with offset
-			case DATE -> new StringSchema().description("ISO-8601 date or date and time with offset");
+			case DATE -> new StringSchema().description(DATE_VALUE);
 			case INET -> new StringSchema().description(lookup == Lookup.NET ? "IP subnet (address/length)" : "IP address");
 		};
 	}
@@ -684,8 +789,8 @@ final class V1OpenApiEnhancer {
 		List<String> dates = fieldNames(querySchema, field -> field.type() == FieldType.DATE);
 		on.setEnum(dates.isEmpty() ? null : dates);
 		add(operation, StatsParams.ON, on, "Date field of the time buckets");
-		add(operation, StatsParams.FROM, new StringSchema().format("date-time"), "Start of the range (included)");
-		add(operation, StatsParams.TO, new StringSchema().format("date-time"), "End of the range (excluded)");
+		add(operation, StatsParams.FROM, new StringSchema().description(DATE_VALUE), "Start of the range (included)");
+		add(operation, StatsParams.TO, new StringSchema().description(DATE_VALUE), "End of the range (excluded)");
 		add(operation, StatsParams.TIME_ZONE, new StringSchema(), "Time zone of the buckets (IANA name, UTC by default)");
 	}
 }

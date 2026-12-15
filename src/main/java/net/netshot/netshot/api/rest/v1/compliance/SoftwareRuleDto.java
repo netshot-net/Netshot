@@ -52,7 +52,7 @@ public record SoftwareRuleDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the rule")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")

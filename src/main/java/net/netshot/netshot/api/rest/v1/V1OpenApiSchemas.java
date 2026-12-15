@@ -32,17 +32,23 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import io.swagger.v3.core.util.AnnotationsUtils;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.BooleanSchema;
+import io.swagger.v3.oas.models.media.DateTimeSchema;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.MediaType;
+import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.media.XML;
 import net.netshot.netshot.api.rest.v1.device.AccessProtocol;
+import net.netshot.netshot.api.rest.v1.task.TaskCreationMapper;
 import net.netshot.netshot.feature.cluster.ClusterMember;
 import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
@@ -77,6 +83,12 @@ final class V1OpenApiSchemas {
 	/** The schema of a reference in a request. */
 	static final String REF_ID_SCHEMA = "RefId";
 
+	/** The schema of a row of the statistics. */
+	private static final String STATS_ROW_SCHEMA = "StatsRow";
+
+	/** The property of a list holding its items. */
+	private static final String RESULTS = "results";
+
 	private static final String SCHEMAS = "#/components/schemas/";
 
 	/** The names of the shared schemas of the enumerations, where the name of the Java type isn't the right one. */
@@ -107,9 +119,11 @@ final class V1OpenApiSchemas {
 	 * @param answers the records of the answers, by schema name
 	 * @param requests the records of the requests, by schema name
 	 * @param polymorphic the polymorphic types (of answers and requests), by schema name
+	 * @param fullItems the schemas of the lists whose items are full by default ({@link FullItems})
 	 */
 	@SuppressWarnings("rawtypes")
-	static void complete(OpenAPI openApi, Map<String, Class<?>> answers, Map<String, Class<?>> requests, Map<String, Class<?>> polymorphic) {
+	static void complete(OpenAPI openApi, Map<String, Class<?>> answers, Map<String, Class<?>> requests, Map<String, Class<?>> polymorphic,
+		Set<String> fullItems) {
 		Map<String, Schema> schemas = openApi.getComponents().getSchemas();
 		Map<String, Class<?>> records = new LinkedHashMap<>(answers);
 		records.putAll(requests);
@@ -121,8 +135,20 @@ final class V1OpenApiSchemas {
 			}
 		}
 		schemas.putAll(added);
-		briefs(schemas, answers, polymorphic);
+		briefs(schemas, answers, polymorphic, fullItems);
 		patches(openApi, schemas);
+		schemas.values().forEach(schema -> unions(schemas, schema));
+		for (Map.Entry<String, Class<?>> entry : answers.entrySet()) {
+			Schema schema = schemas.get(entry.getKey());
+			if (schema != null) {
+				scalarValues(schema, entry.getValue());
+				schema.setXml(new XML().name(V1EntityProvider.rootName(entry.getValue())));
+			}
+		}
+		statsRows(schemas);
+		if (schemas.get("TaskRequest") instanceof Schema request && request.getProperties().get("parameters") instanceof Schema parameters) {
+			parameters.setDescription(TaskCreationMapper.describeParameters());
+		}
 	}
 
 	/**
@@ -173,8 +199,51 @@ final class V1OpenApiSchemas {
 				Schema wrapper = new Schema<>().allOf(List.of(ref));
 				wrapper.setNullable(property.getNullable());
 				wrapper.setDescription(property.getDescription());
+				if (property.getDefault() != null) {
+					wrapper.setDefault(property.getDefault());
+				}
 				properties.put(name, Boolean.TRUE.equals(property.getNullable()) || property.getDescription() != null ? wrapper : ref);
 			}
+		}
+	}
+
+	/**
+	 * Types the values of an attribute, result or option (a Java {@code Object}): a text, a number or a boolean.
+	 *
+	 * @param schema the schema of the record
+	 * @param record the record class
+	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static void scalarValues(Schema schema, Class<?> record) {
+		if (!record.isRecord() || schema.getProperties() == null) {
+			return;
+		}
+		for (RecordComponent component : record.getRecordComponents()) {
+			String name = propertyName(component);
+			if (component.getType() == Object.class && schema.getProperties().get(name) instanceof Schema value) {
+				value.setOneOf(List.of(new StringSchema(), new NumberSchema(), new BooleanSchema()));
+			}
+		}
+	}
+
+	/**
+	 * Gives the rows of the statistics a schema: their count, the start of their time bucket, and a property per
+	 * grouped field.
+	 *
+	 * @param schemas the schemas of the document
+	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static void statsRows(Map<String, Schema> schemas) {
+		if (schemas.get("Stats") instanceof Schema stats && stats.getProperties().get(RESULTS) instanceof Schema rows) {
+			Schema row = new ObjectSchema()
+				.addProperty("start", new DateTimeSchema().description("The start of the time bucket (with an interval only)"))
+				.addProperty("count", new IntegerSchema().format("int64").description("The number of objects"))
+				.required(List.of("count"))
+				.description("Number of objects for a time bucket and/or the values of the grouped fields: a property per grouped field "
+					+ "(groupBy), with its value (null: none) or, for a reference field, a reference (id, url, display)");
+			row.setAdditionalProperties(Boolean.TRUE);
+			schemas.put(STATS_ROW_SCHEMA, row);
+			rows.setItems(new Schema<>().$ref(SCHEMAS + STATS_ROW_SCHEMA));
 		}
 	}
 
@@ -192,6 +261,7 @@ final class V1OpenApiSchemas {
 			values.add(Json.mapper().convertValue(constant, String.class));
 		}
 		schema.setEnum(values);
+		schema.setDescription(V1OpenApiEnums.descriptionOf(enumName(type)));
 		return schema;
 	}
 
@@ -216,10 +286,12 @@ final class V1OpenApiSchemas {
 	 * @param schemas the schemas of the document
 	 * @param answers the records of the answers, by schema name
 	 * @param polymorphic the polymorphic types, by schema name
+	 * @param fullItems the schemas of the lists whose items are full by default
 	 */
 	@SuppressWarnings({"rawtypes", "unchecked"})
-	private static void briefs(Map<String, Schema> schemas, Map<String, Class<?>> answers, Map<String, Class<?>> polymorphic) {
-		Set<String> viewed = viewedBriefly(schemas, answers, polymorphic);
+	private static void briefs(Map<String, Schema> schemas, Map<String, Class<?>> answers, Map<String, Class<?>> polymorphic,
+		Set<String> fullItems) {
+		Set<String> viewed = viewedBriefly(schemas, answers, polymorphic, fullItems);
 		Map<String, Schema> briefs = new LinkedHashMap<>();
 		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
 			Schema schema = schemas.get(answer.getKey());
@@ -274,6 +346,17 @@ final class V1OpenApiSchemas {
 			}
 		}
 		schemas.putAll(briefs);
+		// The items of the lists are written in their brief view by default
+		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
+			Schema items = answer.getValue() == ListResponse.class && !fullItems.contains(answer.getKey())
+				? itemsOf(schemas.get(answer.getKey())) : null;
+			if (items != null && schemas.containsKey(items.get$ref().substring(SCHEMAS.length()) + BRIEF_SUFFIX)) {
+				String full = items.get$ref().substring(SCHEMAS.length());
+				items.set$ref(items.get$ref() + BRIEF_SUFFIX);
+				((Schema) schemas.get(answer.getKey()).getProperties().get(RESULTS)).setDescription(
+					"The items of the page, in their brief view by default (" + full + " with view=full)");
+			}
+		}
 		// The references are written in their brief view
 		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
 			Schema schema = schemas.get(answer.getKey());
@@ -303,18 +386,21 @@ final class V1OpenApiSchemas {
 	 * @param schemas the schemas of the document
 	 * @param answers the records of the answers, by schema name
 	 * @param polymorphic the polymorphic types, by schema name
+	 * @param fullItems the schemas of the lists whose items are full by default
 	 * @return the names of their schemas
 	 */
 	@SuppressWarnings("rawtypes")
-	private static Set<String> viewedBriefly(Map<String, Schema> schemas, Map<String, Class<?>> answers, Map<String, Class<?>> polymorphic) {
+	private static Set<String> viewedBriefly(Map<String, Schema> schemas, Map<String, Class<?>> answers, Map<String, Class<?>> polymorphic,
+		Set<String> fullItems) {
 		Set<String> viewed = new LinkedHashSet<>();
 		for (Map.Entry<String, Class<?>> answer : answers.entrySet()) {
-			if (answer.getValue() == ListResponse.class && schemas.get(answer.getKey()) instanceof Schema list
-				&& list.getProperties() != null && list.getProperties().get("results") instanceof Schema results
-				&& results.getItems() != null && results.getItems().get$ref() != null) {
-				viewed.add(results.getItems().get$ref().substring(SCHEMAS.length()));
+			if (answer.getValue() == ListResponse.class) {
+				Schema items = fullItems.contains(answer.getKey()) ? null : itemsOf(schemas.get(answer.getKey()));
+				if (items != null) {
+					viewed.add(items.get$ref().substring(SCHEMAS.length()));
+				}
 			}
-			else if (answer.getValue().isRecord() && answer.getValue() != ListResponse.class) {
+			else if (answer.getValue().isRecord()) {
 				for (DtoModel.Prop prop : DtoModel.of(answer.getValue()).props()) {
 					if (prop.ref() && prop.target() != null) {
 						viewed.add(schemaName(prop.target()));
@@ -329,6 +415,42 @@ final class V1OpenApiSchemas {
 			}
 		}
 		return viewed;
+	}
+
+	/**
+	 * Gets the schema of the items of a list.
+	 *
+	 * @param list the schema of the list (null if absent)
+	 * @return the reference to the schema of the items, or null
+	 */
+	@SuppressWarnings("rawtypes")
+	private static Schema itemsOf(Schema list) {
+		return list != null && list.getProperties() != null && list.getProperties().get(RESULTS) instanceof Schema results
+			&& results.getItems() != null && results.getItems().get$ref() != null ? results.getItems() : null;
+	}
+
+	/**
+	 * Wraps the references to a union (a polymorphic schema) in oneOf rather than in allOf (which carries what a
+	 * reference can't have, as its description): the generators read allOf as an inheritance, and drop the
+	 * discriminator.
+	 *
+	 * @param schemas the schemas of the document
+	 * @param schema the schema whose properties are completed
+	 */
+	@SuppressWarnings({"rawtypes", "unchecked"})
+	private static void unions(Map<String, Schema> schemas, Schema schema) {
+		if (schema.getProperties() == null) {
+			return;
+		}
+		for (Object value : schema.getProperties().values()) {
+			Schema property = (Schema) value;
+			if (property.getAllOf() != null && property.getAllOf().size() == 1 && property.getAllOf().get(0) instanceof Schema ref
+				&& ref.get$ref() != null && schemas.get(ref.get$ref().substring(SCHEMAS.length())) instanceof Schema target
+				&& target.getOneOf() != null) {
+				property.setAllOf(null);
+				property.setOneOf(List.of(ref));
+			}
+		}
 	}
 
 	private static String schemaName(Class<?> type) {
@@ -383,17 +505,26 @@ final class V1OpenApiSchemas {
 		Schema source = schemas.get(request);
 		Schema patch;
 		if (source.getOneOf() != null) {
-			List<Schema> oneOf = new ArrayList<>();
+			// Any of them: without its type, a patch can be valid for several ones
+			List<Schema> anyOf = new ArrayList<>();
 			for (Object part : source.getOneOf()) {
 				String ref = ((Schema) part).get$ref();
-				oneOf.add(new Schema<>().$ref(SCHEMAS + patchSchema(schemas, ref.substring(SCHEMAS.length()))));
+				anyOf.add(new Schema<>().$ref(SCHEMAS + patchSchema(schemas, ref.substring(SCHEMAS.length()))));
 			}
 			patch = new Schema<>();
-			patch.setOneOf(oneOf);
+			patch.setAnyOf(anyOf);
 		}
 		else {
 			patch = new ObjectSchema();
-			patch.setProperties(new LinkedHashMap<>(source.getProperties()));
+			Map<String, Schema> properties = new LinkedHashMap<>();
+			for (Map.Entry<String, Schema> property : ((Map<String, Schema>) source.getProperties()).entrySet()) {
+				// Without the default value: an absent property is unchanged
+				Schema copy = AnnotationsUtils.clone(property.getValue(), false);
+				copy.setDefault(null);
+				copy.setDefaultSetFlag(false);
+				properties.put(property.getKey(), copy);
+			}
+			patch.setProperties(properties);
 		}
 		patch.setDescription("JSON merge patch (RFC 7396) of " + request + ": the properties to change only; null clears an optional one, "
 			+ "a list is replaced as a whole");

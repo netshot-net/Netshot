@@ -41,7 +41,7 @@ public record DiagnosticResultDto(
 	@Schema(description = "The name of the diagnostic")
 	@Nonnull String display,
 	@Schema(description = "The diagnostic")
-	@Brief @Ref DiagnosticDto diagnostic,
+	@Brief @Ref @Nonnull DiagnosticDto diagnostic,
 	@Brief @Schema(description = "The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) @Nonnull String type,
 	@Schema(description = "The value (a string, a number or a boolean)")
 	@Brief Object value,

@@ -72,7 +72,7 @@ Any other parameter is a filter on a property, NetBox style: `<property>=<value>
 | `lt`, `lte`, `gt`, `gte` | lower / greater than (numbers, dates) | `empty` | `true`: null or empty, `false`: has a value |
 | `net` | IP address within a subnet (`10.0.0.0/8`) | | |
 
-A parameter given several times matches any of its values (`status=INPRODUCTION&status=PREPRODUCTION`), and none of them for the negated lookups; different parameters must all match. The bounds (`lt`, `lte`, `gt`, `gte`) and `empty` take a single value: repeated, they are refused (400). A reference to another object (`mgmtDomain`, `group`, `device`, `policy`...) is filtered by its ID, with the exact match, `n` and `empty` only. Wildcards (`%`, `_`) are literal. A date is a date (`2026-10-30`, midnight UTC) or a date and time with offset.
+A parameter given several times matches any of its values (`status=INPRODUCTION&status=PREPRODUCTION`), and none of them for the negated lookups; different parameters must all match. The bounds (`lt`, `lte`, `gt`, `gte`) and `empty` take a single value: repeated, they are refused (400). A reference to another object (`mgmtDomain`, `group`, `device`, `policy`...) is filtered by its ID, with the exact match, `n` and `empty` only (no `empty` for the group of a device, which can be in several ones; nor for the `id`, never empty). Wildcards (`%`, `_`) are literal. A date is a date (`2026-10-30`, midnight UTC) or a date and time with offset.
 
 A list under an object (`/api/v1/devices/{id}/configs`, `/api/v1/groups/{id}/devices`, `/api/v1/compliance/policies/{id}/rules`...) is restricted to that object: it has no filter on it (`device`, `group`, `policy`...), which is refused (400).
 
@@ -89,7 +89,7 @@ Omitting the heavy properties also makes the request lighter on the server (for 
 
 ### Export (CSV and Excel)
 
-Any list can be exported as a file instead of JSON, XML or YAML, with the `Accept` header of the list request: `text/csv` (RFC 4180, UTF-8 without BOM, header row) or `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (an Excel workbook with one sheet).
+The lists can be exported (except the cluster members and the services, which are always given whole) as a file instead of JSON, XML or YAML, with the `Accept` header of the list request: `text/csv` (RFC 4180, UTF-8 without BOM, header row) or `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (an Excel workbook with one sheet).
 
 ```bash
 curl -H "X-Netshot-API-Token: <token>" -H "Accept: text/csv" -o devices.csv \
@@ -230,7 +230,7 @@ Filters: `id`, `name`, `folder`, `type`, `hiddenFromReports`, `query`, `changeDa
 - `POST /api/v1/tasks/{id}/cancel` (read-write level) cancels a scheduled task, or requests the cancellation of a running group task, or of a device task still waiting for its device (`cancelRequested`); a task in another status can't be cancelled (409).
 - `POST /api/v1/tasks` (operator level) creates a task (`202` with the task): `type` (as the `type` of the tasks; `DISCOVER_DEVICE_TYPE` can't be created), the target `device`, `group` or `deviceList` (references) depending on the type, its `parameters` (the keys the `parameters` of a task show), and the scheduling properties of the device actions, `scheduleMode` and `stopOnFailure`. Running scripts needs the execute-read-write level, scanning subnets the read-write level, purging the database the admin level.
 - `GET /api/v1/tasks/{id}/debug-log` (read-write level, `text/plain`) gives the debug log of a task run with debug enabled.
-- `GET /api/v1/tasks/stats` counts the tasks (see [Statistics](#statistics)): `groupBy` `type`, `status`, `creator`, `scheduleType`, `device`, `group`, `runnerId`; time buckets on `executionDate` (default; the tasks which haven't run aren't counted), `creationDate`, `changeDate` or `scheduleReference`. For instance the finished tasks of the last day, by hour and status: `/api/v1/tasks/stats?interval=hour&groupBy=status&status=SUCCESS&status=FAILURE&status=CANCELLED`.
+- `GET /api/v1/tasks/stats` counts the tasks (see [Statistics](#statistics)): `groupBy` `type`, `status`, `creator`, `scheduleType`, `device`, `group`, `runnerId`; time buckets on `executionDate` (default; the tasks which haven't run aren't counted), `creationDate`, `changeDate`, `scheduleReference` or `date`. For instance the finished tasks of the last day, by hour and status: `/api/v1/tasks/stats?interval=hour&groupBy=status&status=SUCCESS&status=FAILURE&status=CANCELLED`.
 - The number of tasks by status is `GET /api/v1/tasks/stats?groupBy=status` (the statuses without task aren't listed), for the children of a task with `parentTask=<id>`. The number of task threads is a statistic of the `task-manager` service (`threads`, see `GET /api/v1/system/services`).
 
 Filters: `id`, `type`, `status`, `creator`, `target`, `comments`, `priority`, `scheduleType`, `scheduleReference`, `creationDate`, `changeDate`, `executionDate`, `date`, `activity`, `device`, `group`, `parentTask`, `childOrder`, `runnerId`, `debugEnabled`; `q` searches the creator, target and comments. `date` is the execution date of a task, or its change date if it hasn't run; `activity` ranks the status, the active tasks first (0 running, 1 waiting, 2 scheduled, 3 new, 4 done): `sort=activity,-date` lists the active tasks first, then the latest ones.
@@ -303,7 +303,7 @@ The compliance resources are read with the read-only level, changed with the rea
 
 `GET /api/v1/devices/{id}/compliance-results` lists the results of a device; unlike the list above, it also lists the rules which apply to the device but were never checked on it (with a null `result`).
 
-`GET /api/v1/compliance-results/stats` counts the results (see [Statistics](#statistics)): `groupBy` `result`, `policy`, `rule`, `device`, `group`, `domain`; time buckets on `checkDate`. For instance `/api/v1/compliance-results/stats?groupBy=policy,result`.
+`GET /api/v1/compliance-results/stats` counts the results (see [Statistics](#statistics)): `groupBy` `result`, `policy`, `rule`, `device`, `group`, `domain`; time buckets on `checkDate` (default) or `exemptionExpirationDate`. For instance `/api/v1/compliance-results/stats?groupBy=policy,result`.
 
 ### Reports
 

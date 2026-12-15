@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.feature.inventory.config.ConfigDelta;
 
@@ -47,7 +48,7 @@ public record ConfigDiffDto(
 	@Schema(description = "The change date of the revised configuration")
 	Instant revisedDate,
 	@Schema(description = "The differences, by title of the compared item of the driver (none for an item which didn't change)")
-	Map<String, List<Delta>> deltas) {
+	@Nonnull Map<String, List<Delta>> deltas) {
 
 	/**
 	 * One difference between two versions of a configuration item.
@@ -64,21 +65,21 @@ public record ConfigDiffDto(
 	@Schema(name = "ConfigDelta", description = "Difference between two configurations, in an item")
 	public record Delta(
 	@Schema(description = "The type of difference")
-	ConfigDelta.Type type,
+	@Nonnull ConfigDelta.Type type,
 	@Schema(description = "The position (line index) of the difference in the original lines")
 	int originalPosition,
 	@Schema(description = "The position (line index) of the difference in the revised lines")
 	int revisedPosition,
 	@Schema(description = "The original lines")
-	List<String> originalLines,
+	@Nonnull List<String> originalLines,
 	@Schema(description = "The revised lines")
-	List<String> revisedLines,
+	@Nonnull List<String> revisedLines,
 	@Schema(description = "The (up to 3) original lines before the difference")
-	List<String> preContext,
+	@Nonnull List<String> preContext,
 	@Schema(description = "The (up to 3) original lines after the difference")
-	List<String> postContext,
+	@Nonnull List<String> postContext,
 	@Schema(description = "The (indentation-based) hierarchy of the original lines the difference is in")
-	List<LineWithPosition> hierarchy) {
+	@Nonnull List<LineWithPosition> hierarchy) {
 	}
 
 	/**
@@ -90,7 +91,7 @@ public record ConfigDiffDto(
 	@Schema(name = "ConfigDiffLine", description = "Line of a configuration, with its position")
 	public record LineWithPosition(
 	@Schema(description = "The line")
-	String line,
+	@Nonnull String line,
 	@Schema(description = "The position")
 	int position) {
 	}

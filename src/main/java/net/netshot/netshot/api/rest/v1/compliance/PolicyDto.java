@@ -43,7 +43,7 @@ public record PolicyDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the policy")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -53,5 +53,5 @@ public record PolicyDto(
 	@Schema(description = "The name")
 	@Brief @Nonnull String name,
 	@Schema(description = "The groups whose devices the policy applies to")
-	@Ref List<GroupDto> targetGroups) {
+	@Ref @Nonnull List<GroupDto> targetGroups) {
 }

@@ -27,6 +27,7 @@ import java.util.function.LongFunction;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -122,8 +123,8 @@ public class ConfigResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Count the configurations", description = "Counts the configurations (the configuration changes) matching "
-		+ "the filters of the configuration list, by device and/or author (groupBy) and/or by time bucket (interval: hour, "
-		+ "day, week or month, on changeDate, from/to, timeZone).")
+		+ "the filters of the configuration list, by the values of up to two fields (groupBy) and/or by time bucket "
+		+ "(interval, on changeDate).")
 	@ListFilters(ListSchema.CONFIGS)
 	public StatsResponse getConfigStats() {
 		StatsParams.Parsed parsed = StatsParams.parse(this.lists, this.uriInfo.getQueryParameters(), ListSchema.CONFIGS.schema(), "changeDate");
@@ -247,7 +248,8 @@ public class ConfigResource {
 		+ "device, or an empty configuration if it is the first). The configurations must be of the same type of device. "
 		+ "The configurations are written in their brief view unless expanded (expand=original,revised).")
 	public ConfigDiffDto getConfigDiff(@PathParam("id") @Parameter(description = "Configuration ID (the revised one)") long id,
-		@QueryParam(WITH) @Parameter(description = "ID of the configuration to compare with (the original one)") String with) {
+		@QueryParam(WITH) @Parameter(description = "ID of the configuration to compare with (the original one)",
+			schema = @Schema(type = "integer", format = "int64")) String with) {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();
 		ListParams.checkSelectionOnly(params, WITH);
 		Selection selection = Selection.of(params, ConfigDiffDto.class, Selection.View.FULL);
@@ -272,7 +274,8 @@ public class ConfigResource {
 		ids.add(diff.revisedConfigId());
 		Map<Long, Config> configs = new HashMap<>();
 		this.configService.list(ListQuery.byIds(ids), false).items().forEach(c -> configs.put(c.id(), c));
-		LongFunction<DeviceDto> devices = this.deviceRefs.byIds(selection, "device",
+		// (the device of each configuration, whatever the selected properties of the comparison)
+		LongFunction<DeviceDto> devices = this.deviceRefs.byIds(Selection.full(ConfigDto.class), "device",
 			configs.values().stream().map(Config::deviceId).toList());
 		Config original = configs.get(diff.originalConfigId());
 		Config revised = configs.get(diff.revisedConfigId());

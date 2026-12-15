@@ -62,21 +62,21 @@ public record VaultInstanceRequest(
 	@JsonProperty(required = true) String baseUrl,
 	@Schema(description = "The namespace (Vault Enterprise)")
 	String namespace,
-	@Schema(description = "How the HTTPS certificate of the server is trusted (SYSTEM_TRUSTSTORE if absent)")
+	@Schema(description = "How the HTTPS certificate of the server is trusted", defaultValue = "SYSTEM_TRUSTSTORE")
 	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM CA certificate trusted in CUSTOM_CA mode")
 	String httpsCustomCaCertificate,
-	@Schema(description = "The mount path of the KV v2 secrets engine (\"secret\" if absent)")
+	@Schema(description = "The mount path of the KV v2 secrets engine", defaultValue = "secret")
 	String kvMountPath,
 	@Schema(description = "The authentication method")
 	@JsonProperty(required = true) AuthMethod authMethod,
-	@Schema(description = "The mount path of the AppRole authentication (\"approle\" if absent)")
+	@Schema(description = "The mount path of the AppRole authentication", defaultValue = "approle")
 	String appRoleMountPath,
 	@Schema(description = "The AppRole role ID (required with APPROLE)")
 	String appRoleId,
 	@Schema(description = "The AppRole secret ID (write-only; required with APPROLE; absent: unchanged)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret appRoleSecretId,
-	@Schema(description = "The mount path of the JWT authentication (\"jwt\" if absent)")
+	@Schema(description = "The mount path of the JWT authentication", defaultValue = "jwt")
 	String jwtMountPath,
 	@Schema(description = "The token endpoint of the identity provider (required with JWT)")
 	String jwtIdpTokenEndpoint,
@@ -88,6 +88,6 @@ public record VaultInstanceRequest(
 	String jwtVaultRole,
 	@Schema(description = "The scope to request")
 	String jwtScope,
-	@Schema(description = "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) (false if absent)")
+	@Schema(description = "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device)", defaultValue = "false")
 	Boolean nonAdminUse) {
 }

@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.credentials;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 
@@ -31,7 +32,7 @@ import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 @Schema(name = "VaultSecret", description = "Location of a secret in a Vault instance")
 public record VaultSecretDto(
 	@Schema(description = "The Vault instance")
-	@Ref VaultInstanceDto vaultInstance,
+	@Ref @Nonnull VaultInstanceDto vaultInstance,
 	@Schema(description = "The path and key of the secret in the Vault instance")
-	String path) {
+	@Nonnull String path) {
 }

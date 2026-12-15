@@ -29,7 +29,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
  * the script.
  *
  * @param name the name
- * @param folder the folder (the root folder if absent)
+ * @param folder the folder (null: the root folder)
  * @param driver the name of the device driver the script is written for
  * @param script the JavaScript code
  */
@@ -38,7 +38,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 public record ScriptRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The folder (the root folder if absent)")
+	@Schema(description = "The folder (null: the root folder)")
 	String folder,
 	@Schema(description = "The name of the device driver the script is written for")
 	@JsonProperty(required = true) String driver,

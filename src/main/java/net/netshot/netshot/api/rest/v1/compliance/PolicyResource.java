@@ -137,7 +137,8 @@ public class PolicyResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a compliance policy")
+	@Operation(summary = "Get a compliance policy", description = "Gets a compliance policy, with its target groups (its rules are listed by GET "
+		+ "/compliance/rules?policy={id}).")
 	public PolicyDto getPolicy(@PathParam("id") @Parameter(description = "Policy ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.policyService.get(id));

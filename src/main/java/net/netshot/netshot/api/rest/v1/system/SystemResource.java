@@ -35,6 +35,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.api.rest.v1.V1OtherStatuses;
 import net.netshot.netshot.feature.aaa.user.User;
+import net.netshot.netshot.api.rest.v1.FullItems;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
 import net.netshot.netshot.api.rest.v1.Selection;
@@ -104,6 +105,7 @@ public class SystemResource {
 	 *
 	 * @return the members
 	 */
+	@FullItems
 	@GET
 	@Path("/cluster/members")
 	@RolesAllowed(User.ROLE_ADMIN)
@@ -147,6 +149,7 @@ public class SystemResource {
 	 *
 	 * @return the services
 	 */
+	@FullItems
 	@GET
 	@Path("/services")
 	@RolesAllowed(User.ROLE_ADMIN)

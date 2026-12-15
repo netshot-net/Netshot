@@ -166,7 +166,8 @@ public class TaskResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a task")
+	@Operation(summary = "Get a task", description = "Gets a task, with its state, schedule, parameters and log (the debug log is "
+		+ "apart).")
 	public TaskDto getTask(@PathParam("id") @Parameter(description = "Task ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.responses.respond(this.request, this.uriInfo, this.taskService.get(id));
@@ -236,9 +237,8 @@ public class TaskResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Count the tasks", description = "Counts the tasks matching the filters of the task list, by the values "
-		+ "of up to two fields (groupBy: type, status, creator, scheduleType, device, group, runnerId) and/or by time bucket "
-		+ "(interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, "
-		+ "from/to, timeZone). Without execution date, a task isn't counted by executionDate.")
+		+ "of up to two fields (groupBy) and/or by time bucket (interval, on executionDate by default). "
+		+ "Without execution date, a task isn't counted by executionDate.")
 	@ListFilters(ListSchema.TASKS)
 	public StatsResponse getTaskStats() {
 		StatsParams.Parsed parsed = StatsParams.parse(this.lists, this.uriInfo.getQueryParameters(), ListSchema.TASKS.schema(), "executionDate");

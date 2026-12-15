@@ -41,13 +41,13 @@ import net.netshot.netshot.feature.task.Task;
 public record ComplianceCheckRequest(
 	@Schema(description = "The comments of the task")
 	String comments,
-	@Schema(description = "The type of schedule (ASAP by default)")
+	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,
 	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
 	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
-	@Schema(description = "The priority, from 1 to 9 (5 by default)")
+	@Schema(description = "The priority, from 1 to 9", defaultValue = "5")
 	Integer priority,
 	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled) implements TaskScheduling {

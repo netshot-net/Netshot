@@ -3,7 +3,7 @@ import type {
   DeviceDriver,
 } from "@/types"
 import { TaskType } from "@/types"
-import { Brief, client, list, listAll, ListParams, patch, Schemas } from "./client"
+import { Schemas, client, list, listAll, ListParams, patch } from "./client"
 
 type Task = Schemas["Task"]
 
@@ -130,19 +130,19 @@ async function createTask(
 }
 
 async function getAllFamilies() {
-  return listAll<Brief["DeviceFamily"]>("/device-families")
+  return listAll<Schemas["DeviceFamily"]>("/device-families")
 }
 
 async function getAllPartNumbers() {
-  return listAll<Brief["PartNumber"]>("/part-numbers")
+  return listAll<Schemas["PartNumber"]>("/part-numbers")
 }
 
 async function getAllSoftwareVersions() {
-  return listAll<Brief["SoftwareVersion"]>("/software-versions")
+  return listAll<Schemas["SoftwareVersion"]>("/software-versions")
 }
 
 async function getAllTags() {
-  return listAll<Brief["DeviceTag"]>("/device-tags")
+  return listAll<Schemas["DeviceTag"]>("/device-tags")
 }
 
 async function getAllTypes() {

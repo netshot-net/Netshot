@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import jakarta.ws.rs.core.UriInfo;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
@@ -41,7 +42,7 @@ public record ListResponse<T>(
 	@Schema(description = "Total number of matching items; absent unless count=true") Long count,
 	@Schema(description = "Maximum number of items of the page (0: all the items)") int limit,
 	@Schema(description = "Path of the next page (with its cursor); null on the last page", nullable = true) String next,
-	@Schema(description = "The items of the page") List<T> results,
+	@Schema(description = "The items of the page") @Nonnull List<T> results,
 	@Schema(description = "The search query of a device list, as it is applied (canonical form); absent without query",
 		nullable = true) String query) {
 

@@ -35,5 +35,5 @@ public record HookTriggerDto(
 	@Schema(description = "The kind of event (POST_TASK: a task has finished)")
 	@JsonProperty(required = true) @Nonnull TriggerType type,
 	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)")
-	String item) {
+	@Nonnull String item) {
 }

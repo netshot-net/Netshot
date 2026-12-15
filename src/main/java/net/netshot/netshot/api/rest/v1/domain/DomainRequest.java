@@ -28,7 +28,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
  * {@code PATCH}). The read-only properties of the representation ({@link DomainDto}) are ignored.
  *
  * @param name the name
- * @param description the description (none if absent)
+ * @param description the description (null: none)
  * @param server4Address the IPv4 address of Netshot as seen by the devices of the domain
  */
 @Schema(name = "DomainRequest", description = "Definition of a device domain")
@@ -36,7 +36,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 public record DomainRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The description (none if absent)")
+	@Schema(description = "The description (null: none)")
 	String description,
 	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
 	@JsonProperty(required = true) String server4Address) {

@@ -110,7 +110,7 @@ export interface paths {
         };
         /**
          * Count the compliance results
-         * @description Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy: result, policy, rule, device, group, domain) and/or by time bucket (interval: hour, day, week or month, on checkDate, from/to, timeZone). A result is counted once per group of its device.
+         * @description Counts the compliance results matching the filters of the list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on checkDate by default). A result is counted once per group of its device.
          */
         get: operations["getResultStats"];
         put?: never;
@@ -174,7 +174,10 @@ export interface paths {
          */
         get: operations["listHardwareRules"];
         put?: never;
-        /** Create a hardware rule */
+        /**
+         * Create a hardware rule
+         * @description Creates a hardware compliance rule: the end-of-sale and end-of-life dates of the modules it matches.
+         */
         post: operations["createHardwareRule"];
         delete?: never;
         options?: never;
@@ -189,7 +192,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a hardware rule */
+        /**
+         * Get a hardware rule
+         * @description Gets a hardware compliance rule.
+         */
         get: operations["getHardwareRule"];
         /**
          * Replace a hardware rule
@@ -242,7 +248,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a compliance policy */
+        /**
+         * Get a compliance policy
+         * @description Gets a compliance policy, with its target groups (its rules are listed by GET /compliance/rules?policy={id}).
+         */
         get: operations["getPolicy"];
         /**
          * Replace a compliance policy
@@ -315,7 +324,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a compliance rule */
+        /**
+         * Get a compliance rule
+         * @description Gets a compliance rule: its type tells its properties. Its exemptions have their own list.
+         */
         get: operations["getRule"];
         /**
          * Replace a compliance rule
@@ -412,7 +424,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a software rule */
+        /**
+         * Get a software rule
+         * @description Gets a software compliance rule, with its position (priority) among the rules.
+         */
         get: operations["getSoftwareRule"];
         /**
          * Replace a software rule
@@ -503,7 +518,7 @@ export interface paths {
         };
         /**
          * Count the configurations
-         * @description Counts the configurations (the configuration changes) matching the filters of the configuration list, by device and/or author (groupBy) and/or by time bucket (interval: hour, day, week or month, on changeDate, from/to, timeZone).
+         * @description Counts the configurations (the configuration changes) matching the filters of the configuration list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on changeDate).
          */
         get: operations["getConfigStats"];
         put?: never;
@@ -761,7 +776,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a device */
+        /**
+         * Get a device
+         * @description Gets a device, with its attributes, accesses (without their secrets), tags and groups. Its interfaces, modules, configurations, diagnostic and compliance results have their own lists.
+         */
         get: operations["getDevice"];
         /**
          * Replace a device
@@ -792,7 +810,7 @@ export interface paths {
         };
         /**
          * Count the devices
-         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week or month, on creationDate, changeDate, eolDate or eosDate, from/to, timeZone).
+         * @description Counts the devices matching the filters of the device list (and the query), by the values of up to two fields (groupBy) and/or by time bucket (interval, on creationDate by default). A device is counted once per value of a multivalued field (group, tag).
          */
         get: operations["getDeviceStats"];
         put?: never;
@@ -954,7 +972,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a diagnostic */
+        /**
+         * Get a diagnostic
+         * @description Gets the definition of a diagnostic (its results are listed by device).
+         */
         get: operations["getDiagnostic"];
         /**
          * Replace a diagnostic
@@ -1009,7 +1030,10 @@ export interface paths {
          */
         get: operations["listDomains"];
         put?: never;
-        /** Create a domain */
+        /**
+         * Create a domain
+         * @description Creates a device domain; its name must be unique.
+         */
         post: operations["createDomain"];
         delete?: never;
         options?: never;
@@ -1024,7 +1048,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a domain */
+        /**
+         * Get a domain
+         * @description Gets a device domain, with the addresses of the server in it.
+         */
         get: operations["getDomain"];
         /**
          * Replace a domain
@@ -1077,7 +1104,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a group */
+        /**
+         * Get a group
+         * @description Gets a static or dynamic device group (its devices are listed by GET /devices?group={id}).
+         */
         get: operations["getGroup"];
         /**
          * Replace a group
@@ -1150,7 +1180,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a hook */
+        /**
+         * Get a hook
+         * @description Gets a hook, with its triggers and its action.
+         */
         get: operations["getHook"];
         /**
          * Replace a hook
@@ -1203,7 +1236,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a script */
+        /**
+         * Get a script
+         * @description Gets a command script, with its source and the user inputs it declares.
+         */
         get: operations["getScript"];
         /**
          * Replace a script
@@ -1416,7 +1452,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a task */
+        /**
+         * Get a task
+         * @description Gets a task, with its state, schedule, parameters and log (the debug log is apart).
+         */
         get: operations["getTask"];
         put?: never;
         post?: never;
@@ -1455,7 +1494,7 @@ export interface paths {
         };
         /**
          * Count the tasks
-         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy: type, status, creator, scheduleType, device, group, runnerId) and/or by time bucket (interval: hour, day, week or month, on executionDate (default), creationDate, changeDate or scheduleReference, from/to, timeZone). Without execution date, a task isn't counted by executionDate.
+         * @description Counts the tasks matching the filters of the task list, by the values of up to two fields (groupBy) and/or by time bucket (interval, on executionDate by default). Without execution date, a task isn't counted by executionDate.
          */
         get: operations["getTaskStats"];
         put?: never;
@@ -1497,7 +1536,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get a user */
+        /**
+         * Get a user
+         * @description Gets a user (never its password).
+         */
         get: operations["getUser"];
         /**
          * Replace a user
@@ -1627,7 +1669,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the API token */
-            url: string | null;
+            url: string;
             /** @description The description (or a name made of the ID if there is none) */
             display: string;
             /**
@@ -1636,7 +1678,7 @@ export interface components {
              */
             changeDate: Date | null;
             /** @description The description */
-            description: string | null;
+            description: string;
             /**
              * Format: int32
              * @description The permission level
@@ -1653,11 +1695,11 @@ export interface components {
              */
             id: number;
             /** @description The path of the API token */
-            url: string | null;
+            url: string;
             /** @description The description (or a name made of the ID if there is none) */
             display: string;
             /** @description The description */
-            description: string | null;
+            description: string;
             /**
              * Format: int32
              * @description The permission level
@@ -1672,7 +1714,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the API token */
-            url: string | null;
+            url: string;
             /** @description The description (or a name made of the ID if there is none) */
             display: string;
             /**
@@ -1681,7 +1723,7 @@ export interface components {
              */
             changeDate: Date | null;
             /** @description The description */
-            description: string | null;
+            description: string;
             /**
              * Format: int32
              * @description The permission level
@@ -1693,11 +1735,11 @@ export interface components {
              * Format: password
              * @description The token value (32 alphanumeric characters), to send in the X-Netshot-API-Token header
              */
-            token: string | null;
+            token: string;
         };
         /** @description Definition of an API token */
         ApiTokenRequest: {
-            /** @description The description (empty if absent) */
+            /** @description The description (null: empty) */
             description?: string | null;
             /**
              * Format: int32
@@ -1707,9 +1749,24 @@ export interface components {
             /** @description The token value to register (32 alphanumeric characters), if it isn't to be generated: only given at creation, and never returned afterwards */
             token?: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description What a driver attribute describes:
+         *     - `DEVICE`: the device (one current value)
+         *     - `CONFIG`: each configuration
+         * @enum {string}
+         */
         AttributeLevel: "DEVICE" | "CONFIG";
-        /** @enum {string} */
+        /**
+         * @description Type of an attribute:
+         *     - `TEXT`: short text
+         *     - `LONGTEXT`: long text (downloaded apart for a configuration)
+         *     - `NUMERIC`: number
+         *     - `BINARY`: true or false
+         *     - `BINARYFILE`: file (downloaded apart)
+         *     - `DATE`: date
+         *     - `ENUM`: one of a list of values
+         * @enum {string}
+         */
         AttributeType: "NUMERIC" | "TEXT" | "LONGTEXT" | "DATE" | "BINARY" | "BINARYFILE" | "ENUM";
         /** @description Mastership status of the server in the high availability cluster */
         ClusterMaster: {
@@ -1723,7 +1780,7 @@ export interface components {
         /** @description Member of the high availability cluster */
         ClusterMember: {
             /** @description The unique ID of the instance */
-            instanceId: string | null;
+            instanceId: string;
             /** @description The host name of the member */
             display: string;
             /** @description Whether the member is the server answering */
@@ -1769,18 +1826,23 @@ export interface components {
              */
             lastSeenDate: Date | null;
         };
-        /** @description Brief view of ClusterMember (the default view of the lists, and the form of a reference) */
-        ClusterMemberBrief: {
-            /** @description The host name of the member */
-            display: string;
-        };
-        /** @enum {string} */
+        /**
+         * @description Status of a cluster member:
+         *     - `MASTER`: the master: it assigns the tasks
+         *     - `MEMBER`: an active member, not the master
+         *     - `NEGOTIATING`: starting: the master is being chosen
+         *     - `EXPIRED`: not seen for a while
+         * @enum {string}
+         */
         ClusterMemberStatus: "MEMBER" | "MASTER" | "EXPIRED" | "NEGOTIATING";
         /** @description Options of a compliance check of a device */
         ComplianceCheckRequest: {
             /** @description The comments of the task */
             comments?: string | null;
-            /** @description The type of schedule (ASAP by default) */
+            /**
+             * @description The type of schedule
+             * @default ASAP
+             */
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
@@ -1794,13 +1856,23 @@ export interface components {
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9 (5 by default)
+             * @description The priority, from 1 to 9
+             * @default 5
              */
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
             debugEnabled?: boolean | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Result of the check of a rule on a device:
+         *     - `CONFORMING`: the device conforms to the rule
+         *     - `NONCONFORMING`: the device does not conform to the rule
+         *     - `NOTAPPLICABLE`: the rule does not apply to the device
+         *     - `EXEMPTED`: the device is exempted from the rule
+         *     - `DISABLED`: the rule is disabled
+         *     - `INVALIDRULE`: the rule is invalid, or its evaluation failed
+         * @enum {string}
+         */
         ComplianceResultValue: "CONFORMING" | "EXEMPTED" | "INVALIDRULE" | "DISABLED" | "NONCONFORMING" | "NOTAPPLICABLE";
         /** @description Device configuration */
         Config: {
@@ -1810,22 +1882,22 @@ export interface components {
              */
             id: number;
             /** @description The path of the configuration */
-            url: string | null;
+            url: string;
             /** @description The display name (the ID and the date) */
             display: string;
             /** @description The device */
-            device: components["schemas"]["DeviceBrief"] | null;
+            device: components["schemas"]["DeviceBrief"];
             /**
              * Format: date-time
              * @description When the configuration was gathered
              */
-            changeDate: Date | null;
+            changeDate: Date;
             /** @description The author of the last change of the configuration, as reported by the device */
             author: string | null;
             /** @description The hash set by the driver to tell whether the configuration has changed, if any */
             customHash: string | null;
             /** @description The attributes (by name) */
-            attributes: components["schemas"]["ConfigAttribute"][] | null;
+            attributes: components["schemas"]["ConfigAttribute"][];
         };
         /** @description Attribute of a configuration */
         ConfigAttribute: {
@@ -1840,7 +1912,7 @@ export interface components {
              */
             type: "BINARY";
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The value */
             assumption: boolean | null;
         };
@@ -1852,7 +1924,7 @@ export interface components {
              */
             type: "BINARYFILE";
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The original name of the file */
             originalName: string | null;
             /**
@@ -1863,7 +1935,7 @@ export interface components {
             /** @description The checksum of the file (sha256:) */
             checksum: string | null;
             /** @description The path to download the file */
-            url: string | null;
+            url: string;
         };
         /** @description Brief view of Config (the default view of the lists, and the form of a reference) */
         ConfigBrief: {
@@ -1873,23 +1945,23 @@ export interface components {
              */
             id: number;
             /** @description The path of the configuration */
-            url: string | null;
+            url: string;
             /** @description The display name (the ID and the date) */
             display: string;
             /** @description The device */
-            device: components["schemas"]["DeviceBrief"] | null;
+            device: components["schemas"]["DeviceBrief"];
             /**
              * Format: date-time
              * @description When the configuration was gathered
              */
-            changeDate: Date | null;
+            changeDate: Date;
             /** @description The author of the last change of the configuration, as reported by the device */
             author: string | null;
         };
         /** @description Difference between two configurations, in an item */
         ConfigDelta: {
             /** @description The type of difference */
-            type: components["schemas"]["ConfigDeltaType"] | null;
+            type: components["schemas"]["ConfigDeltaType"];
             /**
              * Format: int32
              * @description The position (line index) of the difference in the original lines
@@ -1901,17 +1973,23 @@ export interface components {
              */
             revisedPosition: number;
             /** @description The original lines */
-            originalLines: string[] | null;
+            originalLines: string[];
             /** @description The revised lines */
-            revisedLines: string[] | null;
+            revisedLines: string[];
             /** @description The (up to 3) original lines before the difference */
-            preContext: string[] | null;
+            preContext: string[];
             /** @description The (up to 3) original lines after the difference */
-            postContext: string[] | null;
+            postContext: string[];
             /** @description The (indentation-based) hierarchy of the original lines the difference is in */
-            hierarchy: components["schemas"]["ConfigDiffLine"][] | null;
+            hierarchy: components["schemas"]["ConfigDiffLine"][];
         };
-        /** @enum {string} */
+        /**
+         * @description Type of a difference between two configurations:
+         *     - `CHANGE`: changed lines
+         *     - `INSERT`: added lines
+         *     - `DELETE`: removed lines
+         * @enum {string}
+         */
         ConfigDeltaType: "CHANGE" | "DELETE" | "INSERT";
         /** @description Differences between two configurations */
         ConfigDiff: {
@@ -1932,12 +2010,12 @@ export interface components {
             /** @description The differences, by title of the compared item of the driver (none for an item which didn't change) */
             deltas: {
                 [key: string]: components["schemas"]["ConfigDelta"][];
-            } | null;
+            };
         };
         /** @description Line of a configuration, with its position */
         ConfigDiffLine: {
             /** @description The line */
-            line: string | null;
+            line: string;
             /**
              * Format: int32
              * @description The position
@@ -1952,9 +2030,9 @@ export interface components {
              */
             type: "LONGTEXT";
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The path to download the text */
-            url: string | null;
+            url: string;
         };
         /** @description Numeric attribute of a configuration */
         ConfigNumericAttribute: {
@@ -1964,7 +2042,7 @@ export interface components {
              */
             type: "NUMERIC";
             /** @description The name */
-            name: string | null;
+            name: string;
             /**
              * Format: double
              * @description The value
@@ -1979,11 +2057,18 @@ export interface components {
              */
             type: "TEXT";
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The value */
             text: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Level of a software version, given by the software rules:
+         *     - `GOLD`: gold
+         *     - `SILVER`: silver
+         *     - `BRONZE`: bronze
+         *     - `UNKNOWN`: no rule matches the device
+         * @enum {string}
+         */
         ConformanceLevel: "GOLD" | "SILVER" | "BRONZE" | "UNKNOWN";
         /** @description Device credential set (secrets are never returned) */
         CredentialSet: {
@@ -2071,7 +2156,7 @@ export interface components {
             name?: string;
             /** @description The type (it can't change) */
             type?: components["schemas"]["CredentialSetType"];
-            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); none if absent */
+            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); null: none */
             mgmtDomain?: components["schemas"]["RefId"] | null;
             /** @description The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3) */
             username?: string | null;
@@ -2105,7 +2190,7 @@ export interface components {
             community?: string | null;
             /** @description Where to read the community from */
             communityVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The authentication protocol (SNMP_V3; NONE if absent) */
+            /** @description The authentication protocol (SNMP_V3) */
             authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
             /**
              * Format: password
@@ -2114,7 +2199,7 @@ export interface components {
             authKey?: string | null;
             /** @description Where to read the authentication key from */
             authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The privacy protocol (SNMP_V3; NONE if absent) */
+            /** @description The privacy protocol (SNMP_V3) */
             privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
             /**
              * Format: password
@@ -2130,7 +2215,7 @@ export interface components {
             name: string;
             /** @description The type (it can't change) */
             type: components["schemas"]["CredentialSetType"];
-            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); none if absent */
+            /** @description The domain the credential set is restricted to (its ID, or an object with its ID); null: none */
             mgmtDomain?: components["schemas"]["RefId"] | null;
             /** @description The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3) */
             username?: string | null;
@@ -2164,7 +2249,10 @@ export interface components {
             community?: string | null;
             /** @description Where to read the community from */
             communityVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The authentication protocol (SNMP_V3; NONE if absent) */
+            /**
+             * @description The authentication protocol (SNMP_V3)
+             * @default NONE
+             */
             authType?: components["schemas"]["SnmpV3AuthProtocol"] | null;
             /**
              * Format: password
@@ -2173,7 +2261,10 @@ export interface components {
             authKey?: string | null;
             /** @description Where to read the authentication key from */
             authKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
-            /** @description The privacy protocol (SNMP_V3; NONE if absent) */
+            /**
+             * @description The privacy protocol (SNMP_V3)
+             * @default NONE
+             */
             privType?: components["schemas"]["SnmpV3PrivProtocol"] | null;
             /**
              * Format: password
@@ -2183,7 +2274,17 @@ export interface components {
             /** @description Where to read the privacy key from */
             privKeyVault?: components["schemas"]["VaultSecretRequest"] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Type of credential set:
+         *     - `SSH`: SSH user name and password
+         *     - `SSH_KEY`: SSH user name and private key
+         *     - `TELNET`: Telnet user name and password
+         *     - `HTTP`: HTTP(S) user name and password
+         *     - `SNMP_V1`: SNMP v1 community
+         *     - `SNMP_V2C`: SNMP v2c community
+         *     - `SNMP_V3`: SNMP v3 user
+         * @enum {string}
+         */
         CredentialSetType: "SSH" | "SSH_KEY" | "TELNET" | "HTTP" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3";
         /** @description The principal (user or API token) a request is authenticated as */
         CurrentUser: {
@@ -2198,14 +2299,14 @@ export interface components {
             display: string;
             /**
              * @description USER or API_TOKEN
-             * @enum {string|null}
+             * @enum {string}
              */
-            kind: "USER" | "API_TOKEN" | null;
+            kind: "USER" | "API_TOKEN";
             /**
              * @description How the request was authenticated: SESSION, JWT or API_TOKEN
-             * @enum {string|null}
+             * @enum {string}
              */
-            authMethod: "SESSION" | "JWT" | "API_TOKEN" | null;
+            authMethod: "SESSION" | "JWT" | "API_TOKEN";
             /** @description The user name (null for an API token) */
             username: string | null;
             /** @description Whether the user is a Netshot local user, authenticated by its password (null for an API token) */
@@ -2226,7 +2327,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the device */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -2259,7 +2360,7 @@ export interface components {
             /** @description The name of the driver */
             driver: string | null;
             /** @description The description of the driver */
-            driverDescription: string | null;
+            driverDescription: string;
             /** @description The network class */
             networkClass: components["schemas"]["DeviceNetworkClass"] | null;
             /** @description The software version */
@@ -2279,9 +2380,9 @@ export interface components {
             /** @description Whether the device has no non-conforming configuration compliance result */
             compliant: boolean | null;
             /** @description Whether the device is past its end of life date */
-            endOfLife: boolean | null;
+            endOfLife: boolean;
             /** @description Whether the device is past its end of sale date */
-            endOfSale: boolean | null;
+            endOfSale: boolean;
             /**
              * Format: date-time
              * @description The end of life date
@@ -2307,26 +2408,26 @@ export interface components {
              */
             lastSnapshotFailureDate: Date | null;
             /** @description The tags */
-            tags: string[] | null;
+            tags: string[];
             /** @description The names of the virtual devices */
-            virtualDevices: string[] | null;
+            virtualDevices: string[];
             /** @description The names of the VRF instances */
-            vrfInstances: string[] | null;
+            vrfInstances: string[];
             /** @description The values of the driver options */
             options: {
                 [key: string]: unknown;
-            } | null;
+            };
             /** @description The attributes collected by the driver */
-            attributes: components["schemas"]["DeviceAttribute"][] | null;
+            attributes: components["schemas"]["DeviceAttribute"][];
             /** @description The per-access settings */
-            accesses: components["schemas"]["DeviceAccess"][] | null;
+            accesses: components["schemas"]["DeviceAccess"][];
             /** @description The groups the device belongs to */
-            ownerGroups: components["schemas"]["GroupBrief"][] | null;
+            ownerGroups: components["schemas"]["GroupBrief"][];
         };
         /** @description Per-access settings of a device */
         DeviceAccess: {
             /** @description The name of the access, as defined by the driver */
-            accessName: string | null;
+            accessName: string;
             /** @description The address to connect to (the management address if null) */
             address: string | null;
             /**
@@ -2339,7 +2440,7 @@ export interface components {
             /** @description The credential set specific to this device access (without its secrets) */
             specificCredentialSet: components["schemas"]["CredentialSet"] | null;
             /** @description How the SSH host keys are verified */
-            sshHostKeyVerification: components["schemas"]["SshHostKeyVerification"] | null;
+            sshHostKeyVerification: components["schemas"]["SshHostKeyVerification"];
             /** @description The trusted SSH host keys */
             sshTrustedHostKeys: string | null;
             /**
@@ -2348,7 +2449,7 @@ export interface components {
              */
             sshTrustedHostKeysSince: Date | null;
             /** @description How the HTTPS certificates are verified */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"];
             /** @description The custom CA certificate */
             httpsCustomCaCertificate: string | null;
         };
@@ -2367,11 +2468,17 @@ export interface components {
             globalCredentialSet?: components["schemas"]["RefId"] | null;
             /** @description The credential set specific to the device, instead of a global one */
             specificCredentialSet?: components["schemas"]["DeviceCredentialSetRequest"] | null;
-            /** @description How to verify the SSH host key (trust any by default) */
+            /**
+             * @description How to verify the SSH host key
+             * @default TRUST_ANY
+             */
             sshHostKeyVerification?: components["schemas"]["SshHostKeyVerification"] | null;
             /** @description The trusted SSH host keys (one per line) */
             sshTrustedHostKeys?: string | null;
-            /** @description How to verify the HTTPS server certificate (the system trust store by default) */
+            /**
+             * @description How to verify the HTTPS server certificate
+             * @default SYSTEM_TRUSTSTORE
+             */
             httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The CA certificate to trust, with the CUSTOM_CA mode */
             httpsCustomCaCertificate?: string | null;
@@ -2379,11 +2486,11 @@ export interface components {
         /** @description Device attribute collected by the driver */
         DeviceAttribute: {
             /** @description The name of the attribute (as defined by the driver) */
-            name: string | null;
+            name: string;
             /** @description TEXT, LONGTEXT, NUMERIC or BINARY */
-            type: string | null;
+            type: components["schemas"]["AttributeType"];
             /** @description The value (a string, a number or a boolean) */
-            value: unknown;
+            value: (string | number | boolean) | null;
         };
         /** @description Brief view of Device (the default view of the lists, and the form of a reference) */
         DeviceBrief: {
@@ -2393,7 +2500,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the device */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The name */
@@ -2407,7 +2514,7 @@ export interface components {
             /** @description The name of the driver */
             driver: string | null;
             /** @description The description of the driver */
-            driverDescription: string | null;
+            driverDescription: string;
             /** @description The network class */
             networkClass: components["schemas"]["DeviceNetworkClass"] | null;
             /** @description The software compliance level */
@@ -2415,16 +2522,16 @@ export interface components {
             /** @description Whether the device has no non-conforming configuration compliance result */
             compliant: boolean | null;
             /** @description Whether the device is past its end of life date */
-            endOfLife: boolean | null;
+            endOfLife: boolean;
             /** @description Whether the device is past its end of sale date */
-            endOfSale: boolean | null;
+            endOfSale: boolean;
         };
         /** @description Compliance state of a device for a rule */
         DeviceComplianceResult: {
             /** @description The device */
-            device: components["schemas"]["DeviceBrief"] | null;
+            device: components["schemas"]["DeviceBrief"];
             /** @description The rule */
-            rule: Omit<components["schemas"]["RuleBrief"], "type"> | null;
+            rule: components["schemas"]["RuleBrief"] | null;
             /** @description The policy of the rule */
             policy: components["schemas"]["PolicyBrief"] | null;
             /** @description The result of the last check, or null if the device has not been checked */
@@ -2445,9 +2552,9 @@ export interface components {
         /** @description Brief view of DeviceComplianceResult (the default view of the lists, and the form of a reference) */
         DeviceComplianceResultBrief: {
             /** @description The device */
-            device: components["schemas"]["DeviceBrief"] | null;
+            device: components["schemas"]["DeviceBrief"];
             /** @description The rule */
-            rule: Omit<components["schemas"]["RuleBrief"], "type"> | null;
+            rule: components["schemas"]["RuleBrief"] | null;
             /** @description The policy of the rule */
             policy: components["schemas"]["PolicyBrief"] | null;
             /** @description The result of the last check, or null if the device has not been checked */
@@ -2548,19 +2655,19 @@ export interface components {
              */
             priority: number;
             /** @description The protocols the driver provides */
-            protocols: components["schemas"]["DriverProtocol"][] | null;
+            protocols: components["schemas"]["DriverProtocol"][];
             /** @description The main CLI modes the driver supports */
-            cliMainModes: string[] | null;
+            cliMainModes: string[];
             /** @description The hash of the source of the driver */
             sourceHash: string | null;
             /** @description Where the driver comes from */
-            location: components["schemas"]["DriverLocation"] | null;
+            location: components["schemas"]["DriverLocation"];
             /** @description The attributes the driver collects */
-            attributes: components["schemas"]["DriverAttribute"][] | null;
+            attributes: components["schemas"]["DriverAttribute"][];
             /** @description The options the driver declares */
-            options: components["schemas"]["DriverOption"][] | null;
+            options: components["schemas"]["DriverOption"][];
             /** @description The accesses the driver declares */
-            accesses: components["schemas"]["DriverAccess"][] | null;
+            accesses: components["schemas"]["DriverAccess"][];
         };
         /** @description Brief view of DeviceDriver (the default view of the lists, and the form of a reference) */
         DeviceDriverBrief: {
@@ -2607,7 +2714,7 @@ export interface components {
             /** @description The MAC address (00:11:22:33:44:55) */
             macAddress: string | null;
             /** @description The IP addresses (IPv4 first) */
-            ipAddresses: components["schemas"]["IpAddress"][] | null;
+            ipAddresses: components["schemas"]["IpAddress"][];
         };
         /** @description Brief view of DeviceInterface (the default view of the lists, and the form of a reference) */
         DeviceInterfaceBrief: {
@@ -2637,7 +2744,7 @@ export interface components {
             /** @description The slot */
             slot: string | null;
             /** @description The part number */
-            partNumber: string | null;
+            partNumber: string;
             /** @description The serial number */
             serialNumber: string | null;
             /**
@@ -2665,11 +2772,25 @@ export interface components {
             /** @description The slot */
             slot: string | null;
             /** @description The part number */
-            partNumber: string | null;
+            partNumber: string;
             /** @description The serial number */
             serialNumber: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Kind of network device:
+         *     - `FIREWALL`: firewall
+         *     - `LOADBALANCER`: load balancer
+         *     - `ROUTER`: router
+         *     - `SERVER`: server
+         *     - `SWITCH`: switch
+         *     - `SWITCHROUTER`: layer 3 switch
+         *     - `ACCESSPOINT`: wireless access point
+         *     - `WIRELESSCONTROLLER`: wireless controller
+         *     - `CONSOLESERVER`: console server
+         *     - `VOICEGATEWAY`: voice gateway
+         *     - `UNKNOWN`: not known
+         * @enum {string}
+         */
         DeviceNetworkClass: "FIREWALL" | "LOADBALANCER" | "ROUTER" | "SERVER" | "SWITCH" | "SWITCHROUTER" | "ACCESSPOINT" | "WIRELESSCONTROLLER" | "CONSOLESERVER" | "UNKNOWN" | "VOICEGATEWAY";
         /** @description JSON merge patch (RFC 7396) of DeviceRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         DevicePatch: {
@@ -2677,7 +2798,7 @@ export interface components {
             mgmtAddress?: string;
             /** @description The management domain */
             mgmtDomain?: components["schemas"]["RefId"];
-            /** @description The status (INPRODUCTION by default) */
+            /** @description The status */
             status?: components["schemas"]["DeviceStatus"] | null;
             /** @description The comments */
             comments?: string | null;
@@ -2696,7 +2817,10 @@ export interface components {
             mgmtAddress: string;
             /** @description The management domain */
             mgmtDomain: components["schemas"]["RefId"];
-            /** @description The status (INPRODUCTION by default) */
+            /**
+             * @description The status
+             * @default INPRODUCTION
+             */
             status?: components["schemas"]["DeviceStatus"] | null;
             /** @description The comments */
             comments?: string | null;
@@ -2709,12 +2833,18 @@ export interface components {
             /** @description The settings of the accesses (an access which is not listed gets its default settings) */
             accesses?: components["schemas"]["DeviceAccessRequest"][] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Administrative status of a device:
+         *     - `INPRODUCTION`: in production
+         *     - `PREPRODUCTION`: in pre-production
+         *     - `DISABLED`: disabled: no snapshot, script nor compliance check
+         * @enum {string}
+         */
         DeviceStatus: "DISABLED" | "INPRODUCTION" | "PREPRODUCTION";
         /** @description Device tag with its number of devices */
         DeviceTag: {
             /** @description The tag */
-            name: string | null;
+            name: string;
             /**
              * Format: int64
              * @description The number of devices having the tag
@@ -2729,7 +2859,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the diagnostic */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -2775,7 +2905,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the diagnostic */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The name */
@@ -2797,21 +2927,21 @@ export interface components {
             type?: components["schemas"]["DiagnosticType"];
             /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
             resultType?: components["schemas"]["DiagnosticResultType"];
-            /** @description Whether the diagnostic is run (false if absent) */
+            /** @description Whether the diagnostic is run */
             enabled?: boolean | null;
             /** @description The target group: its ID, or an object with its ID (such as the one read) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The script (JAVASCRIPT and PYTHON) */
             script?: string | null;
-            /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
+            /** @description The name of the driver the command is for (SIMPLE; null: any driver) */
             driver?: string | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE) */
             command?: string | null;
-            /** @description The regular expression replaced in the output (SIMPLE; none if absent) */
+            /** @description The regular expression replaced in the output (SIMPLE; null: none) */
             modifierPattern?: string | null;
-            /** @description The replacement of the pattern (SIMPLE; empty if absent) */
+            /** @description The replacement of the pattern (SIMPLE; null: empty) */
             modifierReplacement?: string | null;
         };
         /** @description Definition of a diagnostic */
@@ -2822,21 +2952,24 @@ export interface components {
             type: components["schemas"]["DiagnosticType"];
             /** @description The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY */
             resultType: components["schemas"]["DiagnosticResultType"];
-            /** @description Whether the diagnostic is run (false if absent) */
+            /**
+             * @description Whether the diagnostic is run
+             * @default false
+             */
             enabled?: boolean | null;
             /** @description The target group: its ID, or an object with its ID (such as the one read) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The script (JAVASCRIPT and PYTHON) */
             script?: string | null;
-            /** @description The name of the driver the command is for (SIMPLE; any driver if absent) */
+            /** @description The name of the driver the command is for (SIMPLE; null: any driver) */
             driver?: string | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE) */
             command?: string | null;
-            /** @description The regular expression replaced in the output (SIMPLE; none if absent) */
+            /** @description The regular expression replaced in the output (SIMPLE; null: none) */
             modifierPattern?: string | null;
-            /** @description The replacement of the pattern (SIMPLE; empty if absent) */
+            /** @description The replacement of the pattern (SIMPLE; null: empty) */
             modifierReplacement?: string | null;
         };
         /** @description Result of a diagnostic on a device */
@@ -2844,11 +2977,11 @@ export interface components {
             /** @description The name of the diagnostic */
             display: string;
             /** @description The diagnostic */
-            diagnostic: components["schemas"]["DiagnosticBrief"] | null;
+            diagnostic: components["schemas"]["DiagnosticBrief"];
             /** @description The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY */
             type: components["schemas"]["DiagnosticResultType"];
             /** @description The value (a string, a number or a boolean) */
-            value: unknown;
+            value: (string | number | boolean) | null;
             /**
              * Format: date-time
              * @description When the diagnostic first gave this value
@@ -2860,28 +2993,36 @@ export interface components {
              */
             lastCheckDate: Date | null;
         };
-        /** @description Brief view of DiagnosticResult (the default view of the lists, and the form of a reference) */
-        DiagnosticResultBrief: {
-            /** @description The name of the diagnostic */
-            display: string;
-            /** @description The diagnostic */
-            diagnostic: components["schemas"]["DiagnosticBrief"] | null;
-            /** @description The type of the value: TEXT, LONGTEXT, NUMERIC or BINARY */
-            type: components["schemas"]["DiagnosticResultType"];
-            /** @description The value (a string, a number or a boolean) */
-            value: unknown;
-        };
-        /** @enum {string} */
+        /**
+         * @description Type of the result of a diagnostic:
+         *     - `TEXT`: short text
+         *     - `LONGTEXT`: long text
+         *     - `NUMERIC`: number
+         *     - `BINARY`: true or false
+         * @enum {string}
+         */
         DiagnosticResultType: "TEXT" | "LONGTEXT" | "NUMERIC" | "BINARY";
-        /** @enum {string} */
+        /**
+         * @description Type of diagnostic:
+         *     - `SIMPLE`: the output of a CLI command
+         *     - `JAVASCRIPT`: a JavaScript script
+         *     - `PYTHON`: a Python script
+         * @enum {string}
+         */
         DiagnosticType: "SIMPLE" | "JAVASCRIPT" | "PYTHON";
         /** @description Options of a run of the diagnostics of a device */
         DiagnosticsRunRequest: {
-            /** @description Whether to check the compliance after the diagnostics (true if absent) */
+            /**
+             * @description Whether to check the compliance after the diagnostics
+             * @default true
+             */
             checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
-            /** @description The type of schedule (ASAP by default) */
+            /**
+             * @description The type of schedule
+             * @default ASAP
+             */
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
@@ -2895,7 +3036,8 @@ export interface components {
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9 (5 by default)
+             * @description The priority, from 1 to 9
+             * @default 5
              */
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
@@ -2909,7 +3051,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the domain */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -2939,7 +3081,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the domain */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The name */
@@ -2953,7 +3095,7 @@ export interface components {
         DomainPatch: {
             /** @description The name */
             name?: string;
-            /** @description The description (none if absent) */
+            /** @description The description (null: none) */
             description?: string | null;
             /** @description The IPv4 address of Netshot as seen by the devices of the domain */
             server4Address?: string;
@@ -2962,7 +3104,7 @@ export interface components {
         DomainRequest: {
             /** @description The name */
             name: string;
-            /** @description The description (none if absent) */
+            /** @description The description (null: none) */
             description?: string | null;
             /** @description The IPv4 address of Netshot as seen by the devices of the domain */
             server4Address: string;
@@ -2970,9 +3112,9 @@ export interface components {
         /** @description Access (connection method) a driver declares */
         DriverAccess: {
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The protocol */
-            protocol: components["schemas"]["DriverProtocol"] | null;
+            protocol: components["schemas"]["DriverProtocol"];
             /** @description The description */
             description: string | null;
             /**
@@ -2991,13 +3133,13 @@ export interface components {
         /** @description Attribute a driver declares (of the devices or of their configurations) */
         DriverAttribute: {
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The title */
             title: string | null;
             /** @description The type of the values */
-            type: components["schemas"]["AttributeType"] | null;
+            type: components["schemas"]["AttributeType"];
             /** @description The level (device or configuration) */
-            level: components["schemas"]["AttributeLevel"] | null;
+            level: components["schemas"]["AttributeLevel"];
             /** @description Whether the values can be compared */
             comparable: boolean;
             /** @description Whether the values can be searched */
@@ -3008,33 +3150,53 @@ export interface components {
         /** @description Where a driver is loaded from */
         DriverLocation: {
             /** @description The type of location */
-            type: components["schemas"]["DriverLocationType"] | null;
+            type: components["schemas"]["DriverLocationType"];
             /** @description The name of the file */
             fileName: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Where a driver comes from:
+         *     - `EMBEDDED`: the drivers shipped with Netshot
+         *     - `FILE`: a file of the user drivers folder
+         * @enum {string}
+         */
         DriverLocationType: "EMBEDDED" | "FILE";
         /** @description Option a driver declares (set per device) */
         DriverOption: {
             /** @description The name */
-            name: string | null;
+            name: string;
             /** @description The title */
             title: string | null;
             /** @description The type of the values */
-            type: components["schemas"]["DriverValueType"] | null;
+            type: components["schemas"]["DriverValueType"];
             /** @description The valid choices of a text option */
             choices: string[] | null;
             /** @description The default value */
-            defaultValue: unknown;
+            defaultValue: (string | number | boolean) | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Protocol of an access to a device:
+         *     - `SSH`: SSH
+         *     - `TELNET`: Telnet
+         *     - `SNMP_V1`: SNMP v1
+         *     - `SNMP_V2C`: SNMP v2c
+         *     - `SNMP_V3`: SNMP v3
+         *     - `HTTP`: HTTP
+         *     - `HTTPS`: HTTPS
+         * @enum {string}
+         */
         DriverProtocol: "TELNET" | "SSH" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3" | "HTTP" | "HTTPS";
-        /** @enum {string} */
+        /**
+         * @description Type of an option of a driver, or of an input of a script:
+         *     - `TEXT`: text
+         *     - `BOOLEAN`: true or false
+         * @enum {string}
+         */
         DriverValueType: "TEXT" | "BOOLEAN";
         /** @description Exemption of a device from a compliance rule */
         Exemption: {
             /** @description The exempted device */
-            device: components["schemas"]["DeviceBrief"] | null;
+            device: components["schemas"]["DeviceBrief"];
             /**
              * Format: date-time
              * @description When the exemption ends
@@ -3071,7 +3233,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the group */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3103,7 +3265,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the group */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The name */
@@ -3117,11 +3279,11 @@ export interface components {
         GroupPatch: {
             /** @description The name */
             name?: string;
-            /** @description The folder (none if absent) */
+            /** @description The folder (null: none) */
             folder?: string | null;
             /** @description STATIC or DYNAMIC (it can't change) */
             type?: components["schemas"]["GroupType"];
-            /** @description Whether the group is hidden from the reports (false if absent) */
+            /** @description Whether the group is hidden from the reports */
             hiddenFromReports?: boolean | null;
             /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
             query?: string | null;
@@ -3132,18 +3294,26 @@ export interface components {
         GroupRequest: {
             /** @description The name */
             name: string;
-            /** @description The folder (none if absent) */
+            /** @description The folder (null: none) */
             folder?: string | null;
             /** @description STATIC or DYNAMIC (it can't change) */
             type: components["schemas"]["GroupType"];
-            /** @description Whether the group is hidden from the reports (false if absent) */
+            /**
+             * @description Whether the group is hidden from the reports
+             * @default false
+             */
             hiddenFromReports?: boolean | null;
             /** @description The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices) */
             query?: string | null;
             /** @description IDs of the devices of a static group (write-only: absent means unchanged) */
             devices?: number[] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Type of device group:
+         *     - `STATIC`: a fixed list of devices
+         *     - `DYNAMIC`: the devices matching a query
+         * @enum {string}
+         */
         GroupType: "STATIC" | "DYNAMIC";
         /** @description Hardware compliance rule */
         HardwareRule: {
@@ -3153,7 +3323,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3197,7 +3367,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The part number of the modules */
@@ -3225,61 +3395,67 @@ export interface components {
         };
         /** @description JSON merge patch (RFC 7396) of HardwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         HardwareRulePatch: {
-            /** @description The part number of the modules (any if absent) */
+            /** @description The part number of the modules (null: any) */
             partNumber?: string | null;
             /**
              * Format: date-time
-             * @description The end-of-sale date of the matching modules (none if absent)
+             * @description The end-of-sale date of the matching modules (null: none)
              */
             endOfSale?: Date | null;
             /**
              * Format: date-time
-             * @description The end-of-life date of the matching modules (none if absent)
+             * @description The end-of-life date of the matching modules (null: none)
              */
             endOfLife?: Date | null;
-            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
-            /** @description The name of the driver of the devices (any if absent) */
+            /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
-            /** @description The family of the devices (any if absent) */
+            /** @description The family of the devices (null: any) */
             family?: string | null;
-            /** @description Whether the family is a regular expression (false if absent) */
+            /** @description Whether the family is a regular expression */
             familyRegExp?: boolean | null;
-            /** @description Whether the part number is a regular expression (false if absent) */
+            /** @description Whether the part number is a regular expression */
             partNumberRegExp?: boolean | null;
         };
         /** @description Definition of a hardware compliance rule */
         HardwareRuleRequest: {
-            /** @description The part number of the modules (any if absent) */
+            /** @description The part number of the modules (null: any) */
             partNumber?: string | null;
             /**
              * Format: date-time
-             * @description The end-of-sale date of the matching modules (none if absent)
+             * @description The end-of-sale date of the matching modules (null: none)
              */
             endOfSale?: Date | null;
             /**
              * Format: date-time
-             * @description The end-of-life date of the matching modules (none if absent)
+             * @description The end-of-life date of the matching modules (null: none)
              */
             endOfLife?: Date | null;
-            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
-            /** @description The name of the driver of the devices (any if absent) */
+            /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
-            /** @description The family of the devices (any if absent) */
+            /** @description The family of the devices (null: any) */
             family?: string | null;
-            /** @description Whether the family is a regular expression (false if absent) */
+            /**
+             * @description Whether the family is a regular expression
+             * @default false
+             */
             familyRegExp?: boolean | null;
-            /** @description Whether the part number is a regular expression (false if absent) */
+            /**
+             * @description Whether the part number is a regular expression
+             * @default false
+             */
             partNumberRegExp?: boolean | null;
         };
         /** @description Liveness and readiness of the server */
         Health: {
             /**
              * @description UP if all the services of the server are running and healthy, DOWN otherwise
-             * @enum {string|null}
+             * @enum {string}
              */
-            status: "UP" | "DOWN" | null;
+            status: "UP" | "DOWN";
         };
         /** @description Hook (action run when an event occurs) */
         Hook: {
@@ -3300,16 +3476,26 @@ export interface components {
             /** @description The kind of event (POST_TASK: a task has finished) */
             type: components["schemas"]["HookTriggerType"];
             /** @description What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT) */
-            item: string | null;
+            item: string;
         };
-        /** @enum {string} */
+        /**
+         * @description Event which triggers a hook:
+         *     - `POST_TASK`: the end of a task (of the type given by the item)
+         * @enum {string}
+         */
         HookTriggerType: "POST_TASK";
-        /** @enum {string} */
+        /**
+         * @description How the certificate of an HTTPS server is trusted:
+         *     - `SYSTEM_TRUSTSTORE`: issued by an authority of the system trust store, for this host name
+         *     - `CUSTOM_CA`: issued by the given authority, for this host name
+         *     - `TRUST_ANY`: any certificate (no verification)
+         * @enum {string}
+         */
         HttpsCaTrustMode: "TRUST_ANY" | "SYSTEM_TRUSTSTORE" | "CUSTOM_CA";
-        /** @description The IP addresses (IPv4 first) */
+        /** @description IP address of an interface of a device */
         IpAddress: {
             /** @description The address */
-            ip: string | null;
+            ip: string;
             /**
              * Format: int32
              * @description The prefix length
@@ -3323,7 +3509,16 @@ export interface components {
             /** @description The usage of the address */
             usage: components["schemas"]["IpAddressUsage"] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Usage of an IP address of an interface:
+         *     - `PRIMARY`: primary address
+         *     - `SECONDARY`: secondary address
+         *     - `VRRP`: VRRP virtual address
+         *     - `HSRP`: HSRP virtual address
+         *     - `SECONDARYVRRP`: secondary VRRP virtual address
+         *     - `SECONDARYHSRP`: secondary HSRP virtual address
+         * @enum {string}
+         */
         IpAddressUsage: "PRIMARY" | "SECONDARY" | "VRRP" | "HSRP" | "SECONDARYVRRP" | "SECONDARYHSRP";
         /** @description Compliance rule checked by a JavaScript script */
         JavaScriptRule: {
@@ -3333,7 +3528,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3356,7 +3551,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
             /** @description The script */
             script: string | null;
         };
@@ -3368,7 +3563,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3381,7 +3576,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of JavaScriptRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         JavaScriptRulePatch: {
@@ -3391,12 +3586,12 @@ export interface components {
              */
             type?: "JAVASCRIPT";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name?: string;
+            /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
-            /** @description The script (the template script if absent) */
+            /** @description The script (null: the template script) */
             script?: string | null;
         };
         /** @description Definition of a JavaScript compliance rule */
@@ -3407,12 +3602,15 @@ export interface components {
              */
             type: "JAVASCRIPT";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name: string;
+            /**
+             * @description Whether the rule is checked
+             * @default false
+             */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
-            /** @description The script (the template script if absent) */
+            /** @description The script (null: the template script) */
             script?: string | null;
         };
         ListResponseApiToken: {
@@ -3428,8 +3626,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["ApiToken"][] | null;
+            /** @description The items of the page, in their brief view by default (ApiToken with view=full) */
+            results: components["schemas"]["ApiTokenBrief"][];
         };
         ListResponseClusterMember: {
             /**
@@ -3445,7 +3643,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["ClusterMember"][] | null;
+            results: components["schemas"]["ClusterMember"][];
         };
         ListResponseConfig: {
             /**
@@ -3460,8 +3658,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Config"][] | null;
+            /** @description The items of the page, in their brief view by default (Config with view=full) */
+            results: components["schemas"]["ConfigBrief"][];
         };
         ListResponseCredentialSet: {
             /**
@@ -3476,8 +3674,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["CredentialSet"][] | null;
+            /** @description The items of the page, in their brief view by default (CredentialSet with view=full) */
+            results: components["schemas"]["CredentialSetBrief"][];
         };
         ListResponseDevice: {
             /**
@@ -3492,8 +3690,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Device"][] | null;
+            /** @description The items of the page, in their brief view by default (Device with view=full) */
+            results: components["schemas"]["DeviceBrief"][];
             /** @description The search query of a device list, as it is applied (canonical form); absent without query */
             query?: string | null;
         };
@@ -3510,8 +3708,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceComplianceResult"][] | null;
+            /** @description The items of the page, in their brief view by default (DeviceComplianceResult with view=full) */
+            results: components["schemas"]["DeviceComplianceResultBrief"][];
         };
         ListResponseDeviceDriver: {
             /**
@@ -3526,8 +3724,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceDriver"][] | null;
+            /** @description The items of the page, in their brief view by default (DeviceDriver with view=full) */
+            results: components["schemas"]["DeviceDriverBrief"][];
         };
         ListResponseDeviceFamily: {
             /**
@@ -3543,7 +3741,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["DeviceFamily"][] | null;
+            results: components["schemas"]["DeviceFamily"][];
         };
         ListResponseDeviceInterface: {
             /**
@@ -3558,8 +3756,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceInterface"][] | null;
+            /** @description The items of the page, in their brief view by default (DeviceInterface with view=full) */
+            results: components["schemas"]["DeviceInterfaceBrief"][];
         };
         ListResponseDeviceModule: {
             /**
@@ -3574,8 +3772,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["DeviceModule"][] | null;
+            /** @description The items of the page, in their brief view by default (DeviceModule with view=full) */
+            results: components["schemas"]["DeviceModuleBrief"][];
         };
         ListResponseDeviceTag: {
             /**
@@ -3591,7 +3789,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["DeviceTag"][] | null;
+            results: components["schemas"]["DeviceTag"][];
         };
         ListResponseDiagnostic: {
             /**
@@ -3606,8 +3804,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Diagnostic"][] | null;
+            /** @description The items of the page, in their brief view by default (Diagnostic with view=full) */
+            results: components["schemas"]["DiagnosticBrief"][];
         };
         ListResponseDiagnosticResult: {
             /**
@@ -3623,7 +3821,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["DiagnosticResult"][] | null;
+            results: components["schemas"]["DiagnosticResult"][];
         };
         ListResponseDomain: {
             /**
@@ -3638,8 +3836,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Domain"][] | null;
+            /** @description The items of the page, in their brief view by default (Domain with view=full) */
+            results: components["schemas"]["DomainBrief"][];
         };
         ListResponseExemption: {
             /**
@@ -3655,7 +3853,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["Exemption"][] | null;
+            results: components["schemas"]["Exemption"][];
         };
         ListResponseGroup: {
             /**
@@ -3670,8 +3868,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Group"][] | null;
+            /** @description The items of the page, in their brief view by default (Group with view=full) */
+            results: components["schemas"]["GroupBrief"][];
         };
         ListResponseHardwareRule: {
             /**
@@ -3686,8 +3884,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["HardwareRule"][] | null;
+            /** @description The items of the page, in their brief view by default (HardwareRule with view=full) */
+            results: components["schemas"]["HardwareRuleBrief"][];
         };
         ListResponseHook: {
             /**
@@ -3702,8 +3900,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Hook"][] | null;
+            /** @description The items of the page, in their brief view by default (Hook with view=full) */
+            results: components["schemas"]["HookBrief"][];
         };
         ListResponsePartNumber: {
             /**
@@ -3719,7 +3917,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["PartNumber"][] | null;
+            results: components["schemas"]["PartNumber"][];
         };
         ListResponsePolicy: {
             /**
@@ -3734,8 +3932,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Policy"][] | null;
+            /** @description The items of the page, in their brief view by default (Policy with view=full) */
+            results: components["schemas"]["PolicyBrief"][];
         };
         ListResponseRule: {
             /**
@@ -3750,8 +3948,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Rule"][] | null;
+            /** @description The items of the page, in their brief view by default (Rule with view=full) */
+            results: components["schemas"]["RuleBrief"][];
         };
         ListResponseScript: {
             /**
@@ -3766,8 +3964,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Script"][] | null;
+            /** @description The items of the page, in their brief view by default (Script with view=full) */
+            results: components["schemas"]["ScriptBrief"][];
         };
         ListResponseService: {
             /**
@@ -3783,7 +3981,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["Service"][] | null;
+            results: components["schemas"]["Service"][];
         };
         ListResponseSoftwareRule: {
             /**
@@ -3798,8 +3996,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["SoftwareRule"][] | null;
+            /** @description The items of the page, in their brief view by default (SoftwareRule with view=full) */
+            results: components["schemas"]["SoftwareRuleBrief"][];
         };
         ListResponseSoftwareVersion: {
             /**
@@ -3815,7 +4013,7 @@ export interface components {
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
             /** @description The items of the page */
-            results: components["schemas"]["SoftwareVersion"][] | null;
+            results: components["schemas"]["SoftwareVersion"][];
         };
         ListResponseTask: {
             /**
@@ -3830,8 +4028,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["Task"][] | null;
+            /** @description The items of the page, in their brief view by default (Task with view=full) */
+            results: components["schemas"]["TaskBrief"][];
         };
         ListResponseUser: {
             /**
@@ -3846,8 +4044,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["User"][] | null;
+            /** @description The items of the page, in their brief view by default (User with view=full) */
+            results: components["schemas"]["UserBrief"][];
         };
         ListResponseVaultInstance: {
             /**
@@ -3862,8 +4060,8 @@ export interface components {
             limit: number;
             /** @description Path of the next page (with its cursor); null on the last page */
             next: string | null;
-            /** @description The items of the page */
-            results: components["schemas"]["VaultInstance"][] | null;
+            /** @description The items of the page, in their brief view by default (VaultInstance with view=full) */
+            results: components["schemas"]["VaultInstanceBrief"][];
         };
         /** @description Part number of modules with its number of modules */
         PartNumber: {
@@ -3896,7 +4094,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the policy */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3912,7 +4110,7 @@ export interface components {
             /** @description The name */
             name: string;
             /** @description The groups whose devices the policy applies to */
-            targetGroups: components["schemas"]["GroupBrief"][] | null;
+            targetGroups: components["schemas"]["GroupBrief"][];
         };
         /** @description Brief view of Policy (the default view of the lists, and the form of a reference) */
         PolicyBrief: {
@@ -3922,7 +4120,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the policy */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /** @description The name */
@@ -3932,14 +4130,14 @@ export interface components {
         PolicyPatch: {
             /** @description The name */
             name?: string;
-            /** @description The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted */
+            /** @description The IDs of the groups the policy applies to (null: none); the compliance results of the devices of a group removed from the policy are deleted */
             targetGroups?: components["schemas"]["RefId"][] | null;
         };
         /** @description Definition of a compliance policy */
         PolicyRequest: {
             /** @description The name */
             name: string;
-            /** @description The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted */
+            /** @description The IDs of the groups the policy applies to (null: none); the compliance results of the devices of a group removed from the policy are deleted */
             targetGroups?: components["schemas"]["RefId"][] | null;
         };
         /** @description Error (RFC 9457 problem details) */
@@ -3975,7 +4173,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -3998,7 +4196,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
             /** @description The script */
             script: string | null;
         };
@@ -4010,7 +4208,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -4023,7 +4221,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of PythonRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         PythonRulePatch: {
@@ -4033,12 +4231,12 @@ export interface components {
              */
             type?: "PYTHON";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name?: string;
+            /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
-            /** @description The script (the template script if absent) */
+            /** @description The script (null: the template script) */
             script?: string | null;
         };
         /** @description Definition of a Python compliance rule */
@@ -4049,12 +4247,15 @@ export interface components {
              */
             type: "PYTHON";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name: string;
+            /**
+             * @description Whether the rule is checked
+             * @default false
+             */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
-            /** @description The script (the template script if absent) */
+            /** @description The script (null: the template script) */
             script?: string | null;
         };
         /** @description Reference to another object: its ID, or an object with its ID (such as the one read) */
@@ -4084,14 +4285,14 @@ export interface components {
         /** @description Test of a compliance rule definition against a device */
         RuleTestRequest: {
             /** @description The definition of the rule to test (not stored; its name, policy and enabled flag are not used) */
-            rule: Omit<components["schemas"]["RuleRequest"], "type">;
+            rule: components["schemas"]["RuleRequest"];
             /** @description The ID of the device to check the rule against */
             device: components["schemas"]["RefId"];
         };
         /** @description Result of the test of a compliance rule */
         RuleTestResult: {
             /** @description The result of the check */
-            result: components["schemas"]["ComplianceResultValue"] | null;
+            result: components["schemas"]["ComplianceResultValue"];
             /** @description What the check logged (including the script errors), null if the check did not run */
             log: string | null;
             /** @description The comment of the check */
@@ -4161,7 +4362,7 @@ export interface components {
         ScriptPatch: {
             /** @description The name */
             name?: string;
-            /** @description The folder (the root folder if absent) */
+            /** @description The folder (null: the root folder) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
             driver?: string;
@@ -4172,7 +4373,7 @@ export interface components {
         ScriptRequest: {
             /** @description The name */
             name: string;
-            /** @description The folder (the root folder if absent) */
+            /** @description The folder (null: the root folder) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
             driver: string;
@@ -4203,7 +4404,10 @@ export interface components {
             checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
-            /** @description The type of schedule (ASAP by default) */
+            /**
+             * @description The type of schedule
+             * @default ASAP
+             */
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
@@ -4217,7 +4421,8 @@ export interface components {
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9 (5 by default)
+             * @description The priority, from 1 to 9
+             * @default 5
              */
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
@@ -4230,7 +4435,7 @@ export interface components {
             /** @description The identifier of the service, stable (e.g. syslog-server) */
             name: string;
             /** @description The state (NEW, STARTING, RUNNING, STOPPING, STOPPED or FAILED) */
-            state: components["schemas"]["ServiceState"] | null;
+            state: components["schemas"]["ServiceState"];
             /** @description Whether the service is running and works as expected */
             healthy: boolean;
             /** @description The error which made the service fail (null if none) */
@@ -4238,31 +4443,35 @@ export interface components {
             /** @description The statistics of the service (free-form, they depend on the service) */
             stats: {
                 [key: string]: unknown;
-            } | null;
+            };
         };
-        /** @description Brief view of Service (the default view of the lists, and the form of a reference) */
-        ServiceBrief: {
-            /** @description The name of the service, for display (e.g. Syslog server) */
-            display: string;
-        };
-        /** @enum {string} */
+        /**
+         * @description State of a service of the server:
+         *     - `NEW`: not started yet
+         *     - `STARTING`: being started
+         *     - `RUNNING`: started
+         *     - `STOPPING`: being stopped
+         *     - `STOPPED`: stopped
+         *     - `FAILED`: failed to start or to stop
+         * @enum {string}
+         */
         ServiceState: "NEW" | "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "FAILED";
         /** @description A user session (cookie-authenticated) */
         Session: {
             /** @description The path of the session */
-            url: string | null;
+            url: string;
             /**
              * Format: date-time
              * @description When the session was created (the login)
              */
-            creationDate: Date | null;
+            creationDate: Date;
             /**
              * Format: int32
              * @description The number of seconds of inactivity after which the session expires
              */
             maxIdleTime: number;
             /** @description The user of the session */
-            user: components["schemas"]["CurrentUser"] | null;
+            user: components["schemas"]["CurrentUser"];
         };
         /** @description Credentials to log in: username and password, or OIDC authorization code */
         SessionRequest: {
@@ -4288,13 +4497,22 @@ export interface components {
         };
         /** @description Options of a snapshot of a device */
         SnapshotRequest: {
-            /** @description Whether to run the diagnostics after the snapshot (true if absent) */
+            /**
+             * @description Whether to run the diagnostics after the snapshot
+             * @default true
+             */
             runDiagnostics?: boolean | null;
-            /** @description Whether to check the compliance after the snapshot (true if absent) */
+            /**
+             * @description Whether to check the compliance after the snapshot
+             * @default true
+             */
             checkCompliance?: boolean | null;
             /** @description The comments of the task */
             comments?: string | null;
-            /** @description The type of schedule (ASAP by default) */
+            /**
+             * @description The type of schedule
+             * @default ASAP
+             */
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
@@ -4308,15 +4526,35 @@ export interface components {
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9 (5 by default)
+             * @description The priority, from 1 to 9
+             * @default 5
              */
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
             debugEnabled?: boolean | null;
         };
-        /** @enum {string} */
+        /**
+         * @description SNMP v3 authentication protocol:
+         *     - `NONE`: no authentication
+         *     - `MD5`: HMAC-MD5-96
+         *     - `SHA`: HMAC-SHA-96
+         *     - `HMAC128SHA224`: HMAC-128-SHA-224
+         *     - `HMAC192SHA256`: HMAC-192-SHA-256
+         *     - `HMAC256SHA384`: HMAC-256-SHA-384
+         *     - `HMAC384SHA512`: HMAC-384-SHA-512
+         * @enum {string}
+         */
         SnmpV3AuthProtocol: "NONE" | "MD5" | "SHA" | "HMAC128SHA224" | "HMAC192SHA256" | "HMAC256SHA384" | "HMAC384SHA512";
-        /** @enum {string} */
+        /**
+         * @description SNMP v3 privacy protocol:
+         *     - `NONE`: no encryption
+         *     - `DES`: DES
+         *     - `DES3`: triple DES
+         *     - `AES128`: AES with a 128-bit key
+         *     - `AES192`: AES with a 192-bit key
+         *     - `AES256`: AES with a 256-bit key
+         * @enum {string}
+         */
         SnmpV3PrivProtocol: "NONE" | "DES" | "DES3" | "AES128" | "AES192" | "AES256";
         /** @description Software compliance rule */
         SoftwareRule: {
@@ -4326,7 +4564,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -4371,7 +4609,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -4407,21 +4645,21 @@ export interface components {
             priority?: number | null;
             /** @description The conformance level of the matching devices */
             level?: components["schemas"]["ConformanceLevel"];
-            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
-            /** @description The name of the driver of the devices (any if absent) */
+            /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
-            /** @description The family of the devices (any if absent) */
+            /** @description The family of the devices (null: any) */
             family?: string | null;
-            /** @description Whether the family is a regular expression (false if absent) */
+            /** @description Whether the family is a regular expression */
             familyRegExp?: boolean | null;
-            /** @description The software version of the devices (any if absent) */
+            /** @description The software version of the devices (null: any) */
             softwareVersion?: string | null;
-            /** @description Whether the software version is a regular expression (false if absent) */
+            /** @description Whether the software version is a regular expression */
             softwareVersionRegExp?: boolean | null;
-            /** @description The part number of a module of the devices (any if absent) */
+            /** @description The part number of a module of the devices (null: any) */
             partNumber?: string | null;
-            /** @description Whether the part number is a regular expression (false if absent) */
+            /** @description Whether the part number is a regular expression */
             partNumberRegExp?: boolean | null;
         };
         /** @description Definition of a software compliance rule */
@@ -4433,21 +4671,30 @@ export interface components {
             priority?: number | null;
             /** @description The conformance level of the matching devices */
             level: components["schemas"]["ConformanceLevel"];
-            /** @description The ID of the group the rule applies to (all the devices if absent) */
+            /** @description The ID of the group the rule applies to (null: all the devices) */
             group?: components["schemas"]["RefId"] | null;
-            /** @description The name of the driver of the devices (any if absent) */
+            /** @description The name of the driver of the devices (null: any) */
             driver?: string | null;
-            /** @description The family of the devices (any if absent) */
+            /** @description The family of the devices (null: any) */
             family?: string | null;
-            /** @description Whether the family is a regular expression (false if absent) */
+            /**
+             * @description Whether the family is a regular expression
+             * @default false
+             */
             familyRegExp?: boolean | null;
-            /** @description The software version of the devices (any if absent) */
+            /** @description The software version of the devices (null: any) */
             softwareVersion?: string | null;
-            /** @description Whether the software version is a regular expression (false if absent) */
+            /**
+             * @description Whether the software version is a regular expression
+             * @default false
+             */
             softwareVersionRegExp?: boolean | null;
-            /** @description The part number of a module of the devices (any if absent) */
+            /** @description The part number of a module of the devices (null: any) */
             partNumber?: string | null;
-            /** @description Whether the part number is a regular expression (false if absent) */
+            /**
+             * @description Whether the part number is a regular expression
+             * @default false
+             */
             partNumberRegExp?: boolean | null;
         };
         /** @description Software version with its number of devices */
@@ -4460,7 +4707,12 @@ export interface components {
              */
             deviceCount: number;
         };
-        /** @enum {string} */
+        /**
+         * @description How the SSH host key of a device is verified:
+         *     - `TRUST_ANY`: any key (no verification)
+         *     - `TRUST_KNOWN`: the known keys only (the first key is learned when none is known)
+         * @enum {string}
+         */
         SshHostKeyVerification: "TRUST_ANY" | "TRUST_KNOWN";
         /** @description Counts of objects, by field values and/or by time bucket */
         Stats: {
@@ -4470,7 +4722,7 @@ export interface components {
              */
             count: number | null;
             /** @description The grouped fields */
-            groupBy: string[] | null;
+            groupBy: string[];
             /**
              * @description The size of the time buckets (null without time buckets)
              * @enum {string|null}
@@ -4491,9 +4743,22 @@ export interface components {
             /** @description The time zone of the buckets */
             timeZone: string | null;
             /** @description The rows: start (with time buckets), the value of each grouped field (a reference for a reference field) and count */
-            results: {
-                [key: string]: unknown;
-            }[] | null;
+            results: components["schemas"]["StatsRow"][];
+        };
+        /** @description Number of objects for a time bucket and/or the values of the grouped fields: a property per grouped field (groupBy), with its value (null: none) or, for a reference field, a reference (id, url, display) */
+        StatsRow: {
+            /**
+             * Format: date-time
+             * @description The start of the time bucket (with an interval only)
+             */
+            start?: Date;
+            /**
+             * Format: int64
+             * @description The number of objects
+             */
+            count: number;
+        } & {
+            [key: string]: unknown;
         };
         /** @description General information about the Netshot server */
         SystemInfo: {
@@ -4503,7 +4768,7 @@ export interface components {
              * Format: date-time
              * @description The current time of the server
              */
-            serverTime: Date | null;
+            serverTime: Date;
             /**
              * Format: int32
              * @description The number of seconds of inactivity after which a user session expires
@@ -4518,7 +4783,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the task */
-            url: string | null;
+            url: string;
             /** @description The display name (the description of the type and the target) */
             display: string;
             /**
@@ -4531,7 +4796,7 @@ export interface components {
             /** @description The status */
             status: components["schemas"]["TaskStatus"];
             /** @description The description of the type */
-            description: string | null;
+            description: string;
             /** @description The description of the target */
             target: string | null;
             /** @description The user who created the task */
@@ -4548,12 +4813,12 @@ export interface components {
              * Format: int32
              * @description The position among the children of the parent task
              */
-            childOrder: number | null;
+            childOrder: number;
             /**
              * Format: int32
              * @description The priority (1 to 9)
              */
-            priority: number | null;
+            priority: number;
             /** @description The type of schedule */
             scheduleType: components["schemas"]["TaskScheduleType"] | null;
             /**
@@ -4572,11 +4837,11 @@ export interface components {
              */
             nextExecutionDate: Date | null;
             /** @description Whether the task is repeated */
-            repeating: boolean | null;
+            repeating: boolean;
             /** @description How the child tasks run */
-            scheduleMode: components["schemas"]["TaskScheduleMode"] | null;
+            scheduleMode: components["schemas"]["TaskScheduleMode"];
             /** @description Whether the sequential child tasks stop on the first failure */
-            stopOnFailure: boolean | null;
+            stopOnFailure: boolean;
             /**
              * Format: date-time
              * @description The creation date
@@ -4595,15 +4860,15 @@ export interface components {
             /** @description The cluster member running the task */
             runnerId: string | null;
             /** @description Whether the debug log is kept */
-            debugEnabled: boolean | null;
+            debugEnabled: boolean;
             /** @description Whether the cancellation was requested while the task runs */
-            cancelRequested: boolean | null;
+            cancelRequested: boolean;
             /** @description The log of the last run */
             log: string | null;
             /** @description Parameters of the type of task */
             parameters: {
                 [key: string]: unknown;
-            } | null;
+            };
         };
         /** @description Brief view of Task (the default view of the lists, and the form of a reference) */
         TaskBrief: {
@@ -4613,7 +4878,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the task */
-            url: string | null;
+            url: string;
             /** @description The display name (the description of the type and the target) */
             display: string;
             /** @description The type (TAKE_SNAPSHOT, RUN_DEVICE_SCRIPT...) */
@@ -4631,13 +4896,34 @@ export interface components {
             group?: components["schemas"]["RefId"] | null;
             /** @description The ordered devices to work on, for a task on a group, instead of a group */
             deviceList?: components["schemas"]["RefId"][] | null;
-            /** @description Parameters of the type of task */
+            /**
+             * @description The parameters of the type of task (an unknown one, or one of another type, is refused):
+             *     - `runDiagnostics`: boolean, whether to run the diagnostics afterwards (by default: true after a snapshot, false after a script); `TAKE_SNAPSHOT`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `checkCompliance`: boolean, whether to check the compliance afterwards (by default: false after a script, true otherwise); `TAKE_SNAPSHOT`, `RUN_DIAGNOSTICS`, `RUN_DEVICE_SCRIPT`, `TAKE_GROUP_SNAPSHOT`, `RUN_GROUP_DIAGNOSTICS`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `runSnapshot`: boolean, whether to take a snapshot after the script (false by default); `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `limitToOutofdateDeviceHours`: integer, only the devices not captured for this number of hours (-1 by default: all of them); `TAKE_GROUP_SNAPSHOT`
+             *     - `script`: string, the code of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `driver`: string, the name of the driver the script is written for; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `userInputValues`: object, the value (string) of each user input of the script; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `secretInputs`: object, the location of each secret input read from a Vault instance: {vaultInstance, path}; `RUN_DEVICE_SCRIPT`, `RUN_DEVICE_GROUP_SCRIPT`
+             *     - `domainId`: integer, the ID of the domain of the new devices; `SCAN_SUBNETS`
+             *     - `subnets`: list of strings, the subnets to scan (address/length); `SCAN_SUBNETS`
+             *     - `days`: integer, the age in days of the tasks to delete (90 by default, 0 to keep them); `PURGE_DATABASE`
+             *     - `configDays`: integer, the age in days of the configurations to delete (-1 by default: none); `PURGE_DATABASE`
+             *     - `configSize`: integer, only the configurations bigger than this size in kB (0 by default: any); `PURGE_DATABASE`
+             *     - `configKeepDays`: integer, keeps a configuration every this number of days (0 by default: none); `PURGE_DATABASE`
+             *     - `moduleDays`: integer, the age in days of the removed modules to delete (-1 by default: none); `PURGE_DATABASE`
+             *     - `removeOrphanFiles`: boolean, whether to delete the files which no configuration refers to (false by default); `PURGE_DATABASE`
+             */
             parameters?: {
                 [key: string]: unknown;
             } | null;
             /** @description The comments */
             comments?: string | null;
-            /** @description The type of schedule (ASAP by default) */
+            /**
+             * @description The type of schedule
+             * @default ASAP
+             */
             scheduleType?: components["schemas"]["TaskScheduleType"] | null;
             /**
              * Format: date-time
@@ -4651,23 +4937,67 @@ export interface components {
             scheduleFactor?: number | null;
             /**
              * Format: int32
-             * @description The priority, from 1 to 9 (5 by default)
+             * @description The priority, from 1 to 9
+             * @default 5
              */
             priority?: number | null;
             /** @description Whether to record a debug log of the execution */
             debugEnabled?: boolean | null;
-            /** @description How the tasks of the devices of a group are run (in parallel by default) */
+            /**
+             * @description How the tasks of the devices of a group are run
+             * @default PARALLEL
+             */
             scheduleMode?: components["schemas"]["TaskScheduleMode"] | null;
             /** @description Whether to stop running the tasks of the devices of a group after a failure (sequential mode only) */
             stopOnFailure?: boolean | null;
         };
-        /** @enum {string} */
+        /**
+         * @description How the device tasks of a group task run:
+         *     - `PARALLEL`: at the same time (as far as there are threads)
+         *     - `SEQUENTIAL`: one after the other
+         * @enum {string}
+         */
         TaskScheduleMode: "PARALLEL" | "SEQUENTIAL";
-        /** @enum {string} */
+        /**
+         * @description When a task runs:
+         *     - `ASAP`: as soon as possible, once
+         *     - `AT`: once, at the reference date
+         *     - `HOURLY`: every N hours from the reference date (N: the schedule factor)
+         *     - `DAILY`: every N days
+         *     - `WEEKLY`: every N weeks
+         *     - `MONTHLY`: every N months
+         * @enum {string}
+         */
         TaskScheduleType: "ASAP" | "AT" | "DAILY" | "MONTHLY" | "WEEKLY" | "HOURLY";
-        /** @enum {string} */
+        /**
+         * @description Status of a task:
+         *     - `NEW`: created, not scheduled yet
+         *     - `SCHEDULED`: planned, its date has not come yet
+         *     - `WAITING`: its date has come, it waits for a thread or for a server to run it
+         *     - `RUNNING`: being executed
+         *     - `SUCCESS`: finished without error
+         *     - `FAILURE`: finished with an error (see its log)
+         *     - `CANCELLED`: cancelled before its end
+         *     - `DELAYED`: not used anymore
+         * @enum {string}
+         */
         TaskStatus: "CANCELLED" | "FAILURE" | "NEW" | "RUNNING" | "SCHEDULED" | "SUCCESS" | "WAITING" | "DELAYED";
-        /** @enum {string} */
+        /**
+         * @description Type of task:
+         *     - `TAKE_SNAPSHOT`: captures the configuration of a device
+         *     - `RUN_DIAGNOSTICS`: runs the diagnostics of a device
+         *     - `CHECK_COMPLIANCE`: checks the compliance of a device
+         *     - `RUN_DEVICE_SCRIPT`: runs a script on a device
+         *     - `DISCOVER_DEVICE_TYPE`: finds the driver of a new device (created by the server only)
+         *     - `SCAN_SUBNETS`: scans subnets for new devices
+         *     - `PURGE_DATABASE`: deletes old data
+         *     - `TAKE_GROUP_SNAPSHOT`: captures the configuration of the devices of a group or list
+         *     - `CHECK_GROUP_COMPLIANCE`: checks the configuration compliance of the devices of a group
+         *     - `CHECK_GROUP_SOFTWARE`: checks the software and hardware compliance of the devices of a group
+         *     - `RUN_GROUP_DIAGNOSTICS`: runs the diagnostics of the devices of a group
+         *     - `RUN_DEVICE_GROUP_SCRIPT`: runs a script on the devices of a group or list
+         * @enum {string}
+         */
         TaskType: "TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT";
         /** @description Compliance rule matching a text */
         TextRule: {
@@ -4677,7 +5007,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -4700,7 +5030,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
             /** @description The field to match the text in */
             field: string | null;
             /** @description The context (the blocks of the field to look in, as a regular expression) */
@@ -4728,7 +5058,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the rule */
-            url: string | null;
+            url: string;
             /** @description The display name */
             display: string;
             /**
@@ -4741,7 +5071,7 @@ export interface components {
             /** @description Whether the rule is checked */
             enabled: boolean;
             /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"] | null;
+            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of TextRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         TextRulePatch: {
@@ -4751,10 +5081,10 @@ export interface components {
              */
             type?: "TEXT";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name?: string;
+            /** @description Whether the rule is checked */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The field to match the text in */
             field?: string | null;
@@ -4762,17 +5092,17 @@ export interface components {
             context?: string | null;
             /** @description The text to look for */
             text?: string | null;
-            /** @description Whether the text is a regular expression (false if absent) */
+            /** @description Whether the text is a regular expression */
             regExp?: boolean | null;
-            /** @description Whether to invert the result (false if absent) */
+            /** @description Whether to invert the result */
             invert?: boolean | null;
-            /** @description Whether one block of the context matching is enough (false if absent) */
+            /** @description Whether one block of the context matching is enough */
             anyBlock?: boolean | null;
-            /** @description Whether the text must match all the content (false if absent) */
+            /** @description Whether the text must match all the content */
             matchAll?: boolean | null;
-            /** @description Whether to normalize the white spaces of the field first (false if absent) */
+            /** @description Whether to normalize the white spaces of the field first */
             normalize?: boolean | null;
-            /** @description The name of the driver the rule applies to (any if absent) */
+            /** @description The name of the driver the rule applies to (null: any) */
             driver?: string | null;
         };
         /** @description Definition of a text compliance rule */
@@ -4783,10 +5113,13 @@ export interface components {
              */
             type: "TEXT";
             /** @description The name */
-            name?: string | null;
-            /** @description Whether the rule is checked (false if absent) */
+            name: string;
+            /**
+             * @description Whether the rule is checked
+             * @default false
+             */
             enabled?: boolean | null;
-            /** @description The ID of the policy (required to create a rule, can't change) */
+            /** @description The ID of the policy (it can't change) */
             policy?: components["schemas"]["RefId"] | null;
             /** @description The field to match the text in */
             field?: string | null;
@@ -4794,17 +5127,32 @@ export interface components {
             context?: string | null;
             /** @description The text to look for */
             text?: string | null;
-            /** @description Whether the text is a regular expression (false if absent) */
+            /**
+             * @description Whether the text is a regular expression
+             * @default false
+             */
             regExp?: boolean | null;
-            /** @description Whether to invert the result (false if absent) */
+            /**
+             * @description Whether to invert the result
+             * @default false
+             */
             invert?: boolean | null;
-            /** @description Whether one block of the context matching is enough (false if absent) */
+            /**
+             * @description Whether one block of the context matching is enough
+             * @default false
+             */
             anyBlock?: boolean | null;
-            /** @description Whether the text must match all the content (false if absent) */
+            /**
+             * @description Whether the text must match all the content
+             * @default false
+             */
             matchAll?: boolean | null;
-            /** @description Whether to normalize the white spaces of the field first (false if absent) */
+            /**
+             * @description Whether to normalize the white spaces of the field first
+             * @default false
+             */
             normalize?: boolean | null;
-            /** @description The name of the driver the rule applies to (any if absent) */
+            /** @description The name of the driver the rule applies to (null: any) */
             driver?: string | null;
         };
         /** @description Netshot user */
@@ -4815,7 +5163,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the user */
-            url: string | null;
+            url: string;
             /** @description The user name */
             display: string;
             /**
@@ -4855,7 +5203,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the user */
-            url: string | null;
+            url: string;
             /** @description The user name */
             display: string;
             /** @description The user name */
@@ -4921,7 +5269,12 @@ export interface components {
              */
             password?: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description How Netshot authenticates to a Vault instance:
+         *     - `APPROLE`: AppRole (role ID and secret ID)
+         *     - `JWT`: JWT of an identity provider (client credentials)
+         * @enum {string}
+         */
         VaultAuthMethod: "APPROLE" | "JWT";
         /** @description Outcome of a test of the connection to a Vault server */
         VaultConnectionTest: {
@@ -4938,7 +5291,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the Vault instance */
-            url: string | null;
+            url: string;
             /** @description The name */
             display: string;
             /**
@@ -4959,11 +5312,11 @@ export interface components {
              */
             type: "HASHICORP_KV2";
             /** @description The base URL of the server */
-            baseUrl: string | null;
+            baseUrl: string;
             /** @description The namespace (Vault Enterprise) */
             namespace: string | null;
             /** @description How the HTTPS certificate of the server is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"];
             /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
             httpsCustomCaCertificate: string | null;
             /** @description The mount path of the KV v2 secrets engine */
@@ -4999,7 +5352,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the Vault instance */
-            url: string | null;
+            url: string;
             /** @description The name */
             display: string;
             /** @description The name */
@@ -5010,9 +5363,9 @@ export interface components {
              */
             type: "HASHICORP_KV2";
             /** @description The base URL of the server */
-            baseUrl: string | null;
+            baseUrl: string;
             /** @description How the HTTPS certificate of the server is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
+            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"];
             /** @description The authentication method (APPROLE or JWT) */
             authMethod: components["schemas"]["VaultAuthMethod"] | null;
             /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances */
@@ -5031,15 +5384,15 @@ export interface components {
             baseUrl?: string;
             /** @description The namespace (Vault Enterprise) */
             namespace?: string | null;
-            /** @description How the HTTPS certificate of the server is trusted (SYSTEM_TRUSTSTORE if absent) */
+            /** @description How the HTTPS certificate of the server is trusted */
             httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
             httpsCustomCaCertificate?: string | null;
-            /** @description The mount path of the KV v2 secrets engine ("secret" if absent) */
+            /** @description The mount path of the KV v2 secrets engine */
             kvMountPath?: string | null;
             /** @description The authentication method */
             authMethod?: components["schemas"]["VaultAuthMethod"];
-            /** @description The mount path of the AppRole authentication ("approle" if absent) */
+            /** @description The mount path of the AppRole authentication */
             appRoleMountPath?: string | null;
             /** @description The AppRole role ID (required with APPROLE) */
             appRoleId?: string | null;
@@ -5048,7 +5401,7 @@ export interface components {
              * @description Write-only secret: absent leaves the stored value unchanged, null clears it
              */
             appRoleSecretId?: string | null;
-            /** @description The mount path of the JWT authentication ("jwt" if absent) */
+            /** @description The mount path of the JWT authentication */
             jwtMountPath?: string | null;
             /** @description The token endpoint of the identity provider (required with JWT) */
             jwtIdpTokenEndpoint?: string | null;
@@ -5063,7 +5416,7 @@ export interface components {
             jwtVaultRole?: string | null;
             /** @description The scope to request */
             jwtScope?: string | null;
-            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) (false if absent) */
+            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) */
             nonAdminUse?: boolean | null;
         };
         /** @description Definition of a Vault instance */
@@ -5079,15 +5432,24 @@ export interface components {
             baseUrl: string;
             /** @description The namespace (Vault Enterprise) */
             namespace?: string | null;
-            /** @description How the HTTPS certificate of the server is trusted (SYSTEM_TRUSTSTORE if absent) */
+            /**
+             * @description How the HTTPS certificate of the server is trusted
+             * @default SYSTEM_TRUSTSTORE
+             */
             httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The PEM CA certificate trusted in CUSTOM_CA mode */
             httpsCustomCaCertificate?: string | null;
-            /** @description The mount path of the KV v2 secrets engine ("secret" if absent) */
+            /**
+             * @description The mount path of the KV v2 secrets engine
+             * @default secret
+             */
             kvMountPath?: string | null;
             /** @description The authentication method */
             authMethod: components["schemas"]["VaultAuthMethod"];
-            /** @description The mount path of the AppRole authentication ("approle" if absent) */
+            /**
+             * @description The mount path of the AppRole authentication
+             * @default approle
+             */
             appRoleMountPath?: string | null;
             /** @description The AppRole role ID (required with APPROLE) */
             appRoleId?: string | null;
@@ -5096,7 +5458,10 @@ export interface components {
              * @description Write-only secret: absent leaves the stored value unchanged, null clears it
              */
             appRoleSecretId?: string | null;
-            /** @description The mount path of the JWT authentication ("jwt" if absent) */
+            /**
+             * @description The mount path of the JWT authentication
+             * @default jwt
+             */
             jwtMountPath?: string | null;
             /** @description The token endpoint of the identity provider (required with JWT) */
             jwtIdpTokenEndpoint?: string | null;
@@ -5111,15 +5476,18 @@ export interface components {
             jwtVaultRole?: string | null;
             /** @description The scope to request */
             jwtScope?: string | null;
-            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device) (false if absent) */
+            /**
+             * @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device)
+             * @default false
+             */
             nonAdminUse?: boolean | null;
         };
         /** @description Location of a secret in a Vault instance */
         VaultSecret: {
             /** @description The Vault instance */
-            vaultInstance: components["schemas"]["VaultInstanceBrief"] | null;
+            vaultInstance: components["schemas"]["VaultInstanceBrief"];
             /** @description The path and key of the secret in the Vault instance */
-            path: string | null;
+            path: string;
         };
         /** @description Location of a secret in a Vault instance */
         VaultSecretRequest: {
@@ -5136,7 +5504,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the hook */
-            url: string | null;
+            url: string;
             /** @description The name */
             display: string;
             /**
@@ -5159,7 +5527,7 @@ export interface components {
             /** @description Whether the hook is enabled */
             enabled: boolean;
             /** @description The events which trigger the hook */
-            triggers: components["schemas"]["HookTrigger"][] | null;
+            triggers: components["schemas"]["HookTrigger"][];
             /** @description The way the payload is posted */
             action: components["schemas"]["WebHookAction"] | null;
             /** @description The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials */
@@ -5169,7 +5537,13 @@ export interface components {
             /** @description The PEM trust anchors, for the CUSTOM_CA trust mode */
             httpsCustomCaCertificate: string | null;
         };
-        /** @enum {string} */
+        /**
+         * @description What a web hook sends:
+         *     - `POST_JSON`: a POST request with a JSON body
+         *     - `POST_XML`: a POST request with an XML body
+         *     - `POST_YAML`: a POST request with a YAML body
+         * @enum {string}
+         */
         WebHookAction: "POST_XML" | "POST_JSON" | "POST_YAML";
         /** @description Brief view of WebHook (the default view of the lists, and the form of a reference) */
         WebHookBrief: {
@@ -5179,7 +5553,7 @@ export interface components {
              */
             id: number;
             /** @description The path of the hook */
-            url: string | null;
+            url: string;
             /** @description The name */
             display: string;
             /**
@@ -5204,16 +5578,16 @@ export interface components {
              */
             type?: "WEB";
             /** @description The name (unique) */
-            name?: string | null;
-            /** @description Whether the hook is enabled (true if absent) */
+            name?: string;
+            /** @description Whether the hook is enabled */
             enabled?: boolean | null;
-            /** @description The events which trigger the hook (none if absent) */
+            /** @description The events which trigger the hook (null: none) */
             triggers?: components["schemas"]["HookTrigger"][] | null;
             /** @description The way the payload is posted */
-            action?: components["schemas"]["WebHookAction"] | null;
+            action?: components["schemas"]["WebHookAction"];
             /** @description The URL called (HTTP or HTTPS) */
-            targetUrl?: string | null;
-            /** @description How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent) */
+            targetUrl?: string;
+            /** @description How the certificate of the target is trusted */
             httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The PEM trust anchors, required for the CUSTOM_CA trust mode */
             httpsCustomCaCertificate?: string | null;
@@ -5226,16 +5600,22 @@ export interface components {
              */
             type: "WEB";
             /** @description The name (unique) */
-            name?: string | null;
-            /** @description Whether the hook is enabled (true if absent) */
+            name: string;
+            /**
+             * @description Whether the hook is enabled
+             * @default true
+             */
             enabled?: boolean | null;
-            /** @description The events which trigger the hook (none if absent) */
+            /** @description The events which trigger the hook (null: none) */
             triggers?: components["schemas"]["HookTrigger"][] | null;
             /** @description The way the payload is posted */
-            action?: components["schemas"]["WebHookAction"] | null;
+            action: components["schemas"]["WebHookAction"];
             /** @description The URL called (HTTP or HTTPS) */
-            targetUrl?: string | null;
-            /** @description How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent) */
+            targetUrl: string;
+            /**
+             * @description How the certificate of the target is trusted
+             * @default SYSTEM_TRUSTSTORE
+             */
             httpsCaTrustMode?: components["schemas"]["HttpsCaTrustMode"] | null;
             /** @description The PEM trust anchors, required for the CUSTOM_CA trust mode */
             httpsCustomCaCertificate?: string | null;
@@ -5314,12 +5694,34 @@ export interface components {
         IfMatch: string;
         /** @description The revision (ETag) the client has: 304 if the object is still at it */
         IfNoneMatch: string;
+        /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
+        Cursor: string;
+        /** @description Number of items of the page (0: all the items) */
+        Limit: number;
+        /** @description true to count the matching items (in count; not counted by default) */
+        Count: boolean;
+        /** @description View of the items: brief or full */
+        View: "brief" | "full";
+        /** @description Properties to write, comma-separated (dotted paths for nested ones) */
+        Fields: string;
+        /** @description Properties not to write, comma-separated */
+        Omit: string;
+        /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+        Expand: string;
+        /** @description Size of the time buckets */
+        StatsInterval: "hour" | "day" | "week" | "month";
+        /** @description Start of the range (included) */
+        StatsFrom: string;
+        /** @description End of the range (excluded) */
+        StatsTo: string;
+        /** @description Time zone of the buckets (IANA name, UTC by default) */
+        StatsTimeZone: string;
     };
     requestBodies: never;
     headers: {
         /** @description Path of the new object (201), or of the task doing the work (202) */
         Location: string;
-        /** @description Version of the object, as a strong ETag ("3"): to give in If-Match or If-None-Match */
+        /** @description Revision of the object, as a strong ETag ("3"): to give in If-Match or If-None-Match */
         ETag: string;
         /** @description CSV or Excel export with a limit: the next rows (<...cursor=...>; rel="next"), absent on the last rows */
         Link: string;
@@ -5334,23 +5736,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, description, level */
                 sort?: string;
                 /** @description Free text search; fields: description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -5363,8 +5765,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: description equal to */
                 description?: string[];
                 /** @description Filter: description not equal to */
@@ -5436,13 +5836,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5478,13 +5878,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -5542,13 +5942,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5575,13 +5975,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5615,13 +6015,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5649,13 +6049,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -5713,15 +6113,15 @@ export interface operations {
                 /** @description Fields to count by (up to two), comma-separated */
                 groupBy?: ("device" | "domain" | "group" | "rule" | "policy" | "result")[];
                 /** @description Size of the time buckets */
-                interval?: "hour" | "day" | "week" | "month";
+                interval?: components["parameters"]["StatsInterval"];
                 /** @description Date field of the time buckets */
                 on?: "checkDate" | "exemptionExpirationDate";
                 /** @description Start of the range (included) */
-                from?: Date;
+                from?: components["parameters"]["StatsFrom"];
                 /** @description End of the range (excluded) */
-                to?: Date;
+                to?: components["parameters"]["StatsTo"];
                 /** @description Time zone of the buckets (IANA name, UTC by default) */
-                timeZone?: string;
+                timeZone?: components["parameters"]["StatsTimeZone"];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -5888,23 +6288,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: device, deviceName, rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
                 /** @description Free text search; fields: deviceName, ruleName, policyName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -6075,23 +6475,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: ruleName, policy, policyName, result, checkDate, exemptionExpirationDate */
                 sort?: string;
                 /** @description Free text search; fields: ruleName, policyName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: rule equal to */
                 rule?: number[];
                 /** @description Filter: rule not equal to */
@@ -6224,23 +6624,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, driver, family, partNumber, endOfSale, endOfLife */
                 sort?: string;
                 /** @description Free text search; fields: family, partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -6253,8 +6653,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: group equal to */
                 group?: number[];
                 /** @description Filter: group not equal to */
@@ -6401,13 +6799,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -6444,13 +6842,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -6493,13 +6891,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -6573,13 +6971,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -6625,23 +7023,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name */
                 sort?: string;
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -6654,8 +7052,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -6716,13 +7112,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -6759,13 +7155,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -6808,13 +7204,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -6888,13 +7284,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -6940,21 +7336,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
                 /** @description Free text search; fields: name, text */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -6967,8 +7363,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -7115,23 +7509,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled, field, driver */
                 sort?: string;
                 /** @description Free text search; fields: name, text */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -7144,8 +7538,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -7294,13 +7686,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -7337,13 +7729,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -7386,13 +7778,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7466,13 +7858,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -7518,23 +7910,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
                 sort?: string;
                 /** @description Free text search */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -7589,23 +7981,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
                 sort?: string;
                 /** @description Free text search */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -7668,13 +8060,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -7710,23 +8102,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, priority, driver, family, softwareVersion, partNumber, level */
                 sort?: string;
                 /** @description Free text search; fields: family, softwareVersion, partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -7739,8 +8131,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: priority equal to */
                 priority?: number[];
                 /** @description Filter: priority not equal to */
@@ -7907,13 +8297,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -7950,13 +8340,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -7999,13 +8389,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8079,13 +8469,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8131,13 +8521,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -8168,15 +8558,15 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description ID of the configuration to compare with (the original one) */
-                with?: string;
+                with?: number;
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -8240,15 +8630,15 @@ export interface operations {
                 /** @description Fields to count by (up to two), comma-separated */
                 groupBy?: ("device" | "author")[];
                 /** @description Size of the time buckets */
-                interval?: "hour" | "day" | "week" | "month";
+                interval?: components["parameters"]["StatsInterval"];
                 /** @description Date field of the time buckets */
                 on?: "changeDate";
                 /** @description Start of the range (included) */
-                from?: Date;
+                from?: components["parameters"]["StatsFrom"];
                 /** @description End of the range (excluded) */
-                to?: Date;
+                to?: components["parameters"]["StatsTo"];
                 /** @description Time zone of the buckets (IANA name, UTC by default) */
-                timeZone?: string;
+                timeZone?: components["parameters"]["StatsTimeZone"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8261,8 +8651,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -8343,23 +8731,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
                 /** @description Free text search; fields: author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8372,8 +8760,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: device equal to */
                 device?: number[];
                 /** @description Filter: device not equal to */
@@ -8458,21 +8844,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, changeDate, author */
                 sort?: string;
                 /** @description Free text search; fields: author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -8485,8 +8871,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: changeDate equal to */
                 changeDate?: string[];
                 /** @description Filter: changeDate not equal to */
@@ -8569,23 +8953,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, username, changeDate */
                 sort?: string;
                 /** @description Free text search; fields: name, username */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -8598,8 +8982,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -8710,13 +9092,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -8753,13 +9135,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -8802,13 +9184,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8882,13 +9264,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -8934,23 +9316,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, description, author, version, priority */
                 sort?: string;
                 /** @description Free text search; fields: name, description, author */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -9095,23 +9477,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: driver, family, deviceCount */
                 sort?: string;
                 /** @description Free text search; fields: driver, family */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: driver equal to */
                 driver?: string[];
                 /** @description Filter: driver not equal to */
@@ -9194,21 +9576,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, description, vrf, virtualDevice, enabled, level3 */
                 sort?: string;
                 /** @description Free text search; fields: name, description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -9221,8 +9603,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -9375,21 +9755,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, slot, partNumber, serialNumber, firstSeenDate, lastSeenDate, removed */
                 sort?: string;
                 /** @description Free text search; fields: slot, partNumber, serialNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -9402,8 +9782,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: slot equal to */
                 slot?: string[];
                 /** @description Filter: slot not equal to */
@@ -9550,23 +9928,23 @@ export interface operations {
                 /** @description Excel export only: the extra sheets of the workbook, among interfaces, inventory, inventoryHistory (with the removed modules), compliance, groups and driverAttributes */
                 include?: string;
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -9579,8 +9957,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -10011,13 +10387,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -10053,13 +10429,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -10099,13 +10475,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -10148,13 +10524,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -10228,13 +10604,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -10286,15 +10662,15 @@ export interface operations {
                 /** @description Fields to count by (up to two), comma-separated */
                 groupBy?: ("status" | "mgmtDomain" | "family" | "driver" | "networkClass" | "softwareVersion" | "softwareLevel" | "location" | "eolDate" | "eosDate" | "group" | "tag" | "compliant")[];
                 /** @description Size of the time buckets */
-                interval?: "hour" | "day" | "week" | "month";
+                interval?: components["parameters"]["StatsInterval"];
                 /** @description Date field of the time buckets */
                 on?: "creationDate" | "changeDate" | "eolDate" | "eosDate" | "lastSnapshotSuccessDate" | "lastSnapshotFailureDate";
                 /** @description Start of the range (included) */
-                from?: Date;
+                from?: components["parameters"]["StatsFrom"];
                 /** @description End of the range (excluded) */
-                to?: Date;
+                to?: components["parameters"]["StatsTo"];
                 /** @description Time zone of the buckets (IANA name, UTC by default) */
-                timeZone?: string;
+                timeZone?: components["parameters"]["StatsTimeZone"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -10307,8 +10683,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -10735,13 +11109,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -10781,13 +11155,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -10827,13 +11201,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -10873,23 +11247,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: name, deviceCount */
                 sort?: string;
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -10952,23 +11326,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: partNumber, moduleCount */
                 sort?: string;
                 /** @description Free text search; fields: partNumber */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: partNumber equal to */
                 partNumber?: string[];
                 /** @description Filter: partNumber not equal to */
@@ -11031,23 +11405,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: version, deviceCount */
                 sort?: string;
                 /** @description Free text search; fields: version */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: version equal to */
                 version?: string[];
                 /** @description Filter: version not equal to */
@@ -11110,23 +11484,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, resultType, enabled, driver */
                 sort?: string;
                 /** @description Free text search; fields: name */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -11139,8 +11513,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -11243,13 +11615,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -11286,13 +11658,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -11335,13 +11707,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11415,13 +11787,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11467,21 +11839,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, diagnosticName, type, creationDate, lastCheckDate */
                 sort?: string;
                 /** @description Free text search; fields: diagnosticName */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -11494,8 +11866,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: diagnostic equal to */
                 diagnostic?: number[];
                 /** @description Filter: diagnostic not equal to */
@@ -11596,23 +11966,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, changeDate */
                 sort?: string;
                 /** @description Free text search; fields: name, description */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -11625,8 +11995,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -11731,13 +12099,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -11774,13 +12142,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -11823,13 +12191,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11903,13 +12271,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -11955,23 +12323,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, type, changeDate */
                 sort?: string;
                 /** @description Free text search; fields: name, folder, query */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -11984,8 +12352,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -12120,13 +12486,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -12163,13 +12529,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -12212,13 +12578,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12292,13 +12658,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -12346,21 +12712,21 @@ export interface operations {
                 /** @description Device search query, in the Netshot query language */
                 query?: string;
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, mgmtAddress, status, family, driver, networkClass, softwareVersion, softwareLevel, serialNumber, location, contact, creator, creationDate, changeDate, eolDate, eosDate, lastSnapshotSuccessDate, lastSnapshotFailureDate */
                 sort?: string;
                 /** @description Free text search; fields: name, mgmtAddress, family, softwareVersion, serialNumber, location, contact, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -12373,8 +12739,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -12805,23 +13169,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, enabled */
                 sort?: string;
                 /** @description Free text search; fields: name, url */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -12834,8 +13198,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -12947,13 +13309,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -12990,13 +13352,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -13040,13 +13402,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13120,13 +13482,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13172,23 +13534,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, folder, driver, creator */
                 sort?: string;
                 /** @description Free text search; fields: name, folder, creator */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -13201,8 +13563,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -13338,13 +13698,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13381,13 +13741,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -13431,13 +13791,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13511,13 +13871,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13563,13 +13923,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13605,13 +13965,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13648,13 +14008,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13691,13 +14051,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13724,13 +14084,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13758,13 +14118,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -13792,21 +14152,21 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
                 /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: string;
                 /** @description Filter: id not equal to */
@@ -13819,8 +14179,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: type equal to */
                 type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
@@ -14103,13 +14461,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -14143,23 +14501,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, type, status, creator, target, priority, scheduleType, scheduleReference, creationDate, changeDate, executionDate, date, activity, childOrder */
                 sort?: string;
                 /** @description Free text search; fields: creator, target, comments */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -14172,8 +14530,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: type equal to */
                 type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
@@ -14458,13 +14814,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -14500,13 +14856,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -14580,15 +14936,15 @@ export interface operations {
                 /** @description Fields to count by (up to two), comma-separated */
                 groupBy?: ("type" | "status" | "creator" | "scheduleType" | "device" | "group" | "runnerId")[];
                 /** @description Size of the time buckets */
-                interval?: "hour" | "day" | "week" | "month";
+                interval?: components["parameters"]["StatsInterval"];
                 /** @description Date field of the time buckets */
                 on?: "scheduleReference" | "creationDate" | "changeDate" | "executionDate" | "date";
                 /** @description Start of the range (included) */
-                from?: Date;
+                from?: components["parameters"]["StatsFrom"];
                 /** @description End of the range (excluded) */
-                to?: Date;
+                to?: components["parameters"]["StatsTo"];
                 /** @description Time zone of the buckets (IANA name, UTC by default) */
-                timeZone?: string;
+                timeZone?: components["parameters"]["StatsTimeZone"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -14601,8 +14957,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: type equal to */
                 type?: ("TAKE_SNAPSHOT" | "RUN_DIAGNOSTICS" | "CHECK_COMPLIANCE" | "RUN_DEVICE_SCRIPT" | "DISCOVER_DEVICE_TYPE" | "SCAN_SUBNETS" | "PURGE_DATABASE" | "TAKE_GROUP_SNAPSHOT" | "CHECK_GROUP_COMPLIANCE" | "CHECK_GROUP_SOFTWARE" | "RUN_GROUP_DIAGNOSTICS" | "RUN_DEVICE_GROUP_SCRIPT")[];
                 /** @description Filter: type not equal to */
@@ -14883,23 +15237,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, username, local, level */
                 sort?: string;
                 /** @description Free text search; fields: username */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -14912,8 +15266,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: username equal to */
                 username?: string[];
                 /** @description Filter: username not equal to */
@@ -14987,13 +15339,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -15030,13 +15382,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -15080,13 +15432,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15160,13 +15512,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15212,23 +15564,23 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: string;
+                cursor?: components["parameters"]["Cursor"];
                 /** @description Number of items of the page (0: all the items) */
-                limit?: number;
+                limit?: components["parameters"]["Limit"];
                 /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: id, name, type, baseUrl, authMethod, changeDate */
                 sort?: string;
                 /** @description Free text search; fields: name, baseUrl, namespace */
                 q?: string;
                 /** @description true to count the matching items (in count; not counted by default) */
-                count?: boolean;
+                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -15241,8 +15593,6 @@ export interface operations {
                 id__gt?: number;
                 /** @description Filter: id greater than or equal to */
                 id__gte?: number;
-                /** @description Filter: id is empty (null, or an empty string) for true, isn't for false */
-                id__empty?: boolean;
                 /** @description Filter: name equal to */
                 name?: string[];
                 /** @description Filter: name not equal to */
@@ -15379,13 +15729,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -15422,13 +15772,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag) the client has: 304 if the object is still at it */
@@ -15471,13 +15821,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15551,13 +15901,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -15603,13 +15953,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path: {
@@ -15642,13 +15992,13 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description View of the items: brief or full */
-                view?: "brief" | "full";
+                view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
-                fields?: string;
+                fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, comma-separated */
-                omit?: string;
+                omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
-                expand?: string;
+                expand?: components["parameters"]["Expand"];
             };
             header?: never;
             path?: never;
@@ -15679,72 +16029,4 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
-}
-
-/** The brief view of each representation (the default view of the lists). */
-export interface briefs {
-    ApiToken: components["schemas"]["ApiTokenBrief"];
-    ApiTokenCreated: components["schemas"]["ApiTokenCreated"];
-    ClusterMaster: components["schemas"]["ClusterMaster"];
-    ClusterMember: components["schemas"]["ClusterMemberBrief"];
-    Config: components["schemas"]["ConfigBrief"];
-    ConfigAttribute: components["schemas"]["ConfigAttribute"];
-    ConfigBinaryAttribute: components["schemas"]["ConfigBinaryAttribute"];
-    ConfigBinaryFileAttribute: components["schemas"]["ConfigBinaryFileAttribute"];
-    ConfigDelta: components["schemas"]["ConfigDelta"];
-    ConfigDiff: components["schemas"]["ConfigDiff"];
-    ConfigDiffLine: components["schemas"]["ConfigDiffLine"];
-    ConfigLongTextAttribute: components["schemas"]["ConfigLongTextAttribute"];
-    ConfigNumericAttribute: components["schemas"]["ConfigNumericAttribute"];
-    ConfigTextAttribute: components["schemas"]["ConfigTextAttribute"];
-    CredentialSet: components["schemas"]["CredentialSetBrief"];
-    CurrentUser: components["schemas"]["CurrentUser"];
-    Device: components["schemas"]["DeviceBrief"];
-    DeviceAccess: components["schemas"]["DeviceAccess"];
-    DeviceAttribute: components["schemas"]["DeviceAttribute"];
-    DeviceComplianceResult: components["schemas"]["DeviceComplianceResultBrief"];
-    DeviceDriver: components["schemas"]["DeviceDriverBrief"];
-    DeviceFamily: components["schemas"]["DeviceFamily"];
-    DeviceInterface: components["schemas"]["DeviceInterfaceBrief"];
-    DeviceModule: components["schemas"]["DeviceModuleBrief"];
-    DeviceTag: components["schemas"]["DeviceTag"];
-    Diagnostic: components["schemas"]["DiagnosticBrief"];
-    DiagnosticResult: components["schemas"]["DiagnosticResultBrief"];
-    Domain: components["schemas"]["DomainBrief"];
-    DriverAccess: components["schemas"]["DriverAccess"];
-    DriverAttribute: components["schemas"]["DriverAttribute"];
-    DriverLocation: components["schemas"]["DriverLocation"];
-    DriverOption: components["schemas"]["DriverOption"];
-    Exemption: components["schemas"]["Exemption"];
-    FieldError: components["schemas"]["FieldError"];
-    Group: components["schemas"]["GroupBrief"];
-    HardwareRule: components["schemas"]["HardwareRuleBrief"];
-    Health: components["schemas"]["Health"];
-    Hook: components["schemas"]["HookBrief"];
-    HookTrigger: components["schemas"]["HookTrigger"];
-    IpAddress: components["schemas"]["IpAddress"];
-    JavaScriptRule: components["schemas"]["JavaScriptRuleBrief"];
-    PartNumber: components["schemas"]["PartNumber"];
-    Policy: components["schemas"]["PolicyBrief"];
-    Problem: components["schemas"]["Problem"];
-    PythonRule: components["schemas"]["PythonRuleBrief"];
-    RefId: components["schemas"]["RefId"];
-    RefObject: components["schemas"]["RefObject"];
-    Rule: components["schemas"]["RuleBrief"];
-    RuleTestResult: components["schemas"]["RuleTestResult"];
-    Script: components["schemas"]["ScriptBrief"];
-    Service: components["schemas"]["ServiceBrief"];
-    Session: components["schemas"]["Session"];
-    SoftwareRule: components["schemas"]["SoftwareRuleBrief"];
-    SoftwareVersion: components["schemas"]["SoftwareVersion"];
-    Stats: components["schemas"]["Stats"];
-    SystemInfo: components["schemas"]["SystemInfo"];
-    Task: components["schemas"]["TaskBrief"];
-    TextRule: components["schemas"]["TextRuleBrief"];
-    User: components["schemas"]["UserBrief"];
-    UserInputDefinition: components["schemas"]["UserInputDefinition"];
-    VaultConnectionTest: components["schemas"]["VaultConnectionTest"];
-    VaultInstance: components["schemas"]["VaultInstanceBrief"];
-    VaultSecret: components["schemas"]["VaultSecret"];
-    WebHook: components["schemas"]["WebHookBrief"];
 }

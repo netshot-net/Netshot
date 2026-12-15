@@ -52,7 +52,7 @@ public record WebHookDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the hook")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -66,7 +66,7 @@ public record WebHookDto(
 	@Schema(description = "Whether the hook is enabled")
 	@Brief boolean enabled,
 	@Schema(description = "The events which trigger the hook")
-	List<HookTriggerDto> triggers,
+	@Nonnull List<HookTriggerDto> triggers,
 	@Schema(description = "The way the payload is posted")
 	Action action,
 	@Schema(description = "The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials")

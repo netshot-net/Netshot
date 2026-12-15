@@ -61,7 +61,7 @@ public record DeviceInterfaceDto(
 	@Schema(description = "The MAC address (00:11:22:33:44:55)")
 	String macAddress,
 	@Schema(description = "The IP addresses (IPv4 first)")
-	List<IpAddress> ipAddresses) {
+	@Nonnull List<IpAddress> ipAddresses) {
 
 	/**
 	 * An IP address of an interface.
@@ -71,9 +71,10 @@ public record DeviceInterfaceDto(
 	 * @param version the IP version (4 or 6)
 	 * @param usage the usage of the address
 	 */
+	@Schema(name = "IpAddress", description = "IP address of an interface of a device")
 	public record IpAddress(
 	@Schema(description = "The address")
-	String ip,
+	@Nonnull String ip,
 	@Schema(description = "The prefix length")
 	int prefixLength,
 	@Schema(description = "The IP version (4 or 6)")

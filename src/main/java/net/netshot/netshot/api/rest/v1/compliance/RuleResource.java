@@ -156,7 +156,8 @@ public class RuleResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a compliance rule")
+	@Operation(summary = "Get a compliance rule", description = "Gets a compliance rule: its type tells its properties. Its exemptions have their "
+		+ "own list.")
 	public RuleDto getRule(@PathParam("id") @Parameter(description = "Rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.ruleService.get(id));

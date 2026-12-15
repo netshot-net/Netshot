@@ -165,8 +165,8 @@ public class ComplianceResultResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Count the compliance results", description = "Counts the compliance results matching the filters of the "
-		+ "list, by the values of up to two fields (groupBy: result, policy, rule, device, group, domain) and/or by time bucket "
-		+ "(interval: hour, day, week or month, on checkDate, from/to, timeZone). A result is counted once per group of its device.")
+		+ "list, by the values of up to two fields (groupBy) and/or by time bucket "
+		+ "(interval, on checkDate by default). A result is counted once per group of its device.")
 	@ListFilters(ListSchema.COMPLIANCE_RESULTS)
 	public StatsResponse getResultStats() {
 		StatsParams.Parsed parsed = StatsParams.parse(this.lists, this.uriInfo.getQueryParameters(), ListSchema.COMPLIANCE_RESULTS.schema(), "checkDate");

@@ -118,7 +118,7 @@ public class HookResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a hook")
+	@Operation(summary = "Get a hook", description = "Gets a hook, with its triggers and its action.")
 	public HookDto getHook(@PathParam("id") @Parameter(description = "Hook ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.hookService.get(id));

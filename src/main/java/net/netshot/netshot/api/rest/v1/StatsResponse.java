@@ -31,6 +31,7 @@ import java.util.function.Function;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.platform.query.StatsQuery;
 import net.netshot.netshot.platform.query.StatsRow;
 
@@ -55,7 +56,7 @@ public record StatsResponse(
 	@Schema(description = "The number of matching objects (an object can be counted in several rows when grouped by a multivalued field, like the groups or the tags of a device)")
 	Long count,
 	@Schema(description = "The grouped fields")
-	List<String> groupBy,
+	@Nonnull List<String> groupBy,
 	@Schema(description = "The size of the time buckets (null without time buckets)", allowableValues = {"hour", "day", "week", "month"}) String interval,
 	@Schema(description = "The date field of the time buckets")
 	String on,
@@ -66,7 +67,7 @@ public record StatsResponse(
 	@Schema(description = "The time zone of the buckets")
 	String timeZone,
 	@Schema(description = "The rows: start (with time buckets), the value of each grouped field (a reference for a reference field) and count")
-	List<Map<String, Object>> results) {
+	@Nonnull List<Map<String, Object>> results) {
 
 	/**
 	 * Resolves the IDs of a reference field into references.

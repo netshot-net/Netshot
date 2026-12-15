@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import api from "@/api"
 import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS } from "@/constants"
@@ -12,7 +12,7 @@ import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
 
-export type RemoveHardwareRuleTriggerProps = { rule: Brief["HardwareRule"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type RemoveHardwareRuleTriggerProps = { rule: Schemas["HardwareRuleBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function RemoveHardwareRuleTrigger({ rule, children, ...rest }: RemoveHardwareRuleTriggerProps) {
   const { t } = useTranslation()

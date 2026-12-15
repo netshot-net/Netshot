@@ -41,13 +41,13 @@ public record ApiTokenDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the API token")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The description (or a name made of the ID if there is none)")
 	@Nonnull String display,
 	@Schema(description = "The date of the creation of the token (it can't change)")
 	Instant changeDate,
 	@Schema(description = "The description")
-	@Brief String description,
+	@Brief @Nonnull String description,
 	@Schema(description = "The permission level")
 	@Brief int level,
 	@Schema(description = "The name of the highest role the level gives", nullable = true) String role) {

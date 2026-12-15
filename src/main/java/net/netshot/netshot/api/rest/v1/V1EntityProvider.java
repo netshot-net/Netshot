@@ -102,14 +102,14 @@ public class V1EntityProvider implements MessageBodyReader<Object>, MessageBodyW
 		ObjectMapper mapper = V1Mappers.forMediaType(mediaType);
 		Selection selection = entity instanceof JsonNode ? null : V1Response.selectionOf(this.request, entity);
 		if (selection == null) {
-			ObjectWriter writer = V1Mappers.isXml(mediaType) ? mapper.writer().withRootName(rootName(entity)) : mapper.writer();
+			ObjectWriter writer = V1Mappers.isXml(mediaType) ? mapper.writer().withRootName(rootName(entity.getClass())) : mapper.writer();
 			writer.writeValue(entityStream, entity);
 			return;
 		}
 		// The selection is applied while writing (no intermediate tree): the selected properties only
 		try (JsonGenerator generator = mapper.createGenerator(entityStream)) {
 			if (generator instanceof ToXmlGenerator xml) {
-				xml.setNextName(new QName(rootName(entity)));
+				xml.setNextName(new QName(rootName(entity.getClass())));
 				xml.initGenerator();
 			}
 			SerializerProvider provider = mapper.getSerializerProviderInstance();
@@ -155,16 +155,16 @@ public class V1EntityProvider implements MessageBodyReader<Object>, MessageBodyW
 	}
 
 	/**
-	 * Gets the name of the XML root element of a response.
+	 * Gets the name of the XML root element of a representation: {@code list} for a page or a collection, otherwise the
+	 * name given by {@link JacksonXmlRootElement} (on the class or on its interface), or the class name.
 	 *
-	 * @param entity the response
+	 * @param type the class of the representation
 	 * @return the name
 	 */
-	static String rootName(Object entity) {
-		if (entity instanceof ListResponse<?> || entity instanceof Collection<?>) {
+	static String rootName(Class<?> type) {
+		if (ListResponse.class.isAssignableFrom(type) || Collection.class.isAssignableFrom(type)) {
 			return "list";
 		}
-		Class<?> type = entity.getClass();
 		JacksonXmlRootElement root = type.getAnnotation(JacksonXmlRootElement.class);
 		if (root == null) {
 			for (Class<?> parent : type.getInterfaces()) {

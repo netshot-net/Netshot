@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { DataTable, EmptyResult, Protected, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
 import DeviceGroupBadge from "@/components/entity/DeviceGroupBadge"
@@ -19,7 +19,7 @@ import RuleFieldValue from "../components/RuleFieldValue"
 import { QUERIES } from "../constants"
 import TableButtonStack from "@/features/administration/components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Brief["HardwareRule"]>()
+const columnHelper = createColumnHelper<Schemas["HardwareRuleBrief"]>()
 
 export default function HardwareComplianceScreen() {
   const { t } = useTranslation()
@@ -30,7 +30,7 @@ export default function HardwareComplianceScreen() {
   const {
     rows: rules,
     isPending,
-  } = useListAll<Brief["HardwareRule"]>([QUERIES.HARDWARE_RULE_LIST], "/compliance/hardware-rules", {
+  } = useListAll<Schemas["HardwareRuleBrief"]>([QUERIES.HARDWARE_RULE_LIST], "/compliance/hardware-rules", {
     family__ic: searchBox.query?.trim(),
     sort: "id",
   })

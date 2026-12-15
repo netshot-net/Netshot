@@ -136,7 +136,8 @@ public class GroupResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a group")
+	@Operation(summary = "Get a group", description = "Gets a static or dynamic device group (its devices are listed by GET "
+		+ "/devices?group={id}).")
 	public GroupDto getGroup(@PathParam("id") @Parameter(description = "Group ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.groupService.get(id));

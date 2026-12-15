@@ -26,14 +26,14 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 /**
  * The definition of an API token to create.
  *
- * @param description the description (empty if absent)
+ * @param description the description (null: empty)
  * @param level the permission level
  * @param token the token value to register (32 alphanumeric characters); a random one is generated if absent
  */
 @Schema(name = "ApiTokenRequest", description = "Definition of an API token")
 @ReadOnlyFrom(ApiTokenDto.class)
 public record ApiTokenRequest(
-	@Schema(description = "The description (empty if absent)")
+	@Schema(description = "The description (null: empty)")
 	String description,
 	@Schema(description = "The permission level")
 	@JsonProperty(required = true) Integer level,

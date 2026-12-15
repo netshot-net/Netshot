@@ -165,7 +165,7 @@ public class DiagnosticResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a diagnostic")
+	@Operation(summary = "Get a diagnostic", description = "Gets the definition of a diagnostic (its results are listed by device).")
 	public DiagnosticDto getDiagnostic(@PathParam("id") @Parameter(description = "Diagnostic ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.diagnosticService.get(id));

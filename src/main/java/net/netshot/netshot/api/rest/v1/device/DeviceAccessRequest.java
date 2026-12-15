@@ -52,11 +52,11 @@ public record DeviceAccessRequest(
 	RefId globalCredentialSet,
 	@Schema(description = "The credential set specific to the device, instead of a global one")
 	DeviceCredentialSetRequest specificCredentialSet,
-	@Schema(description = "How to verify the SSH host key (trust any by default)")
+	@Schema(description = "How to verify the SSH host key", defaultValue = "TRUST_ANY")
 	SshHostKeyVerification sshHostKeyVerification,
 	@Schema(description = "The trusted SSH host keys (one per line)")
 	String sshTrustedHostKeys,
-	@Schema(description = "How to verify the HTTPS server certificate (the system trust store by default)")
+	@Schema(description = "How to verify the HTTPS server certificate", defaultValue = "SYSTEM_TRUSTSTORE")
 	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The CA certificate to trust, with the CUSTOM_CA mode")
 	String httpsCustomCaCertificate) {

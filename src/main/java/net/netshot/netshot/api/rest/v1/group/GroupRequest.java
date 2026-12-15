@@ -31,7 +31,7 @@ import net.netshot.netshot.feature.inventory.group.DeviceGroup;
  * {@code PATCH}). The read-only properties of the representation ({@link GroupDto}) are ignored.
  *
  * @param name the name
- * @param folder the folder (none if absent)
+ * @param folder the folder (null: none)
  * @param type STATIC or DYNAMIC (it can't change)
  * @param hiddenFromReports whether the group is hidden from the reports (false if absent)
  * @param query the query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)
@@ -43,10 +43,10 @@ import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 public record GroupRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The folder (none if absent)")
+	@Schema(description = "The folder (null: none)")
 	String folder,
 	@JsonProperty(required = true) @Schema(description = "STATIC or DYNAMIC (it can't change)", implementation = DeviceGroup.Type.class) String type,
-	@Schema(description = "Whether the group is hidden from the reports (false if absent)")
+	@Schema(description = "Whether the group is hidden from the reports", defaultValue = "false")
 	boolean hiddenFromReports,
 	@Schema(description = "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)")
 	String query,

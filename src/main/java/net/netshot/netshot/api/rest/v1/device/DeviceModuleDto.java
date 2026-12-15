@@ -46,7 +46,7 @@ public record DeviceModuleDto(
 	@Schema(description = "The slot")
 	@Brief String slot,
 	@Schema(description = "The part number")
-	@Brief String partNumber,
+	@Brief @Nonnull String partNumber,
 	@Schema(description = "The serial number")
 	@Brief String serialNumber,
 	@Schema(description = "When the module was first seen")

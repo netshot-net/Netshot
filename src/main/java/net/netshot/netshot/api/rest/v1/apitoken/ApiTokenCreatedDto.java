@@ -41,15 +41,15 @@ public record ApiTokenCreatedDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the API token")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The description (or a name made of the ID if there is none)")
 	@Nonnull String display,
 	@Schema(description = "The date of the creation of the token (it can't change)")
 	Instant changeDate,
 	@Schema(description = "The description")
-	String description,
+	@Nonnull String description,
 	@Schema(description = "The permission level")
 	int level,
 	@Schema(description = "The name of the highest role the level gives", nullable = true) String role,
-	@Schema(description = "The token value (32 alphanumeric characters), to send in the X-Netshot-API-Token header", format = "password") String token) {
+	@Schema(description = "The token value (32 alphanumeric characters), to send in the X-Netshot-API-Token header", format = "password") @Nonnull String token) {
 }

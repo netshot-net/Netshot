@@ -1,4 +1,4 @@
-import { Brief, client, list, listAll, replace, Schemas } from "./client"
+import { Schemas, client, list, listAll, replace } from "./client"
 
 export type ApiToken = Schemas["ApiToken"]
 export type ApiTokenCreated = Schemas["ApiTokenCreated"]
@@ -53,7 +53,7 @@ async function removeApiToken(id: number) {
 
 /** All the global credential sets (the choices of the devices' accesses). */
 async function fetchAllCredentialSets() {
-  return listAll<Brief["CredentialSet"]>("/credential-sets", { sort: "name" })
+  return listAll<Schemas["CredentialSetBrief"]>("/credential-sets", { sort: "name" })
 }
 
 /** A credential set in its full view (to edit it). */
@@ -75,7 +75,7 @@ async function removeCredentialSet(id: number, revision?: number | null) {
 
 /** All the domains (the choices of the domain selectors). */
 async function fetchAllDomains() {
-  return listAll<Brief["Domain"]>("/domains", { sort: "name" })
+  return listAll<Schemas["DomainBrief"]>("/domains", { sort: "name" })
 }
 
 /** A domain in its full view (to edit it). */
@@ -133,7 +133,7 @@ async function reloadDrivers() {
 
 /** All the Vault instances (the choices of the Vault-backed fields). */
 async function fetchAllVaultInstances() {
-  return listAll<Brief["VaultInstance"]>("/vault-instances", { sort: "name" })
+  return listAll<Schemas["VaultInstanceBrief"]>("/vault-instances", { sort: "name" })
 }
 
 /** A Vault instance in its full view (to edit it). */

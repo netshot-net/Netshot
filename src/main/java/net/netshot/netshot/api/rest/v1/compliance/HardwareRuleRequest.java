@@ -29,32 +29,32 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * The definition of a hardware rule, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
  * {@code PATCH}). The read-only properties of the representation ({@link HardwareRuleDto}) are ignored.
  *
- * @param partNumber the part number of the modules (any if absent)
- * @param endOfSale the end-of-sale date of the matching modules (none if absent)
- * @param endOfLife the end-of-life date of the matching modules (none if absent)
- * @param group the ID of the group the rule applies to (all the devices if absent)
- * @param driver the name of the driver of the devices (any if absent)
- * @param family the family of the devices (any if absent)
+ * @param partNumber the part number of the modules (null: any)
+ * @param endOfSale the end-of-sale date of the matching modules (null: none)
+ * @param endOfLife the end-of-life date of the matching modules (null: none)
+ * @param group the ID of the group the rule applies to (null: all the devices)
+ * @param driver the name of the driver of the devices (null: any)
+ * @param family the family of the devices (null: any)
  * @param familyRegExp whether the family is a regular expression (false if absent)
  * @param partNumberRegExp whether the part number is a regular expression (false if absent)
  */
 @Schema(name = "HardwareRuleRequest", description = "Definition of a hardware compliance rule")
 @ReadOnlyFrom(HardwareRuleDto.class)
 public record HardwareRuleRequest(
-	@Schema(description = "The part number of the modules (any if absent)")
+	@Schema(description = "The part number of the modules (null: any)")
 	String partNumber,
-	@Schema(description = "The end-of-sale date of the matching modules (none if absent)")
+	@Schema(description = "The end-of-sale date of the matching modules (null: none)")
 	Instant endOfSale,
-	@Schema(description = "The end-of-life date of the matching modules (none if absent)")
+	@Schema(description = "The end-of-life date of the matching modules (null: none)")
 	Instant endOfLife,
-	@Schema(description = "The ID of the group the rule applies to (all the devices if absent)")
+	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId group,
-	@Schema(description = "The name of the driver of the devices (any if absent)")
+	@Schema(description = "The name of the driver of the devices (null: any)")
 	String driver,
-	@Schema(description = "The family of the devices (any if absent)")
+	@Schema(description = "The family of the devices (null: any)")
 	String family,
-	@Schema(description = "Whether the family is a regular expression (false if absent)")
+	@Schema(description = "Whether the family is a regular expression", defaultValue = "false")
 	boolean familyRegExp,
-	@Schema(description = "Whether the part number is a regular expression (false if absent)")
+	@Schema(description = "Whether the part number is a regular expression", defaultValue = "false")
 	boolean partNumberRegExp) {
 }

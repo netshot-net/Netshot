@@ -1,5 +1,5 @@
 import api from "@/api"
-import { Brief, list, listAll, ListParams, ListResponse, Schemas } from "@/api/client"
+import { Schemas, list, listAll, ListParams, ListResponse } from "@/api/client"
 import { NetshotError } from "@/api/httpClient"
 import { QUERIES } from "@/constants"
 import { Config, Device, DeviceFamily, DeviceTag, DeviceDriver } from "@/types"
@@ -43,7 +43,7 @@ export function useDeviceDriversWithOptions() {
 export function useCredentialSets() {
   return useQuery({
     queryKey: [QUERIES.CREDENTIAL_SET_LIST, "device-accesses"],
-    queryFn: async () => listAll<Brief["CredentialSet"]>("/credential-sets", { sort: "name" }),
+    queryFn: async () => listAll<Schemas["CredentialSetBrief"]>("/credential-sets", { sort: "name" }),
   })
 }
 

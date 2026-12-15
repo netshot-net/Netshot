@@ -164,7 +164,10 @@ public final class QueryMapping {
 	 * @return the builder
 	 */
 	public static Builder builder(Field<Long> idColumn) {
-		return new Builder(List.of(idColumn)).column("id", FieldType.INTEGER, idColumn, List.of(), Option.SORTABLE);
+		// (an ID is never empty)
+		Set<Lookup> lookups = EnumSet.copyOf(FieldType.INTEGER.lookups());
+		lookups.remove(Lookup.EMPTY);
+		return new Builder(List.of(idColumn)).column("id", FieldType.INTEGER, lookups, idColumn, List.of(), Option.SORTABLE);
 	}
 
 	/**
@@ -577,6 +580,10 @@ public final class QueryMapping {
 		}
 
 		private Builder column(String name, FieldType type, Field<?> column, List<String> enumValues, Option... options) {
+			return this.column(name, type, type.lookups(), column, enumValues, options);
+		}
+
+		private Builder column(String name, FieldType type, Set<Lookup> lookups, Field<?> column, List<String> enumValues, Option... options) {
 			Set<Option> opts = options.length == 0 ? EnumSet.noneOf(Option.class) : EnumSet.copyOf(Arrays.asList(options));
 			if (opts.contains(Option.SEARCHABLE) && type != FieldType.STRING) {
 				throw new IllegalArgumentException("Only a text field can be searchable: " + name);
@@ -584,7 +591,7 @@ public final class QueryMapping {
 			if (opts.contains(Option.GROUPABLE) && type == FieldType.INET) {
 				throw new IllegalArgumentException("An IP address field can't be grouped by: " + name);
 			}
-			FieldSpec spec = new FieldSpec(name, type, type.lookups(), enumValues,
+			FieldSpec spec = new FieldSpec(name, type, lookups, enumValues,
 				opts.contains(Option.SORTABLE), opts.contains(Option.SEARCHABLE), opts.contains(Option.GROUPABLE));
 			if (this.fields.put(name, new Mapped(spec, column, null, opts.contains(Option.GROUPABLE) ? column : null, null)) != null) {
 				throw new IllegalArgumentException("Duplicate field " + name);

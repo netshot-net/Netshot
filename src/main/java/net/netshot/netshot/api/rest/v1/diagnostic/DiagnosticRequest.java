@@ -32,13 +32,13 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param type SIMPLE, JAVASCRIPT or PYTHON (it can't change)
  * @param resultType the type of the result: TEXT, LONGTEXT, NUMERIC or BINARY
  * @param enabled whether the diagnostic is run (false if absent)
- * @param targetGroup the group of devices the diagnostic is run on, by ID (none if absent)
+ * @param targetGroup the group of devices the diagnostic is run on, by ID (null: none)
  * @param script the script (JAVASCRIPT and PYTHON)
- * @param driver the name of the driver the command is for (SIMPLE; any driver if absent)
+ * @param driver the name of the driver the command is for (SIMPLE; null: any driver)
  * @param cliMode the CLI mode the command is run in (SIMPLE)
  * @param command the CLI command (SIMPLE)
- * @param modifierPattern the regular expression replaced in the output (SIMPLE; none if absent)
- * @param modifierReplacement the replacement of the pattern (SIMPLE; empty if absent)
+ * @param modifierPattern the regular expression replaced in the output (SIMPLE; null: none)
+ * @param modifierReplacement the replacement of the pattern (SIMPLE; null: empty)
  */
 @Schema(name = "DiagnosticRequest", description = "Definition of a diagnostic")
 @ReadOnlyFrom(DiagnosticDto.class)
@@ -47,19 +47,19 @@ public record DiagnosticRequest(
 	@JsonProperty(required = true) String name,
 	@JsonProperty(required = true) @Schema(description = "SIMPLE, JAVASCRIPT or PYTHON (it can't change)", implementation = DiagnosticType.class) String type,
 	@JsonProperty(required = true) @Schema(description = "The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) String resultType,
-	@Schema(description = "Whether the diagnostic is run (false if absent)")
+	@Schema(description = "Whether the diagnostic is run", defaultValue = "false")
 	boolean enabled,
 	@Schema(description = "The target group: its ID, or an object with its ID (such as the one read)") RefId targetGroup,
 	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
-	@Schema(description = "The name of the driver the command is for (SIMPLE; any driver if absent)")
+	@Schema(description = "The name of the driver the command is for (SIMPLE; null: any driver)")
 	String driver,
 	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
 	@Schema(description = "The CLI command (SIMPLE)")
 	String command,
-	@Schema(description = "The regular expression replaced in the output (SIMPLE; none if absent)")
+	@Schema(description = "The regular expression replaced in the output (SIMPLE; null: none)")
 	String modifierPattern,
-	@Schema(description = "The replacement of the pattern (SIMPLE; empty if absent)")
+	@Schema(description = "The replacement of the pattern (SIMPLE; null: empty)")
 	String modifierReplacement) {
 }

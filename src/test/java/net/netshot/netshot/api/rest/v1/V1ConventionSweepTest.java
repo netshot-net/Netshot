@@ -282,7 +282,8 @@ class V1ConventionSweepTest {
 				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
 				int filters = 0;
 				for (JsonNode parameter : paths.get(endpoint.template()).get("get").get("parameters")) {
-					if (!textOf(parameter.path("description")).startsWith("Filter: ")) {
+					// (the shared parameters aren't filters)
+					if (parameter.has("$ref") || !textOf(parameter.path("description")).startsWith("Filter: ")) {
 						continue;
 					}
 					filters++;

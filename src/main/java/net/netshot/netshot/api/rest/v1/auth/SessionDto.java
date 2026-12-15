@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.auth;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * The session of a user (the one the session cookie identifies). The session ID is never written: it is only in the
@@ -34,11 +35,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(name = "Session", description = "A user session (cookie-authenticated)")
 public record SessionDto(
 	@Schema(description = "The path of the session")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "When the session was created (the login)")
-	Instant creationDate,
+	@Nonnull Instant creationDate,
 	@Schema(description = "The number of seconds of inactivity after which the session expires")
 	int maxIdleTime,
 	@Schema(description = "The user of the session")
-	CurrentUserDto user) {
+	@Nonnull CurrentUserDto user) {
 }
