@@ -3,7 +3,7 @@ import { MonacoDiffEditor, MonacoEditor } from "@/components"
 import { Icon } from "@chakra-ui/react"
 import { LuEyeOff, LuX } from "react-icons/lu"
 import { QUERIES } from "@/constants"
-import { Config, ConfigBinaryAttribute, ConfigNumericAttribute, ConfigTextAttribute, DeviceAttributeDefinition, DeviceAttributeType } from "@/types"
+import { Config, DeviceAttributeDefinition, DeviceAttributeType } from "@/types"
 import { Center, Flex, Spinner, Stack, Text } from "@chakra-ui/react"
 import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
@@ -23,9 +23,7 @@ type AttributeValue = {
 function getInlineAttributeValue(config: Config, attributeName: string): AttributeValue {
   const attr = config.attributes?.find((a) => a.name === attributeName)
   if (!attr) return { present: false, text: "" }
-  if ("number" in attr) return { present: true, text: (attr as ConfigNumericAttribute).number?.toString() ?? "" }
-  if ("text" in attr) return { present: true, text: (attr as ConfigTextAttribute).text ?? "" }
-  if ("assumption" in attr) return { present: true, text: (attr as ConfigBinaryAttribute).assumption?.toString() ?? "" }
+  if ("value" in attr) return { present: true, text: attr.value?.toString() ?? "" }
   return { present: false, text: "" }
 }
 

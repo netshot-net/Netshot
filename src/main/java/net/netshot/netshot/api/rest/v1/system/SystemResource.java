@@ -93,7 +93,7 @@ public class SystemResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Get the server information", description = "Gets the version of Netshot, the time of the server "
 		+ "and the idle timeout of the user sessions.")
-	public SystemInfoDto getInfo() {
+	public SystemInfoDto getSystemInfo() {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		V1Response.select(this.request, Selection.of(this.uriInfo.getQueryParameters(), SystemInfoDto.class, Selection.View.FULL),
 			SystemInfoDto.class);

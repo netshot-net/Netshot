@@ -31,8 +31,8 @@ export default function EditHardwareRuleTrigger({ rule, children, ...rest }: Edi
       group: rule.group?.id ?? null,
       partNumber: rule?.partNumber ?? "",
       partNumberRegExp: rule?.partNumberRegExp ?? false,
-      endOfLife: rule?.endOfLife?.getTime(),
-      endOfSale: rule?.endOfSale?.getTime(),
+      eolDate: rule?.eolDate?.getTime(),
+      eosDate: rule?.eosDate?.getTime(),
     }
   }, [rule])
 
@@ -65,8 +65,8 @@ export default function EditHardwareRuleTrigger({ rule, children, ...rest }: Edi
           group: values.group ?? undefined,
           partNumber: values.partNumber,
           partNumberRegExp: values.partNumberRegExp,
-          endOfLife: values.endOfLife ? new Date(values.endOfLife) : undefined,
-          endOfSale: values.endOfSale ? new Date(values.endOfSale) : undefined,
+          eolDate: values.eolDate ? new Date(values.eolDate) : undefined,
+          eosDate: values.eosDate ? new Date(values.eosDate) : undefined,
         })
 
         dialogRef.close()

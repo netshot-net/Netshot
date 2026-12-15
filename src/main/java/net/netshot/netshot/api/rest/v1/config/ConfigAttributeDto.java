@@ -51,28 +51,28 @@ public sealed interface ConfigAttributeDto {
 	 * A numeric attribute.
 	 *
 	 * @param name the name
-	 * @param number the value
+	 * @param value the value
 	 */
 	@Schema(name = "ConfigNumericAttribute", description = "Numeric attribute of a configuration")
 	record Numeric(
 	@Schema(description = "The name")
 	@Nonnull String name,
 	@Schema(description = "The value")
-	Double number) implements ConfigAttributeDto {
+	Double value) implements ConfigAttributeDto {
 	}
 
 	/**
 	 * A short text attribute.
 	 *
 	 * @param name the name
-	 * @param text the value
+	 * @param value the value
 	 */
 	@Schema(name = "ConfigTextAttribute", description = "Text attribute of a configuration")
 	record Text(
 	@Schema(description = "The name")
 	@Nonnull String name,
 	@Schema(description = "The value")
-	String text) implements ConfigAttributeDto {
+	String value) implements ConfigAttributeDto {
 	}
 
 	/**
@@ -93,14 +93,14 @@ public sealed interface ConfigAttributeDto {
 	 * A binary (true/false) attribute.
 	 *
 	 * @param name the name
-	 * @param assumption the value
+	 * @param value the value
 	 */
 	@Schema(name = "ConfigBinaryAttribute", description = "Binary (true/false) attribute of a configuration")
 	record Binary(
 	@Schema(description = "The name")
 	@Nonnull String name,
 	@Schema(description = "The value")
-	Boolean assumption) implements ConfigAttributeDto {
+	Boolean value) implements ConfigAttributeDto {
 	}
 
 	/**

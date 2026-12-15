@@ -25,7 +25,7 @@ import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
@@ -94,22 +94,20 @@ public class MeResource {
 	 * Changes the password of the current user.
 	 *
 	 * @param change the current and the new passwords
-	 * @return the current user
 	 */
-	@PATCH
+	@POST
+	@Path("/password")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Change own password", description = "Changes the password of the current user, who must be a "
 		+ "local user (not an API token, nor a user authenticated by an identity provider). The current password must be "
 		+ "given, and the new one must comply with the password policy (400 otherwise).")
-	public CurrentUserDto changePassword(PasswordChangeRequest change) {
+	public void changePassword(PasswordChangeRequest change) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		if (!(this.securityContext.getUserPrincipal() instanceof UiUser user) || !user.local()) {
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_USER, "Only a local user has a password to change.");
 		}
 		this.userService.changeOwnPassword(user.username(), user.username(), change.currentPassword(), change.newPassword());
-		return this.respond();
 	}
 
 	private CurrentUserDto respond() {

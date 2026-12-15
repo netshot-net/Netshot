@@ -358,12 +358,14 @@ public class RuleService {
 	 * @param ruleId the rule ID
 	 * @param expirations the expiration dates, by device ID
 	 * @param expectedVersion the version the rule must be at, or null for any
+	 * @return the new version of the rule
 	 * @throws NetshotException if the rule or a device doesn't exist, the rule isn't at the expected version, or the
 	 *         exemptions can't be stored
 	 */
-	public void replaceExemptions(long ruleId, Map<Long, Instant> expirations, Long expectedVersion) {
+	public long replaceExemptions(long ruleId, Map<Long, Instant> expirations, Long expectedVersion) {
+		long newVersion;
 		try {
-			this.transactions.run(dsl -> {
+			newVersion = this.transactions.write(dsl -> {
 				Integer version = this.repository.lock(dsl, ruleId);
 				if (version == null) {
 					throw new NetshotException(ErrorCode.NETSHOT_RULE_NOT_FOUND, "Unable to find the rule");
@@ -372,6 +374,7 @@ public class RuleService {
 				this.checkExemptedDevices(dsl, expirations);
 				this.repository.replaceExemptions(dsl, ruleId, expirations);
 				this.repository.touch(dsl, ruleId);
+				return version + 1L;
 			});
 		}
 		catch (DataAccessException e) {
@@ -379,6 +382,7 @@ public class RuleService {
 			throw new NetshotException(ErrorCode.NETSHOT_DATABASE_ACCESS_ERROR, "Unable to save the exemptions.");
 		}
 		AAA_LOG.info("The exemptions of the rule of ID {} have been replaced.", ruleId);
+		return newVersion;
 	}
 
 	private void checkExemptedDevices(DSLContext dsl, Map<Long, Instant> expirations) {

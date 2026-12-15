@@ -211,7 +211,7 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals("sha256:abcdef", textOf(file.get("checksum")));
 		Assertions.assertTrue(textOf(file.get("url")).endsWith("/configs/%d/items/backup".formatted(this.second)), file.toString());
 		Assertions.assertEquals("TEXT", textOf(attributes.get(2).get("type")));
-		Assertions.assertEquals("16.1.6", textOf(attributes.get(2).get("text")));
+		Assertions.assertEquals("16.1.6", textOf(attributes.get(2).get("value")));
 		JsonNode longText = attributes.get(3);
 		Assertions.assertEquals("LONGTEXT", textOf(longText.get("type")));
 		Assertions.assertEquals(Set.of("type", "name", "url"), keys(longText));

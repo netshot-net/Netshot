@@ -21,11 +21,10 @@ export type ConfigCompareViewProps = {
   rightExtra?: ReactNode
 }
 
-/** Value of a Text/Numeric attribute, which (unlike LongText/Binary) is embedded directly in the config payload. */
-function getInlineAttributeValue(config: Config, name: string): string | number | undefined {
+/** Value of a Text/Numeric/Binary attribute, which (unlike LongText/BinaryFile) is embedded directly in the config payload. */
+function getInlineAttributeValue(config: Config, name: string): string | number | boolean | undefined {
   const attr = config?.attributes?.find((a) => a.name === name)
-  if (!attr) return undefined
-  return "number" in attr ? attr.number ?? undefined : "text" in attr ? attr.text ?? undefined : undefined
+  return attr && "value" in attr ? attr.value ?? undefined : undefined
 }
 
 /** Whether an attribute has a value in the given config; a Config's `attributes` array only lists attributes that are actually set. */

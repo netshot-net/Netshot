@@ -108,14 +108,14 @@ export default function HardwareRuleForm(props: HardwareRuleFormProps) {
       </HStack>
       <FormControl
         control={form.control}
-        name="endOfSale"
+        name="eosDate"
         label={t("compliance.hardware.endOfSale")}
         type={FormControlType.Date}
         clearable
       />
       <FormControl
         control={form.control}
-        name="endOfLife"
+        name="eolDate"
         label={t("compliance.hardware.endOfLife")}
         type={FormControlType.Date}
         clearable

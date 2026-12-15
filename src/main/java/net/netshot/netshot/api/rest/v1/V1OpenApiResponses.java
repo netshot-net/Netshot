@@ -195,6 +195,10 @@ final class V1OpenApiResponses {
 		if (CONDITIONAL_CHANGES.contains(endpoint.httpMethod()) && isConditional(schemas, schemaByOperation, endpoint.path())) {
 			addParameter(operation, IF_MATCH);
 			errors.add(412);
+			if (!versioned && success == 200) {
+				// A part of a versioned object (the exemptions of a rule): the answer gives the new revision of the object
+				ok.addHeaderObject(ETAG, new Header().$ref(HEADERS + ETAG));
+			}
 		}
 		if (other != null) {
 			Arrays.stream(other.errors()).forEach(errors::add);

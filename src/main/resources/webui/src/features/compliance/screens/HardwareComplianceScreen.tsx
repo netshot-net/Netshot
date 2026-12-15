@@ -114,7 +114,7 @@ export default function HardwareComplianceScreen() {
           align: "center",
         },
       }),
-      columnHelper.accessor("endOfSale", {
+      columnHelper.accessor("eosDate", {
         cell: (info) => {
           const value = info.getValue()
           return <Text>{value ? formatDate(value) : t("common.nA")}</Text>
@@ -122,7 +122,7 @@ export default function HardwareComplianceScreen() {
         header: t("compliance.hardware.endOfSale"),
         size: 10000,
       }),
-      columnHelper.accessor("endOfLife", {
+      columnHelper.accessor("eolDate", {
         cell: (info) => {
           const value = info.getValue()
           return <Text>{value ? formatDate(value) : t("common.nA")}</Text>

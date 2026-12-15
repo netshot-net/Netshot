@@ -29,8 +29,8 @@ export type SoftwareRuleFormValues = {
 
 export type HardwareRuleFormValues = {
   driver: DeviceDriver["name"] | null
-  endOfLife: number | undefined
-  endOfSale: number | undefined
+  eolDate: number | undefined
+  eosDate: number | undefined
   family: string
   familyRegExp: boolean
   partNumber: string

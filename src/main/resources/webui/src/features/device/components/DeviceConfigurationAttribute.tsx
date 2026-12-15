@@ -58,7 +58,7 @@ function ConfigNumericAttributeValue(props: ConfigNumericAttributeValueType) {
   const { attribute } = props
   const { t } = useTranslation()
 
-  return <Text ml="3">{attribute?.number ?? t("common.nA")}</Text>
+  return <Text ml="3">{attribute?.value ?? t("common.nA")}</Text>
 }
 
 type ConfigTextAttributeValueType = {
@@ -69,7 +69,7 @@ function ConfigTextAttributeValue(props: ConfigTextAttributeValueType) {
   const { attribute } = props
   const { t } = useTranslation()
 
-  return <Text ml="3">{attribute?.text ?? t("common.nA")}</Text>
+  return <Text ml="3">{attribute?.value ?? t("common.nA")}</Text>
 }
 
 type ConfigLongTextAttributeValueType = {
@@ -114,9 +114,9 @@ function ConfigBinaryAttributeValue(props: ConfigBinaryAttributeValueType) {
   const { attribute } = props
   const { t } = useTranslation()
 
-  if (attribute?.assumption === true) {
+  if (attribute?.value === true) {
     return <Text ml="3">{t("common.trueLabel")}</Text>
-  } else if (attribute?.assumption === false) {
+  } else if (attribute?.value === false) {
     return <Text ml="3">{t("common.falseLabel")}</Text>
   }
   return <Text ml="3">{t("common.nA")}</Text>
