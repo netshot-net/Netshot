@@ -21,7 +21,7 @@ const Info = {
 	name: "CitrixNetscaler",
 	description: "Citrix NetScaler",
 	author: "Netshot Team",
-	version: "4.1"
+	version: "4.2"
 };
 
 const Config = {
@@ -144,6 +144,20 @@ function snapshot(cli, device, config) {
 			.replace(/^(.* )([0-9a-f]+)( \-encrypted \-encryptmethod ENCMTHD.*)$/mg, "");
 	}
 
+	// Read the options of "set snmp mib"; the values are quoted only when needed (e.g. with spaces)
+	const parseSnmpMib = function(cfg) {
+		const options = {};
+		for (const line of cfg.matchAll(/^set snmp mib (.+)/mg)) {
+			for (const option of line[1].matchAll(/-(\w+)\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+))/g)) {
+				const [, name, doubleQuoted, singleQuoted, bare] = option;
+				if (!(name in options)) {
+					options[name] = doubleQuoted?.replace(/\\(["\\])/g, "$1") ?? singleQuoted ?? bare;
+				}
+			}
+		}
+		return options;
+	};
+
 	const parseInterfaces = function(partition, configuration) {
 		const vlanInterfaces = {};
 		const ipVlans = {};
@@ -250,9 +264,10 @@ function snapshot(cli, device, config) {
 	}
 
 	let family = "NetScaler";
-	let platform = showNsHardware.match(/Platform: +(.+)/);
-	if (platform) {
-		platform = platformMatch[1];
+	let platform = null;
+	const platformMatch = showNsHardware.match(/Platform: +(.+)/);
+	if (platformMatch) {
+		platform = platformMatch[1].trim();
 		if (platform.match(/Virtual Appliance/)) {
 			family = "NetScaler VPX";
 		}
@@ -264,23 +279,12 @@ function snapshot(cli, device, config) {
 
 
 	if (serialNumber && platform) {
-		device.add("module", { slot: "NetScaler", partNumber: platform, serialNumber: serialNumber });
+		device.add("module", { slot: "NetScaler", partNumber: platform, serialNumber: serialNumber[1].trim() });
 	}
 
-	const location = runningConfig.match(/^set snmp mib .*\-contact "(.+?)"/m);
-	if (location) {
-		device.set("location", location[1]);
-	}
-	else {
-		device.set("location", "");
-	}
-	const contact = runningConfig.match(/^set snmp mib .*\-location "(.+?)"/m);
-	if (contact) {
-		device.set("contact", contact[1]);
-	}
-	else {
-		device.set("contact", "");
-	}
+	const snmpMib = parseSnmpMib(runningConfig);
+	device.set("location", snmpMib.location || "");
+	device.set("contact", snmpMib.contact || "");
 
 	const haNodePattern = /^add HA node ([0-9]+) ([0-9\.]+)/mg;
 	const haNodes = [];
@@ -310,7 +314,7 @@ function snapshot(cli, device, config) {
 
 	// Netshot 0.21+
 	const runningConfigNoPass = removeEncryptedParts(runningConfig);
-	config.computeHash(runningConfigNoPass, showNsLicense, version);
+	config.computeHash(runningConfigNoPass, showNsLicense, version ? version[1] : null);
 
 	// Switch back to default partition, if possible
 	try {
