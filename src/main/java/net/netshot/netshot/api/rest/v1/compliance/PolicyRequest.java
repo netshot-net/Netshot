@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a policy, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
@@ -37,7 +38,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "PolicyRequest", description = "Definition of a compliance policy")
 @ReadOnlyFrom(PolicyDto.class)
 public record PolicyRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@Schema(description = "The IDs of the groups the policy applies to (null: none); the compliance results of the devices of a group removed from the policy are deleted")
 	List<RefId> targetGroups) {

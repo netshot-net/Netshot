@@ -23,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess.SshHostKeyVerification;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -42,9 +43,9 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @Schema(name = "DeviceAccessRequest", description = "Settings of one access of a device")
 @ReadOnlyFrom(DeviceAccessDto.class)
 public record DeviceAccessRequest(
-	@Schema(description = "The name of the access, as the driver declares it (such as ssh or snmp)")
+	@Schema(description = "The name of the access, as the driver declares it (such as ssh or snmp)", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String accessName,
-	@Schema(description = "The address to use for this access instead of the management address")
+	@Schema(description = "The address to use for this access instead of the management address", maxLength = TextLimits.TEXT)
 	String address,
 	@Schema(description = "The port to use instead of the default one")
 	Integer port,

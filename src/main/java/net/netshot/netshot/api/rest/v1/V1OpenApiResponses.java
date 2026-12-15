@@ -58,8 +58,7 @@ import net.netshot.netshot.feature.aaa.user.User;
  * of a {@code 202}), and the other
  * statuses with the same representation ({@link V1OtherStatuses#alternates()});</li>
  * <li>the CSV and Excel formats of the lists ({@code GET}), with their headers;</li>
- * <li>the conditional requests: {@code If-None-Match} and {@code 304} for the reads of a versioned object,
- * {@code If-Match} and {@code 412} for its changes;</li>
+ * <li>the conditional requests: {@code If-Match} and {@code 412} for the changes of a versioned object;</li>
  * <li>the other headers of the answer ({@link V1Headers});</li>
  * <li>the permission level needed, at the end of the description ({@link RolesAllowed});</li>
  * <li>the errors (problem details): {@code 400} for any operation, {@code 401} unless public, {@code 403} beyond the
@@ -86,7 +85,6 @@ final class V1OpenApiResponses {
 	private static final String ETAG = "ETag";
 	private static final String LINK = "Link";
 	private static final String IF_MATCH = "IfMatch";
-	private static final String IF_NONE_MATCH = "IfNoneMatch";
 
 	/** The error answers, by status: the name of the shared response and its description. */
 	private static final Map<Integer, String[]> ERRORS = Map.of(
@@ -186,11 +184,6 @@ final class V1OpenApiResponses {
 				ApiResponse response = new ApiResponse().description(describe(alternate)).content(content);
 				responses.put(alternate, response);
 			}
-		}
-		if (versioned && "GET".equals(endpoint.httpMethod())) {
-			addParameter(operation, IF_NONE_MATCH);
-			responses.put(304, new ApiResponse().description("Not modified: the object is still at the revision given by If-None-Match")
-				.addHeaderObject(ETAG, new Header().$ref(HEADERS + ETAG)));
 		}
 
 		List<Integer> errors = new ArrayList<>();
@@ -430,14 +423,12 @@ final class V1OpenApiResponses {
 		components.addHeaders(LOCATION, new Header().schema(new StringSchema())
 			.description("Path of the new object (201), or of the task doing the work (202)"));
 		components.addHeaders(ETAG, new Header().schema(new StringSchema())
-			.description("Revision of the object, as a strong ETag (\"3\"): to give in If-Match or If-None-Match"));
+			.description("Revision of the object, as a strong ETag (\"3\"): to give in If-Match to change it only if it is still at it"));
 		components.addHeaders(LINK, new Header().schema(new StringSchema())
 			.description("CSV or Excel export with a limit: the next rows (<...cursor=...>; rel=\"next\"), absent on the last rows"));
 		components.addHeaders(ExportFilter.TOTAL_COUNT, new Header().schema(new IntegerSchema().format("int64"))
 			.description("CSV or Excel export with count=true: the number of matching items"));
 		components.addParameters(IF_MATCH, new Parameter().in("header").name(HttpHeaders.IF_MATCH).required(false)
 			.schema(new StringSchema()).description("The revision (ETag, \"3\") the object must still be at, or the change is refused (412)"));
-		components.addParameters(IF_NONE_MATCH, new Parameter().in("header").name(HttpHeaders.IF_NONE_MATCH).required(false)
-			.schema(new StringSchema()).description("The revision (ETag) the client has: 304 if the object is still at it"));
 	}
 }

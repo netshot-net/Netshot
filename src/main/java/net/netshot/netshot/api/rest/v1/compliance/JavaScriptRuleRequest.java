@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a JavaScript rule.
@@ -37,7 +38,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @ReadOnlyFrom(JavaScriptRuleDto.class)
 @JsonTypeName("JAVASCRIPT")
 public record JavaScriptRuleRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@Schema(description = "Whether the rule is checked", defaultValue = "false")
 	boolean enabled,

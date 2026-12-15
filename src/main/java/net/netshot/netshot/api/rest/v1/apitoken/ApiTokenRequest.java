@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of an API token to create.
@@ -33,7 +34,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "ApiTokenRequest", description = "Definition of an API token")
 @ReadOnlyFrom(ApiTokenDto.class)
 public record ApiTokenRequest(
-	@Schema(description = "The description (null: empty)")
+	@Schema(description = "The description (null: empty)", maxLength = TextLimits.TEXT)
 	String description,
 	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	@JsonProperty(required = true) Integer level,

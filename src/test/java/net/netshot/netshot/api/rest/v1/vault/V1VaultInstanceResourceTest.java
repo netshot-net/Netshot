@@ -276,7 +276,6 @@ class V1VaultInstanceResourceTest {
 		Assertions.assertEquals(200, get.status());
 		this.assertNoSecret(get);
 		Assertions.assertEquals("\"0\"", get.header("ETag"));
-		Assertions.assertEquals(304, this.admin.get("/vault-instances/" + first, "If-None-Match", "\"0\"").status());
 		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "type", "baseUrl", "namespace",
 			"httpsCaTrustMode", "httpsCustomCaCertificate", "kvMountPath", "authMethod", "appRoleMountPath", "appRoleId",
 			"hasAppRoleSecretId", "jwtMountPath", "jwtIdpTokenEndpoint", "jwtClientId", "hasJwtClientSecret", "jwtVaultRole",

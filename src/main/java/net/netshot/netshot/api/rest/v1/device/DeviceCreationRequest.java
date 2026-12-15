@@ -25,8 +25,9 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
+import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
  * The device to add.
@@ -41,14 +42,13 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param accesses the settings of the accesses (with a driver only)
  */
 @Schema(name = "DeviceCreationRequest", description = "Device to add")
-@ReadOnlyFrom(DeviceDto.class)
 public record DeviceCreationRequest(
-	@Schema(description = "The management address (IP address or host name)")
+	@Schema(description = "The management address (IP address or host name)", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String mgmtAddress,
 	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
-	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered") String driver,
-	@Schema(description = "The comments")
+	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered", maxLength = TextLimits.TEXT) String driver,
+	@Schema(description = "The comments", maxLength = Device.MAX_COMMENTS_LENGTH)
 	String comments,
 	@Schema(description = "The tags")
 	Set<String> tags,

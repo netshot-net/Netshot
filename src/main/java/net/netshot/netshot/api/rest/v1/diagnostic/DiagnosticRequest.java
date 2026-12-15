@@ -23,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a diagnostic, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
@@ -44,7 +45,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "DiagnosticRequest", description = "Definition of a diagnostic (a property which doesn't apply to its type is refused)")
 @ReadOnlyFrom(DiagnosticDto.class)
 public record DiagnosticRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@JsonProperty(required = true) @Schema(description = "SIMPLE, JAVASCRIPT or PYTHON (it can't change)", implementation = DiagnosticType.class) String type,
 	@JsonProperty(required = true) @Schema(description = "The type of the result: TEXT, LONGTEXT, NUMERIC or BINARY", implementation = DiagnosticResultType.class) String resultType,
@@ -53,14 +54,14 @@ public record DiagnosticRequest(
 	@Schema(description = "The target group: its ID, or an object with its ID (such as the one read)") RefId targetGroup,
 	@Schema(description = "The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE)")
 	String script,
-	@Schema(description = "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)")
+	@Schema(description = "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)", maxLength = TextLimits.TEXT)
 	String driver,
-	@Schema(description = "The CLI mode the command is run in (SIMPLE: required)")
+	@Schema(description = "The CLI mode the command is run in (SIMPLE: required)", maxLength = TextLimits.TEXT)
 	String cliMode,
-	@Schema(description = "The CLI command (SIMPLE: required)")
+	@Schema(description = "The CLI command (SIMPLE: required)", maxLength = TextLimits.TEXT)
 	String command,
-	@Schema(description = "The regular expression replaced in the output (SIMPLE; null: none)")
+	@Schema(description = "The regular expression replaced in the output (SIMPLE; null: none)", maxLength = TextLimits.TEXT)
 	String modifierPattern,
-	@Schema(description = "The replacement of the pattern (SIMPLE; null: empty)")
+	@Schema(description = "The replacement of the pattern (SIMPLE; null: empty)", maxLength = TextLimits.TEXT)
 	String modifierReplacement) {
 }

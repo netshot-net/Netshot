@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.inventory.device.Device;
 
 /**
@@ -44,13 +45,13 @@ import net.netshot.netshot.feature.inventory.device.Device;
 @Schema(name = "DeviceRequest", description = "Editable properties of a device")
 @ReadOnlyFrom(DeviceDto.class)
 public record DeviceRequest(
-	@Schema(description = "The management address (IP address or host name)")
+	@Schema(description = "The management address (IP address or host name)", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String mgmtAddress,
 	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
 	@Schema(description = "The status", defaultValue = "INPRODUCTION")
 	Device.Status status,
-	@Schema(description = "The comments")
+	@Schema(description = "The comments", maxLength = Device.MAX_COMMENTS_LENGTH)
 	String comments,
 	@Schema(description = "The tags")
 	Set<String> tags,

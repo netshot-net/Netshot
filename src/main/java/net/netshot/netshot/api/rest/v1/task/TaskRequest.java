@@ -27,6 +27,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.type.TaskType;
 
@@ -59,7 +60,7 @@ public record TaskRequest(
 	@Schema(description = "The ordered devices to work on, for a task on a group, instead of a group")
 	List<RefId> deviceList,
 	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters,
-	@Schema(description = "The comments")
+	@Schema(description = "The comments", maxLength = TextLimits.TEXT)
 	String comments,
 	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,

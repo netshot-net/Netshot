@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a domain, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
@@ -34,9 +35,9 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "DomainRequest", description = "Definition of a device domain")
 @ReadOnlyFrom(DomainDto.class)
 public record DomainRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The description (null: none)")
+	@Schema(description = "The description (null: none)", maxLength = TextLimits.TEXT)
 	String description,
 	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
 	@JsonProperty(required = true) String server4Address) {

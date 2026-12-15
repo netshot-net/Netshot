@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * Where to read a field of a credential set from, instead of giving its value.
@@ -33,6 +34,6 @@ import net.netshot.netshot.api.rest.v1.RefId;
 public record VaultSecretRequest(
 	@Schema(description = "The Vault instance (its ID, or an object with its ID)")
 	@JsonProperty(required = true) RefId vaultInstance,
-	@Schema(description = "The path and key of the secret in the Vault instance (app/creds/password)")
+	@Schema(description = "The path and key of the secret in the Vault instance (app/creds/password)", maxLength = TextLimits.LONG_TEXT)
 	@JsonProperty(required = true) String path) {
 }

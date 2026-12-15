@@ -190,4 +190,95 @@ class V1RequestValidationTest {
 		Assertions.assertEquals(400, answer.status(), answer.toString());
 		Assertions.assertEquals("devices", textOf(answer.json().get("errors").get(0).get("field")));
 	}
+
+	/**
+	 * A creation, whose body has a text property of a given length.
+	 *
+	 * @param path the path of the creation
+	 * @param property the property
+	 * @param maxLength the maximum length of the property
+	 * @param body the format of the body
+	 */
+	private record Limit(String path, String property, int maxLength, String body) {
+	}
+
+	@Test
+	@DisplayName("Texts and secrets: accepted up to what the database stores, refused beyond")
+	void lengths() throws Exception {
+		String secrets = "{\"type\": \"%s\", \"name\": \"C-%%2$d\", \"username\": \"u\", %s}";
+		String vault = "{\"name\": \"V-%%2$d\", \"type\": \"HASHICORP_KV2\", \"baseUrl\": \"http://vault/\", \"authMethod\": \"APPROLE\", %s}";
+		Limit[] limits = {
+			new Limit("/domains", "name", 255, "{\"name\": \"%1$s\", \"server4Address\": \"10.0.0.1\"}"),
+			new Limit("/domains", "description", 255, "{\"name\": \"D-%2$d\", \"description\": \"%1$s\", \"server4Address\": \"10.0.0.1\"}"),
+			new Limit("/compliance/policies", "name", 255, "{\"name\": \"%1$s\"}"),
+			new Limit("/groups", "name", 255, "{\"name\": \"%1$s\", \"type\": \"STATIC\"}"),
+			new Limit("/groups", "folder", 1000, "{\"name\": \"G-%2$d\", \"folder\": \"%1$s\", \"type\": \"STATIC\"}"),
+			new Limit("/api-tokens", "description", 255, "{\"description\": \"%1$s\", \"level\": 10}"),
+			new Limit("/users", "username", 255, "{\"username\": \"%1$s\", \"local\": false, \"level\": 10}"),
+			new Limit("/hooks", "name", 255, "{\"type\": \"WEB\", \"name\": \"%1$s\", \"action\": \"POST_JSON\", \"targetUrl\": \"http://h/\"}"),
+			new Limit("/compliance/hardware-rules", "partNumber", 255, "{\"partNumber\": \"%1$s\"}"),
+			new Limit("/compliance/software-rules", "family", 255, "{\"level\": \"GOLD\", \"family\": \"%1$s\"}"),
+			new Limit("/compliance/rules", "context", 10000,
+				"{\"type\": \"TEXT\", \"name\": \"R-%2$d\", \"policy\": " + this.policy + ", \"context\": \"%1$s\"}"),
+			new Limit("/diagnostics", "command", 255, "{\"name\": \"D-%2$d\", \"type\": \"SIMPLE\", \"resultType\": \"TEXT\", "
+				+ "\"driver\": \"CiscoIOS12\", \"cliMode\": \"enable\", \"command\": \"%1$s\"}"),
+			new Limit("/credential-sets", "password", 159, secrets.formatted("SSH", "\"password\": \"%1$s\"")),
+			new Limit("/credential-sets", "superPassword", 159, secrets.formatted("SSH", "\"password\": \"p\", \"superPassword\": \"%1$s\"")),
+			new Limit("/credential-sets", "privateKey", 3711, secrets.formatted("SSH_KEY", "\"privateKey\": \"%1$s\"")),
+			new Limit("/vault-instances", "appRoleSecretId", 719,
+				vault.formatted("\"appRoleId\": \"r\", \"appRoleSecretId\": \"%1$s\"")),
+			new Limit("/vault-instances", "appRoleId", 255,
+				vault.formatted("\"appRoleId\": \"%1$s\", \"appRoleSecretId\": \"s\""))};
+		for (Limit limit : limits) {
+			this.refused(limit.property(), "POST", limit.path(), limit.body().formatted("x".repeat(limit.maxLength() + 1), System.nanoTime()));
+			this.create(limit.path(), limit.body().formatted("x".repeat(limit.maxLength()), System.nanoTime()));
+		}
+		// The size of a secret is the one of its encoded text (two bytes by character here)
+		this.refused("password", "POST", "/credential-sets",
+			secrets.formatted("SSH", "\"password\": \"%1$s\"").formatted("\u00e9".repeat(80), System.nanoTime()));
+		this.refused("name", "PATCH", "/compliance/rules/" + this.rule, "{\"name\": \"%s\"}".formatted("x".repeat(256)));
+		this.refused("name", "POST", "/compliance/policies", "name: %s".formatted("x".repeat(256)), YAML);
+		this.refused("triggers[0].item", "POST", "/hooks", "{\"type\": \"WEB\", \"name\": \"H\", \"action\": \"POST_JSON\", "
+			+ "\"targetUrl\": \"http://h/\", \"triggers\": [{\"type\": \"POST_TASK\", \"item\": \"%s\"}]}".formatted("x".repeat(256)));
+	}
+
+	@Test
+	@DisplayName("Messages: what is expected, without the Java types")
+	void messages() throws Exception {
+		String[][] cases = {
+			{"/compliance/hardware-rules", "{\"familyRegExp\": \"maybe\"}", "true or false is expected"},
+			{"/compliance/rules/test", "{\"device\": \"x\", \"rule\": {\"type\": \"TEXT\", \"name\": \"R\"}}", "an ID, or an object with an ID, is expected"},
+			{"/compliance/rules", "{\"type\": \"NONE\", \"name\": \"R\"}", "Unknown type 'NONE'"},
+			{"/compliance/rules", "{\"name\": \"R\"}", "Missing property 'type'"},
+			{"/compliance/software-rules", "{\"level\": \"BEST\"}", "one of GOLD, SILVER, BRONZE, UNKNOWN is expected"},
+			{"/compliance/policies", "{\"name\": \"P\", \"targetGroups\": 3}", "a list is expected"},
+			{"/compliance/policies", "{\"name\": {\"a\": 1}}", "a text is expected"},
+			{"/compliance/policies", "[]", "an object is expected"},
+			{"/compliance/policies", "{\"name\": \"P\"} {}", "nothing is expected after the object"},
+			{"/users", "{\"username\": \"u\", \"local\": false, \"level\": \"high\"}", "an integer is expected"},
+			{"/domains", "{\"name\": ", "Invalid request body"},
+			{"/domains", "{\"name\": \"%s\", \"server4Address\": \"10.0.0.1\"}".formatted("x".repeat(256)), "at most 255 characters"}};
+		for (String[] c : cases) {
+			Answer answer = this.admin.send("POST", c[0], c[1]);
+			Assertions.assertEquals(400, answer.status(), answer.toString());
+			Assertions.assertTrue(textOf(answer.json().get("detail")).contains(c[2]), c[1] + ": " + answer);
+			Assertions.assertFalse(answer.body().matches("(?s).*(`|java\\.|netshot\\.netshot|jackson).*"), answer.toString());
+		}
+		Answer date = this.admin.send("PUT", "/compliance/rules/" + this.rule + "/exemptions",
+			"{\"results\": [{\"device\": 1, \"expirationDate\": \"2030-01-01\"}]}");
+		Assertions.assertEquals("Invalid value '2030-01-01': an ISO-8601 date and time with an offset (such as 2026-10-30T09:12:44Z) is expected",
+			textOf(date.json().get("detail")));
+	}
+
+	@Test
+	@DisplayName("Adding a device, actions: a property which would have no effect is refused")
+	void uselessProperties() throws Exception {
+		String device = "{\"mgmtAddress\": \"10.98.7.6\", \"mgmtDomain\": 1, \"driver\": \"CiscoIOS12\", ";
+		this.refused("status", "POST", "/devices", device + "\"status\": \"DISABLED\"}");
+		this.refused("name", "POST", "/devices", device + "\"name\": \"router\"}");
+		for (String action : new String[] {"snapshot", "check-compliance", "run-diagnostics", "run-script"}) {
+			this.refused("parameters", "POST", "/devices/1/" + action, "{\"parameters\": {\"runDiagnostics\": false}}");
+			this.refused("stopOnFailure", "POST", "/devices/1/" + action, "{\"stopOnFailure\": true}");
+		}
+	}
 }

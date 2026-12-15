@@ -23,9 +23,11 @@ import java.io.IOException;
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.fasterxml.jackson.databind.BeanProperty;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.deser.ContextualDeserializer;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -49,12 +51,29 @@ public record Secret(@JsonValue String value) {
 	public static final Secret CLEARED = new Secret(null);
 
 	/** Reads a secret. */
-	static final class Deserializer extends JsonDeserializer<Secret> {
+	static final class Deserializer extends JsonDeserializer<Secret> implements ContextualDeserializer {
+
+		private final int maxLength;
+
+		Deserializer() {
+			this(TextLimits.NONE);
+		}
+
+		private Deserializer(int maxLength) {
+			this.maxLength = maxLength;
+		}
+
+		@Override
+		public JsonDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
+			return new Deserializer(TextLimits.of(property));
+		}
+
 		@Override
 		public Secret deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
 			if (p.currentToken() != JsonToken.VALUE_STRING) {
 				return (Secret) ctxt.handleUnexpectedToken(Secret.class, p);
 			}
+			TextLimits.checkSecret(p.getText(), this.maxLength, ctxt);
 			return new Secret(p.getText());
 		}
 

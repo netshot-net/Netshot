@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetDto;
 import net.netshot.netshot.api.rest.v1.credentials.VaultSecretRequest;
 import net.netshot.netshot.feature.credentials.CredentialSetDefinition;
@@ -56,35 +57,35 @@ import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community.PrivProtoco
 @ReadOnlyFrom(CredentialSetDto.class)
 public record DeviceCredentialSetRequest(
 	@JsonProperty(required = true) @Schema(description = "The type of credential set", implementation = CredentialSetDefinition.Kind.class) String type,
-	@Schema(description = "The user name")
+	@Schema(description = "The user name", maxLength = TextLimits.TEXT)
 	String username,
 	@Schema(description = "Where to read the user name from, instead of username")
 	VaultSecretRequest usernameVault,
-	@Schema(description = "The password")
+	@Schema(description = "The password", maxLength = TextLimits.SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret password,
 	@Schema(description = "Where to read the password from, instead of password")
 	VaultSecretRequest passwordVault,
-	@Schema(description = "The super password (enable password)")
+	@Schema(description = "The super password (enable password)", maxLength = TextLimits.SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret superPassword,
 	@Schema(description = "Where to read the super password from")
 	VaultSecretRequest superPasswordVault,
-	@Schema(description = "The private key")
+	@Schema(description = "The private key", maxLength = TextLimits.PRIVATE_KEY)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privateKey,
 	@Schema(description = "Where to read the private key from")
 	VaultSecretRequest privateKeyVault,
-	@Schema(description = "The SNMP community")
+	@Schema(description = "The SNMP community", maxLength = TextLimits.SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret community,
 	@Schema(description = "Where to read the SNMP community from")
 	VaultSecretRequest communityVault,
 	@Schema(description = "The SNMP v3 authentication protocol", defaultValue = "NONE")
 	AuthProtocol authType,
-	@Schema(description = "The SNMP v3 authentication key")
+	@Schema(description = "The SNMP v3 authentication key", maxLength = TextLimits.SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret authKey,
 	@Schema(description = "Where to read the SNMP v3 authentication key from")
 	VaultSecretRequest authKeyVault,
 	@Schema(description = "The SNMP v3 privacy protocol", defaultValue = "NONE")
 	PrivProtocol privType,
-	@Schema(description = "The SNMP v3 privacy key")
+	@Schema(description = "The SNMP v3 privacy key", maxLength = TextLimits.SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privKey,
 	@Schema(description = "Where to read the SNMP v3 privacy key from")
 	VaultSecretRequest privKeyVault) {

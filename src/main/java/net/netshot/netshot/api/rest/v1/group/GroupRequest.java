@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
@@ -42,14 +43,14 @@ import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 @Schema(name = "GroupRequest", description = "Definition of a device group")
 @ReadOnlyFrom(GroupDto.class)
 public record GroupRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The folder (null: none)")
+	@Schema(description = "The folder (null: none)", maxLength = TextLimits.LONG_TEXT)
 	String folder,
 	@JsonProperty(required = true) @Schema(description = "STATIC or DYNAMIC (it can't change)", implementation = DeviceGroup.Type.class) String type,
 	@Schema(description = "Whether the group is hidden from the reports", defaultValue = "false")
 	boolean hiddenFromReports,
-	@Schema(description = "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)")
+	@Schema(description = "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)", maxLength = TextLimits.LONG_TEXT)
 	String query,
 	@Schema(description = "The devices of a static group, in order (write-only: absent means unchanged)") List<RefId> devices) {
 }

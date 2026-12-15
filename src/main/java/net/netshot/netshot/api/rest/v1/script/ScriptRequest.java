@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a command script, to create one or validate one. The read-only properties of the
@@ -36,11 +37,11 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 @Schema(name = "ScriptRequest", description = "Definition of a command script")
 @ReadOnlyFrom(ScriptDto.class)
 public record ScriptRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The folder (null: the root folder)")
+	@Schema(description = "The folder (null: the root folder)", maxLength = TextLimits.LONG_TEXT)
 	String folder,
-	@Schema(description = "The name of the device driver the script is written for")
+	@Schema(description = "The name of the device driver the script is written for", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String driver,
 	@Schema(description = "The JavaScript code")
 	@JsonProperty(required = true) String script) {

@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.api.rest.v1;
 
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,7 +28,9 @@ import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.exc.StreamReadException;
 import com.fasterxml.jackson.databind.DatabindException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.InvalidNullException;
+import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
@@ -209,7 +214,59 @@ public class V1ExceptionMapper implements ExceptionMapper<Throwable> {
 			&& mie.getOriginalMessage().startsWith("Missing required creator property")) {
 			return "Missing property '%s' in the request body".formatted(path(mie));
 		}
-		return "Invalid request body: " + e.getOriginalMessage();
+		if (e instanceof InvalidTypeIdException itie) {
+			return itie.getTypeId() == null ? "Missing property 'type' in the request body" : "Unknown type '%s'".formatted(itie.getTypeId());
+		}
+		if (e instanceof InvalidFormatException ife && ife.getTargetType() != null) {
+			return "Invalid value '%s': %s is expected".formatted(ife.getValue(), expected(ife.getTargetType()));
+		}
+		String message = e.getOriginalMessage();
+		if (message != null && message.startsWith("Trailing token")) {
+			return "Invalid request body: nothing is expected after the object";
+		}
+		if (e instanceof ValueInstantiationException vie && vie.getCause() instanceof IllegalArgumentException iae && iae.getMessage() != null) {
+			return "Invalid value: " + iae.getMessage();
+		}
+		if (e instanceof MismatchedInputException mie && namesJavaType(message)) {
+			return "Invalid value: %s is expected".formatted(mie.getTargetType() == null ? "another type" : expected(mie.getTargetType()));
+		}
+		return namesJavaType(message) ? "Invalid request body" : "Invalid request body: " + message;
+	}
+
+	// The messages of Jackson give the Java types between backquotes, or the location in the source
+	private static boolean namesJavaType(String message) {
+		return message == null || message.indexOf('`') >= 0 || message.contains("java.");
+	}
+
+	/**
+	 * Describes what a property takes, in the words of the API (not the Java type).
+	 *
+	 * @param type the Java type of the property
+	 * @return the description
+	 */
+	private static String expected(Class<?> type) {
+		if (type.isEnum()) {
+			return "one of " + Arrays.stream(type.getEnumConstants()).map(value -> ((Enum<?>) value).name()).collect(Collectors.joining(", "));
+		}
+		if (type == Instant.class) {
+			return "an ISO-8601 date and time with an offset (such as 2026-10-30T09:12:44Z)";
+		}
+		if (type == Boolean.class || type == boolean.class) {
+			return "true or false";
+		}
+		if (type == Integer.class || type == int.class || type == Long.class || type == long.class) {
+			return "an integer";
+		}
+		if (type == Double.class || type == double.class) {
+			return "a number";
+		}
+		if (type == String.class || type == Secret.class) {
+			return "a text";
+		}
+		if (type == RefId.class) {
+			return "an ID, or an object with an id,";
+		}
+		return Collection.class.isAssignableFrom(type) ? "a list" : "an object";
 	}
 
 	private static List<ProblemDto.FieldErrorDto> fieldErrors(JacksonException e) {

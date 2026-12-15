@@ -36,11 +36,14 @@ import net.netshot.netshot.platform.error.NetshotException;
  * a typed return value, which is what the OpenAPI document describes): the {@code Location} of a created object
  * or of the task doing the work, the {@code ETag} (the version of the object), and the {@link Selection} to apply.
  * They are attached to the request, and applied by this class as a response filter, with the success status the
- * method declares ({@link V1Success}); the filter also answers {@code 304 Not Modified} to a {@code GET} whose
- * {@code If-None-Match} matches the ETag.
+ * method declares ({@link V1Success}).
+ *
+ * <p>No answer can be stored by a cache ({@code Cache-Control: no-store}): they can hold sensitive data, and they also
+ * depend on other objects and on computed values, which the ETag doesn't follow.</p>
  *
  * <p>The ETag is the version of the object ({@code "3"}): it changes with every change of the object, whatever
- * the format and the selection of the representation. {@code If-Match} on a {@code PUT}, {@code PATCH} or
+ * the format and the selection of the representation. It only protects the changes (so {@code If-None-Match} isn't
+ * supported): {@code If-Match} on a {@code PUT}, {@code PATCH} or
  * {@code DELETE} is read by {@link #ifMatch(HttpHeaders)} and checked by the service.</p>
  */
 public class V1Response implements ContainerResponseFilter {
@@ -48,7 +51,6 @@ public class V1Response implements ContainerResponseFilter {
 	private static final String STATUS = V1Response.class.getName() + ".status";
 	private static final String LOCATION = V1Response.class.getName() + ".location";
 	private static final String ETAG = V1Response.class.getName() + ".etag";
-	private static final String NO_STORE = V1Response.class.getName() + ".noStore";
 
 	@Context
 	private HttpServletRequest httpRequest;
@@ -86,16 +88,6 @@ public class V1Response implements ContainerResponseFilter {
 	 */
 	public static void etag(HttpServletRequest request, long version) {
 		request.setAttribute(ETAG, Long.toString(version));
-	}
-
-	/**
-	 * Forbids any cache to store the response ({@code Cache-Control: no-store}), for the answers holding a secret
-	 * (the value of a new API token) or opening a session.
-	 *
-	 * @param request the current request
-	 */
-	public static void noStore(HttpServletRequest request) {
-		request.setAttribute(NO_STORE, Boolean.TRUE);
 	}
 
 	/**
@@ -161,9 +153,7 @@ public class V1Response implements ContainerResponseFilter {
 
 	@Override
 	public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext) {
-		if (Boolean.TRUE.equals(this.httpRequest.getAttribute(NO_STORE))) {
-			responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL, "no-store");
-		}
+		responseContext.getHeaders().putSingle(HttpHeaders.CACHE_CONTROL, "no-store");
 		if (responseContext.getStatus() >= 300) {
 			return;
 		}
@@ -178,15 +168,7 @@ public class V1Response implements ContainerResponseFilter {
 			responseContext.getHeaders().putSingle(HttpHeaders.LOCATION, location);
 		}
 		if (this.httpRequest.getAttribute(ETAG) instanceof String etag) {
-			EntityTag tag = new EntityTag(etag);
-			responseContext.getHeaders().putSingle(HttpHeaders.ETAG, tag);
-			String ifNoneMatch = requestContext.getHeaderString(HttpHeaders.IF_NONE_MATCH);
-			if ("GET".equals(requestContext.getMethod()) && ifNoneMatch != null
-				&& (ifNoneMatch.trim().equals("*") || List.of(ifNoneMatch.split(",")).stream()
-					.map(String::trim).map(t -> t.replaceFirst("^W/", "")).anyMatch(t -> t.equals("\"" + etag + "\"")))) {
-				responseContext.setStatus(Response.Status.NOT_MODIFIED.getStatusCode());
-				responseContext.setEntity(null);
-			}
+			responseContext.getHeaders().putSingle(HttpHeaders.ETAG, new EntityTag(etag));
 		}
 	}
 }

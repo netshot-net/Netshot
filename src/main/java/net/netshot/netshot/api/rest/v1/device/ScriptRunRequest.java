@@ -22,10 +22,9 @@ import java.time.Instant;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.api.rest.v1.credentials.VaultSecretRequest;
-import net.netshot.netshot.api.rest.v1.task.TaskDto;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
 import net.netshot.netshot.feature.task.Task;
 
@@ -49,13 +48,12 @@ import net.netshot.netshot.feature.task.Task;
  * @param debugEnabled whether to record a debug log of the execution
  */
 @Schema(name = "ScriptRunRequest", description = "Script to run on a device")
-@ReadOnlyFrom(TaskDto.class)
 public record ScriptRunRequest(
 	@Schema(description = "The saved script to run (instead of script and driver)")
 	RefId savedScript,
 	@Schema(description = "The text of the script to run")
 	String script,
-	@Schema(description = "The name of the driver the script is written for")
+	@Schema(description = "The name of the driver the script is written for", maxLength = TextLimits.TEXT)
 	String driver,
 	@Schema(description = "The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends)")
 	Map<String, String> userInputValues,
@@ -67,7 +65,7 @@ public record ScriptRunRequest(
 	Boolean runDiagnostics,
 	@Schema(description = "Whether to check the compliance after the script succeeds", defaultValue = "false")
 	Boolean checkCompliance,
-	@Schema(description = "The comments of the task")
+	@Schema(description = "The comments of the task", maxLength = TextLimits.TEXT)
 	String comments,
 	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,

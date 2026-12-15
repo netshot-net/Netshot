@@ -4354,8 +4354,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -4380,14 +4378,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/HardwareRule"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -5078,8 +5068,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -5104,14 +5092,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Policy"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -7222,8 +7202,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -7248,14 +7226,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Rule"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -8966,8 +8936,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -8992,14 +8960,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/SoftwareRule"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -11572,8 +11532,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -11598,14 +11556,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/CredentialSet"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -17466,8 +17416,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -17492,14 +17440,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Device"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -22124,8 +22064,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -22150,14 +22088,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Diagnostic"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -23646,8 +23576,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -23672,14 +23600,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Domain"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -24809,8 +24729,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -24835,14 +24753,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Group"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -28275,8 +28185,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -28301,14 +28209,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Hook"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -29459,8 +29359,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -29485,14 +29383,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Script"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -33473,8 +33363,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -33499,14 +33387,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/Task"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -35666,8 +35546,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -35692,14 +35570,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/User"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -36840,8 +36710,6 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
-        }, {
-          "$ref" : "#/components/parameters/IfNoneMatch"
         } ],
         "responses" : {
           "200" : {
@@ -36866,14 +36734,6 @@
                 "schema" : {
                   "$ref" : "#/components/schemas/VaultInstance"
                 }
-              }
-            }
-          },
-          "304" : {
-            "description" : "Not modified: the object is still at the revision given by If-None-Match",
-            "headers" : {
-              "ETag" : {
-                "$ref" : "#/components/headers/ETag"
               }
             }
           },
@@ -37372,6 +37232,7 @@
         "type" : "object",
         "properties" : {
           "description" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The description (null: empty)",
             "nullable" : true
@@ -37509,6 +37370,7 @@
         "type" : "object",
         "properties" : {
           "comments" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The comments of the task",
             "nullable" : true
@@ -38127,6 +37989,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -38144,6 +38007,7 @@
             } ]
           },
           "username" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3)",
             "nullable" : true
@@ -38156,6 +38020,7 @@
             } ]
           },
           "password" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38169,6 +38034,7 @@
             } ]
           },
           "superPassword" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38182,6 +38048,7 @@
             } ]
           },
           "privateKey" : {
+            "maxLength" : 3711,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38195,6 +38062,7 @@
             } ]
           },
           "community" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38215,6 +38083,7 @@
             } ]
           },
           "authKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38235,6 +38104,7 @@
             } ]
           },
           "privKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38255,6 +38125,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -38272,6 +38143,7 @@
             } ]
           },
           "username" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3)",
             "nullable" : true
@@ -38284,6 +38156,7 @@
             } ]
           },
           "password" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38297,6 +38170,7 @@
             } ]
           },
           "superPassword" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38310,6 +38184,7 @@
             } ]
           },
           "privateKey" : {
+            "maxLength" : 3711,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38323,6 +38198,7 @@
             } ]
           },
           "community" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38344,6 +38220,7 @@
             "default" : "NONE"
           },
           "authKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38365,6 +38242,7 @@
             "default" : "NONE"
           },
           "privKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -38735,10 +38613,12 @@
         "type" : "object",
         "properties" : {
           "accessName" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the access, as the driver declares it (such as ssh or snmp)"
           },
           "address" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The address to use for this access instead of the management address",
             "nullable" : true
@@ -38996,6 +38876,7 @@
         "type" : "object",
         "properties" : {
           "mgmtAddress" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The management address (IP address or host name)"
           },
@@ -39006,11 +38887,13 @@
             } ]
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "Name of the device driver; if absent, the driver is auto discovered",
             "nullable" : true
           },
           "comments" : {
+            "maxLength" : 4096,
             "type" : "string",
             "description" : "The comments",
             "nullable" : true
@@ -39053,6 +38936,7 @@
             } ]
           },
           "username" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The user name",
             "nullable" : true
@@ -39065,6 +38949,7 @@
             } ]
           },
           "password" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39078,6 +38963,7 @@
             } ]
           },
           "superPassword" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39091,6 +38977,7 @@
             } ]
           },
           "privateKey" : {
+            "maxLength" : 3711,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39104,6 +38991,7 @@
             } ]
           },
           "community" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39125,6 +39013,7 @@
             "default" : "NONE"
           },
           "authKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39146,6 +39035,7 @@
             "default" : "NONE"
           },
           "privKey" : {
+            "maxLength" : 159,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
@@ -39451,6 +39341,7 @@
         "type" : "object",
         "properties" : {
           "mgmtAddress" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The management address (IP address or host name)"
           },
@@ -39468,6 +39359,7 @@
             } ]
           },
           "comments" : {
+            "maxLength" : 4096,
             "type" : "string",
             "description" : "The comments",
             "nullable" : true
@@ -39504,6 +39396,7 @@
         "type" : "object",
         "properties" : {
           "mgmtAddress" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The management address (IP address or host name)"
           },
@@ -39522,6 +39415,7 @@
             "default" : "INPRODUCTION"
           },
           "comments" : {
+            "maxLength" : 4096,
             "type" : "string",
             "description" : "The comments",
             "nullable" : true
@@ -39723,6 +39617,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -39756,26 +39651,31 @@
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
             "nullable" : true
           },
           "cliMode" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The CLI mode the command is run in (SIMPLE: required)",
             "nullable" : true
           },
           "command" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The CLI command (SIMPLE: required)",
             "nullable" : true
           },
           "modifierPattern" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The regular expression replaced in the output (SIMPLE; null: none)",
             "nullable" : true
           },
           "modifierReplacement" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The replacement of the pattern (SIMPLE; null: empty)",
             "nullable" : true
@@ -39788,6 +39688,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -39822,26 +39723,31 @@
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
             "nullable" : true
           },
           "cliMode" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The CLI mode the command is run in (SIMPLE: required)",
             "nullable" : true
           },
           "command" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The CLI command (SIMPLE: required)",
             "nullable" : true
           },
           "modifierPattern" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The regular expression replaced in the output (SIMPLE; null: none)",
             "nullable" : true
           },
           "modifierReplacement" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The replacement of the pattern (SIMPLE; null: empty)",
             "nullable" : true
@@ -39910,6 +39816,7 @@
             "default" : true
           },
           "comments" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The comments of the task",
             "nullable" : true
@@ -40050,10 +39957,12 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "description" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The description (null: none)",
             "nullable" : true
@@ -40070,10 +39979,12 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "description" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The description (null: none)",
             "nullable" : true
@@ -40407,10 +40318,12 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "folder" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The folder (null: none)",
             "nullable" : true
@@ -40427,6 +40340,7 @@
             "nullable" : true
           },
           "query" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)",
             "nullable" : true
@@ -40447,10 +40361,12 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "folder" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The folder (null: none)",
             "nullable" : true
@@ -40468,6 +40384,7 @@
             "default" : false
           },
           "query" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)",
             "nullable" : true
@@ -40630,6 +40547,7 @@
         "type" : "object",
         "properties" : {
           "partNumber" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The part number of the modules (null: any)",
             "nullable" : true
@@ -40654,11 +40572,13 @@
             } ]
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
             "nullable" : true
           },
           "family" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The family of the devices (null: any)",
             "nullable" : true
@@ -40680,6 +40600,7 @@
         "type" : "object",
         "properties" : {
           "partNumber" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The part number of the modules (null: any)",
             "nullable" : true
@@ -40704,11 +40625,13 @@
             } ]
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
             "nullable" : true
           },
           "family" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The family of the devices (null: any)",
             "nullable" : true
@@ -40812,6 +40735,7 @@
             } ]
           },
           "item" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)"
           }
@@ -40967,6 +40891,7 @@
             "enum" : [ "JAVASCRIPT" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -41000,6 +40925,7 @@
             "enum" : [ "JAVASCRIPT" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -42004,6 +41930,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -42023,6 +41950,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -42193,6 +42121,7 @@
             "enum" : [ "PYTHON" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -42226,6 +42155,7 @@
             "enum" : [ "PYTHON" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -42517,15 +42447,18 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "folder" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The folder (null: the root folder)",
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the device driver the script is written for"
           },
@@ -42541,15 +42474,18 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
           "folder" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The folder (null: the root folder)",
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the device driver the script is written for"
           },
@@ -42576,6 +42512,7 @@
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver the script is written for",
             "nullable" : true
@@ -42616,6 +42553,7 @@
             "default" : false
           },
           "comments" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The comments of the task",
             "nullable" : true
@@ -42780,6 +42718,7 @@
             "default" : true
           },
           "comments" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The comments of the task",
             "nullable" : true
@@ -43014,11 +42953,13 @@
             } ]
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
             "nullable" : true
           },
           "family" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The family of the devices (null: any)",
             "nullable" : true
@@ -43029,6 +42970,7 @@
             "nullable" : true
           },
           "softwareVersion" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The software version of the devices (null: any)",
             "nullable" : true
@@ -43039,6 +42981,7 @@
             "nullable" : true
           },
           "partNumber" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The part number of a module of the devices (null: any)",
             "nullable" : true
@@ -43076,11 +43019,13 @@
             } ]
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
             "nullable" : true
           },
           "family" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The family of the devices (null: any)",
             "nullable" : true
@@ -43092,6 +43037,7 @@
             "default" : false
           },
           "softwareVersion" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The software version of the devices (null: any)",
             "nullable" : true
@@ -43103,6 +43049,7 @@
             "default" : false
           },
           "partNumber" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The part number of a module of the devices (null: any)",
             "nullable" : true
@@ -43480,6 +43427,7 @@
             "nullable" : true
           },
           "comments" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The comments",
             "nullable" : true
@@ -43699,6 +43647,7 @@
             "enum" : [ "TEXT" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -43715,11 +43664,13 @@
             } ]
           },
           "field" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The field to match the text in",
             "nullable" : true
           },
           "context" : {
+            "maxLength" : 10000,
             "type" : "string",
             "description" : "The context (the blocks of the field to look in, as a regular expression)",
             "nullable" : true
@@ -43755,6 +43706,7 @@
             "nullable" : true
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver the rule applies to (null: any)",
             "nullable" : true
@@ -43772,6 +43724,7 @@
             "enum" : [ "TEXT" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -43789,11 +43742,13 @@
             } ]
           },
           "field" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The field to match the text in",
             "nullable" : true
           },
           "context" : {
+            "maxLength" : 10000,
             "type" : "string",
             "description" : "The context (the blocks of the field to look in, as a regular expression)",
             "nullable" : true
@@ -43834,6 +43789,7 @@
             "default" : false
           },
           "driver" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name of the driver the rule applies to (null: any)",
             "nullable" : true
@@ -43989,6 +43945,7 @@
         "type" : "object",
         "properties" : {
           "username" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The user name"
           },
@@ -44015,6 +43972,7 @@
         "type" : "object",
         "properties" : {
           "username" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The user name"
           },
@@ -44240,6 +44198,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -44249,10 +44208,12 @@
             "enum" : [ "HASHICORP_KV2" ]
           },
           "baseUrl" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The base URL of the server (http or https)"
           },
           "namespace" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The namespace (Vault Enterprise)",
             "nullable" : true
@@ -44270,6 +44231,7 @@
             "nullable" : true
           },
           "kvMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the KV v2 secrets engine",
             "nullable" : true
@@ -44281,48 +44243,57 @@
             } ]
           },
           "appRoleMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the AppRole authentication",
             "nullable" : true
           },
           "appRoleId" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The AppRole role ID (required with APPROLE)",
             "nullable" : true
           },
           "appRoleSecretId" : {
+            "maxLength" : 719,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
             "nullable" : true
           },
           "jwtMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the JWT authentication",
             "nullable" : true
           },
           "jwtIdpTokenEndpoint" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The token endpoint of the identity provider (required with JWT)",
             "nullable" : true
           },
           "jwtClientId" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The client ID at the identity provider (required with JWT)",
             "nullable" : true
           },
           "jwtClientSecret" : {
+            "maxLength" : 719,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
             "nullable" : true
           },
           "jwtVaultRole" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The Vault role to log in with (required with JWT)",
             "nullable" : true
           },
           "jwtScope" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The scope to request",
             "nullable" : true
@@ -44340,6 +44311,7 @@
         "type" : "object",
         "properties" : {
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name"
           },
@@ -44349,10 +44321,12 @@
             "enum" : [ "HASHICORP_KV2" ]
           },
           "baseUrl" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The base URL of the server (http or https)"
           },
           "namespace" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The namespace (Vault Enterprise)",
             "nullable" : true
@@ -44371,6 +44345,7 @@
             "nullable" : true
           },
           "kvMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the KV v2 secrets engine",
             "nullable" : true,
@@ -44383,50 +44358,59 @@
             } ]
           },
           "appRoleMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the AppRole authentication",
             "nullable" : true,
             "default" : "approle"
           },
           "appRoleId" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The AppRole role ID (required with APPROLE)",
             "nullable" : true
           },
           "appRoleSecretId" : {
+            "maxLength" : 719,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
             "nullable" : true
           },
           "jwtMountPath" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The mount path of the JWT authentication",
             "nullable" : true,
             "default" : "jwt"
           },
           "jwtIdpTokenEndpoint" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The token endpoint of the identity provider (required with JWT)",
             "nullable" : true
           },
           "jwtClientId" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The client ID at the identity provider (required with JWT)",
             "nullable" : true
           },
           "jwtClientSecret" : {
+            "maxLength" : 719,
             "type" : "string",
             "description" : "Write-only secret: absent leaves the stored value unchanged, null clears it",
             "format" : "password",
             "nullable" : true
           },
           "jwtVaultRole" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The Vault role to log in with (required with JWT)",
             "nullable" : true
           },
           "jwtScope" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The scope to request",
             "nullable" : true
@@ -44468,6 +44452,7 @@
             } ]
           },
           "path" : {
+            "maxLength" : 1000,
             "type" : "string",
             "description" : "The path and key of the secret in the Vault instance (app/creds/password)"
           }
@@ -44611,6 +44596,7 @@
             "enum" : [ "WEB" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name (unique)"
           },
@@ -44634,6 +44620,7 @@
             } ]
           },
           "targetUrl" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The URL called (HTTP or HTTPS)"
           },
@@ -44662,6 +44649,7 @@
             "enum" : [ "WEB" ]
           },
           "name" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The name (unique)"
           },
@@ -44686,6 +44674,7 @@
             } ]
           },
           "targetUrl" : {
+            "maxLength" : 255,
             "type" : "string",
             "description" : "The URL called (HTTP or HTTPS)"
           },
@@ -44844,15 +44833,6 @@
         "name" : "If-Match",
         "in" : "header",
         "description" : "The revision (ETag, \"3\") the object must still be at, or the change is refused (412)",
-        "required" : false,
-        "schema" : {
-          "type" : "string"
-        }
-      },
-      "IfNoneMatch" : {
-        "name" : "If-None-Match",
-        "in" : "header",
-        "description" : "The revision (ETag) the client has: 304 if the object is still at it",
         "required" : false,
         "schema" : {
           "type" : "string"
@@ -45020,7 +45000,7 @@
         }
       },
       "ETag" : {
-        "description" : "Revision of the object, as a strong ETag (\"3\"): to give in If-Match or If-None-Match",
+        "description" : "Revision of the object, as a strong ETag (\"3\"): to give in If-Match to change it only if it is still at it",
         "schema" : {
           "type" : "string"
         }

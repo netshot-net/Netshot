@@ -25,7 +25,7 @@ Secrets (passwords, keys, communities...) are write-only: they are never returne
 | Request | Effect | Success |
 |---|---|---|
 | `GET /things` | List (see below) | 200 |
-| `GET /things/{id}` | Get one object | 200, or 304 with a matching `If-None-Match` |
+| `GET /things/{id}` | Get one object | 200, with its `ETag` |
 | `POST /things` | Create | 201, with `Location` and the new object |
 | `PUT /things/{id}` | Replace: an absent optional property takes its default value, an absent required one is refused | 200, with the object |
 | `PATCH /things/{id}` | Update the given properties only ([JSON merge patch](https://www.rfc-editor.org/rfc/rfc7396), `Content-Type: application/merge-patch+json`; `null` clears a property; a list is replaced as a whole) | 200, with the object |
@@ -36,7 +36,9 @@ The OpenAPI document declares the exact statuses of each operation: its success 
 
 An unknown object is always a 404. `PUT`, `PATCH` and `DELETE` accept an `If-Match` header holding the ETag (revision) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without `If-Match`, a change can't fail because of a concurrent one: the object is locked while it is changed, and a `PATCH` applies to its latest version.
 
-The read-only properties of an object (`id`, `url`, `revision`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. A body is read strictly, and refused (400) with an unknown property, a property given twice, a `null` for a required property or as an item of a list, decimals for an integer, or anything after the object.
+The answers can't be cached (`Cache-Control: no-store`), and `If-None-Match` isn't supported: a `GET` always gives the current state. The ETag only tells whether the object itself was changed: its representation also has computed values and properties of other objects (the compliance of a device, its domain...), which don't change its revision.
+
+The read-only properties of an object (`id`, `url`, `revision`, dates...) are ignored in a request body, so an object read with `GET` can be modified and sent back with `PUT`. Adding a device and the actions of a device (`snapshot`, `run-script`...) are the exceptions: their body isn't the object they answer, so any property they don't take is refused. A body is read strictly, and refused (400) with an unknown property, a property given twice, a `null` for a required property or as an item of a list, decimals for an integer, a text longer than its maximum length, or anything after the object. The maximum lengths (`maxLength`) are in the OpenAPI document; the one of a secret is in bytes (UTF-8), as it is stored encrypted.
 
 ## Lists
 

@@ -23,6 +23,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 
 /**
@@ -51,17 +52,17 @@ public record SoftwareRuleRequest(
 	@JsonProperty(required = true) ConformanceLevel level,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId targetGroup,
-	@Schema(description = "The name of the driver of the devices (null: any)")
+	@Schema(description = "The name of the driver of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String driver,
-	@Schema(description = "The family of the devices (null: any)")
+	@Schema(description = "The family of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String family,
 	@Schema(description = "Whether the family is a regular expression", defaultValue = "false")
 	boolean familyRegExp,
-	@Schema(description = "The software version of the devices (null: any)")
+	@Schema(description = "The software version of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String softwareVersion,
 	@Schema(description = "Whether the software version is a regular expression", defaultValue = "false")
 	boolean softwareVersionRegExp,
-	@Schema(description = "The part number of a module of the devices (null: any)")
+	@Schema(description = "The part number of a module of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String partNumber,
 	@Schema(description = "Whether the part number is a regular expression", defaultValue = "false")
 	boolean partNumberRegExp) {

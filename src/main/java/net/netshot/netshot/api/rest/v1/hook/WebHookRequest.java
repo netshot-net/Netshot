@@ -25,6 +25,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.hook.WebHook.Action;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -43,7 +44,7 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @ReadOnlyFrom(WebHookDto.class)
 @JsonTypeName("WEB")
 public record WebHookRequest(
-	@Schema(description = "The name (unique)")
+	@Schema(description = "The name (unique)", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@Schema(description = "Whether the hook is enabled", defaultValue = "true")
 	Boolean enabled,
@@ -51,7 +52,7 @@ public record WebHookRequest(
 	List<HookTriggerDto> triggers,
 	@Schema(description = "The way the payload is posted")
 	@JsonProperty(required = true) Action action,
-	@Schema(description = "The URL called (HTTP or HTTPS)")
+	@Schema(description = "The URL called (HTTP or HTTPS)", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String targetUrl,
 	@Schema(description = "How the certificate of the target is trusted", defaultValue = "SYSTEM_TRUSTSTORE")
 	HttpsCaTrustMode httpsCaTrustMode,

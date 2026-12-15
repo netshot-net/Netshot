@@ -5760,8 +5760,6 @@ export interface components {
     parameters: {
         /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
         IfMatch: string;
-        /** @description The revision (ETag) the client has: 304 if the object is still at it */
-        IfNoneMatch: string;
         /** @description View of the items: brief (the declared schema), or full (all the properties of the object) */
         ListView: "brief" | "full";
         /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
@@ -5803,7 +5801,7 @@ export interface components {
         "X-OIDC-EndSessionEndpoint": string;
         /** @description Path of the new object (201), or of the task doing the work (202) */
         Location: string;
-        /** @description Revision of the object, as a strong ETag ("3"): to give in If-Match or If-None-Match */
+        /** @description Revision of the object, as a strong ETag ("3"): to give in If-Match to change it only if it is still at it */
         ETag: string;
         /** @description CSV or Excel export with a limit: the next rows (<...cursor=...>; rel="next"), absent on the last rows */
         Link: string;
@@ -6913,10 +6911,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Hardware rule ID */
                 id: number;
@@ -6936,14 +6931,6 @@ export interface operations {
                     "application/xml": components["schemas"]["HardwareRule"];
                     "application/yaml": components["schemas"]["HardwareRule"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -7227,10 +7214,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Policy ID */
                 id: number;
@@ -7250,14 +7234,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Policy"];
                     "application/yaml": components["schemas"]["Policy"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -7805,10 +7781,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Rule ID */
                 id: number;
@@ -7828,14 +7801,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Rule"];
                     "application/yaml": components["schemas"]["Rule"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -8387,10 +8352,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Software rule ID */
                 id: number;
@@ -8410,14 +8372,6 @@ export interface operations {
                     "application/xml": components["schemas"]["SoftwareRule"];
                     "application/yaml": components["schemas"]["SoftwareRule"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -9188,10 +9142,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Credential set ID */
                 id: number;
@@ -9211,14 +9162,6 @@ export interface operations {
                     "application/xml": components["schemas"]["CredentialSet"];
                     "application/yaml": components["schemas"]["CredentialSet"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -10531,10 +10474,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Device ID */
                 id: number;
@@ -10554,14 +10494,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Device"];
                     "application/yaml": components["schemas"]["Device"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -11712,10 +11644,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Diagnostic ID */
                 id: number;
@@ -11735,14 +11664,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Diagnostic"];
                     "application/yaml": components["schemas"]["Diagnostic"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -12194,10 +12115,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Domain ID */
                 id: number;
@@ -12217,14 +12135,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Domain"];
                     "application/yaml": components["schemas"]["Domain"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -12572,10 +12482,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Group ID */
                 id: number;
@@ -12595,14 +12502,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Group"];
                     "application/yaml": components["schemas"]["Group"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -13369,10 +13268,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Hook ID */
                 id: number;
@@ -13392,14 +13288,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Hook"];
                     "application/yaml": components["schemas"]["Hook"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -13749,10 +13637,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Script ID */
                 id: number;
@@ -13772,14 +13657,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Script"];
                     "application/yaml": components["schemas"]["Script"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -14859,10 +14736,7 @@ export interface operations {
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Task ID */
                 id: number;
@@ -14882,14 +14756,6 @@ export interface operations {
                     "application/xml": components["schemas"]["Task"];
                     "application/yaml": components["schemas"]["Task"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -15380,10 +15246,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description User ID */
                 id: number;
@@ -15403,14 +15266,6 @@ export interface operations {
                     "application/xml": components["schemas"]["User"];
                     "application/yaml": components["schemas"]["User"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
@@ -15761,10 +15616,7 @@ export interface operations {
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
             };
-            header?: {
-                /** @description The revision (ETag) the client has: 304 if the object is still at it */
-                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
-            };
+            header?: never;
             path: {
                 /** @description Vault instance ID */
                 id: number;
@@ -15784,14 +15636,6 @@ export interface operations {
                     "application/xml": components["schemas"]["VaultInstance"];
                     "application/yaml": components["schemas"]["VaultInstance"];
                 };
-            };
-            /** @description Not modified: the object is still at the revision given by If-None-Match */
-            304: {
-                headers: {
-                    ETag: components["headers"]["ETag"];
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];

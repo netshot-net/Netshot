@@ -21,8 +21,7 @@ package net.netshot.netshot.api.rest.v1.device;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
-import net.netshot.netshot.api.rest.v1.task.TaskDto;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.api.rest.v1.task.TaskScheduling;
 import net.netshot.netshot.feature.task.Task;
 
@@ -38,11 +37,10 @@ import net.netshot.netshot.feature.task.Task;
  * @param debugEnabled whether to record a debug log of the execution
  */
 @Schema(name = "DiagnosticRunRequest", description = "Options of a run of the diagnostics of a device")
-@ReadOnlyFrom(TaskDto.class)
 public record DiagnosticRunRequest(
 	@Schema(description = "Whether to check the compliance after the diagnostics", defaultValue = "true")
 	Boolean checkCompliance,
-	@Schema(description = "The comments of the task")
+	@Schema(description = "The comments of the task", maxLength = TextLimits.TEXT)
 	String comments,
 	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,

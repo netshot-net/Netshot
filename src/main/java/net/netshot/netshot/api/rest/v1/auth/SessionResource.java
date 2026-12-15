@@ -128,7 +128,6 @@ public class SessionResource {
 	public SessionDto login(SessionRequest credentials) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		LoginAttempt attempt = toAttempt(credentials, this.clientAddress.of(this.request));
-		V1Response.noStore(this.request);
 		// Any exception thrown by the service (expired password...) leaves the existing session untouched
 		UiUser user = this.loginService.authenticate(attempt);
 		// Then always drop the existing session (if any), as v0 does: a failed attempt ends it, and a new session

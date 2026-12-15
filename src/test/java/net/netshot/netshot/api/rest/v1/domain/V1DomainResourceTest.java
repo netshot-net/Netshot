@@ -274,15 +274,14 @@ class V1DomainResourceTest {
 	}
 
 	@Test
-	@DisplayName("Get, ETag and conditional GET")
+	@DisplayName("Get and ETag")
 	void getAndEtag() throws Exception {
 		long id = this.create("Paris", "Paris DC", "10.0.1.1");
 		Answer answer = this.admin.get("/domains/" + id);
 		Assertions.assertEquals(200, answer.status());
 		Assertions.assertEquals("\"0\"", answer.header("ETag"));
-		Answer notModified = this.admin.get("/domains/" + id, "If-None-Match", "\"0\"");
-		Assertions.assertEquals(304, notModified.status());
-		Assertions.assertEquals(200, this.admin.get("/domains/" + id, "If-None-Match", "\"7\"").status());
+		// The ETag is only for If-Match: an answer also depends on other objects (V1CachingTest)
+		Assertions.assertEquals(200, this.admin.get("/domains/" + id, "If-None-Match", "\"0\"").status());
 
 		Answer missing = this.admin.get("/domains/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());

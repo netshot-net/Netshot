@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a user.
@@ -37,7 +38,7 @@ import net.netshot.netshot.api.rest.v1.Secret;
 @Schema(name = "UserRequest", description = "Definition of a Netshot user")
 @ReadOnlyFrom(UserDto.class)
 public record UserRequest(
-	@Schema(description = "The user name")
+	@Schema(description = "The user name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String username,
 	@Schema(description = "Whether the user is a local one (authenticated by its password) or a remote one")
 	@JsonProperty(required = true) Boolean local,

@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a text rule.
@@ -45,15 +46,15 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @ReadOnlyFrom(TextRuleDto.class)
 @JsonTypeName("TEXT")
 public record TextRuleRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@Schema(description = "Whether the rule is checked", defaultValue = "false")
 	boolean enabled,
 	@Schema(description = "The ID of the policy (required to create a rule; it can't change)")
 	RefId policy,
-	@Schema(description = "The field to match the text in")
+	@Schema(description = "The field to match the text in", maxLength = TextLimits.TEXT)
 	String field,
-	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)")
+	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)", maxLength = TextLimits.RULE_CONTEXT)
 	String context,
 	@Schema(description = "The text to look for")
 	String text,
@@ -67,6 +68,6 @@ public record TextRuleRequest(
 	boolean matchAll,
 	@Schema(description = "Whether to normalize the white spaces of the field first", defaultValue = "false")
 	boolean normalize,
-	@Schema(description = "The name of the driver the rule applies to (null: any)")
+	@Schema(description = "The name of the driver the rule applies to (null: any)", maxLength = TextLimits.TEXT)
 	String driver) implements RuleRequest {
 }

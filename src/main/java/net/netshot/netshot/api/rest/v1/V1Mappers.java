@@ -57,6 +57,7 @@ import jakarta.ws.rs.core.MediaType;
  * <li>unknown properties of a request body are refused, and the nulls where a value is required ({@link RequestNulls});</li>
  * <li>a request body is read strictly: no property given twice (JSON, YAML), nothing after the body, no decimals for an
  * integer, no number for an enumeration;</li>
+ * <li>a text longer than its property declares is refused ({@link TextLimits});</li>
  * <li>XML: no wrapper element around the lists (a list is the repetition of its element, in requests and in
  * responses), nulls are written and read as {@code xsi:nil="true"}, a single element is accepted for a list.</li>
  * </ul>
@@ -104,6 +105,7 @@ public final class V1Mappers {
 		dates.addDeserializer(Instant.class, new InstantDeserializer());
 		return builder
 			.addModule(dates)
+			.addModule(new SimpleModule("NetshotV1Texts").addDeserializer(String.class, new TextLimits.Deserializer()))
 			.addHandler(new ReadOnlyProperties())
 			.annotationIntrospector(AnnotationIntrospector.pair(new RequestNulls(), new JacksonAnnotationIntrospector()))
 			.enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS,

@@ -65,6 +65,13 @@ class V1OpenApiLintTest {
 	/** The representations which can have no path (a script which isn't saved, a device-specific credential set...). */
 	private static final Set<String> NULLABLE_URLS = Set.of("CredentialSet", "CredentialSetBrief", "CurrentUser", "Script", "ScriptBrief");
 
+	/** The texts of the requests without maximum length: a closed list of values, stored as such (scripts, certificates...), hashed, or not stored. */
+	private static final Set<String> UNLIMITED_TEXTS = Set.of("type", "script", "text", "sshTrustedHostKeys", "httpsCustomCaCertificate", "next",
+		"token", "server4Address", "UserRequest.password", "UserPatch.password");
+
+	/** The requests of which nothing is stored as given. */
+	private static final Set<String> NOT_STORED = Set.of("SessionRequest", "PasswordChangeRequest");
+
 	private static OpenAPI openApi;
 
 	@BeforeAll
@@ -222,6 +229,11 @@ class V1OpenApiLintTest {
 				}
 				if (Set.of("url", "results").contains(property) && !NULLABLE_URLS.contains(name) && Boolean.TRUE.equals(value.getNullable())) {
 					errors.add(name + "." + property + ": never null, declared nullable (@Nonnull)");
+				}
+				if ((name.endsWith("Request") || name.endsWith("Patch")) && !NOT_STORED.contains(name) && "string".equals(value.getType())
+					&& value.getEnum() == null && !"date-time".equals(value.getFormat()) && value.getMaxLength() == null
+					&& !UNLIMITED_TEXTS.contains(property) && !UNLIMITED_TEXTS.contains(name + "." + property)) {
+					errors.add(name + "." + property + ": no maximum length (@Schema(maxLength), TextLimits)");
 				}
 				if (name.endsWith("Patch") && value.getDefault() != null) {
 					errors.add(name + "." + property + ": a default value in a patch");

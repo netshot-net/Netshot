@@ -270,7 +270,6 @@ class V1CredentialSetResourceTest {
 		Answer get = this.admin.get("/credential-sets/" + ssh1);
 		Assertions.assertEquals(200, get.status());
 		Assertions.assertEquals("\"0\"", get.header("ETag"));
-		Assertions.assertEquals(304, this.admin.get("/credential-sets/" + ssh1, "If-None-Match", "\"0\"").status());
 		this.assertNoSecret(get);
 		Answer missing = this.admin.get("/credential-sets/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());

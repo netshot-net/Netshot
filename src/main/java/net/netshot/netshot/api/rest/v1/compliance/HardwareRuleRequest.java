@@ -24,6 +24,7 @@ import java.time.Instant;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 
 /**
  * The definition of a hardware rule, to create one ({@code POST}) or replace one ({@code PUT}, and the result of a
@@ -41,7 +42,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
 @Schema(name = "HardwareRuleRequest", description = "Definition of a hardware compliance rule")
 @ReadOnlyFrom(HardwareRuleDto.class)
 public record HardwareRuleRequest(
-	@Schema(description = "The part number of the modules (null: any)")
+	@Schema(description = "The part number of the modules (null: any)", maxLength = TextLimits.TEXT)
 	String partNumber,
 	@Schema(description = "The end-of-sale date of the matching modules (null: none)")
 	Instant eosDate,
@@ -49,9 +50,9 @@ public record HardwareRuleRequest(
 	Instant eolDate,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId targetGroup,
-	@Schema(description = "The name of the driver of the devices (null: any)")
+	@Schema(description = "The name of the driver of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String driver,
-	@Schema(description = "The family of the devices (null: any)")
+	@Schema(description = "The family of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String family,
 	@Schema(description = "Whether the family is a regular expression", defaultValue = "false")
 	boolean familyRegExp,

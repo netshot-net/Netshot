@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.Secret;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance.AuthMethod;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -55,38 +56,38 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @Schema(name = "VaultInstanceRequest", description = "Definition of a Vault instance")
 @ReadOnlyFrom(VaultInstanceDto.class)
 public record VaultInstanceRequest(
-	@Schema(description = "The name")
+	@Schema(description = "The name", maxLength = TextLimits.TEXT)
 	@JsonProperty(required = true) String name,
 	@JsonProperty(required = true) @Schema(description = "The type of Vault instance (HASHICORP_KV2)", allowableValues = {"HASHICORP_KV2"}) String type,
-	@Schema(description = "The base URL of the server (http or https)")
+	@Schema(description = "The base URL of the server (http or https)", maxLength = TextLimits.LONG_TEXT)
 	@JsonProperty(required = true) String baseUrl,
-	@Schema(description = "The namespace (Vault Enterprise)")
+	@Schema(description = "The namespace (Vault Enterprise)", maxLength = TextLimits.TEXT)
 	String namespace,
 	@Schema(description = "How the HTTPS certificate of the server is trusted", defaultValue = "SYSTEM_TRUSTSTORE")
 	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM CA certificate trusted in CUSTOM_CA mode")
 	String httpsCustomCaCertificate,
-	@Schema(description = "The mount path of the KV v2 secrets engine", defaultValue = "secret")
+	@Schema(description = "The mount path of the KV v2 secrets engine", defaultValue = "secret", maxLength = TextLimits.TEXT)
 	String kvMountPath,
 	@Schema(description = "The authentication method")
 	@JsonProperty(required = true) AuthMethod authMethod,
-	@Schema(description = "The mount path of the AppRole authentication", defaultValue = "approle")
+	@Schema(description = "The mount path of the AppRole authentication", defaultValue = "approle", maxLength = TextLimits.TEXT)
 	String appRoleMountPath,
-	@Schema(description = "The AppRole role ID (required with APPROLE)")
+	@Schema(description = "The AppRole role ID (required with APPROLE)", maxLength = TextLimits.TEXT)
 	String appRoleId,
-	@Schema(description = "The AppRole secret ID (write-only; required with APPROLE; absent: unchanged)")
+	@Schema(description = "The AppRole secret ID (write-only; required with APPROLE; absent: unchanged)", maxLength = TextLimits.VAULT_INSTANCE_SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret appRoleSecretId,
-	@Schema(description = "The mount path of the JWT authentication", defaultValue = "jwt")
+	@Schema(description = "The mount path of the JWT authentication", defaultValue = "jwt", maxLength = TextLimits.TEXT)
 	String jwtMountPath,
-	@Schema(description = "The token endpoint of the identity provider (required with JWT)")
+	@Schema(description = "The token endpoint of the identity provider (required with JWT)", maxLength = TextLimits.LONG_TEXT)
 	String jwtIdpTokenEndpoint,
-	@Schema(description = "The client ID at the identity provider (required with JWT)")
+	@Schema(description = "The client ID at the identity provider (required with JWT)", maxLength = TextLimits.TEXT)
 	String jwtClientId,
-	@Schema(description = "The client secret (write-only; required with JWT; absent: unchanged)")
+	@Schema(description = "The client secret (write-only; required with JWT; absent: unchanged)", maxLength = TextLimits.VAULT_INSTANCE_SECRET)
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret jwtClientSecret,
-	@Schema(description = "The Vault role to log in with (required with JWT)")
+	@Schema(description = "The Vault role to log in with (required with JWT)", maxLength = TextLimits.TEXT)
 	String jwtVaultRole,
-	@Schema(description = "The scope to request")
+	@Schema(description = "The scope to request", maxLength = TextLimits.TEXT)
 	String jwtScope,
 	@Schema(description = "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device)", defaultValue = "false")
 	Boolean nonAdminUse) {

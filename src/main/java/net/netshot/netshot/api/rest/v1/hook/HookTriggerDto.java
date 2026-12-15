@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
+import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 
 /**
@@ -34,6 +35,6 @@ import net.netshot.netshot.feature.hook.HookTrigger.TriggerType;
 public record HookTriggerDto(
 	@Schema(description = "The kind of event (POST_TASK: a task has finished)")
 	@JsonProperty(required = true) @Nonnull TriggerType type,
-	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)")
+	@Schema(description = "What the event is about (for POST_TASK: the type of task, such as TAKE_SNAPSHOT)", maxLength = TextLimits.TEXT)
 	@Nonnull String item) {
 }
