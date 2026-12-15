@@ -188,6 +188,8 @@ class V1HookResourceTest {
 
 		Assertions.assertEquals(1, this.admin.get("/hooks?enabled=false").json().get("results").size());
 		Assertions.assertEquals(3, this.admin.get("/hooks?type=WEB").json().get("results").size());
+		Assertions.assertEquals(400, this.admin.get("/hooks?type=MAIL").status());
+		Assertions.assertEquals(1, this.admin.get("/hooks?targetUrl=https://example.com/o").json().get("results").size());
 		Assertions.assertEquals(1, this.admin.get("/hooks?q=zul").json().get("results").size());
 		Assertions.assertEquals("Zulu", textOf(this.admin.get("/hooks?sort=-name&limit=1").json().get("results").get(0).get("name")));
 		Assertions.assertEquals(2, this.admin.get("/hooks?view=full").json().get("results").get(0).get("triggers").size());

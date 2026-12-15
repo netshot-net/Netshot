@@ -192,7 +192,7 @@ class V1ComplianceResultResourceTest {
 		Assertions.assertEquals(1, this.get("/compliance-results?device=" + this.router1.id() + "&result=NONCONFORMING").get("results").size());
 
 		// Of the device: its domain, its groups (a device in two groups isn't duplicated)
-		Assertions.assertEquals(4, this.get("/compliance-results?domain=" + this.paris.id()).get("results").size());
+		Assertions.assertEquals(4, this.get("/compliance-results?mgmtDomain=" + this.paris.id()).get("results").size());
 		Assertions.assertEquals(4, this.get("/compliance-results?group=" + this.core).get("results").size());
 		Assertions.assertEquals(2, this.get("/compliance-results?group=" + this.edge).get("results").size());
 		JsonNode both = this.get("/compliance-results?group=" + this.core + "&group=" + this.edge);
@@ -256,10 +256,10 @@ class V1ComplianceResultResourceTest {
 		Assertions.assertEquals(1, stream(byGroup.get("results")).filter(r -> r.get("group").isNull())
 			.mapToLong(r -> longOf(r.get("count"))).sum());
 
-		JsonNode byDomain = this.get("/compliance-results/stats?groupBy=domain");
-		Assertions.assertEquals(4, stream(byDomain.get("results")).filter(r -> r.get("domain").isObject()
-			&& longOf(r.get("domain").get("id")) == this.paris.id()).mapToLong(r -> longOf(r.get("count"))).sum());
-		Assertions.assertTrue(byDomain.get("results").get(0).get("domain").has("display"));
+		JsonNode byDomain = this.get("/compliance-results/stats?groupBy=mgmtDomain");
+		Assertions.assertEquals(4, stream(byDomain.get("results")).filter(r -> r.get("mgmtDomain").isObject()
+			&& longOf(r.get("mgmtDomain").get("id")) == this.paris.id()).mapToLong(r -> longOf(r.get("count"))).sum());
+		Assertions.assertTrue(byDomain.get("results").get(0).get("mgmtDomain").has("display"));
 	}
 
 	@Test
@@ -287,7 +287,7 @@ class V1ComplianceResultResourceTest {
 		Assertions.assertEquals(List.of(this.router1.id(), this.router2.id()),
 			nonCompliant.get("results").findValues("device").stream().map(d -> longOf(d.get("id"))).toList());
 		// config-compliance-device-statuses: the results of the devices of a domain, by policy and result
-		JsonNode statuses = this.get("/compliance-results/stats?groupBy=policy,result&domain=" + this.paris.id());
+		JsonNode statuses = this.get("/compliance-results/stats?groupBy=policy,result&mgmtDomain=" + this.paris.id());
 		Assertions.assertEquals(4, longOf(statuses.get("count")));
 	}
 

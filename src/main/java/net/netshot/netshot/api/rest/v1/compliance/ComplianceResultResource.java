@@ -147,7 +147,7 @@ public class ComplianceResultResource {
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the compliance results", description = "Lists the results of the last compliance checks, one per "
 		+ "device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. "
-		+ "Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, "
+		+ "Filters: device, deviceName, mgmtDomain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, "
 		+ "exemptionExpirationDate; q searches the device, rule and policy names.")
 	@ListFilters(ListSchema.COMPLIANCE_RESULTS)
 	public ListResponse<DeviceComplianceResultDto> listComplianceResults() {
@@ -174,7 +174,7 @@ public class ComplianceResultResource {
 		return StatsResponse.of(parsed.stats(), rows.items(), rows.count(), Map.of(
 			"device", this.deviceMapper.resolver(this.searchService),
 			"group", this.groupMapper.resolver(this.groupService),
-			"domain", this.domainMapper.resolver(this.domainService),
+			"mgmtDomain", this.domainMapper.resolver(this.domainService),
 			"policy", this.policyMapper.resolver(this.policyService),
 			"rule", this.ruleMapper.resolver(this.ruleService)));
 	}

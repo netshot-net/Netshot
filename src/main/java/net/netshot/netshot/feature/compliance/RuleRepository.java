@@ -109,7 +109,7 @@ public class RuleRepository {
 	static final QueryMapping ALL_RESULT_LIST = QueryMapping.keyedBy(CHECK_RESULT.DEVICE, RULE.ID)
 		.reference("device", CHECK_RESULT.DEVICE, Option.SORTABLE, Option.GROUPABLE)
 		.string("deviceName", DEVICE.NAME, Option.SORTABLE, Option.SEARCHABLE)
-		.reference("domain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
+		.reference("mgmtDomain", DEVICE.MGMT_DOMAIN, Option.GROUPABLE)
 		.custom("group", FieldType.REFERENCE, EnumSet.of(Lookup.EXACT, Lookup.N), (_, values) ->
 			DSL.exists(DSL.selectOne().from(DEVICE_GROUP_CACHED_DEVICES)
 				.where(DEVICE_GROUP_CACHED_DEVICES.CACHED_DEVICES.eq(CHECK_RESULT.DEVICE))
@@ -299,7 +299,7 @@ public class RuleRepository {
 		if (search || used.contains("policy") || used.contains("policyName")) {
 			from = from.join(POLICY).on(POLICY.ID.eq(RULE.POLICY));
 		}
-		if (search || used.contains("deviceName") || used.contains("domain")) {
+		if (search || used.contains("deviceName") || used.contains("mgmtDomain")) {
 			from = from.join(DEVICE).on(DEVICE.ID.eq(CHECK_RESULT.DEVICE));
 		}
 		if (used.contains("exemptionExpirationDate")) {

@@ -157,7 +157,7 @@ class V1GroupResourceTest {
 		Assertions.assertEquals(List.of("router00001", "router00003"), this.deviceNames(id));
 
 		// The devices given replace the members
-		Answer patched = this.admin.patch("/groups/" + id, object("devices", array(this.router2.id())));
+		Answer patched = this.admin.patch("/groups/" + id, object("devices", array(object("id", this.router2.id(), "name", "router00002"))));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		Assertions.assertEquals(List.of("router00002"), this.deviceNames(id));
 		Assertions.assertEquals(2, intOf(patched.json().get("revision")));

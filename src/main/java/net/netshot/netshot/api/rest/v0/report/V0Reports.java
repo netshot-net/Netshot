@@ -192,7 +192,7 @@ final class V0Reports {
 			criteria.add(is("policy", Lookup.EXACT, policies));
 		}
 		if (!domains.isEmpty()) {
-			criteria.add(is("domain", Lookup.EXACT, domains));
+			criteria.add(is("mgmtDomain", Lookup.EXACT, domains));
 		}
 		List<Long> excluded = this.notInProduction();
 		if (!excluded.isEmpty()) {
@@ -263,7 +263,7 @@ final class V0Reports {
 	List<PolicyRuleDevice> complianceDeviceStatuses(Set<Long> domains, Set<Long> groups, Set<Long> policies, Set<ResultOption> results) {
 		List<Criterion> criteria = new ArrayList<>();
 		if (!domains.isEmpty()) {
-			criteria.add(is("domain", Lookup.EXACT, domains));
+			criteria.add(is("mgmtDomain", Lookup.EXACT, domains));
 		}
 		if (!groups.isEmpty()) {
 			criteria.add(is("group", Lookup.EXACT, groups));
@@ -285,7 +285,7 @@ final class V0Reports {
 	List<PolicyRuleDevice> groupNonCompliantDevices(long groupId, Set<Long> domains, Set<Long> policies) {
 		List<Criterion> criteria = new ArrayList<>(List.of(is("group", groupId), is("result", ResultOption.NONCONFORMING.name())));
 		if (!domains.isEmpty()) {
-			criteria.add(is("domain", Lookup.EXACT, domains));
+			criteria.add(is("mgmtDomain", Lookup.EXACT, domains));
 		}
 		return this.policyRuleDevices(criteria, policies);
 	}

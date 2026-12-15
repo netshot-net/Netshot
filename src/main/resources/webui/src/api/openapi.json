@@ -891,7 +891,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "device", "domain", "group", "rule", "policy", "result" ]
+              "enum" : [ "device", "mgmtDomain", "group", "rule", "policy", "result" ]
             }
           }
         }, {
@@ -1112,9 +1112,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "domain",
+          "name" : "mgmtDomain",
           "in" : "query",
-          "description" : "Filter: domain equal to",
+          "description" : "Filter: mgmtDomain equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -1126,9 +1126,9 @@
             }
           }
         }, {
-          "name" : "domain__n",
+          "name" : "mgmtDomain__n",
           "in" : "query",
-          "description" : "Filter: domain not equal to",
+          "description" : "Filter: mgmtDomain not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -1140,9 +1140,9 @@
             }
           }
         }, {
-          "name" : "domain__empty",
+          "name" : "mgmtDomain__empty",
           "in" : "query",
-          "description" : "Filter: domain is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -1790,7 +1790,7 @@
       "get" : {
         "tags" : [ "Compliance results" ],
         "summary" : "List the compliance results",
-        "description" : "Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, domain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names. Required permission level: read-only (10).",
+        "description" : "Lists the results of the last compliance checks, one per device and rule (a rule never checked on a device has no result here), with the exemption of the device from the rule. Filters: device, deviceName, mgmtDomain and group (of the device), rule, ruleName, policy, policyName, result, checkDate, exemptionExpirationDate; q searches the device, rule and policy names. Required permission level: read-only (10).",
         "operationId" : "listComplianceResults",
         "parameters" : [ {
           "$ref" : "#/components/parameters/Cursor"
@@ -2023,9 +2023,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "domain",
+          "name" : "mgmtDomain",
           "in" : "query",
-          "description" : "Filter: domain equal to",
+          "description" : "Filter: mgmtDomain equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -2037,9 +2037,9 @@
             }
           }
         }, {
-          "name" : "domain__n",
+          "name" : "mgmtDomain__n",
           "in" : "query",
-          "description" : "Filter: domain not equal to",
+          "description" : "Filter: mgmtDomain not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -2051,9 +2051,9 @@
             }
           }
         }, {
-          "name" : "domain__empty",
+          "name" : "mgmtDomain__empty",
           "in" : "query",
-          "description" : "Filter: domain is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: mgmtDomain is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -9807,9 +9807,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "domain",
+          "name" : "mgmtDomain",
           "in" : "query",
-          "description" : "Filter: domain equal to",
+          "description" : "Filter: mgmtDomain equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -9821,9 +9821,9 @@
             }
           }
         }, {
-          "name" : "domain__n",
+          "name" : "mgmtDomain__n",
           "in" : "query",
-          "description" : "Filter: domain not equal to",
+          "description" : "Filter: mgmtDomain not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -10266,9 +10266,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "domain",
+          "name" : "mgmtDomain",
           "in" : "query",
-          "description" : "Filter: domain equal to",
+          "description" : "Filter: mgmtDomain equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -10280,9 +10280,9 @@
             }
           }
         }, {
-          "name" : "domain__n",
+          "name" : "mgmtDomain__n",
           "in" : "query",
-          "description" : "Filter: domain not equal to",
+          "description" : "Filter: mgmtDomain not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -10721,9 +10721,9 @@
             "type" : "boolean"
           }
         }, {
-          "name" : "domain",
+          "name" : "mgmtDomain",
           "in" : "query",
-          "description" : "Filter: domain equal to",
+          "description" : "Filter: mgmtDomain equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -10735,9 +10735,9 @@
             }
           }
         }, {
-          "name" : "domain__n",
+          "name" : "mgmtDomain__n",
           "in" : "query",
-          "description" : "Filter: domain not equal to",
+          "description" : "Filter: mgmtDomain not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -27660,7 +27660,7 @@
         }, {
           "name" : "q",
           "in" : "query",
-          "description" : "Free text search; fields: name, url",
+          "description" : "Free text search; fields: name, targetUrl",
           "required" : false,
           "schema" : {
             "type" : "string"
@@ -27911,7 +27911,8 @@
           "schema" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "type" : "string",
+              "enum" : [ "WEB" ]
             }
           }
         }, {
@@ -27924,137 +27925,8 @@
           "schema" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__ie",
-          "in" : "query",
-          "description" : "Filter: type equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__nie",
-          "in" : "query",
-          "description" : "Filter: type not equal to, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__ic",
-          "in" : "query",
-          "description" : "Filter: type contains, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__nic",
-          "in" : "query",
-          "description" : "Filter: type doesn't contain, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__isw",
-          "in" : "query",
-          "description" : "Filter: type starts with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__nisw",
-          "in" : "query",
-          "description" : "Filter: type doesn't start with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__iew",
-          "in" : "query",
-          "description" : "Filter: type ends with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__niew",
-          "in" : "query",
-          "description" : "Filter: type doesn't end with, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__regex",
-          "in" : "query",
-          "description" : "Filter: type matches the (POSIX) regular expression",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
-          }
-        }, {
-          "name" : "type__iregex",
-          "in" : "query",
-          "description" : "Filter: type matches the (POSIX) regular expression, ignoring the case",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
+              "type" : "string",
+              "enum" : [ "WEB" ]
             }
           }
         }, {
@@ -28079,9 +27951,9 @@
             }
           }
         }, {
-          "name" : "url",
+          "name" : "targetUrl",
           "in" : "query",
-          "description" : "Filter: url equal to",
+          "description" : "Filter: targetUrl equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28092,9 +27964,9 @@
             }
           }
         }, {
-          "name" : "url__n",
+          "name" : "targetUrl__n",
           "in" : "query",
-          "description" : "Filter: url not equal to",
+          "description" : "Filter: targetUrl not equal to",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28105,9 +27977,9 @@
             }
           }
         }, {
-          "name" : "url__ie",
+          "name" : "targetUrl__ie",
           "in" : "query",
-          "description" : "Filter: url equal to, ignoring the case",
+          "description" : "Filter: targetUrl equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28118,9 +27990,9 @@
             }
           }
         }, {
-          "name" : "url__nie",
+          "name" : "targetUrl__nie",
           "in" : "query",
-          "description" : "Filter: url not equal to, ignoring the case",
+          "description" : "Filter: targetUrl not equal to, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28131,9 +28003,9 @@
             }
           }
         }, {
-          "name" : "url__ic",
+          "name" : "targetUrl__ic",
           "in" : "query",
-          "description" : "Filter: url contains, ignoring the case",
+          "description" : "Filter: targetUrl contains, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28144,9 +28016,9 @@
             }
           }
         }, {
-          "name" : "url__nic",
+          "name" : "targetUrl__nic",
           "in" : "query",
-          "description" : "Filter: url doesn't contain, ignoring the case",
+          "description" : "Filter: targetUrl doesn't contain, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28157,9 +28029,9 @@
             }
           }
         }, {
-          "name" : "url__isw",
+          "name" : "targetUrl__isw",
           "in" : "query",
-          "description" : "Filter: url starts with, ignoring the case",
+          "description" : "Filter: targetUrl starts with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28170,9 +28042,9 @@
             }
           }
         }, {
-          "name" : "url__nisw",
+          "name" : "targetUrl__nisw",
           "in" : "query",
-          "description" : "Filter: url doesn't start with, ignoring the case",
+          "description" : "Filter: targetUrl doesn't start with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28183,9 +28055,9 @@
             }
           }
         }, {
-          "name" : "url__iew",
+          "name" : "targetUrl__iew",
           "in" : "query",
-          "description" : "Filter: url ends with, ignoring the case",
+          "description" : "Filter: targetUrl ends with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28196,9 +28068,9 @@
             }
           }
         }, {
-          "name" : "url__niew",
+          "name" : "targetUrl__niew",
           "in" : "query",
-          "description" : "Filter: url doesn't end with, ignoring the case",
+          "description" : "Filter: targetUrl doesn't end with, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28209,9 +28081,9 @@
             }
           }
         }, {
-          "name" : "url__regex",
+          "name" : "targetUrl__regex",
           "in" : "query",
-          "description" : "Filter: url matches the (POSIX) regular expression",
+          "description" : "Filter: targetUrl matches the (POSIX) regular expression",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28222,9 +28094,9 @@
             }
           }
         }, {
-          "name" : "url__iregex",
+          "name" : "targetUrl__iregex",
           "in" : "query",
-          "description" : "Filter: url matches the (POSIX) regular expression, ignoring the case",
+          "description" : "Filter: targetUrl matches the (POSIX) regular expression, ignoring the case",
           "required" : false,
           "style" : "form",
           "explode" : true,
@@ -28235,9 +28107,9 @@
             }
           }
         }, {
-          "name" : "url__empty",
+          "name" : "targetUrl__empty",
           "in" : "query",
-          "description" : "Filter: url is empty (null, or an empty string) for true, isn't for false",
+          "description" : "Filter: targetUrl is empty (null, or an empty string) for true, isn't for false",
           "required" : false,
           "schema" : {
             "type" : "boolean"
@@ -40546,12 +40418,10 @@
           },
           "devices" : {
             "type" : "array",
-            "description" : "IDs of the devices of a static group (write-only: absent means unchanged)",
+            "description" : "The devices of a static group, in order (write-only: absent means unchanged)",
             "nullable" : true,
             "items" : {
-              "type" : "integer",
-              "description" : "IDs of the devices of a static group (write-only: absent means unchanged)",
-              "format" : "int64"
+              "$ref" : "#/components/schemas/RefId"
             }
           }
         },
@@ -40589,12 +40459,10 @@
           },
           "devices" : {
             "type" : "array",
-            "description" : "IDs of the devices of a static group (write-only: absent means unchanged)",
+            "description" : "The devices of a static group, in order (write-only: absent means unchanged)",
             "nullable" : true,
             "items" : {
-              "type" : "integer",
-              "description" : "IDs of the devices of a static group (write-only: absent means unchanged)",
-              "format" : "int64"
+              "$ref" : "#/components/schemas/RefId"
             }
           }
         },

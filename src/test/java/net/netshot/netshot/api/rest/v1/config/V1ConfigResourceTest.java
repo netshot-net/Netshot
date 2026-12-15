@@ -161,8 +161,8 @@ class V1ConfigResourceTest {
 		Assertions.assertEquals(List.of(this.second, this.first), this.ids("/configs?changeDate__lt=2026-03-01T00:00:00Z"));
 		Assertions.assertEquals(List.of(this.first, this.second, this.other), this.ids("/configs?sort=changeDate"));
 		Assertions.assertEquals(List.of(this.second, this.first), this.ids("/configs?group=" + this.core.id()));
-		Assertions.assertEquals(List.of(this.other, this.second, this.first), this.ids("/configs?domain=" + this.paris.id()));
-		Assertions.assertEquals(List.of(), this.ids("/configs?domain=" + TestServer.UNKNOWN_ID));
+		Assertions.assertEquals(List.of(this.other, this.second, this.first), this.ids("/configs?mgmtDomain=" + this.paris.id()));
+		Assertions.assertEquals(List.of(), this.ids("/configs?mgmtDomain=" + TestServer.UNKNOWN_ID));
 		Assertions.assertEquals(List.of(this.other), this.ids("/configs?group__n=" + this.core.id()));
 		Assertions.assertEquals(400, this.reader.get("/configs?changeDate=yesterday").status());
 		Assertions.assertEquals(400, this.reader.get("/configs?sort=customHash").status());

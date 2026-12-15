@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
+import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 
 /**
@@ -35,7 +36,7 @@ import net.netshot.netshot.feature.inventory.group.DeviceGroup;
  * @param type STATIC or DYNAMIC (it can't change)
  * @param hiddenFromReports whether the group is hidden from the reports (false if absent)
  * @param query the query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)
- * @param devices the IDs of the devices of a static group, in order (write-only: absent means unchanged, no
+ * @param devices the devices of a static group, in order (write-only: absent means unchanged, no
  *        device for a new group)
  */
 @Schema(name = "GroupRequest", description = "Definition of a device group")
@@ -50,5 +51,5 @@ public record GroupRequest(
 	boolean hiddenFromReports,
 	@Schema(description = "The query selecting the devices of a dynamic group (required for a dynamic group; empty to select all the devices)")
 	String query,
-	@Schema(description = "IDs of the devices of a static group (write-only: absent means unchanged)") List<Long> devices) {
+	@Schema(description = "The devices of a static group, in order (write-only: absent means unchanged)") List<RefId> devices) {
 }
