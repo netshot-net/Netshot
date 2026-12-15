@@ -245,6 +245,11 @@ class V1RuleResourceTest {
 				object("device", this.router2.id(), "expirationDate", in2040))));
 		Assertions.assertEquals(200, put.status(), put.toString());
 		Assertions.assertEquals(2, put.json().get("results").size());
+		// The whole set is answered, with the selection parameters only
+		Assertions.assertTrue(put.json().get("next").isNull());
+		Assertions.assertEquals(400, this.admin.put(path + "?limit=1", object("results", array())).status());
+		Assertions.assertEquals(400, this.admin.put(path + "?fields=unknown", object("results", array())).status());
+		Assertions.assertEquals(2, this.reader.get(path).json().get("results").size(), "Nothing is changed by a refused request");
 
 		JsonNode page = this.reader.get(path + "?sort=-expirationDate").json();
 		Assertions.assertEquals(this.router2.id(), longOf(page.get("results").get(0).get("device").get("id")));

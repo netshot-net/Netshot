@@ -83,13 +83,15 @@ The OpenAPI document declares the filters of each list (one parameter per proper
 - `view=brief` or `view=full`: a list answers the brief view of its items by default, a single object its full view.
 - `fields=name,mgmtDomain.description`: only these properties (and `id`); a dotted path selects in a nested object.
 - `omit=attributes,accesses`: every property but these.
-- `expand=mgmtDomain,ownerGroups`: the full view of these referenced objects instead of their brief view. An expanded reference is written even when the view or `fields` doesn't include it (`GET /api/v1/devices?expand=mgmtDomain` gives the brief view of the devices with their full domain); expanding an omitted property is refused (400).
+- `expand=mgmtDomain,ownerGroups`: the full view of these referenced objects instead of their brief view. An expanded reference is written even when the view or `fields` doesn't include it (`GET /api/v1/devices?expand=mgmtDomain` gives the brief view of the devices with their full domain); expanding an omitted property is refused (400), and so is `expand` on an object which refers to no other one.
+
+These parameters also apply to the answer of a change (`POST`, `PUT`, `PATCH`): an invalid one is refused (400) before anything is changed. An operation without an object to answer (a deletion, a download, the statistics) doesn't take them.
 
 Omitting the heavy properties also makes the request lighter on the server (for instance, a device list which only needs summary properties doesn't load the attributes and accesses of the devices).
 
 ### Export (CSV and Excel)
 
-The lists can be exported (except the cluster members and the services, which are always given whole) as a file instead of JSON, XML or YAML, with the `Accept` header of the list request: `text/csv` (RFC 4180, UTF-8 without BOM, header row) or `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (an Excel workbook with one sheet).
+The lists can be exported as a file instead of JSON, XML or YAML, with the `Accept` header of the list request: `text/csv` (RFC 4180, UTF-8 without BOM, header row) or `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` (an Excel workbook with one sheet).
 
 ```bash
 curl -H "X-Netshot-API-Token: <token>" -H "Accept: text/csv" -o devices.csv \
@@ -239,13 +241,13 @@ Filters: `id`, `type`, `status`, `creator`, `target`, `comments`, `priority`, `s
 
 `/api/v1/diagnostics`: list and get (read-only level); create, replace (`PUT`), update (`PATCH`) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a `type`: `SIMPLE` (a CLI command, with `driver`, `cliMode`, `command` and an optional `modifierPattern`/`modifierReplacement` applied to the output), `JAVASCRIPT` or `PYTHON` (a `script`). The properties of the other types are null. `resultType` is `TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`. The target group is the `targetGroup` reference; in requests it is given by its ID (`"targetGroup": 3`, or an object with an `id`, such as the one read), and cleared with `null`. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With `If-Match`.
 
-Filters: `id`, `name`, `type`, `resultType`, `enabled`, `targetGroup`, `driver`; `q` searches the name. Sort: `name`, `type`, `resultType`, `enabled`, `driver` (default `name`).
+Filters: `id`, `name`, `type`, `resultType`, `enabled`, `targetGroup`, `driver`; `q` searches the name. Sort: `name`, `type`, `resultType`, `enabled`, `driver` (default `id`).
 
 ### Diagnostic results of a device
 
 `GET /api/v1/devices/{id}/diagnostic-results` (read-only level): the last result of each diagnostic run on the device (404 for an unknown device), in their full view by default. A result has the `diagnostic` (reference, `expand=diagnostic` for the full diagnostic), its `type` (`TEXT`, `LONGTEXT`, `NUMERIC` or `BINARY`), its typed `value` (a string, a number or a boolean), and the `creationDate` (when the diagnostic first gave this value) and `lastCheckDate`.
 
-Filters: `diagnostic`, `diagnosticName`, `type`, `creationDate`, `lastCheckDate`; `q` searches the diagnostic name. Sort: `diagnosticName` (default), `type`, `creationDate`, `lastCheckDate`.
+Filters: `diagnostic`, `diagnosticName`, `type`, `creationDate`, `lastCheckDate`; `q` searches the diagnostic name. Sort: `diagnosticName`, `type`, `creationDate`, `lastCheckDate`.
 
 ### Scripts
 
@@ -253,7 +255,7 @@ Filters: `diagnostic`, `diagnosticName`, `type`, `creationDate`, `lastCheckDate`
 
 `POST /api/v1/scripts/validate` checks a script definition (driver, name, code) without saving it: 200 with the script as it would be created (`id` 0, no `url`) and its user inputs, or 400 with the problem.
 
-Filters: `id`, `name`, `folder`, `driver`, `creator`; `q` searches the name, folder and creator. Sort: `name` (default), `folder`, `driver`, `creator`.
+Filters: `id`, `name`, `folder`, `driver`, `creator`; `q` searches the name, folder and creator. Sort: `name`, `folder`, `driver`, `creator` (default `id`).
 
 ### Credential sets
 
@@ -288,7 +290,7 @@ The compliance resources are read with the read-only level, changed with the rea
 **Rules** (`/api/v1/compliance/rules`): list, get, create, replace, update, delete. A rule has a `type`: `TEXT` (`field`, `context`, `text`, `regExp`, `invert`, `anyBlock`, `matchAll`, `normalize`, `driver`), `JAVASCRIPT` or `PYTHON` (`script`, the template script if absent), and in every case a `name`, `enabled` (false if absent) and its `policy` (required at creation). The type and the policy of a rule can't change. Filters: `id`, `name`, `type`, `enabled`, `policy`, `field`, `driver`, `text`; `q` searches the name and text.
 
 - `GET /api/v1/compliance/rules/{id}/exemptions`: the devices exempted from the rule (`device` reference, `expirationDate`); filters `device`, `expirationDate`.
-- `PUT /api/v1/compliance/rules/{id}/exemptions` with `{"results": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}` replaces the whole set (an empty list removes it) and answers the new list. The complete list, as read, can be sent back; a page of it (with a `next`) is refused. The exemptions belong to the rule: the change increments the revision of the rule, and `If-Match` takes the revision of the rule, which the `ETag` of the answer gives.
+- `PUT /api/v1/compliance/rules/{id}/exemptions` with `{"results": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}` replaces the whole set (an empty list removes it) and answers the whole new set. The complete list, as read, can be sent back; a page of it (with a `next`) is refused. The exemptions belong to the rule: the change increments the revision of the rule, and `If-Match` takes the revision of the rule, which the `ETag` of the answer gives.
 - `POST /api/v1/compliance/rules/test` with `{"rule": {<rule definition>}, "device": 12}` checks a rule definition (not stored) against a device, and answers `{"result": ..., "log": ..., "comment": ...}` (`CONFORMING`, `NONCONFORMING`, `NOTAPPLICABLE`, `INVALIDRULE`...). A device without configuration gives `NOTAPPLICABLE`; an unknown device is a 404.
 
 **Software rules** (`/api/v1/compliance/software-rules`): list, get, create, replace, update, delete. Properties: `priority`, `level` (`GOLD`, `SILVER`, `BRONZE`), `group`, `driver`, `family`, `familyRegExp`, `softwareVersion`, `softwareVersionRegExp`, `partNumber`, `partNumberRegExp`. The rules are checked in order and the first match wins: `priority` is the position of the rule, from 1. A new rule is the last one unless `priority` is given; writing `priority` moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.

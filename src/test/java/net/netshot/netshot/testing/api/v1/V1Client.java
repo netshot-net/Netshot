@@ -159,7 +159,7 @@ public final class V1Client {
 		}
 		HttpResponse<String> response = this.client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
 		V1Spec.check(method, this.pathOf(path), URI.create(this.baseUrl + path).getRawQuery(), response.statusCode(),
-			response.headers().firstValue("Content-Type").orElse(""), response.body());
+			response.headers(), response.body());
 		return new Answer(response.statusCode(), response.headers(), response.body());
 	}
 
@@ -314,7 +314,7 @@ public final class V1Client {
 		}
 		HttpResponse<byte[]> response = this.client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
 		V1Spec.check("GET", this.pathOf(path), URI.create(this.baseUrl + path).getRawQuery(), response.statusCode(),
-			response.headers().firstValue("Content-Type").orElse(""), null);
+			response.headers(), null);
 		return response;
 	}
 

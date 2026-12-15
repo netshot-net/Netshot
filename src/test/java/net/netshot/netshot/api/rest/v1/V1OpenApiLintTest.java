@@ -92,6 +92,9 @@ class V1OpenApiLintTest {
 			if (operation.getDescription() == null || operation.getDescription().isBlank()) {
 				errors.add(name + ": no description");
 			}
+			else if (!operation.getDescription().contains("Required permission level: ") && !operation.getDescription().endsWith("No authentication is needed.")) {
+				errors.add(name + ": the permission level isn't described");
+			}
 			String id = operation.getOperationId();
 			if (id == null || DEDUPLICATED_ID.matcher(id).matches() || !ids.add(id)) {
 				errors.add(name + ": operation ID " + id + " missing, duplicate or deduplicated (rename the method)");
@@ -102,6 +105,21 @@ class V1OpenApiLintTest {
 			else if (operation.getResponses().keySet().stream().noneMatch(code -> code.startsWith("2"))) {
 				errors.add(name + ": no success status");
 			}
+		});
+		Assertions.assertEquals(List.of(), errors);
+	}
+
+	@Test
+	@DisplayName("Filters: each lookup of a field comes with its exact filter")
+	void filters() {
+		List<String> errors = new ArrayList<>();
+		forEachOperation((name, operation) -> {
+			Set<String> query = new HashSet<>();
+			if (operation.getParameters() != null) {
+				operation.getParameters().stream().filter(p -> "query".equals(p.getIn())).forEach(p -> query.add(p.getName()));
+			}
+			query.stream().filter(p -> p.endsWith("__n") && !query.contains(p.substring(0, p.length() - "__n".length())))
+				.forEach(p -> errors.add(name + ": " + p + " without the exact filter"));
 		});
 		Assertions.assertEquals(List.of(), errors);
 	}

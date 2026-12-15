@@ -137,7 +137,7 @@ public class ComplianceRefs {
 	 * @return the loaded policies by ID (empty when the response doesn't write the property)
 	 */
 	Map<Long, PolicyDto> loadedPolicies(Selection selection, String property, Collection<Long> ids) {
-		return selection.includes(property) ? this.loadPolicies(ids, selection.expands(property)) : Map.of();
+		return selection.includes(property) ? this.loadPolicies(selection.nested(property), ids) : Map.of();
 	}
 
 	/**
@@ -150,15 +150,13 @@ public class ComplianceRefs {
 		return orIds(loaded, id -> new PolicyDto(id, this.links.of(PolicyMapper.PATH, id), null, 0, null, null, null));
 	}
 
-	private Map<Long, PolicyDto> loadPolicies(Collection<Long> ids, boolean expand) {
+	private Map<Long, PolicyDto> loadPolicies(Selection policySelection, Collection<Long> ids) {
 		Map<Long, PolicyDto> policies = new HashMap<>();
 		Set<Long> wanted = nonNull(ids);
 		if (!wanted.isEmpty()) {
 			List<Policy> found = this.policyService.list(ListQuery.byIds(wanted)).items();
-			LongFunction<GroupDto> groups = expand
-				? this.groups(Selection.full(PolicyDto.class), "targetGroups",
-					found.stream().flatMap(p -> p.targetGroupIds().stream()).toList())
-				: this.policyMapper::groupRef;
+			LongFunction<GroupDto> groups = this.groups(policySelection, "targetGroups",
+				found.stream().flatMap(p -> p.targetGroupIds().stream()).toList());
 			found.forEach(p -> policies.put(p.id(), this.policyMapper.toDto(p, groups)));
 		}
 		return policies;
@@ -178,8 +176,17 @@ public class ComplianceRefs {
 		Set<Long> wanted = nonNull(ids);
 		if (!wanted.isEmpty() && selection.includes(property)) {
 			List<Rule> found = this.ruleService.list(ListQuery.byIds(wanted)).items();
-			Map<Long, PolicyDto> policies = new HashMap<>(loadedPolicies);
-			policies.putAll(this.loadPolicies(found.stream().map(Rule::policyId).filter(id -> !loadedPolicies.containsKey(id)).toList(), false));
+			Selection ruleSelection = selection.nested(property);
+			List<Long> policyIds = found.stream().map(Rule::policyId).toList();
+			Map<Long, PolicyDto> policies;
+			if (ruleSelection.expands("policy")) {
+				// In full: the ones already loaded may not be
+				policies = this.loadedPolicies(ruleSelection, "policy", policyIds);
+			}
+			else {
+				policies = new HashMap<>(loadedPolicies);
+				policies.putAll(this.loadedPolicies(ruleSelection, "policy", policyIds.stream().filter(id -> !loadedPolicies.containsKey(id)).toList()));
+			}
 			LongFunction<PolicyDto> rulePolicies = policies(policies);
 			found.forEach(r -> rules.put(r.id(), this.ruleMapper.toDto(r, rulePolicies)));
 		}

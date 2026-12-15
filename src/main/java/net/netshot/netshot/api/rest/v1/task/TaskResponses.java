@@ -22,6 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -180,8 +181,17 @@ public final class TaskResponses {
 		Map<Long, TaskDto> parents = new HashMap<>();
 		ids = nonNull(parentIds);
 		if (!ids.isEmpty() && selection.includes("parentTask")) {
-			this.taskService.listSummaries(ListQuery.byIds(ids)).items()
-				.forEach(t -> parents.put(t.id(), this.taskMapper.toDto(t, this.taskMapper.idsOnly())));
+			ListQuery query = ListQuery.byIds(ids);
+			if (selection.expands("parentTask")) {
+				List<Task> tasks = this.taskService.list(query).items();
+				TaskMapper.Refs refs = this.refs(selection.nested("parentTask"), tasks.stream().map(TaskResponses::deviceId).toList(),
+					tasks.stream().map(TaskResponses::groupId).toList(), tasks.stream().map(Task::parentTaskId).toList());
+				tasks.forEach(t -> parents.put(t.id(), this.taskMapper.toDto(t, refs)));
+			}
+			else {
+				this.taskService.listSummaries(query).items()
+					.forEach(t -> parents.put(t.id(), this.taskMapper.toDto(t, this.taskMapper.idsOnly())));
+			}
 		}
 		return new TaskMapper.Refs(devices,
 			orIds(groups, this.taskMapper.idsOnly().groups()::apply), orIds(parents, this.taskMapper.idsOnly().tasks()::apply));

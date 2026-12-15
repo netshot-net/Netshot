@@ -60,6 +60,8 @@ import net.netshot.netshot.feature.aaa.user.User;
  * <li>the CSV and Excel formats of the lists ({@code GET}), with their headers;</li>
  * <li>the conditional requests: {@code If-None-Match} and {@code 304} for the reads of a versioned object,
  * {@code If-Match} and {@code 412} for its changes;</li>
+ * <li>the other headers of the answer ({@link V1Headers});</li>
+ * <li>the permission level needed, at the end of the description ({@link RolesAllowed});</li>
  * <li>the errors (problem details): {@code 400} for any operation, {@code 401} unless public, {@code 403} beyond the
  * read-only level, {@code 404} for a path with a parameter, {@code 409} for a change, {@code 412} with
  * {@code If-Match}, and the others the method declares ({@link V1OtherStatuses#errors()});</li>
@@ -94,6 +96,10 @@ final class V1OpenApiResponses {
 		404, new String[] {"NotFound", "Unknown object"},
 		409, new String[] {"Conflict", "Conflict: duplicate, object in use, or change which can't apply in the current state"},
 		412, new String[] {"PreconditionFailed", "The object was changed meanwhile: it isn't at the revision given by If-Match anymore"});
+
+	/** The headers of a 401, telling how to authenticate. */
+	private static final List<String> AUTHENTICATION_HEADERS = List.of(HttpHeaders.WWW_AUTHENTICATE, "X-OIDC-AuthorizationEndpoint",
+		"X-OIDC-ClientID");
 
 	/** The media types of the errors. */
 	private static final List<String> PROBLEM_TYPES = List.of(V1Mappers.APPLICATION_PROBLEM_JSON, V1Mappers.APPLICATION_PROBLEM_XML,
@@ -143,8 +149,7 @@ final class V1OpenApiResponses {
 		boolean isPublic = method.isAnnotationPresent(PermitAll.class);
 		Content content = defaultContent(operation);
 		boolean versioned = isVersioned(schemas, schemaByOperation.get(endpoint.httpMethod() + " " + endpoint.path()));
-		boolean list = "GET".equals(endpoint.httpMethod()) && method.getReturnType() == ListResponse.class
-			&& !method.isAnnotationPresent(Unpaged.class);
+		boolean list = "GET".equals(endpoint.httpMethod()) && method.getReturnType() == ListResponse.class;
 
 		Map<Integer, ApiResponse> responses = new TreeMap<>();
 		int success = successStatus(method);
@@ -155,15 +160,25 @@ final class V1OpenApiResponses {
 		if (success == 201 || success == 202) {
 			ok.addHeaderObject(LOCATION, new Header().$ref(HEADERS + LOCATION));
 		}
-		if (versioned && (success == 200 || success == 201)) {
+		if (versioned && (success == 201 || (success == 200 && (!"POST".equals(endpoint.httpMethod()) || endpoint.path().contains("{"))))) {
+			// (the answer to a POST on no object, such as a validation, is about an object which isn't stored)
 			ok.addHeaderObject(ETAG, new Header().$ref(HEADERS + ETAG));
 		}
 		if (list && content != null) {
 			Schema<?> file = new StringSchema().format("binary");
 			content.addMediaType(ExportFormat.TEXT_CSV, new MediaType().schema(file));
 			content.addMediaType(ExportFormat.APPLICATION_XLSX, new MediaType().schema(file));
-			ok.addHeaderObject(LINK, new Header().$ref(HEADERS + LINK));
+			if (!method.isAnnotationPresent(Unpaged.class)) {
+				ok.addHeaderObject(LINK, new Header().$ref(HEADERS + LINK));
+			}
 			ok.addHeaderObject(ExportFilter.TOTAL_COUNT, new Header().$ref(HEADERS + ExportFilter.TOTAL_COUNT));
+			ok.addHeaderObject(HttpHeaders.CONTENT_DISPOSITION, new Header().$ref(HEADERS + HttpHeaders.CONTENT_DISPOSITION));
+		}
+		V1Headers headers = method.getAnnotation(V1Headers.class);
+		if (headers != null) {
+			for (String header : headers.value()) {
+				ok.addHeaderObject(header, new Header().$ref(HEADERS + header));
+			}
 		}
 		responses.put(success, ok);
 		if (other != null) {
@@ -210,6 +225,7 @@ final class V1OpenApiResponses {
 		ApiResponses apiResponses = new ApiResponses();
 		responses.forEach((status, response) -> apiResponses.addApiResponse(Integer.toString(status), response));
 		operation.setResponses(apiResponses);
+		operation.setDescription(operation.getDescription() + " " + requiredLevel(method, isPublic));
 		if (isPublic) {
 			operation.setSecurity(new ArrayList<>());
 		}
@@ -323,16 +339,34 @@ final class V1OpenApiResponses {
 	}
 
 	/**
+	 * Tells the permission level an operation needs.
+	 *
+	 * @param method the resource method
+	 * @param isPublic whether it needs no authentication
+	 * @return the sentence
+	 */
+	private static String requiredLevel(Method method, boolean isPublic) {
+		if (isPublic) {
+			return "No authentication is needed.";
+		}
+		List<String> allowed = Arrays.asList(rolesOf(method).value());
+		return Arrays.stream(User.Role.values()).filter(role -> allowed.contains(role.getName())).findFirst()
+			.map(role -> "Required permission level: %s (%d).".formatted(role.getName(), role.getLevel())).orElseThrow();
+	}
+
+	private static RolesAllowed rolesOf(Method method) {
+		RolesAllowed roles = method.getAnnotation(RolesAllowed.class);
+		return roles == null ? method.getDeclaringClass().getAnnotation(RolesAllowed.class) : roles;
+	}
+
+	/**
 	 * Tells whether an operation only needs the read-only level (any authenticated user has it: no 403).
 	 *
 	 * @param method the resource method
 	 * @return true if the method allows the read-only level
 	 */
 	private static boolean readOnlyLevel(Method method) {
-		RolesAllowed roles = method.getAnnotation(RolesAllowed.class);
-		if (roles == null) {
-			roles = method.getDeclaringClass().getAnnotation(RolesAllowed.class);
-		}
+		RolesAllowed roles = rolesOf(method);
 		return roles != null && Arrays.asList(roles.value()).contains(User.ROLE_READONLY);
 	}
 
@@ -378,6 +412,21 @@ final class V1OpenApiResponses {
 			}
 			components.addResponses(error.getValue()[0], new ApiResponse().description(error.getValue()[1]).content(content));
 		}
+		for (String header : AUTHENTICATION_HEADERS) {
+			components.getResponses().get(ERRORS.get(401)[0]).addHeaderObject(header, new Header().$ref(HEADERS + header));
+		}
+		components.addHeaders(HttpHeaders.CONTENT_DISPOSITION, new Header().schema(new StringSchema())
+			.description("Download or export: attachment, with the name of the file"));
+		components.addHeaders(HttpHeaders.SET_COOKIE, new Header().schema(new StringSchema())
+			.description("The session cookie, to send with the next requests"));
+		components.addHeaders(HttpHeaders.WWW_AUTHENTICATE, new Header().schema(new StringSchema())
+			.description("The authentication scheme to use (Bearer), for a request without valid authentication"));
+		components.addHeaders("X-OIDC-AuthorizationEndpoint", new Header().schema(new StringSchema())
+			.description("When OpenID Connect is configured: the endpoint of the identity provider to send the user to, to log in"));
+		components.addHeaders("X-OIDC-ClientID", new Header().schema(new StringSchema())
+			.description("When OpenID Connect is configured: the ID of Netshot as a client of the identity provider"));
+		components.addHeaders("X-OIDC-EndSessionEndpoint", new Header().schema(new StringSchema())
+			.description("For a user of the identity provider: its endpoint to send the user to, to end the session there too"));
 		components.addHeaders(LOCATION, new Header().schema(new StringSchema())
 			.description("Path of the new object (201), or of the task doing the work (202)"));
 		components.addHeaders(ETAG, new Header().schema(new StringSchema())

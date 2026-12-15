@@ -155,6 +155,16 @@ class V1TaskResourceTest {
 		JsonNode expanded = this.reader.get("/tasks/%d?expand=device&fields=device".formatted(this.childTask.id())).json();
 		Assertions.assertEquals("Unknown IOS device", textOf(expanded.get("device").get("family")), expanded.toString());
 
+		// The parent in full, with its own references (the answers are validated against the document)
+		JsonNode parent = this.reader.get("/tasks/%d?expand=parentTask".formatted(this.childTask.id())).json().get("parentTask");
+		Assertions.assertFalse(boolOf(parent.get("repeating")), parent.toString());
+		Assertions.assertFalse(boolOf(parent.get("cancelRequested")), parent.toString());
+		Assertions.assertTrue(boolOf(parent.get("parameters").get("checkCompliance")), parent.toString());
+		Assertions.assertEquals("Core", textOf(parent.get("group").get("name")));
+		JsonNode nested = this.reader.get("/tasks?parentTask=%d&expand=parentTask.group".formatted(this.groupTask.id())).json()
+			.get("results").get(0).get("parentTask");
+		Assertions.assertTrue(nested.get("group").has("hiddenFromReports"), nested.toString());
+
 		JsonNode group = this.reader.get("/tasks/" + this.groupTask.id()).json();
 		Assertions.assertEquals("Core", textOf(group.get("group").get("name")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name", "folder", "type"), keys(group.get("group")));

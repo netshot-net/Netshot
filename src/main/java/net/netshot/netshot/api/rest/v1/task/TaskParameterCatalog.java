@@ -58,12 +58,12 @@ public final class TaskParameterCatalog {
 		Map.entry("userInputValues", "object, the value (string) of each user input of the script"),
 		Map.entry("secretInputs", "object, the location of each secret input read from a Vault instance: {vaultInstance, path}"),
 		Map.entry("domainId", "integer, the ID of the domain of the new devices"),
-		Map.entry("subnets", "list of strings, the subnets to scan (address/length)"),
-		Map.entry("days", "integer, the age in days of the tasks to delete (90 by default, 0 to keep them)"),
-		Map.entry("configDays", "integer, the age in days of the configurations to delete (-1 by default: none)"),
+		Map.entry("subnets", "list of strings, the IPv4 subnets to scan (address/length, from /22 to /32)"),
+		Map.entry("days", "integer, the age in days of the tasks to delete, at least 2 (90 by default)"),
+		Map.entry("configDays", "integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none)"),
 		Map.entry("configSize", "integer, only the configurations bigger than this size in kB (0 by default: any)"),
 		Map.entry("configKeepDays", "integer, keeps a configuration every this number of days (0 by default: none)"),
-		Map.entry("moduleDays", "integer, the age in days of the removed modules to delete (-1 by default: none)"),
+		Map.entry("moduleDays", "integer, the age in days of the removed modules to delete, at least 3 (-1 by default: none)"),
 		Map.entry("removeOrphanFiles", "boolean, whether to delete the files which no configuration refers to (false by default)"));
 
 	private TaskParameterCatalog() {

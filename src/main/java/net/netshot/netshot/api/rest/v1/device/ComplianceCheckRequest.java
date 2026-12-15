@@ -43,12 +43,13 @@ public record ComplianceCheckRequest(
 	String comments,
 	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,
-	@Schema(description = "The reference date of the schedule")
+	@Schema(description = "The reference date of the schedule: when to run the task (AT, required, at least one minute from now), or when its "
+		+ "recurrence starts")
 	Instant scheduleReference,
-	@Schema(description = "The factor of the recurrence")
+	@Schema(description = "The factor of the recurrence (2 with DAILY: every other day)", defaultValue = "1", minimum = "1")
 	Integer scheduleFactor,
-	@Schema(description = "The priority, from 1 to 9", defaultValue = "5")
+	@Schema(description = "The priority, from 1 to 9 (more is better)", defaultValue = "5", minimum = "1", maximum = "9")
 	Integer priority,
-	@Schema(description = "Whether to record a debug log of the execution")
+	@Schema(description = "Whether to record a debug log of the execution", defaultValue = "false")
 	Boolean debugEnabled) implements TaskScheduling {
 }

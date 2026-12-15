@@ -145,6 +145,9 @@ public final class Selection {
 		}
 		PathTree fields = params.containsKey(FIELDS) ? paths(params, FIELDS, model, false) : null;
 		PathTree omit = paths(params, OMIT, model, false);
+		if (params.containsKey(EXPAND) && !model.hasRefs()) {
+			throw NetshotException.invalidParameter(EXPAND, "Unknown parameter '%s': there is no reference to expand".formatted(EXPAND));
+		}
 		PathTree expand = paths(params, EXPAND, model, true);
 		checkNotOmitted(expand, omit, "");
 		return new Selection(model, view, fields, omit, expand);
@@ -209,6 +212,22 @@ public final class Selection {
 		}
 		PathTree selected = this.fields == null ? null : this.fields.child(name);
 		return this.expand.child(name) != null || (selected != null && !selected.isLeaf());
+	}
+
+	/**
+	 * Gets the selection applied to the objects of a property (top level): to load what these objects refer to in turn.
+	 *
+	 * @param name the name of the property, whose value is an object or a list of objects
+	 * @return the selection of the nested objects
+	 */
+	public Selection nested(String name) {
+		DtoModel.Prop prop = this.model.anyProp(name);
+		PathTree childFields = this.fields == null ? null : this.fields.child(name);
+		PathTree childOmit = this.omit.child(name);
+		PathTree childExpand = this.expand.child(name);
+		return new Selection(prop.model(), prop.ref() && !this.expands(name) ? View.BRIEF : View.FULL,
+			childFields == null || childFields.isLeaf() ? null : childFields,
+			childOmit == null ? new PathTree() : childOmit, childExpand == null ? new PathTree() : childExpand);
 	}
 
 	/**

@@ -35,7 +35,7 @@ import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 public record ApiTokenRequest(
 	@Schema(description = "The description (null: empty)")
 	String description,
-	@Schema(description = "The permission level")
+	@Schema(description = "The permission level (10 read-only, 50 operator, 100 read-write, 500 execute-read-write, 1000 admin)")
 	@JsonProperty(required = true) Integer level,
 	@Schema(description = "The token value to register (32 alphanumeric characters), if it isn't to be generated: "
 	+ "only given at creation, and never returned afterwards") String token) {
