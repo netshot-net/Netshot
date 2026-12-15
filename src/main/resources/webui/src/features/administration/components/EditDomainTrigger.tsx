@@ -5,7 +5,7 @@ import { useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
 import { useAdminErrorHandler } from "../hooks"
 import { Domain } from "@/api/admin"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRef } from "react"
 import { useForm } from "react-hook-form"
@@ -15,7 +15,7 @@ import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
 import DomainFormComponent, { DomainForm } from "./DomainForm"
 
-export type EditDomainTriggerProps = { domain: Brief["Domain"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EditDomainTriggerProps = { domain: Schemas["DomainBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EditDomainTrigger({ domain, children, ...rest }: EditDomainTriggerProps) {
   const { t } = useTranslation()

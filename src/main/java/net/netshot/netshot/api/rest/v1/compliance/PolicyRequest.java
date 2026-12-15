@@ -31,7 +31,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * {@code PATCH}). The read-only properties of the representation ({@link PolicyDto}) are ignored.
  *
  * @param name the name
- * @param targetGroups the IDs of the groups the policy applies to (none if absent); the compliance results of the
+ * @param targetGroups the IDs of the groups the policy applies to (null: none); the compliance results of the
  *        devices of a group removed from the policy are deleted
  */
 @Schema(name = "PolicyRequest", description = "Definition of a compliance policy")
@@ -39,6 +39,6 @@ import net.netshot.netshot.api.rest.v1.RefId;
 public record PolicyRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "The IDs of the groups the policy applies to (none if absent); the compliance results of the devices of a group removed from the policy are deleted")
+	@Schema(description = "The IDs of the groups the policy applies to (null: none); the compliance results of the devices of a group removed from the policy are deleted")
 	List<RefId> targetGroups) {
 }

@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
@@ -25,10 +25,10 @@ import RemoveWebhookTrigger from "../components/RemoveWebhookTrigger"
 import { QUERIES } from "../constants"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Brief["WebHook"]>()
+const columnHelper = createColumnHelper<Schemas["WebHookBrief"]>()
 
 /** HTTPS with the certificate (and hostname) actually verified - anything else (plain HTTP, or TRUST_ANY) is "not secured". */
-function isConnectionSecured(webhook: Brief["WebHook"]): boolean {
+function isConnectionSecured(webhook: Schemas["WebHookBrief"]): boolean {
   return (
     webhook.targetUrl?.toLowerCase().startsWith("https://") === true &&
     webhook.httpsCaTrustMode !== HttpsCaTrustMode.TrustAny
@@ -39,7 +39,7 @@ export default function AdministrationApiTokenScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
 
-  const { rows: data, isPending } = useListAll<Brief["WebHook"]>(
+  const { rows: data, isPending } = useListAll<Schemas["WebHookBrief"]>(
     [QUERIES.ADMIN_WEBHOOKS],
     "/hooks",
     { q: searchBox.query, sort: "name" }

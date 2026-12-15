@@ -39,6 +39,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.UriInfo;
+import net.netshot.netshot.api.rest.v1.FullItems;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
 import net.netshot.netshot.api.rest.v1.ListResponse;
@@ -110,6 +111,7 @@ public class DiagnosticResultResource {
 	 * @param id the device ID
 	 * @return the page of results
 	 */
+	@FullItems
 	@GET
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
@@ -126,7 +128,7 @@ public class DiagnosticResultResource {
 		Map<Long, DiagnosticDto> diagnostics = new HashMap<>();
 		if (!ids.isEmpty() && selection.includes("diagnostic")) {
 			List<Diagnostic> loaded = this.diagnosticService.list(ListQuery.byIds(ids)).items();
-			LongFunction<GroupDto> groups = DiagnosticResource.groups(this.groupService, this.groupMapper, this.diagnosticMapper, selection.expands("diagnostic"), loaded);
+			LongFunction<GroupDto> groups = DiagnosticResource.groups(this.groupService, this.groupMapper, this.diagnosticMapper, true, loaded);
 			loaded.forEach(d -> diagnostics.put(d.id(), this.diagnosticMapper.toDto(this.driverRegistry, d, groups)));
 		}
 		return ListResponse.of(this.uriInfo, query, results,

@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
@@ -14,13 +14,13 @@ import RemoveDomainTrigger from "../components/RemoveDomainTrigger"
 import { QUERIES } from "../constants"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Brief["Domain"]>()
+const columnHelper = createColumnHelper<Schemas["DomainBrief"]>()
 
 export default function AdministrationDomainScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
 
-  const { rows: data, isPending } = useListAll<Brief["Domain"]>(
+  const { rows: data, isPending } = useListAll<Schemas["DomainBrief"]>(
     [QUERIES.ADMIN_DEVICE_DOMAINS],
     "/domains",
     { q: searchBox.query, sort: "name" }

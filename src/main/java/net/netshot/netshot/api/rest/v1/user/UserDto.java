@@ -45,7 +45,7 @@ public record UserDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the user")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The user name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")

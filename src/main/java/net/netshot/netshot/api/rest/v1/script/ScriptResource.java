@@ -134,7 +134,7 @@ public class ScriptResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_EXECUTEREADWRITE)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a script")
+	@Operation(summary = "Get a script", description = "Gets a command script, with its source and the user inputs it declares.")
 	public ScriptDto getScript(@PathParam("id") @Parameter(description = "Script ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		DeviceJsScript script = this.scriptService.get(id);

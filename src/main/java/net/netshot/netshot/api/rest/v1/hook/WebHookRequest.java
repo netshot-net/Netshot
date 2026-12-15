@@ -33,7 +33,7 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  *
  * @param name the name (unique)
  * @param enabled whether the hook is enabled (true if absent)
- * @param triggers the events which trigger the hook (none if absent)
+ * @param triggers the events which trigger the hook (null: none)
  * @param action the way the payload is posted
  * @param targetUrl the URL called (HTTP or HTTPS)
  * @param httpsCaTrustMode how the certificate of the target is trusted ({@code SYSTEM_TRUSTSTORE} if absent)
@@ -45,15 +45,15 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 public record WebHookRequest(
 	@Schema(description = "The name (unique)")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "Whether the hook is enabled (true if absent)")
+	@Schema(description = "Whether the hook is enabled", defaultValue = "true")
 	Boolean enabled,
-	@Schema(description = "The events which trigger the hook (none if absent)")
+	@Schema(description = "The events which trigger the hook (null: none)")
 	List<HookTriggerDto> triggers,
 	@Schema(description = "The way the payload is posted")
 	@JsonProperty(required = true) Action action,
 	@Schema(description = "The URL called (HTTP or HTTPS)")
 	@JsonProperty(required = true) String targetUrl,
-	@Schema(description = "How the certificate of the target is trusted (SYSTEM_TRUSTSTORE if absent)")
+	@Schema(description = "How the certificate of the target is trusted", defaultValue = "SYSTEM_TRUSTSTORE")
 	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM trust anchors, required for the CUSTOM_CA trust mode")
 	String httpsCustomCaCertificate) implements HookRequest {

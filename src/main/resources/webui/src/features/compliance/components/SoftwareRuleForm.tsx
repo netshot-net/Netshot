@@ -5,7 +5,7 @@ import { LuCircleArrowDown, LuRegex, LuTrophy, LuType } from "react-icons/lu"
 import { useSoftwareLevels } from "@/hooks"
 import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useDeviceFamilies, useDevicePartNumbers, useDeviceSoftwareVersions } from "@/features/device/api"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { DeviceSoftwareLevel } from "@/types"
 import { Field, HStack, Icon, IconButton, RadioCard, Stack, Text } from "@chakra-ui/react"
 import { useCallback, useEffect } from "react"
@@ -15,7 +15,7 @@ import { SoftwareRuleFormValues } from "../types"
 
 
 export type SoftwareRuleFormProps = {
-  rule?: Brief["SoftwareRule"]
+  rule?: Schemas["SoftwareRuleBrief"]
 }
 
 export default function SoftwareRuleForm(props: SoftwareRuleFormProps) {

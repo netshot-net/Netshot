@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.compliance;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 
 /**
@@ -31,7 +32,7 @@ import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 @Schema(name = "RuleTestResult", description = "Result of the test of a compliance rule")
 public record RuleTestResultDto(
 	@Schema(description = "The result of the check")
-	CheckResult.ResultOption result,
+	@Nonnull CheckResult.ResultOption result,
 	@Schema(description = "What the check logged (including the script errors), null if the check did not run")
 	String log,
 	@Schema(description = "The comment of the check")

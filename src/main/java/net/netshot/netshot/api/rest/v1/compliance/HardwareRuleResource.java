@@ -127,7 +127,7 @@ public class HardwareRuleResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a hardware rule")
+	@Operation(summary = "Get a hardware rule", description = "Gets a hardware compliance rule.")
 	public HardwareRuleDto getHardwareRule(@PathParam("id") @Parameter(description = "Hardware rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.hardwareRuleService.get(id));
@@ -143,7 +143,8 @@ public class HardwareRuleResource {
 	@RolesAllowed(User.ROLE_READWRITE)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Create a hardware rule")
+	@Operation(summary = "Create a hardware rule", description = "Creates a hardware compliance rule: the end-of-sale and "
+		+ "end-of-life dates of the modules it matches.")
 	@V1Success(201)
 	public HardwareRuleDto createHardwareRule(HardwareRuleRequest ruleRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());

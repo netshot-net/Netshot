@@ -231,11 +231,9 @@ final class V1OpenApiResponses {
 		}
 		content.remove("*/*");
 		// A raw answer (a Response, of the declared media types): text, or bytes
-		content.forEach((type, media) -> {
-			if (media.getSchema() == null) {
-				media.setSchema(type.startsWith("text/") ? new StringSchema() : new StringSchema().format("binary"));
-			}
-		});
+		// (swagger shares one media type object between all the types: each one gets its own)
+		content.replaceAll((type, media) -> media.getSchema() != null ? media
+			: new MediaType().schema(type.startsWith("text/") ? new StringSchema() : new StringSchema().format("binary")));
 		return content.isEmpty() ? null : content;
 	}
 
@@ -379,7 +377,7 @@ final class V1OpenApiResponses {
 		components.addHeaders(LOCATION, new Header().schema(new StringSchema())
 			.description("Path of the new object (201), or of the task doing the work (202)"));
 		components.addHeaders(ETAG, new Header().schema(new StringSchema())
-			.description("Version of the object, as a strong ETag (\"3\"): to give in If-Match or If-None-Match"));
+			.description("Revision of the object, as a strong ETag (\"3\"): to give in If-Match or If-None-Match"));
 		components.addHeaders(LINK, new Header().schema(new StringSchema())
 			.description("CSV or Excel export with a limit: the next rows (<...cursor=...>; rel=\"next\"), absent on the last rows"));
 		components.addHeaders(ExportFilter.TOTAL_COUNT, new Header().schema(new IntegerSchema().format("int64"))

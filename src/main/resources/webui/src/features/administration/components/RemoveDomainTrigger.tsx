@@ -3,7 +3,7 @@ import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS, QUERIES as APP_QUERIES } from "@/constants"
 import { useConfirmDialogWithMutation } from "@/dialog"
 import { useAdminErrorHandler } from "../hooks"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { Text } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { MouseEvent, useCallback } from "react"
@@ -12,7 +12,7 @@ import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
 
-export type RemoveDomainTriggerProps = { domain: Brief["Domain"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type RemoveDomainTriggerProps = { domain: Schemas["DomainBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function RemoveDomainTrigger({ domain, children, ...rest }: RemoveDomainTriggerProps) {
   const { t } = useTranslation()

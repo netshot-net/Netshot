@@ -47,19 +47,19 @@ public record ConfigDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the configuration")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name (the ID and the date)")
 	@Nonnull String display,
 	@Schema(description = "The device")
-	@Brief @Ref DeviceDto device,
+	@Brief @Ref @Nonnull DeviceDto device,
 	@Schema(description = "When the configuration was gathered")
-	@Brief Instant changeDate,
+	@Brief @Nonnull Instant changeDate,
 	@Schema(description = "The author of the last change of the configuration, as reported by the device")
 	@Brief String author,
 	@Schema(description = "The hash set by the driver to tell whether the configuration has changed, if any")
 	String customHash,
 	@Schema(description = "The attributes (by name)")
-	List<ConfigAttributeDto> attributes) {
+	@Nonnull List<ConfigAttributeDto> attributes) {
 
 	/** The properties a configuration without its attributes (the light list query) fills. */
 	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "device", "changeDate",

@@ -130,7 +130,7 @@ public class SoftwareRuleResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a software rule")
+	@Operation(summary = "Get a software rule", description = "Gets a software compliance rule, with its position (priority) among the rules.")
 	public SoftwareRuleDto getSoftwareRule(@PathParam("id") @Parameter(description = "Software rule ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.softwareRuleService.get(id));

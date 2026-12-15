@@ -44,22 +44,6 @@ import net.netshot.netshot.platform.secret.VaultSecret;
 @V1Component
 public class TaskCreationMapper {
 
-	/** The parameters each type of task which can be created accepts (the ones the type of task returns, but the read only ones). */
-	private static final Map<TaskType, Set<String>> PARAMETERS = Map.ofEntries(
-		Map.entry(TaskType.TAKE_SNAPSHOT, Set.of("runDiagnostics", "checkCompliance")),
-		Map.entry(TaskType.RUN_DIAGNOSTICS, Set.of("checkCompliance")),
-		Map.entry(TaskType.CHECK_COMPLIANCE, Set.of()),
-		Map.entry(TaskType.RUN_DEVICE_SCRIPT, Set.of("script", "driver", "userInputValues", "secretInputs", "runSnapshot",
-			"runDiagnostics", "checkCompliance")),
-		Map.entry(TaskType.RUN_DEVICE_GROUP_SCRIPT, Set.of("script", "driver", "userInputValues", "secretInputs", "runSnapshot",
-			"runDiagnostics", "checkCompliance")),
-		Map.entry(TaskType.SCAN_SUBNETS, Set.of("domainId", "subnets")),
-		Map.entry(TaskType.PURGE_DATABASE, Set.of("days", "configDays", "configSize", "configKeepDays", "moduleDays", "removeOrphanFiles")),
-		Map.entry(TaskType.TAKE_GROUP_SNAPSHOT, Set.of("limitToOutofdateDeviceHours", "runDiagnostics", "checkCompliance")),
-		Map.entry(TaskType.CHECK_GROUP_COMPLIANCE, Set.of()),
-		Map.entry(TaskType.CHECK_GROUP_SOFTWARE, Set.of()),
-		Map.entry(TaskType.RUN_GROUP_DIAGNOSTICS, Set.of("checkCompliance")));
-
 	/** The types of task running scripts, whose diagnostics and compliance check are off unless asked for. */
 	private static final Set<TaskType> SCRIPT_TYPES = Set.of(TaskType.RUN_DEVICE_SCRIPT, TaskType.RUN_DEVICE_GROUP_SCRIPT);
 
@@ -99,7 +83,7 @@ public class TaskCreationMapper {
 	 */
 	public TaskCreation toCreation(String author, TaskRequest request) {
 		TaskType type = TaskType.ofName(request.type());
-		Set<String> allowed = type == null ? null : PARAMETERS.get(type);
+		Set<String> allowed = type == null ? null : TaskParameterCatalog.of(type);
 		if (allowed == null) {
 			throw NetshotException.invalidParameter("type", "Unknown type of task '%s', or a type which can't be created.".formatted(request.type()));
 		}

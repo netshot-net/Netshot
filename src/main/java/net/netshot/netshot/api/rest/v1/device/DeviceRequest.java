@@ -48,7 +48,7 @@ public record DeviceRequest(
 	@JsonProperty(required = true) String mgmtAddress,
 	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
-	@Schema(description = "The status (INPRODUCTION by default)")
+	@Schema(description = "The status", defaultValue = "INPRODUCTION")
 	Device.Status status,
 	@Schema(description = "The comments")
 	String comments,

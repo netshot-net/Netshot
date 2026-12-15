@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import api from "@/api"
 import { NetshotError } from "@/api/httpClient"
 import { DataTable, EmptyResult, Protected, Search } from "@/components"
@@ -24,13 +24,13 @@ import RuleFieldValue from "../components/RuleFieldValue"
 import { QUERIES } from "../constants"
 import TableButtonStack from "@/features/administration/components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Brief["SoftwareRule"]>()
+const columnHelper = createColumnHelper<Schemas["SoftwareRuleBrief"]>()
 
 export default function SoftwareComplianceScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
   const { user } = useAuth()
-  const [data, setData] = useState<Brief["SoftwareRule"][]>([])
+  const [data, setData] = useState<Schemas["SoftwareRuleBrief"][]>([])
   const [reorderPending, setReorderPending] = useState(false)
   const dialog = useConfirmDialogWithMutation()
   const toast = useToast()
@@ -41,7 +41,7 @@ export default function SoftwareComplianceScreen() {
   const {
     rows: rules,
     isPending,
-  } = useListAll<Brief["SoftwareRule"]>([QUERIES.SOFTWARE_RULE_LIST], "/compliance/software-rules", {
+  } = useListAll<Schemas["SoftwareRuleBrief"]>([QUERIES.SOFTWARE_RULE_LIST], "/compliance/software-rules", {
     family__ic: searchBox.query?.trim(),
     sort: "priority",
   })
@@ -213,7 +213,7 @@ export default function SoftwareComplianceScreen() {
     },
   })
 
-  function onDrop(row: Row<Brief["SoftwareRule"]>, reorderedData: Brief["SoftwareRule"][]) {
+  function onDrop(row: Row<Schemas["SoftwareRuleBrief"]>, reorderedData: Schemas["SoftwareRuleBrief"][]) {
     const id = row.original.id!
     // The priority of a rule is its position in the list, from 1
     const priority = reorderedData.findIndex((rule) => rule.id === id) + 1

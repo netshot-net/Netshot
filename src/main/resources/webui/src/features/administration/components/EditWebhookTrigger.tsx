@@ -5,7 +5,7 @@ import { useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
 import { useAdminErrorHandler } from "../hooks"
 import { Hook, HookRequest } from "@/api/admin"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { HttpsCaTrustMode } from "@/types"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useForm } from "react-hook-form"
@@ -15,7 +15,7 @@ import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
 import WebhookFormComponent, { WebhookForm } from "./WebhookForm"
 
-export type EditWebhookTriggerProps = { webhook: Brief["WebHook"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EditWebhookTriggerProps = { webhook: Schemas["WebHookBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EditWebhookTrigger({ webhook, children, ...rest }: EditWebhookTriggerProps) {
   const { t } = useTranslation()

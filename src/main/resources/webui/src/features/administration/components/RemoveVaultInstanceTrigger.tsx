@@ -4,7 +4,7 @@ import { MUTATIONS } from "@/constants"
 import { useConfirmDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
 import { useAdminErrorHandler } from "../hooks"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { Text } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { MouseEvent } from "react"
@@ -13,7 +13,7 @@ import React from "react"
 import Slot from "@/components/Slot"
 import { QUERIES } from "../constants"
 
-export type RemoveVaultInstanceTriggerProps = { vaultInstance: Brief["VaultInstance"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type RemoveVaultInstanceTriggerProps = { vaultInstance: Schemas["VaultInstanceBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function RemoveVaultInstanceTrigger({ vaultInstance, children, ...rest }: RemoveVaultInstanceTriggerProps) {
   const { t } = useTranslation()

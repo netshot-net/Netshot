@@ -7,7 +7,7 @@ import { useThrottle } from "./useThrottle"
  *
  * @example
  * const searchBox = useSearchQuery()
- * const { rows } = useListAll<Brief["Domain"]>([QUERIES.DOMAIN_LIST, searchBox.query], "/domains", { q: searchBox.query })
+ * const { rows } = useListAll<Schemas["DomainBrief"]>([QUERIES.DOMAIN_LIST, searchBox.query], "/domains", { q: searchBox.query })
  * <Search onQuery={searchBox.onQuery} onClear={searchBox.onQueryClear} />
  */
 export function useSearchQuery(initialQuery?: string) {

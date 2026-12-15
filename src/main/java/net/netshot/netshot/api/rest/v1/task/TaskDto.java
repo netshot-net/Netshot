@@ -70,7 +70,7 @@ public record TaskDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the task")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name (the description of the type and the target)")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -80,7 +80,7 @@ public record TaskDto(
 	@Schema(description = "The status")
 	@Brief @Nonnull Task.Status status,
 	@Schema(description = "The description of the type")
-	String description,
+	@Nonnull String description,
 	@Schema(description = "The description of the target")
 	String target,
 	@Schema(description = "The user who created the task")
@@ -94,9 +94,9 @@ public record TaskDto(
 	@Schema(description = "The parent task (of a per-device child of a group task)")
 	@Ref TaskDto parentTask,
 	@Schema(description = "The position among the children of the parent task")
-	Integer childOrder,
+	@Nonnull Integer childOrder,
 	@Schema(description = "The priority (1 to 9)")
-	Integer priority,
+	@Nonnull Integer priority,
 	@Schema(description = "The type of schedule")
 	Task.ScheduleType scheduleType,
 	@Schema(description = "The factor of the schedule (every n days...)")
@@ -106,11 +106,11 @@ public record TaskDto(
 	@Schema(description = "The date of the next execution (null for as soon as possible)")
 	Instant nextExecutionDate,
 	@Schema(description = "Whether the task is repeated")
-	Boolean repeating,
+	@Nonnull Boolean repeating,
 	@Schema(description = "How the child tasks run")
-	Task.ScheduleMode scheduleMode,
+	@Nonnull Task.ScheduleMode scheduleMode,
 	@Schema(description = "Whether the sequential child tasks stop on the first failure")
-	Boolean stopOnFailure,
+	@Nonnull Boolean stopOnFailure,
 	@Schema(description = "The creation date")
 	Instant creationDate,
 	@Schema(description = "The date of the last change")
@@ -120,12 +120,12 @@ public record TaskDto(
 	@Schema(description = "The cluster member running the task")
 	String runnerId,
 	@Schema(description = "Whether the debug log is kept")
-	Boolean debugEnabled,
+	@Nonnull Boolean debugEnabled,
 	@Schema(description = "Whether the cancellation was requested while the task runs")
-	Boolean cancelRequested,
+	@Nonnull Boolean cancelRequested,
 	@Schema(description = "The log of the last run")
 	String log,
-	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters) {
+	@Schema(description = "Parameters of the type of task") @Nonnull Map<String, Object> parameters) {
 
 	/** The properties a task summary (the light list query) fills. */
 	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "revision", "type", "status",

@@ -121,7 +121,7 @@ public class DomainResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a domain")
+	@Operation(summary = "Get a domain", description = "Gets a device domain, with the addresses of the server in it.")
 	public DomainDto getDomain(@PathParam("id") @Parameter(description = "Domain ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DomainDto.class, Selection.View.FULL);
@@ -138,7 +138,7 @@ public class DomainResource {
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Create a domain")
+	@Operation(summary = "Create a domain", description = "Creates a device domain; its name must be unique.")
 	@V1Success(201)
 	public DomainDto createDomain(DomainRequest domainRequest) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());

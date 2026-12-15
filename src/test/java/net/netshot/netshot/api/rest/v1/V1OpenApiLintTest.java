@@ -31,6 +31,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -58,6 +59,12 @@ class V1OpenApiLintTest {
 	/** An operation ID made unique by swagger (a duplicate method name). */
 	private static final Pattern DEDUPLICATED_ID = Pattern.compile(".*_\\d+$");
 
+	/** The wording of a default value, meaningless in a patch. */
+	private static final Pattern DEFAULT_WORDING = Pattern.compile("if absent|by default");
+
+	/** The representations which can have no path (a script which isn't saved, a device-specific credential set...). */
+	private static final Set<String> NULLABLE_URLS = Set.of("CredentialSet", "CredentialSetBrief", "CurrentUser", "Script", "ScriptBrief");
+
 	private static OpenAPI openApi;
 
 	@BeforeAll
@@ -74,13 +81,16 @@ class V1OpenApiLintTest {
 	}
 
 	@Test
-	@DisplayName("Operations: a summary, a unique and plain ID, explicit status codes")
+	@DisplayName("Operations: a summary and a description, a unique and plain ID, explicit status codes")
 	void operations() {
 		List<String> errors = new ArrayList<>();
 		Set<String> ids = new HashSet<>();
 		forEachOperation((name, operation) -> {
 			if (operation.getSummary() == null || operation.getSummary().isBlank()) {
 				errors.add(name + ": no summary");
+			}
+			if (operation.getDescription() == null || operation.getDescription().isBlank()) {
+				errors.add(name + ": no description");
 			}
 			String id = operation.getOperationId();
 			if (id == null || DEDUPLICATED_ID.matcher(id).matches() || !ids.add(id)) {
@@ -136,6 +146,9 @@ class V1OpenApiLintTest {
 						if (media.getSchema() == null) {
 							errors.add(name + " " + response.getKey() + " " + type + ": no schema");
 						}
+						else if ("application/octet-stream".equals(type) && !"binary".equals(media.getSchema().getFormat())) {
+							errors.add(name + " " + response.getKey() + " " + type + ": bytes declared as a text");
+						}
 						if ("*/*".equals(type)) {
 							errors.add(name + " " + response.getKey() + ": undefined media type");
 						}
@@ -150,10 +163,11 @@ class V1OpenApiLintTest {
 	}
 
 	@Test
-	@DisplayName("Schemas: described properties, no generic name nor Jackson type")
+	@DisplayName("Schemas: all used, described properties and values, no generic name nor Jackson type")
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	void schemas() {
 		List<String> errors = new ArrayList<>();
+		String references = Json.pretty(openApi);
 		for (Map.Entry<String, Schema> schema : openApi.getComponents().getSchemas().entrySet()) {
 			String name = schema.getKey();
 			if (name.startsWith("Json") || name.startsWith("ObjectNode")) {
@@ -161,6 +175,20 @@ class V1OpenApiLintTest {
 			}
 			if (GENERIC_NAMES.contains(name)) {
 				errors.add(name + ": a generic name");
+			}
+			if (schema.getValue().getDescription() == null && !name.startsWith("ListResponse")) {
+				errors.add(name + ": no description");
+			}
+			if (schema.getValue().getEnum() != null) {
+				for (Object value : schema.getValue().getEnum()) {
+					if (!String.valueOf(schema.getValue().getDescription()).contains("`" + value + "`")) {
+						errors.add(name + ": the value " + value + " isn't described (V1OpenApiEnums)");
+					}
+				}
+			}
+			// (the full view of the items of a list only, which the list types by their brief view)
+			if (!references.contains("\"#/components/schemas/" + name + "\"") && !openApi.getComponents().getSchemas().containsKey(name + "Brief")) {
+				errors.add(name + ": used nowhere");
 			}
 			Map<String, Schema> properties = schema.getValue().getProperties();
 			if (properties == null) {
@@ -170,6 +198,15 @@ class V1OpenApiLintTest {
 				boolean described = value.getDescription() != null && !value.getDescription().isBlank();
 				if (!described) {
 					errors.add(name + "." + property + ": no description");
+				}
+				else if (name.endsWith("Patch") && DEFAULT_WORDING.matcher(value.getDescription()).find()) {
+					errors.add(name + "." + property + ": tells a default value (an absent property is unchanged; use defaultValue in the request)");
+				}
+				if (Set.of("url", "results").contains(property) && !NULLABLE_URLS.contains(name) && Boolean.TRUE.equals(value.getNullable())) {
+					errors.add(name + "." + property + ": never null, declared nullable (@Nonnull)");
+				}
+				if (name.endsWith("Patch") && value.getDefault() != null) {
+					errors.add(name + "." + property + ": a default value in a patch");
 				}
 			});
 		}

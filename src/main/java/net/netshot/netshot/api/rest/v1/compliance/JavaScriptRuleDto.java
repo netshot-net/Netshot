@@ -47,7 +47,7 @@ public record JavaScriptRuleDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the rule")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -61,7 +61,7 @@ public record JavaScriptRuleDto(
 	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
 	@Schema(description = "The policy of the rule")
-	@Brief @Ref PolicyDto policy,
+	@Brief @Ref @Nonnull PolicyDto policy,
 	@Schema(description = "The script")
 	String script) implements RuleDto {
 }

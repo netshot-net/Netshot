@@ -1,6 +1,6 @@
 import api from "@/api"
 import { CredentialSet, CredentialSetRequest } from "@/api/admin"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS, QUERIES as APP_QUERIES } from "@/constants"
 import { useFormDialogWithMutation } from "@/dialog"
@@ -18,7 +18,7 @@ import DeviceCredentialSetFormComponent, {
   DeviceCredentialSetForm,
 } from "./DeviceCredentialSetForm"
 
-export type EditDeviceCredentialSetTriggerProps = { credentialSet: Brief["CredentialSet"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EditDeviceCredentialSetTriggerProps = { credentialSet: Schemas["CredentialSetBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EditDeviceCredentialSetTrigger({ credentialSet: credential, children, ...rest }: EditDeviceCredentialSetTriggerProps) {
   const { t } = useTranslation()

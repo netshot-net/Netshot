@@ -19,6 +19,7 @@
 package net.netshot.netshot.api.rest.v1.system;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 
 /**
  * The health of the server, as probed by a load balancer or an orchestrator. It holds nothing else on purpose: the
@@ -28,5 +29,5 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(name = "Health", description = "Liveness and readiness of the server")
 public record HealthDto(
-	@Schema(description = "UP if all the services of the server are running and healthy, DOWN otherwise", allowableValues = {"UP", "DOWN"}) String status) {
+	@Schema(description = "UP if all the services of the server are running and healthy, DOWN otherwise", allowableValues = {"UP", "DOWN"}) @Nonnull String status) {
 }

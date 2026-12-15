@@ -58,19 +58,19 @@ public record DeviceDriverDto(
 	@Schema(description = "The priority of the driver for autodiscovery")
 	int priority,
 	@Schema(description = "The protocols the driver provides")
-	List<AccessProtocol> protocols,
+	@Nonnull List<AccessProtocol> protocols,
 	@Schema(description = "The main CLI modes the driver supports")
-	List<String> cliMainModes,
+	@Nonnull List<String> cliMainModes,
 	@Schema(description = "The hash of the source of the driver")
 	String sourceHash,
 	@Schema(description = "Where the driver comes from")
-	Location location,
+	@Nonnull Location location,
 	@Schema(description = "The attributes the driver collects")
-	List<Attribute> attributes,
+	@Nonnull List<Attribute> attributes,
 	@Schema(description = "The options the driver declares")
-	List<Option> options,
+	@Nonnull List<Option> options,
 	@Schema(description = "The accesses the driver declares")
-	List<Access> accesses) {
+	@Nonnull List<Access> accesses) {
 
 	/**
 	 * An attribute collected by a driver.
@@ -86,13 +86,13 @@ public record DeviceDriverDto(
 	@Schema(name = "DriverAttribute", description = "Attribute a driver declares (of the devices or of their configurations)")
 	public record Attribute(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The title")
 	String title,
 	@Schema(description = "The type of the values")
-	AttributeType type,
+	@Nonnull AttributeType type,
 	@Schema(description = "The level (device or configuration)")
-	AttributeLevel level,
+	@Nonnull AttributeLevel level,
 	@Schema(description = "Whether the values can be compared")
 	boolean comparable,
 	@Schema(description = "Whether the values can be searched")
@@ -113,11 +113,11 @@ public record DeviceDriverDto(
 	@Schema(name = "DriverOption", description = "Option a driver declares (set per device)")
 	public record Option(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The title")
 	String title,
 	@Schema(description = "The type of the values")
-	DriverValueType type,
+	@Nonnull DriverValueType type,
 	@Schema(description = "The valid choices of a text option")
 	List<String> choices,
 	@Schema(description = "The default value")
@@ -133,7 +133,7 @@ public record DeviceDriverDto(
 	@Schema(name = "DriverLocation", description = "Where a driver is loaded from")
 	public record Location(
 	@Schema(description = "The type of location")
-	LocationType type,
+	@Nonnull LocationType type,
 	@Schema(description = "The name of the file")
 	String fileName) {
 	}
@@ -151,9 +151,9 @@ public record DeviceDriverDto(
 	@Schema(name = "DriverAccess", description = "Access (connection method) a driver declares")
 	public record Access(
 	@Schema(description = "The name")
-	String name,
+	@Nonnull String name,
 	@Schema(description = "The protocol")
-	AccessProtocol protocol,
+	@Nonnull AccessProtocol protocol,
 	@Schema(description = "The description")
 	String description,
 	@Schema(description = "The default port")

@@ -41,8 +41,8 @@ public record CurrentUserDto(
 	@Schema(description = "The path of the user or of the API token (null if there is none)", nullable = true) String url,
 	@Schema(description = "The display name (the user name, or the description of the API token)")
 	@Nonnull String display,
-	@Schema(description = "USER or API_TOKEN", allowableValues = {"USER", "API_TOKEN"}) String kind,
-	@Schema(description = "How the request was authenticated: SESSION, JWT or API_TOKEN", allowableValues = {"SESSION", "JWT", "API_TOKEN"}) String authMethod,
+	@Schema(description = "USER or API_TOKEN", allowableValues = {"USER", "API_TOKEN"}) @Nonnull String kind,
+	@Schema(description = "How the request was authenticated: SESSION, JWT or API_TOKEN", allowableValues = {"SESSION", "JWT", "API_TOKEN"}) @Nonnull String authMethod,
 	@Schema(description = "The user name (null for an API token)", nullable = true) String username,
 	@Schema(description = "Whether the user is a Netshot local user, authenticated by its password (null for an API token)", nullable = true) Boolean local,
 	@Schema(description = "The permission level")

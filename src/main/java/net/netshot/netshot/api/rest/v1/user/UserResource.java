@@ -124,7 +124,7 @@ public class UserResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_ADMIN)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a user")
+	@Operation(summary = "Get a user", description = "Gets a user (never its password).")
 	public UserDto getUser(@PathParam("id") @Parameter(description = "User ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		return this.respond(this.userService.get(id));

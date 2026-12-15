@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.device;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.credentials.CredentialSetDto;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess.SshHostKeyVerification;
@@ -43,7 +44,7 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 @Schema(name = "DeviceAccess", description = "Per-access settings of a device")
 public record DeviceAccessDto(
 	@Schema(description = "The name of the access, as defined by the driver")
-	String accessName,
+	@Nonnull String accessName,
 	@Schema(description = "The address to connect to (the management address if null)")
 	String address,
 	@Schema(description = "The port (the default one if null)")
@@ -53,13 +54,13 @@ public record DeviceAccessDto(
 	@Schema(description = "The credential set specific to this device access (without its secrets)")
 	CredentialSetDto specificCredentialSet,
 	@Schema(description = "How the SSH host keys are verified")
-	SshHostKeyVerification sshHostKeyVerification,
+	@Nonnull SshHostKeyVerification sshHostKeyVerification,
 	@Schema(description = "The trusted SSH host keys")
 	String sshTrustedHostKeys,
 	@Schema(description = "When the SSH host keys were trusted")
 	Instant sshTrustedHostKeysSince,
 	@Schema(description = "How the HTTPS certificates are verified")
-	HttpsCaTrustMode httpsCaTrustMode,
+	@Nonnull HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The custom CA certificate")
 	String httpsCustomCaCertificate) {
 }

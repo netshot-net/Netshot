@@ -45,7 +45,7 @@ import net.netshot.netshot.feature.cluster.ClusterMember;
 @Schema(name = "ClusterMember", description = "Member of the high availability cluster")
 public record ClusterMemberDto(
 	@Schema(description = "The unique ID of the instance")
-	String instanceId,
+	@Nonnull String instanceId,
 	@Schema(description = "The host name of the member")
 	@Nonnull String display,
 	@Schema(description = "Whether the member is the server answering")

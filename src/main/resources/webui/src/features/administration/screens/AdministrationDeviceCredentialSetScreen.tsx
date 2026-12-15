@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { useListAll } from "@/hooks/useListAll"
 import { DataTable, EmptyResult, Search } from "@/components"
 import { Tooltip } from "@/components/ui/tooltip"
@@ -16,14 +16,14 @@ import { QUERIES } from "../constants"
 import { useDeviceCredentialSetTypeOptions } from "../hooks"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Brief["CredentialSet"]>()
+const columnHelper = createColumnHelper<Schemas["CredentialSetBrief"]>()
 
 export default function AdministrationDeviceCredentialSetScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
   const credentialSetTypeOptions = useDeviceCredentialSetTypeOptions()
 
-  const { rows: data, isPending } = useListAll<Brief["CredentialSet"]>(
+  const { rows: data, isPending } = useListAll<Schemas["CredentialSetBrief"]>(
     [QUERIES.ADMIN_DEVICE_CREDENTIALS],
     "/credential-sets",
     { q: searchBox.query, sort: "name" }

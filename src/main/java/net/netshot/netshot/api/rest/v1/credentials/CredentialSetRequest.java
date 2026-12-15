@@ -65,7 +65,7 @@ public record CredentialSetRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
 	@JsonProperty(required = true) @Schema(description = "The type (it can't change)", implementation = CredentialSetDefinition.Kind.class) String type,
-	@Schema(description = "The domain the credential set is restricted to (its ID, or an object with its ID); none if absent")
+	@Schema(description = "The domain the credential set is restricted to (its ID, or an object with its ID); null: none")
 	RefId mgmtDomain,
 	@Schema(description = "The user name (SSH, SSH_KEY, TELNET, HTTP, SNMP_V3)")
 	String username,
@@ -87,13 +87,13 @@ public record CredentialSetRequest(
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret community,
 	@Schema(description = "Where to read the community from")
 	VaultSecretRequest communityVault,
-	@Schema(description = "The authentication protocol (SNMP_V3; NONE if absent)")
+	@Schema(description = "The authentication protocol (SNMP_V3)", defaultValue = "NONE")
 	AuthProtocol authType,
 	@Schema(description = "The authentication key (SNMP_V3: required unless authType is NONE)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret authKey,
 	@Schema(description = "Where to read the authentication key from")
 	VaultSecretRequest authKeyVault,
-	@Schema(description = "The privacy protocol (SNMP_V3; NONE if absent)")
+	@Schema(description = "The privacy protocol (SNMP_V3)", defaultValue = "NONE")
 	PrivProtocol privType,
 	@Schema(description = "The privacy key (SNMP_V3: required unless privType is NONE)")
 	@JsonInclude(JsonInclude.Include.NON_NULL) Secret privKey,

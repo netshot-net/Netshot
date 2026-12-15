@@ -282,9 +282,8 @@ public class DeviceResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Count the devices", description = "Counts the devices matching the filters of the device list (and the "
-		+ "query), by the values of up to two fields (groupBy: status, mgmtDomain, family, driver, networkClass, softwareVersion, "
-		+ "softwareLevel, location, eolDate, eosDate, group, tag, compliant) and/or by time bucket (interval: hour, day, week "
-		+ "or month, on creationDate, changeDate, eolDate or eosDate, from/to, timeZone).")
+		+ "query), by the values of up to two fields (groupBy) and/or by time bucket (interval, on creationDate by default). "
+		+ "A device is counted once per value of a multivalued field (group, tag).")
 	@ListFilters(ListSchema.DEVICES)
 	public StatsResponse getDeviceStats(
 		@QueryParam(QUERY) @Parameter(description = "Device search query, in the Netshot query language") String query) {
@@ -345,7 +344,8 @@ public class DeviceResource {
 	@Path("/{id}")
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
-	@Operation(summary = "Get a device")
+	@Operation(summary = "Get a device", description = "Gets a device, with its attributes, accesses (without their secrets), tags and "
+		+ "groups. Its interfaces, modules, configurations, diagnostic and compliance results have their own lists.")
 	public DeviceDto getDevice(@PathParam("id") @Parameter(description = "Device ID") long id) {
 		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DeviceDto.class, Selection.View.FULL);

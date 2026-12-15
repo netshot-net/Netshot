@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.compliance;
 import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
 import net.netshot.netshot.api.rest.v1.device.DeviceDto;
@@ -41,7 +42,7 @@ import net.netshot.netshot.feature.inventory.compliance.CheckResult;
 @Schema(name = "DeviceComplianceResult", description = "Compliance state of a device for a rule")
 public record DeviceComplianceResultDto(
 	@Schema(description = "The device")
-	@Brief @Ref DeviceDto device,
+	@Brief @Ref @Nonnull DeviceDto device,
 	@Schema(description = "The rule")
 	@Brief @Ref RuleDto rule,
 	@Schema(description = "The policy of the rule")

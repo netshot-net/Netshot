@@ -61,17 +61,17 @@ public record TaskRequest(
 	@Schema(description = "Parameters of the type of task") Map<String, Object> parameters,
 	@Schema(description = "The comments")
 	String comments,
-	@Schema(description = "The type of schedule (ASAP by default)")
+	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,
 	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
 	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
-	@Schema(description = "The priority, from 1 to 9 (5 by default)")
+	@Schema(description = "The priority, from 1 to 9", defaultValue = "5")
 	Integer priority,
 	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled,
-	@Schema(description = "How the tasks of the devices of a group are run (in parallel by default)")
+	@Schema(description = "How the tasks of the devices of a group are run", defaultValue = "PARALLEL")
 	Task.ScheduleMode scheduleMode,
 	@Schema(description = "Whether to stop running the tasks of the devices of a group after a failure (sequential mode only)")
 	Boolean stopOnFailure) implements TaskScheduling {

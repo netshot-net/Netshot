@@ -30,7 +30,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  *
  * @param name the name
  * @param enabled whether the rule is checked (false if absent)
- * @param policy the ID of the policy (required to create a rule, can't change)
+ * @param policy the ID of the policy (it can't change)
  * @param field the field to match the text in
  * @param context the context (the blocks of the field to look in, as a regular expression)
  * @param text the text to look for
@@ -39,7 +39,7 @@ import net.netshot.netshot.api.rest.v1.RefId;
  * @param anyBlock whether one block of the context matching is enough (false if absent)
  * @param matchAll whether the text must match all the content (false if absent)
  * @param normalize whether to normalize the white spaces of the field first (false if absent)
- * @param driver the name of the driver the rule applies to (any if absent)
+ * @param driver the name of the driver the rule applies to (null: any)
  */
 @Schema(name = "TextRuleRequest", description = "Definition of a text compliance rule")
 @ReadOnlyFrom(TextRuleDto.class)
@@ -47,9 +47,9 @@ import net.netshot.netshot.api.rest.v1.RefId;
 public record TextRuleRequest(
 	@Schema(description = "The name")
 	@JsonProperty(required = true) String name,
-	@Schema(description = "Whether the rule is checked (false if absent)")
+	@Schema(description = "Whether the rule is checked", defaultValue = "false")
 	boolean enabled,
-	@Schema(description = "The ID of the policy (required to create a rule, can't change)")
+	@Schema(description = "The ID of the policy (it can't change)")
 	RefId policy,
 	@Schema(description = "The field to match the text in")
 	String field,
@@ -57,16 +57,16 @@ public record TextRuleRequest(
 	String context,
 	@Schema(description = "The text to look for")
 	String text,
-	@Schema(description = "Whether the text is a regular expression (false if absent)")
+	@Schema(description = "Whether the text is a regular expression", defaultValue = "false")
 	boolean regExp,
-	@Schema(description = "Whether to invert the result (false if absent)")
+	@Schema(description = "Whether to invert the result", defaultValue = "false")
 	boolean invert,
-	@Schema(description = "Whether one block of the context matching is enough (false if absent)")
+	@Schema(description = "Whether one block of the context matching is enough", defaultValue = "false")
 	boolean anyBlock,
-	@Schema(description = "Whether the text must match all the content (false if absent)")
+	@Schema(description = "Whether the text must match all the content", defaultValue = "false")
 	boolean matchAll,
-	@Schema(description = "Whether to normalize the white spaces of the field first (false if absent)")
+	@Schema(description = "Whether to normalize the white spaces of the field first", defaultValue = "false")
 	boolean normalize,
-	@Schema(description = "The name of the driver the rule applies to (any if absent)")
+	@Schema(description = "The name of the driver the rule applies to (null: any)")
 	String driver) implements RuleRequest {
 }

@@ -41,19 +41,19 @@ import net.netshot.netshot.feature.task.Task;
 @Schema(name = "SnapshotRequest", description = "Options of a snapshot of a device")
 @ReadOnlyFrom(TaskDto.class)
 public record SnapshotRequest(
-	@Schema(description = "Whether to run the diagnostics after the snapshot (true if absent)")
+	@Schema(description = "Whether to run the diagnostics after the snapshot", defaultValue = "true")
 	Boolean runDiagnostics,
-	@Schema(description = "Whether to check the compliance after the snapshot (true if absent)")
+	@Schema(description = "Whether to check the compliance after the snapshot", defaultValue = "true")
 	Boolean checkCompliance,
 	@Schema(description = "The comments of the task")
 	String comments,
-	@Schema(description = "The type of schedule (ASAP by default)")
+	@Schema(description = "The type of schedule", defaultValue = "ASAP")
 	Task.ScheduleType scheduleType,
 	@Schema(description = "The reference date of the schedule")
 	Instant scheduleReference,
 	@Schema(description = "The factor of the recurrence")
 	Integer scheduleFactor,
-	@Schema(description = "The priority, from 1 to 9 (5 by default)")
+	@Schema(description = "The priority, from 1 to 9", defaultValue = "5")
 	Integer priority,
 	@Schema(description = "Whether to record a debug log of the execution")
 	Boolean debugEnabled) implements TaskScheduling {

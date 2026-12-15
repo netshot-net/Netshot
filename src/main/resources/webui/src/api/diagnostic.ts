@@ -1,4 +1,4 @@
-import { Brief, client, listAll, ListParams, patch, replace, Schemas } from "./client"
+import { Schemas, client, listAll, ListParams, patch, replace } from "./client"
 
 /** A diagnostic: every property of the diagnostic types in one type, only those of its type are set. */
 export type Diagnostic = Schemas["Diagnostic"] & {
@@ -9,7 +9,7 @@ export type Diagnostic = Schemas["Diagnostic"] & {
 }
 
 /** A diagnostic in its brief view (the diagnostic lists and choices). */
-export type DiagnosticBrief = Brief["Diagnostic"] & Pick<Diagnostic, "name" | "type" | "resultType">
+export type DiagnosticBrief = Schemas["DiagnosticBrief"] & Pick<Diagnostic, "name" | "type" | "resultType">
 
 /** The definition of a diagnostic, to create or replace one (its type can't change afterwards). */
 export type DiagnosticRequest = Schemas["DiagnosticRequest"]

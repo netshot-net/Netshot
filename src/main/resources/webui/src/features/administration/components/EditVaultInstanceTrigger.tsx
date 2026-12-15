@@ -1,6 +1,6 @@
 import api from "@/api"
 import { VaultInstance, VaultInstanceRequest } from "@/api/admin"
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import { PASSWORD_UNCHANGED } from "@/components/FormControl"
 import { NetshotError } from "@/api/httpClient"
 import { MUTATIONS } from "@/constants"
@@ -45,7 +45,7 @@ function formValues(full: VaultInstance): Partial<VaultInstanceForm> {
   }
 }
 
-export type EditVaultInstanceTriggerProps = { vaultInstance: Brief["VaultInstance"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EditVaultInstanceTriggerProps = { vaultInstance: Schemas["VaultInstanceBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EditVaultInstanceTrigger({ vaultInstance, children, ...rest }: EditVaultInstanceTriggerProps) {
   const { t } = useTranslation()

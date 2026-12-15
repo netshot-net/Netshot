@@ -1,4 +1,4 @@
-import type { Brief } from "@/api/client"
+import type { Schemas } from "@/api/client"
 import api from "@/api"
 import type { SoftwareRuleRequest } from "@/api/softwareRule"
 import { NetshotError } from "@/api/httpClient"
@@ -16,7 +16,7 @@ import { DeviceSoftwareLevel } from "@/types"
 import { SoftwareRuleFormValues } from "../types"
 import SoftwareRuleForm from "./SoftwareRuleForm"
 
-export type EditSoftwareRuleTriggerProps = { rule: Brief["SoftwareRule"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EditSoftwareRuleTriggerProps = { rule: Schemas["SoftwareRuleBrief"]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EditSoftwareRuleTrigger({ rule, children, ...rest }: EditSoftwareRuleTriggerProps) {
   const { t } = useTranslation()

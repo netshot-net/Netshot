@@ -55,7 +55,7 @@ public record TextRuleDto(
 	@Schema(description = "The ID")
 	long id,
 	@Schema(description = "The path of the rule")
-	String url,
+	@Nonnull String url,
 	@Schema(description = "The display name")
 	@Nonnull String display,
 	@Schema(description = "The revision, incremented on each change (the ETag)")
@@ -69,7 +69,7 @@ public record TextRuleDto(
 	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
 	@Schema(description = "The policy of the rule")
-	@Brief @Ref PolicyDto policy,
+	@Brief @Ref @Nonnull PolicyDto policy,
 	@Schema(description = "The field to match the text in")
 	String field,
 	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)")

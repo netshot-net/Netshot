@@ -35,7 +35,7 @@ public record SystemInfoDto(
 	@Schema(description = "The version of Netshot")
 	@Nonnull String version,
 	@Schema(description = "The current time of the server")
-	Instant serverTime,
+	@Nonnull Instant serverTime,
 	@Schema(description = "The number of seconds of inactivity after which a user session expires")
 	int sessionMaxIdleTime) {
 }
