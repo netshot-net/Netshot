@@ -172,6 +172,11 @@ class V1ComplianceResultResourceTest {
 
 		JsonNode expanded = this.get("/compliance-results?expand=rule&rule=" + this.telnet.id()).get("results").get(0);
 		Assertions.assertTrue(expanded.get("rule").has("regExp"));
+		// A nested reference, expanded with its own references
+		JsonNode nested = this.get("/compliance-results?expand=rule.policy,policy&rule=" + this.telnet.id()).get("results").get(0);
+		Assertions.assertTrue(textOf(nested.get("rule").get("policy").get("targetGroups").get(0).get("name")).startsWith("Core "), nested.toString());
+		JsonNode deeper = this.get("/compliance-results?expand=rule.policy.targetGroups&rule=" + this.telnet.id()).get("results").get(0);
+		Assertions.assertTrue(deeper.get("rule").get("policy").get("targetGroups").get(0).has("hiddenFromReports"), deeper.toString());
 	}
 
 	@Test

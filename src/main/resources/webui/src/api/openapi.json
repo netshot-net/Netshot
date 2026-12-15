@@ -7686,7 +7686,7 @@
       "put" : {
         "tags" : [ "Compliance rules" ],
         "summary" : "Replace the exemptions of a rule",
-        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).",
+        "description" : "Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the whole new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).",
         "operationId" : "replaceExemptions",
         "parameters" : [ {
           "name" : "id",
@@ -7698,28 +7698,6 @@
             "format" : "int64"
           }
         }, {
-          "$ref" : "#/components/parameters/Cursor"
-        }, {
-          "$ref" : "#/components/parameters/Limit"
-        }, {
-          "name" : "sort",
-          "in" : "query",
-          "description" : "Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "q",
-          "in" : "query",
-          "description" : "Free text search",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "$ref" : "#/components/parameters/Count"
-        }, {
           "$ref" : "#/components/parameters/View"
         }, {
           "$ref" : "#/components/parameters/Fields"
@@ -7727,114 +7705,6 @@
           "$ref" : "#/components/parameters/Omit"
         }, {
           "$ref" : "#/components/parameters/Expand"
-        }, {
-          "name" : "device",
-          "in" : "query",
-          "description" : "Filter: device equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "device__n",
-          "in" : "query",
-          "description" : "Filter: device not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "integer",
-              "format" : "int64"
-            }
-          }
-        }, {
-          "name" : "device__empty",
-          "in" : "query",
-          "description" : "Filter: device is empty (null, or an empty string) for true, isn't for false",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
-        }, {
-          "name" : "expirationDate",
-          "in" : "query",
-          "description" : "Filter: expirationDate equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
-            }
-          }
-        }, {
-          "name" : "expirationDate__n",
-          "in" : "query",
-          "description" : "Filter: expirationDate not equal to",
-          "required" : false,
-          "style" : "form",
-          "explode" : true,
-          "schema" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string",
-              "description" : "ISO-8601 date or date and time with offset"
-            }
-          }
-        }, {
-          "name" : "expirationDate__lt",
-          "in" : "query",
-          "description" : "Filter: expirationDate lower than",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
-          }
-        }, {
-          "name" : "expirationDate__lte",
-          "in" : "query",
-          "description" : "Filter: expirationDate lower than or equal to",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
-          }
-        }, {
-          "name" : "expirationDate__gt",
-          "in" : "query",
-          "description" : "Filter: expirationDate greater than",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
-          }
-        }, {
-          "name" : "expirationDate__gte",
-          "in" : "query",
-          "description" : "Filter: expirationDate greater than or equal to",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "description" : "ISO-8601 date or date and time with offset"
-          }
-        }, {
-          "name" : "expirationDate__empty",
-          "in" : "query",
-          "description" : "Filter: expirationDate is empty (null, or an empty string) for true, isn't for false",
-          "required" : false,
-          "schema" : {
-            "type" : "boolean"
-          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],

@@ -24,7 +24,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a v1 list endpoint which always answers all its items in a single page (a few items, read from memory): it
+ * Marks a v1 list endpoint which always answers all its items in a single page (a few items, read from memory, or the whole set just written): it
  * takes the selection parameters only, no paging, sort, search or filter (documented so in the OpenAPI document).
  */
 @Retention(RetentionPolicy.RUNTIME)

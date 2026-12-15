@@ -52,6 +52,7 @@ import net.netshot.netshot.api.rest.v1.ListResponse;
 import net.netshot.netshot.api.rest.v1.ListSchema;
 import net.netshot.netshot.api.rest.v1.MergePatch;
 import net.netshot.netshot.api.rest.v1.Selection;
+import net.netshot.netshot.api.rest.v1.Unpaged;
 import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.api.rest.v1.V1Mappers;
 import net.netshot.netshot.api.rest.v1.V1Response;
@@ -257,6 +258,10 @@ public class RuleResource {
 	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
 	public ListResponse<ExemptionDto> listExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id) {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.EXEMPTIONS.schema());
+		return this.exemptions(id, query);
+	}
+
+	private ListResponse<ExemptionDto> exemptions(long id, ListQuery query) {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), ExemptionDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, ExemptionDto.class);
 		// (the rule of the path isn't a filter: the service restricts the list to it)
@@ -270,7 +275,7 @@ public class RuleResource {
 	 *
 	 * @param id the rule ID
 	 * @param exemptionsRequest the new set of exemptions
-	 * @return the page of exemptions
+	 * @return the new set of exemptions, whole
 	 */
 	@PUT
 	@Path("/{id}/exemptions")
@@ -278,12 +283,13 @@ public class RuleResource {
 	@Consumes({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "Replace the exemptions of a rule", description = "Replaces the whole set of devices exempted from a rule "
-		+ "(an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be "
+		+ "(an empty list removes them all), and answers the whole new set. The list of the exemptions, read whole (limit=0), can be "
 		+ "modified and sent back. The exemptions are part of the rule: the revision of the rule "
 		+ "is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).")
-	@ListFilters(value = ListSchema.EXEMPTIONS, scope = "rule")
+	@Unpaged
 	public ListResponse<ExemptionDto> replaceExemptions(@PathParam("id") @Parameter(description = "Rule ID") long id,
 		ExemptionsRequest exemptionsRequest) {
+		ListParams.checkSelectionOnly(this.uriInfo.getQueryParameters());
 		if (exemptionsRequest.next() != null) {
 			throw NetshotException.invalidParameter("next", "The list is incomplete: the whole set of exemptions is expected (read it with limit=0).");
 		}
@@ -304,7 +310,7 @@ public class RuleResource {
 			}
 			throw e;
 		}
-		return this.listExemptions(id);
+		return this.exemptions(id, ListQuery.ALL);
 	}
 
 	/**

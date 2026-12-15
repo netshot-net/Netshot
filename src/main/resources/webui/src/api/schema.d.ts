@@ -379,7 +379,7 @@ export interface paths {
         get: operations["listExemptions"];
         /**
          * Replace the exemptions of a rule
-         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).
+         * @description Replaces the whole set of devices exempted from a rule (an empty list removes them all), and answers the whole new set. The list of the exemptions, read whole (limit=0), can be modified and sent back. The exemptions are part of the rule: the revision of the rule is incremented (it is the ETag of the answer); with If-Match, the rule must still be at the given revision (ETag).
          */
         put: operations["replaceExemptions"];
         post?: never;
@@ -7985,16 +7985,6 @@ export interface operations {
     replaceExemptions: {
         parameters: {
             query?: {
-                /** @description Position to continue the list from: the cursor of the next link of the previous page (opaque); only the limit and the selection parameters can change from a page to the next one */
-                cursor?: components["parameters"]["Cursor"];
-                /** @description Number of items of the page (0: all the items) */
-                limit?: components["parameters"]["Limit"];
-                /** @description Sort fields, comma-separated, - for a descending order (name,-changeDate); fields: expirationDate */
-                sort?: string;
-                /** @description Free text search */
-                q?: string;
-                /** @description true to count the matching items (in count; not counted by default) */
-                count?: components["parameters"]["Count"];
                 /** @description View of the items: brief or full */
                 view?: components["parameters"]["View"];
                 /** @description Properties to write, comma-separated (dotted paths for nested ones) */
@@ -8003,26 +7993,6 @@ export interface operations {
                 omit?: components["parameters"]["Omit"];
                 /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
                 expand?: components["parameters"]["Expand"];
-                /** @description Filter: device equal to */
-                device?: number[];
-                /** @description Filter: device not equal to */
-                device__n?: number[];
-                /** @description Filter: device is empty (null, or an empty string) for true, isn't for false */
-                device__empty?: boolean;
-                /** @description Filter: expirationDate equal to */
-                expirationDate?: string[];
-                /** @description Filter: expirationDate not equal to */
-                expirationDate__n?: string[];
-                /** @description Filter: expirationDate lower than */
-                expirationDate__lt?: string;
-                /** @description Filter: expirationDate lower than or equal to */
-                expirationDate__lte?: string;
-                /** @description Filter: expirationDate greater than */
-                expirationDate__gt?: string;
-                /** @description Filter: expirationDate greater than or equal to */
-                expirationDate__gte?: string;
-                /** @description Filter: expirationDate is empty (null, or an empty string) for true, isn't for false */
-                expirationDate__empty?: boolean;
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */

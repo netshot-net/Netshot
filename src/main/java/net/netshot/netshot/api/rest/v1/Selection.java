@@ -212,6 +212,22 @@ public final class Selection {
 	}
 
 	/**
+	 * Gets the selection applied to the objects of a property (top level): to load what these objects refer to in turn.
+	 *
+	 * @param name the name of the property, whose value is an object or a list of objects
+	 * @return the selection of the nested objects
+	 */
+	public Selection nested(String name) {
+		DtoModel.Prop prop = this.model.anyProp(name);
+		PathTree childFields = this.fields == null ? null : this.fields.child(name);
+		PathTree childOmit = this.omit.child(name);
+		PathTree childExpand = this.expand.child(name);
+		return new Selection(prop.model(), prop.ref() && !this.expands(name) ? View.BRIEF : View.FULL,
+			childFields == null || childFields.isLeaf() ? null : childFields,
+			childOmit == null ? new PathTree() : childOmit, childExpand == null ? new PathTree() : childExpand);
+	}
+
+	/**
 	 * Tells whether the selection writes no other top level property than the given ones (to choose a lighter
 	 * query when it is enough).
 	 *

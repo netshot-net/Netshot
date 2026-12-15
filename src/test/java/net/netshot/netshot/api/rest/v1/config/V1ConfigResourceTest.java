@@ -287,7 +287,7 @@ class V1ConfigResourceTest {
 		// Expanded configurations
 		JsonNode expanded = this.reader.get("/configs/%d/diff?with=%d&expand=original&fields=original".formatted(this.second, this.first)).json();
 		Assertions.assertEquals(Set.of("original"), keys(expanded));
-		Assertions.assertTrue(expanded.get("original").has("attributes"), expanded.toString());
+		Assertions.assertFalse(expanded.get("original").get("attributes").isEmpty(), expanded.toString());
 		Assertions.assertFalse(expanded.toString().contains("hostname"));
 
 		Assertions.assertEquals(404, this.reader.get("/configs/%d/diff".formatted(TestServer.UNKNOWN_ID)).status());

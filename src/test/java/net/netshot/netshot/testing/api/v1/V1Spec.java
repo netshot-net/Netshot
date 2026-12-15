@@ -143,6 +143,16 @@ final class V1Spec {
 		}
 	}
 
+	// The full schema of an object declared by its brief one: the selection (expand, view) can write any property
+	private static JsonNode full(JsonNode declared) {
+		String ref = declared.path("$ref").asText("");
+		if (ref.endsWith("Brief")) {
+			JsonNode schema = document.at(ref.substring(1, ref.length() - "Brief".length()));
+			return schema.isMissingNode() ? declared : schema;
+		}
+		return declared;
+	}
+
 	private static JsonNode resolve(JsonNode node) {
 		return node != null && node.has("$ref") ? resolve(document.at(node.get("$ref").textValue().substring(1))) : node;
 	}
@@ -157,7 +167,7 @@ final class V1Spec {
 	 * @param errors the errors found, completed
 	 */
 	private static void validate(JsonNode declared, JsonNode value, String path, boolean complete, List<String> errors) {
-		JsonNode schema = resolve(declared);
+		JsonNode schema = resolve(complete ? declared : full(declared));
 		if (value.isNull()) {
 			// (a schema without any constraint is any value)
 			if (!schema.path("nullable").booleanValue() && (schema.has("type") || schema.has("allOf") || schema.has("oneOf"))) {

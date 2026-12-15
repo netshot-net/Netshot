@@ -60,6 +60,7 @@ public class V1Application extends ResourceConfig {
 		register(V1EntityProvider.class);
 		register(ExportNegotiation.class);
 		register(ExportFilter.class);
+		register(SelectionFilter.class);
 		register(CsvListWriter.class);
 		register(XlsxListWriter.class);
 		property(ServerProperties.RESPONSE_SET_STATUS_OVER_SEND_ERROR, "true");

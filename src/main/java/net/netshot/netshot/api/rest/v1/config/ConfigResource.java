@@ -273,13 +273,15 @@ public class ConfigResource {
 		}
 		ids.add(diff.revisedConfigId());
 		Map<Long, Config> configs = new HashMap<>();
-		this.configService.list(ListQuery.byIds(ids), false).items().forEach(c -> configs.put(c.id(), c));
-		// (the device of each configuration, whatever the selected properties of the comparison)
-		LongFunction<DeviceDto> devices = this.deviceRefs.byIds(Selection.full(ConfigDto.class), "device",
-			configs.values().stream().map(Config::deviceId).toList());
-		Config original = configs.get(diff.originalConfigId());
-		Config revised = configs.get(diff.revisedConfigId());
-		return this.configMapper.toDto(diff, original == null ? null : this.configMapper.toDto(original, devices, false),
-			revised == null ? null : this.configMapper.toDto(revised, devices, false));
+		boolean withAttributes = selection.expands("original") || selection.expands("revised");
+		this.configService.list(ListQuery.byIds(ids), withAttributes).items().forEach(c -> configs.put(c.id(), c));
+		return this.configMapper.toDto(diff, this.toDto(configs.get(diff.originalConfigId()), selection.nested("original"), withAttributes),
+			this.toDto(configs.get(diff.revisedConfigId()), selection.nested("revised"), withAttributes));
+	}
+
+	// A compared configuration (null if there is none), with its device as the selection of the configuration writes it
+	private ConfigDto toDto(Config config, Selection selection, boolean withAttributes) {
+		return config == null ? null : this.configMapper.toDto(config,
+			this.deviceRefs.byIds(selection, "device", List.of(config.deviceId())), withAttributes);
 	}
 }

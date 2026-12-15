@@ -150,6 +150,22 @@ class V1ConventionSweepTest {
 	}
 
 	@TestFactory
+	@DisplayName("Changes: an invalid selection of the answer is refused before anything is done")
+	Stream<DynamicTest> selectionOfChanges() throws Exception {
+		return V1Resources.endpoints().stream().filter(e -> !"GET".equals(e.httpMethod()))
+			.map(endpoint -> DynamicTest.dynamicTest(endpoint.key(), () -> {
+				String path = endpoint.hasPathParameters() ? endpoint.unknownPath() : endpoint.template();
+				for (String query : List.of("view=zzz", "fields=zzzUnknown", "omit=zzzUnknown", "expand=zzzUnknown")) {
+					// (refused before the body is read, or the object of the path looked for)
+					Answer answer = send(this.admin, endpoint, path + "?" + query);
+					assertProblem(answer, 400, endpoint.key() + "?" + query);
+					Assertions.assertEquals(query.substring(0, query.indexOf('=')), textOf(answer.json().get("errors").get(0).get("field")),
+						endpoint.key() + "?" + query);
+				}
+			}));
+	}
+
+	@TestFactory
 	@DisplayName("Lists: envelope, strict parameters, formats")
 	Stream<DynamicTest> lists() throws Exception {
 		return V1Resources.endpoints().stream().filter(e -> e.isList() && !e.hasPathParameters()).map(endpoint ->
