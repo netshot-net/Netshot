@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.feature.task;
 
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.time.Duration;
 import java.time.Instant;
@@ -34,8 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.boot.Wiring;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
@@ -43,7 +40,7 @@ import net.netshot.netshot.feature.task.Task.ScheduleType;
 import net.netshot.netshot.feature.task.engine.ClusterCoordinator;
 import net.netshot.netshot.feature.task.engine.TaskManager;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.TestDevices;
@@ -101,8 +98,8 @@ class AutoSnapshotSchedulerTest {
 		return this.scheduler(TestWiring.get().task().taskManager());
 	}
 
-	private static Network4Address ip(String address) throws Exception {
-		return new Network4Address(address);
+	private static InetAddress ip(String address) {
+		return InetAddresses.of(address);
 	}
 
 	@Test
@@ -232,31 +229,24 @@ class AutoSnapshotSchedulerTest {
 	@DisplayName("Finds the devices by IPv6 management or interface address")
 	void ipv6() throws Exception {
 		Device device6 = this.addDevice("2001:db8::99");
-		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, new Network6Address("2001:db8::99")));
-		Assertions.assertFalse(this.scheduler().scheduleSnapshotIfNeeded(IOS, new Network6Address("2001:db8::98")));
+		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, InetAddresses.of("2001:db8::99")));
+		Assertions.assertFalse(this.scheduler().scheduleSnapshotIfNeeded(IOS, InetAddresses.of("2001:db8::98")));
 		Assertions.assertEquals(List.of(device6.id()), this.scheduledIds());
 
 		String interfaceAddress = this.device.networkInterfaces().stream().flatMap(ni -> ni.ip6Addresses().stream())
-			.findFirst().orElseThrow().getIp();
-		Assertions.assertFalse(this.scheduler().scheduleSnapshotIfNeeded(IOS, new Network6Address(interfaceAddress)));
+			.findFirst().orElseThrow().address().getHostAddress();
+		Assertions.assertFalse(this.scheduler().scheduleSnapshotIfNeeded(IOS, InetAddresses.of(interfaceAddress)));
 		this.setAnyIp(true);
-		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, new Network6Address(interfaceAddress)));
+		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, InetAddresses.of(interfaceAddress)));
 		Assertions.assertEquals(List.of(this.device.id(), device6.id()), this.scheduledIds());
 	}
 
 	@Test
-	@DisplayName("All the devices of one management address are concerned, unless the zone of a link-local address tells them apart")
+	@DisplayName("All the devices of one management address are concerned")
 	void severalDevices() throws Exception {
 		Device byAddress = this.addDevice("10.77.0.1");
 		Device byName = TestDevices.add(Device.create("CiscoIOS12", "r77.example.net", InetAddress.ofLiteral("10.77.0.1"), this.domain, "tester"));
 		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, ip("10.77.0.1")));
 		Assertions.assertEquals(List.of(byAddress.id(), byName.id()), this.scheduledIds());
-
-		this.submitted.clear();
-		Device link2 = this.addDevice("fe80::1%2");
-		this.addDevice("fe80::1%3");
-		Inet6Address source = Inet6Address.getByAddress(null, InetAddress.ofLiteral("fe80::1").getAddress(), 2);
-		Assertions.assertTrue(this.scheduler().scheduleSnapshotIfNeeded(IOS, NetworkAddress.getNetworkAddress(source)));
-		Assertions.assertEquals(List.of(link2.id()), this.scheduledIds());
 	}
 }

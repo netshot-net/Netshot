@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.testing.fake;
 
-import java.net.UnknownHostException;
+import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -48,9 +48,8 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribut
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticTextResult;
 import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 
 /**
@@ -145,22 +144,19 @@ public final class FakeDeviceFactory {
 		return Config.builder().deviceId(device.id()).author("").attributes(attributes).build();
 	}
 
+	// The IPv4 address which follows another one by a given number of addresses
+	private static String shifted(String address, int shift) {
+		int value = ByteBuffer.wrap(InetAddresses.of(address).getAddress()).getInt() + shift;
+		return "%d.%d.%d.%d".formatted(value >>> 24, value >>> 16 & 0xFF, value >>> 8 & 0xFF, value & 0xFF);
+	}
+
 	private static NetworkInterface fakeInterface(String name, String vrf, boolean enabled, String description,
 			String ip4, int ip4Length, String ip6, int shift) {
-		Set<Network4Address> ip4Addresses = new LinkedHashSet<>();
-		Set<Network6Address> ip6Addresses = new LinkedHashSet<>();
-		try {
-			Network4Address na1 = new Network4Address(ip4, ip4Length);
-			na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-			NetworkInterface.addIpAddress(ip4Addresses, ip6Addresses, na1);
-			NetworkAddress na2 = new Network6Address(ip6, 64);
-			NetworkInterface.addIpAddress(ip4Addresses, ip6Addresses, na2);
-		}
-		catch (UnknownHostException e) {
-			// Ignore
-		}
+		Set<InterfaceAddress> ipAddresses = new LinkedHashSet<>();
+		NetworkInterface.addIpAddress(ipAddresses, InterfaceAddress.of(shifted(ip4, shift << 8), ip4Length));
+		NetworkInterface.addIpAddress(ipAddresses, InterfaceAddress.of(ip6, 64));
 		return NetworkInterface.builder().interfaceName(name).virtualDevice("").vrfInstance(vrf).enabled(enabled).level3(true)
-			.description(description).ip4Addresses(ip4Addresses).ip6Addresses(ip6Addresses).build();
+			.description(description).ipAddresses(ipAddresses).build();
 	}
 
 	/**
@@ -172,18 +168,11 @@ public final class FakeDeviceFactory {
 	 * @return the device
 	 */
 	public static Device getFakeCiscoIosDevice(Domain domain, Diagnostic diagnostic, int shift) {
-		Network4Address mgmtIp = null;
-		try {
-			mgmtIp = new Network4Address("172.16.0.0");
-			mgmtIp.setIntAddress(mgmtIp.getIntAddress() + shift);
-		}
-		catch (UnknownHostException e) {
-			// Ignore
-		}
+		String mgmtIp = shifted("172.16.0.0", shift);
 		DeviceCredentialSet cs = DeviceSshAccount.builder().username(Secret.local("user")).password(Secret.local("pass")).superPassword(Secret.local("pass"))
 			.name(DeviceCredentialSet.generateSpecificName()).deviceSpecific(true).build();
 		Instant now = Instant.now();
-		return Device.create("CiscoIOS12", mgmtIp.getIp(), domain, "test").toBuilder()
+		return Device.create("CiscoIOS12", mgmtIp, domain, "test").toBuilder()
 			.name(String.format("router%05d", shift))
 			.family("Unknown IOS device")
 			.networkClass(NetworkClass.ROUTER)

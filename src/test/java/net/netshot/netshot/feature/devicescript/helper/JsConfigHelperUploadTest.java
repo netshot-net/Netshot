@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.feature.devicescript.helper;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -44,7 +46,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.access.DeviceHostKeyVerifier;
 import net.netshot.netshot.feature.access.InvalidCredentialsException;
@@ -58,7 +60,6 @@ import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess.SshHostKeyVerification;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
-import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.testing.TestConnectors;
 import net.netshot.netshot.testing.TestNetwork;
 import net.netshot.netshot.testing.UnitTest;
@@ -102,7 +103,7 @@ class JsConfigHelperUploadTest {
 	 */
 	private JsConfigHelper deviceHelper(SshServer sshServer, FakeTaskContext context) throws Exception {
 		Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
-			.server4Address(new Network4Address("127.0.0.1", 32)).build();
+			.server4Address((Inet4Address) InetAddresses.of("127.0.0.1")).build();
 		DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", "10.0.0.1", domain, "tester"));
 		return new JsConfigHelper(null, device, null, null, null, () -> null, sshServer, Collector.Settings.from(TestConfig.store().current()), new BinaryFileStorage(TestConfig.store()),
 			context);
@@ -321,7 +322,7 @@ class JsConfigHelperUploadTest {
 		SshServer sshServer = this.startServer(TestNetwork.freePort());
 		try {
 			Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
-				.server4Address(new Network4Address("10.0.0.254")).server6Address(new Network6Address("2001:db8::fe")).build();
+				.server4Address((Inet4Address) InetAddresses.of("10.0.0.254")).server6Address((Inet6Address) InetAddresses.of("2001:db8::fe")).build();
 			DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", "router1.example.net", domain, "tester"));
 			for (List<String> expected : List.of(
 				List.of("10.0.0.1", "10.0.0.254", "10.0.0.254"), List.of("2001:db8::1", "2001:db8::fe", "[2001:db8::fe]"))) {

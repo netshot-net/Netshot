@@ -24,7 +24,7 @@ import java.util.List;
 
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
-import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
+import net.netshot.netshot.platform.net.InterfaceAddress.AddressUsage;
 
 /**
  * The receiver of the data export: {@link ReportService#export} pushes the exported data to it,

@@ -18,6 +18,9 @@
  */
 package net.netshot.netshot.feature.domain;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.util.function.Function;
 
 import org.jooq.exception.DataAccessException;
@@ -30,9 +33,7 @@ import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.database.Versions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.QuerySchema;
@@ -220,7 +221,7 @@ public class DomainService {
 	 * @return the address, or null if there is none
 	 * @throws NetshotException if the address is malformed, or isn't a normal unicast one
 	 */
-	private static NetworkAddress parseServerAddress(String address) {
+	private static InetAddress parseServerAddress(String address) {
 		if (address == null) {
 			return null;
 		}
@@ -228,12 +229,12 @@ public class DomainService {
 			log.warn("User posted an empty IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 		}
-		NetworkAddress ip = NetworkAddress.parse(address.trim());
+		InetAddress ip = InetAddresses.parse(address.trim());
 		if (ip == null) {
 			log.warn("User posted a malformed IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		if (!ip.isNormalUnicast()) {
+		if (!InetAddresses.isUnicast(ip)) {
 			log.warn("User posted an invalid IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 		}
@@ -258,23 +259,23 @@ public class DomainService {
 			log.warn("User posted an invalid domain name.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, "Invalid domain name.");
 		}
-		NetworkAddress v4Address = parseServerAddress(definition.server4Address());
-		NetworkAddress v6Address = parseServerAddress(definition.server6Address());
+		InetAddress v4Address = parseServerAddress(definition.server4Address());
+		InetAddress v6Address = parseServerAddress(definition.server6Address());
 		if (v4Address == null && v6Address == null) {
 			log.warn("User posted no IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address: the domain needs an IPv4 or an IPv6 server address");
 		}
-		if (v4Address instanceof Network6Address) {
+		if (v4Address instanceof Inet6Address) {
 			throw wrongFamily("IPv4");
 		}
-		if (v6Address instanceof Network4Address) {
+		if (v6Address instanceof Inet4Address) {
 			throw wrongFamily("IPv6");
 		}
 		return Domain.builder()
 			.name(name)
 			.description(definition.description() == null ? "" : definition.description().trim())
-			.server4Address((Network4Address) v4Address)
-			.server6Address((Network6Address) v6Address)
+			.server4Address((Inet4Address) v4Address)
+			.server6Address((Inet6Address) v6Address)
 			.build();
 	}
 }

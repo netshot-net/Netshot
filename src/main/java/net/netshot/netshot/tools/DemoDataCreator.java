@@ -18,7 +18,8 @@
  */
 package net.netshot.netshot.tools;
 
-import java.net.UnknownHostException;
+import java.net.Inet4Address;
+import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -64,9 +65,8 @@ import net.netshot.netshot.feature.inventory.group.DynamicGroups;
 import net.netshot.netshot.feature.inventory.search.Finder.FinderParseException;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.secret.Secret;
 
@@ -118,21 +118,34 @@ public class DemoDataCreator {
 	 */
 	private static final class InterfaceBuilder {
 		private final NetworkInterface.NetworkInterfaceBuilder builder;
-		private final Set<Network4Address> ip4Addresses = new LinkedHashSet<>();
-		private final Set<Network6Address> ip6Addresses = new LinkedHashSet<>();
+		private final Set<InterfaceAddress> ipAddresses = new LinkedHashSet<>();
 
 		InterfaceBuilder(String name, String virtualDevice, String vrf, boolean enabled, boolean level3, String description) {
 			this.builder = NetworkInterface.builder().interfaceName(name).virtualDevice(virtualDevice).vrfInstance(vrf)
 				.enabled(enabled).level3(level3).description(description);
 		}
 
-		void addIpAddress(NetworkAddress address) {
-			NetworkInterface.addIpAddress(this.ip4Addresses, this.ip6Addresses, address);
+		void addIpAddress(String address, int prefixLength) {
+			NetworkInterface.addIpAddress(this.ipAddresses, InterfaceAddress.of(address, prefixLength));
 		}
 
 		NetworkInterface build() {
-			return this.builder.ip4Addresses(this.ip4Addresses).ip6Addresses(this.ip6Addresses).build();
+			return this.builder.ipAddresses(this.ipAddresses).build();
 		}
+	}
+
+	// The IPv4 address which follows another one by a given number of addresses
+	private static String shifted(String address, int shift) {
+		int value = ByteBuffer.wrap(InetAddresses.of(address).getAddress()).getInt() + shift;
+		return dottedQuad(value);
+	}
+
+	private static String dottedMask(int prefixLength) {
+		return dottedQuad(prefixLength == 0 ? 0 : -1 << 32 - prefixLength);
+	}
+
+	private static String dottedQuad(int value) {
+		return "%d.%d.%d.%d".formatted(value >>> 24, value >>> 16 & 0xFF, value >>> 8 & 0xFF, value & 0xFF);
 	}
 
 	private static Module module(String slot, String partNumber, String serialNumber) {
@@ -150,11 +163,11 @@ public class DemoDataCreator {
 		if (ni.vrfInstance() != null && !ni.vrfInstance().isBlank()) {
 			sb.append(" vrf forwarding %s".formatted(ni.vrfInstance()));
 		}
-		for (Network4Address na : ni.ip4Addresses()) {
-			sb.append(" ip address %s %s\n".formatted(na.getIp(), Network4Address.prefixLengthToDottedMask(na.getPrefixLength())));
+		for (InterfaceAddress na : ni.ip4Addresses()) {
+			sb.append(" ip address %s %s\n".formatted(na.address().getHostAddress(), dottedMask(na.prefixLength())));
 		}
-		for (Network6Address na : ni.ip6Addresses()) {
-			sb.append(" ipv6 address %s/%d\n".formatted(na.getIp(), na.getPrefixLength()));
+		for (InterfaceAddress na : ni.ip6Addresses()) {
+			sb.append(" ipv6 address %s/%d\n".formatted(na.address().getHostAddress(), na.prefixLength()));
 		}
 		if (!ni.enabled()) {
 			sb.append(" shutdown");
@@ -207,15 +220,8 @@ public class DemoDataCreator {
 	}
 
 	private FakeDevice getFakeCiscoIosDevice(Domain domain, Diagnostic diagnostic, int shift, int configCount) {
-		Network4Address mgmtIp = null;
-		try {
-			mgmtIp = new Network4Address("172.16.0.0");
-			mgmtIp.setIntAddress(mgmtIp.getIntAddress() + shift);
-		}
-		catch (UnknownHostException e) {
-			// Ignore
-		}
-		Device.DeviceBuilder device = Device.create("CiscoIOS12", mgmtIp.getIp(), domain, "test").toBuilder();
+		String mgmtIp = shifted("172.16.0.0", shift);
+		Device.DeviceBuilder device = Device.create("CiscoIOS12", mgmtIp, domain, "test").toBuilder();
 		List<Module> modules = new ArrayList<>();
 		List<NetworkInterface> interfaces = new ArrayList<>();
 		List<DeviceAttribute> attributes = new ArrayList<>();
@@ -238,30 +244,14 @@ public class DemoDataCreator {
 		modules.add(module("slot", "TESTSLOT", "29038POSD203"));
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("GigabitEthernet0/0", "", "VRF1", true, true, "Desc for interface 0/0");
-			try {
-				Network4Address na1 = new Network4Address("10.0.0.1", 25);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2016:1:%x:1::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.0.0.1", shift << 8), 25);
+			ni.addIpAddress("2016:1:%x:1::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("GigabitEthernet0/1", "", "VRF2", false, true, "Desc for interface 0/1");
-			try {
-				Network4Address na1 = new Network4Address("10.0.0.129", 25);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2016:1:%x:2::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.0.0.129", shift << 8), 25);
+			ni.addIpAddress("2016:1:%x:2::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		Device built = device.modules(modules).networkInterfaces(interfaces).attributes(attributes).build();
@@ -297,14 +287,14 @@ public class DemoDataCreator {
 			sb.append("            vrf-instance %s;\n".formatted(ni.vrfInstance()));
 		}
 		sb.append("            family inet {\n");
-		for (Network4Address na : ni.ip4Addresses()) {
-			sb.append("                address %s/%d;\n".formatted(na.getIp(), na.getPrefixLength()));
+		for (InterfaceAddress na : ni.ip4Addresses()) {
+			sb.append("                address %s/%d;\n".formatted(na.address().getHostAddress(), na.prefixLength()));
 		}
 		sb.append("            }\n");
 		if (!ni.ip6Addresses().isEmpty()) {
 			sb.append("            family inet6 {\n");
-			for (Network6Address na : ni.ip6Addresses()) {
-				sb.append("                address %s/%d;\n".formatted(na.getIp(), na.getPrefixLength()));
+			for (InterfaceAddress na : ni.ip6Addresses()) {
+				sb.append("                address %s/%d;\n".formatted(na.address().getHostAddress(), na.prefixLength()));
 			}
 			sb.append("            }\n");
 		}
@@ -415,15 +405,8 @@ public class DemoDataCreator {
 	}
 
 	private FakeDevice getFakeJunosDevice(Domain domain, int shift, int configCount) {
-		Network4Address mgmtIp = null;
-		try {
-			mgmtIp = new Network4Address("172.17.0.0");
-			mgmtIp.setIntAddress(mgmtIp.getIntAddress() + shift);
-		}
-		catch (UnknownHostException e) {
-			// Ignore
-		}
-		Device.DeviceBuilder device = Device.create("JuniperJunos", mgmtIp.getIp(), domain, "test").toBuilder();
+		String mgmtIp = shifted("172.17.0.0", shift);
+		Device.DeviceBuilder device = Device.create("JuniperJunos", mgmtIp, domain, "test").toBuilder();
 		List<Module> modules = new ArrayList<>();
 		List<NetworkInterface> interfaces = new ArrayList<>();
 		List<DeviceAttribute> attributes = new ArrayList<>();
@@ -445,30 +428,14 @@ public class DemoDataCreator {
 		modules.add(module("Chassis", "SRX300", "JN23040TEST"));
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("ge-0/0/0", "", "VRF1", true, true, "WAN interface");
-			try {
-				Network4Address na1 = new Network4Address("10.1.0.1", 24);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2017:1:%x:1::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.1.0.1", shift << 8), 24);
+			ni.addIpAddress("2017:1:%x:1::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("ge-0/0/1", "", "VRF2", true, true, "LAN interface");
-			try {
-				Network4Address na1 = new Network4Address("10.1.1.1", 24);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2017:1:%x:2::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.1.1.1", shift << 8), 24);
+			ni.addIpAddress("2017:1:%x:2::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		Device built = device.modules(modules).networkInterfaces(interfaces).attributes(attributes).build();
@@ -494,13 +461,13 @@ public class DemoDataCreator {
 		if (ni.vrfInstance() != null && !ni.vrfInstance().isBlank()) {
 			sb.append("        set vrf %s\n".formatted(ni.vrfInstance()));
 		}
-		for (Network4Address na : ni.ip4Addresses()) {
-			sb.append("        set ip %s %s\n".formatted(na.getIp(), Network4Address.prefixLengthToDottedMask(na.getPrefixLength())));
+		for (InterfaceAddress na : ni.ip4Addresses()) {
+			sb.append("        set ip %s %s\n".formatted(na.address().getHostAddress(), dottedMask(na.prefixLength())));
 		}
 		if (!ni.ip6Addresses().isEmpty()) {
 			sb.append("        set ipv6 {\n");
-			for (Network6Address na : ni.ip6Addresses()) {
-				sb.append("            %s/%d\n".formatted(na.getIp(), na.getPrefixLength()));
+			for (InterfaceAddress na : ni.ip6Addresses()) {
+				sb.append("            %s/%d\n".formatted(na.address().getHostAddress(), na.prefixLength()));
 			}
 			sb.append("        }\n");
 		}
@@ -562,15 +529,8 @@ public class DemoDataCreator {
 	}
 
 	private FakeDevice getFakeFortiOSDevice(Domain domain, int shift, int configCount) {
-		Network4Address mgmtIp = null;
-		try {
-			mgmtIp = new Network4Address("172.18.0.0");
-			mgmtIp.setIntAddress(mgmtIp.getIntAddress() + shift);
-		}
-		catch (UnknownHostException e) {
-			// Ignore
-		}
-		Device.DeviceBuilder device = Device.create("FortinetFortiOS", mgmtIp.getIp(), domain, "test").toBuilder();
+		String mgmtIp = shifted("172.18.0.0", shift);
+		Device.DeviceBuilder device = Device.create("FortinetFortiOS", mgmtIp, domain, "test").toBuilder();
 		List<Module> modules = new ArrayList<>();
 		List<NetworkInterface> interfaces = new ArrayList<>();
 		List<DeviceAttribute> attributes = new ArrayList<>();
@@ -592,30 +552,14 @@ public class DemoDataCreator {
 		modules.add(module("System", "FortiGate-60E", "FGT60E7440TEST"));
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("port1", "", "VRF1", true, true, "WAN port");
-			try {
-				Network4Address na1 = new Network4Address("10.2.0.1", 24);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2018:1:%x:1::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.2.0.1", shift << 8), 24);
+			ni.addIpAddress("2018:1:%x:1::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		{
 			InterfaceBuilder ni = new InterfaceBuilder("port2", "", "VRF2", true, true, "LAN port");
-			try {
-				Network4Address na1 = new Network4Address("10.2.1.1", 24);
-				na1.setIntAddress(na1.getIntAddress() + (shift << 8));
-				ni.addIpAddress(na1);
-				Network6Address na2 = new Network6Address(
-					String.format("2018:1:%x:2::1", shift), 64);
-				ni.addIpAddress(na2);
-			}
-			catch (UnknownHostException e) {
-			}
+			ni.addIpAddress(shifted("10.2.1.1", shift << 8), 24);
+			ni.addIpAddress("2018:1:%x:2::1".formatted(shift), 64);
 			interfaces.add(ni.build());
 		}
 		Device built = device.modules(modules).networkInterfaces(interfaces).attributes(attributes).build();
@@ -650,16 +594,11 @@ public class DemoDataCreator {
 	}
 
 	private Domain getDomain(int shift) {
-		try {
-			return Domain.builder()
-				.name("Domain %d".formatted(shift))
-				.description("Test Domain for devices")
-				.server4Address(new Network4Address("10.%d.1.1".formatted(shift)))
-				.build();
-		}
-		catch (UnknownHostException e) {
-			throw new IllegalStateException("Invalid domain address", e);
-		}
+		return Domain.builder()
+			.name("Domain %d".formatted(shift))
+			.description("Test Domain for devices")
+			.server4Address((Inet4Address) InetAddresses.of("10.%d.1.1".formatted(shift)))
+			.build();
 	}
 
 

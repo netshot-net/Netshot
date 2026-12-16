@@ -19,6 +19,7 @@
 package net.netshot.netshot.feature.access;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -66,7 +67,6 @@ import net.netshot.netshot.feature.vault.SecretResolver;
 import net.netshot.netshot.feature.vault.VaultException;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.Setting;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.secret.Secret;
 
 
@@ -132,7 +132,7 @@ public class Snmp extends Poller implements Client {
 	 * @param secrets resolves the secrets of the credentials (local or Vault-backed)
 	 * @throws IOException it can happen
 	 */
-	public Snmp(NetworkAddress address, DeviceSnmpCommunity community, Settings settings, SecretResolver secrets) throws IOException {
+	public Snmp(InetAddress address, DeviceSnmpCommunity community, Settings settings, SecretResolver secrets) throws IOException {
 		this(address, DEFAULT_PORT, community, settings, secrets);
 	}
 
@@ -145,16 +145,16 @@ public class Snmp extends Poller implements Client {
 	 * @param secrets resolves the secrets of the credentials (local or Vault-backed)
 	 * @throws IOException it can happen
 	 */
-	public Snmp(NetworkAddress address, int port, DeviceSnmpCommunity community, Settings settings, SecretResolver secrets) throws IOException {
+	public Snmp(InetAddress address, int port, DeviceSnmpCommunity community, Settings settings, SecretResolver secrets) throws IOException {
 		this.settings = settings;
 		if (community instanceof DeviceSnmpv1Community) {
-			this.target = new CommunityTarget<>(new UdpAddress(address.getInetAddress(), port),
+			this.target = new CommunityTarget<>(new UdpAddress(address, port),
 				new OctetString(resolveSecret(secrets, community.community())));
 			this.target.setVersion(SnmpConstants.version1);
 			start();
 		}
 		else if (community instanceof DeviceSnmpv2cCommunity) {
-			this.target = new CommunityTarget<>(new UdpAddress(address.getInetAddress(), port),
+			this.target = new CommunityTarget<>(new UdpAddress(address, port),
 				new OctetString(resolveSecret(secrets, community.community())));
 			this.target.setVersion(SnmpConstants.version2c);
 			start();
@@ -164,7 +164,7 @@ public class Snmp extends Poller implements Client {
 			log.debug("Prepare SNMPv3 context");
 			this.target = new UserTarget<>();
 			this.target.setVersion(SnmpConstants.version3);
-			this.target.setAddress(new UdpAddress(address.getInetAddress(), port));
+			this.target.setAddress(new UdpAddress(address, port));
 
 			final DeviceSnmpv3Community.AuthProtocol authType = v3Credentials.authType();
 			final DeviceSnmpv3Community.PrivProtocol privType = v3Credentials.privType();

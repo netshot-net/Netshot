@@ -18,11 +18,11 @@
  */
 package net.netshot.netshot.feature.domain;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 
 import lombok.Builder;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
 
 /**
  * A management domain: a group of devices which a given Netshot server address manages
@@ -43,8 +43,8 @@ public record Domain(
 	Instant changeDate,
 	String name,
 	String description,
-	Network4Address server4Address,
-	Network6Address server6Address) {
+	Inet4Address server4Address,
+	Inet6Address server6Address) {
 
 	/**
 	 * A reference to a domain by its ID, holding nothing else (as an incoming request gives it).

@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.feature.inventory.device;
 
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -39,8 +38,7 @@ import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
@@ -76,15 +74,7 @@ class DeviceInventoryServiceTest {
 		this.catalogService = new DeviceCatalogService(this.transactions, new DeviceInventoryRepository());
 		this.searchService = new SearchService(this.transactions, TestWiring.get().core().repositories().device(), TestDrivers.registry());
 		Domain domain = TestDevices.addDomain("Lab", "Test domain");
-		Set<Network4Address> ip4 = new LinkedHashSet<>();
-		Set<Network6Address> ip6 = new LinkedHashSet<>();
-		try {
-			NetworkInterface.addIpAddress(ip4, ip6, Network4Address.getNetworkAddress("10.0.0.1", 24));
-			NetworkInterface.addIpAddress(ip4, ip6, Network6Address.getNetworkAddress("2001:db8::1", 64));
-		}
-		catch (java.net.UnknownHostException e) {
-			throw new IllegalStateException(e);
-		}
+		Set<InterfaceAddress> addresses = Set.of(InterfaceAddress.of("10.0.0.1", 24), InterfaceAddress.of("2001:db8::1", 64));
 		Device routerDevice = TestDevices.add(device("router-a", "10.50.0.1", "Cisco 2900", "16.1", domain)
 			.tags(Device.normalizeTags(List.of("core", "lab")))
 			.virtualDevices(Set.of("vdc1"))
@@ -93,7 +83,7 @@ class DeviceInventoryServiceTest {
 				module("slot 2", "PN-3", "SN-3").toBuilder().removed(true).build()))
 			.networkInterfaces(List.of(
 				NetworkInterface.builder().interfaceName("Gi0/0").virtualDevice("").vrfInstance("VRF1").enabled(true).level3(true)
-					.description("Uplink").ip4Addresses(ip4).ip6Addresses(ip6).build(),
+					.description("Uplink").ipAddresses(addresses).build(),
 				NetworkInterface.builder().interfaceName("Lo0").virtualDevice("").vrfInstance("").enabled(true).level3(false)
 					.description("").build()))
 			.build());
@@ -139,7 +129,7 @@ class DeviceInventoryServiceTest {
 		NetworkInterface uplink = interfaces.stream().filter(i -> "Gi0/0".equals(i.interfaceName())).findFirst().orElseThrow();
 		Assertions.assertEquals(1, uplink.ip4Addresses().size());
 		Assertions.assertEquals(1, uplink.ip6Addresses().size());
-		Assertions.assertEquals("10.0.0.1", uplink.ip4Addresses().iterator().next().getIp());
+		Assertions.assertEquals("10.0.0.1", uplink.ip4Addresses().getFirst().address().getHostAddress());
 		Assertions.assertEquals(List.of(), this.catalogService.listInterfaces(this.other, ListQuery.ALL).items());
 		assertError(ErrorCode.NETSHOT_DEVICE_NOT_FOUND, () -> this.catalogService.listInterfaces(99999999L, ListQuery.ALL));
 		Assertions.assertEquals(1, this.catalogService.listInterfaces(this.router, page(0, 1)).items().size());

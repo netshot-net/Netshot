@@ -18,7 +18,9 @@
  */
 package net.netshot.netshot.platform.database.migrator;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
+
+import java.net.InetAddress;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -77,8 +79,8 @@ public class CanonicalAddressMigrator implements CustomSqlChange {
 		if (text.startsWith("[") && text.endsWith("]")) {
 			text = text.substring(1, text.length() - 1);
 		}
-		NetworkAddress literal = NetworkAddress.parseScoped(text);
-		return literal == null ? address : literal.getScopedIp();
+		InetAddress ip = InetAddresses.parse(text);
+		return ip == null ? address : InetAddresses.format(ip);
 	}
 
 	private static List<SqlStatement> updates(Database database, String table, String column) throws DatabaseException, SQLException {

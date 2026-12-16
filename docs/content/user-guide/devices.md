@@ -133,7 +133,7 @@ Each network access on a device — not just the primary one — carries its own
 A device's management address can be an IPv4 address, an IPv6 address or a resolvable hostname.
 
 - An IPv6 address is stored and shown in its canonical form (`2001:DB8:0:0::1` becomes `2001:db8::1`).
-- A link-local IPv6 address needs the network interface of the Netshot server to reach it through, as a zone: `fe80::1%eth0`. In a cluster, this interface must have the same name on every node.
+- A link-local IPv6 address (`fe80::/10`) is refused: it can only be reached through a given network interface.
 - When a hostname resolves to both IPv4 and IPv6 addresses, the first one given by Java is used: IPv4 by default. Start Netshot with `-Djava.net.preferIPv6Addresses=true` (or `system`, to follow the order of the system) to change this. The other addresses aren't tried if the first one doesn't answer.
 
 ## Snapshots

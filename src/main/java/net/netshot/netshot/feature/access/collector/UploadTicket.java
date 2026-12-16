@@ -18,11 +18,11 @@
  */
 package net.netshot.netshot.feature.access.collector;
 
+import java.net.InetAddress;
 import java.nio.file.Path;
 import java.util.Set;
 
 import net.netshot.netshot.feature.access.collector.SshServer.SessionLogBuffer;
-import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * This class represents a "ticket" or permission to upload data
@@ -63,7 +63,7 @@ public interface UploadTicket {
 	 * @param password the password
 	 * @return true if password is valid
 	 */
-	boolean checkPassword(NetworkAddress source, String password);
+	boolean checkPassword(InetAddress source, String password);
 
 	/**
 	 * Get the file path where to write the file.

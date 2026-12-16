@@ -24,7 +24,6 @@ import static net.netshot.netshot.platform.database.schema.Tables.TASK;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -109,9 +108,8 @@ import net.netshot.netshot.feature.inventory.group.GroupRepository;
 import net.netshot.netshot.feature.inventory.group.GroupService;
 import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.schema.Tables;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InterfaceAddress;
+import net.netshot.netshot.platform.net.Subnet;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
@@ -286,24 +284,6 @@ public final class ContractSeed {
 	// Devices (inserted directly: the API creates devices through tasks)
 	// -------------------------------------------------------------------
 
-	private static Network4Address ip4(String address, int prefixLength) {
-		try {
-			return new Network4Address(address, prefixLength);
-		}
-		catch (UnknownHostException e) {
-			throw new IllegalStateException(e);
-		}
-	}
-
-	private static Network6Address ip6(String address, int prefixLength) {
-		try {
-			return new Network6Address(address, prefixLength);
-		}
-		catch (UnknownHostException e) {
-			throw new IllegalStateException(e);
-		}
-	}
-
 	private static Config config(long date, String author, String runningConfig, boolean full) {
 		List<ConfigAttribute> attributes = new ArrayList<>();
 		attributes.add(new ConfigLongTextAttribute("runningConfig", runningConfig));
@@ -342,14 +322,13 @@ public final class ContractSeed {
 	}
 
 	private static NetworkInterface networkInterface(String name, String vrf, boolean enabled, boolean level3, String description,
-			NetworkAddress... addresses) {
-		Set<Network4Address> ip4Addresses = new LinkedHashSet<>();
-		Set<Network6Address> ip6Addresses = new LinkedHashSet<>();
-		for (NetworkAddress address : addresses) {
-			NetworkInterface.addIpAddress(ip4Addresses, ip6Addresses, address);
+			InterfaceAddress... addresses) {
+		Set<InterfaceAddress> ipAddresses = new LinkedHashSet<>();
+		for (InterfaceAddress address : addresses) {
+			NetworkInterface.addIpAddress(ipAddresses, address);
 		}
 		return NetworkInterface.builder().interfaceName(name).virtualDevice("").vrfInstance(vrf).enabled(enabled).level3(level3)
-			.description(description).ip4Addresses(ip4Addresses).ip6Addresses(ip6Addresses).build();
+			.description(description).ipAddresses(ipAddresses).build();
 	}
 
 	// Stores the configurations of a device (the last given one becoming its last configuration)
@@ -400,8 +379,8 @@ public final class ContractSeed {
 					module("slot 1", "HWIC-4ESW", "FOC5678WXYZ"),
 					module("slot 2", "HWIC-1T", "FOC0001AAAA").toBuilder().removed(true).build()))
 				.networkInterfaces(List.of(
-					networkInterface("GigabitEthernet0/0", "VRF1", true, true, "Uplink", ip4("10.0.0.1", 24), ip6("2001:db8:1::1", 64)),
-					networkInterface("GigabitEthernet0/1", "VRF2", false, true, "Downlink", ip4("10.0.1.1", 25)),
+					networkInterface("GigabitEthernet0/0", "VRF1", true, true, "Uplink", InterfaceAddress.of("10.0.0.1", 24), InterfaceAddress.of("2001:db8:1::1", 64)),
+					networkInterface("GigabitEthernet0/1", "VRF2", false, true, "Downlink", InterfaceAddress.of("10.0.1.1", 25)),
 					networkInterface("Loopback0", "", true, false, "")))
 				.attributes(deviceAttributes(true))
 				.build());
@@ -677,7 +656,7 @@ public final class ContractSeed {
 				Task.Status.WAITING, D2021 + 50000, null);
 			this.remember("task.discover", discover.id());
 
-			Task scan = this.taskData(dsl, ScanSubnetsTask.of(Set.of(ip4("10.9.0.0", 24)), paris, "Scan subnet", "10.9.0.0/24", "tester"),
+			Task scan = this.taskData(dsl, ScanSubnetsTask.of(Set.of(Subnet.of("10.9.0.0", 24)), paris, "Scan subnet", "10.9.0.0/24", "tester"),
 				Task.Status.SUCCESS, D2021 + 60000, "No device found");
 			this.remember("task.scan", scan.id());
 

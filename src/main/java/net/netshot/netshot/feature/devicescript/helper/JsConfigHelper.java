@@ -72,8 +72,8 @@ import net.netshot.netshot.platform.crypto.Hash;
 import net.netshot.netshot.platform.crypto.PasswordGenerator;
 import net.netshot.netshot.platform.crypto.Sha2BasedHash;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.inventory.config.attribute.BinaryFileStorage;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * Class used to control a device config from JavaScript.
@@ -121,14 +121,14 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		private String username;
 		private String password;
 		private Hash passwordHash;
-		private NetworkAddress expectedSourceIp;
+		private InetAddress expectedSourceIp;
 		private Path rootPath;
 		private Map<Long, UploadedFile> uploadedFiles = new HashMap<>();
 		private boolean sessionCompleted = false;
 		boolean valid = true;
 
 		ConfigUploadTicket(long id, Set<TransferProtocol> protocols,
-				String username, String password, NetworkAddress expectedSourceIp,
+				String username, String password, InetAddress expectedSourceIp,
 				Path rootPath) {
 			this.id = id;
 			this.protocols = protocols;
@@ -155,16 +155,16 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		}
 
 		@Override
-		public boolean checkPassword(NetworkAddress source, String givenPassword) {
+		public boolean checkPassword(InetAddress source, String givenPassword) {
 			if (this.expectedSourceIp != null && !Objects.equals(this.expectedSourceIp, source)) {
 				log.warn("Error during snapshot while requesting upload ticket: "
-					+ "invalid source IP {} vs {}.", source, this.expectedSourceIp);
+					+ "invalid source IP {} vs {}.", InetAddresses.format(source), InetAddresses.format(this.expectedSourceIp));
 				taskContext.error("Error while requesting upload ticket: "
-					+ "invalid source IP {} vs {}.", source, this.expectedSourceIp);
+					+ "invalid source IP {} vs {}.", InetAddresses.format(source), InetAddresses.format(this.expectedSourceIp));
 				return false;
 			}
 			if (!this.passwordHash.check(givenPassword)) {
-				taskContext.error("Upload session from {} rejected for ticket {}: wrong password.", source == null ? "unknown" : source.getIp(), this.id);
+				taskContext.error("Upload session from {} rejected for ticket {}: wrong password.", source == null ? "unknown" : InetAddresses.format(source), this.id);
 				return false;
 			}
 			return true;
@@ -710,7 +710,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 	 * @throws IOException if an error occurs
 	 */
 	public ConfigUploadTicket requestUpload(Set<TransferProtocol> protocols,
-		NetworkAddress sourceIp) throws IOException {
+		InetAddress sourceIp) throws IOException {
 
 		if (!this.uploadReceiver.isRunning()) {
 			log.warn("Error during snapshot while requesting upload ticket: "
@@ -772,15 +772,10 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 			protocols = Collections.singleton(protocol);
 		}
 
-		NetworkAddress sourceAddress = null;
+		InetAddress sourceAddress = null;
 		if (sourceIp != null) {
-			try {
-				sourceAddress = NetworkAddress.getNetworkAddress(sourceIp);
-				if (!sourceAddress.isConnectable()) {
-					throw new IllegalArgumentException("Not a unicast address");
-				}
-			}
-			catch (Exception e) {
+			sourceAddress = InetAddresses.parse(sourceIp);
+			if (sourceAddress == null || !InetAddresses.isConnectable(sourceAddress)) {
 				log.warn("Error during snapshot, invalid source IP address '{}'.", sourceIp);
 				taskContext.error("Invalid source IP address '{}'.", sourceIp);
 				throw new IllegalArgumentException("Invalid source IP address");
@@ -788,10 +783,10 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		}
 
 		log.debug("Requesting upload ticket, protocols {}, source address {}",
-			protocols, sourceAddress);
+			protocols, InetAddresses.format(sourceAddress));
 		this.taskContext.debug(
 			"Requesting upload ticket, protocols {}, source address {}",
-			protocols, sourceAddress);
+			protocols, InetAddresses.format(sourceAddress));
 
 		ConfigUploadTicket ticket = this.requestUpload(protocols, sourceAddress);
 
@@ -813,13 +808,13 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 			}
 		}
 
-		final NetworkAddress host;
+		final InetAddress host;
 		try {
 			InetAddress deviceIp = this.deviceAddress.get();
 			host = Collector.getCollectorAddress(this.device.getMgmtDomain(), this.collectorSettings, deviceIp);
-			if (deviceIp != null && !Collector.sameFamily(host.getInetAddress(), deviceIp)) {
+			if (deviceIp != null && !Collector.sameFamily(host, deviceIp)) {
 				taskContext.info("The domain {} has no server address of the same family as the address of the device ({}): giving {}.",
-					this.device.getMgmtDomain().name(), NetworkAddress.format(deviceIp), host.getCanonicalIp());
+					this.device.getMgmtDomain().name(), InetAddresses.format(deviceIp), InetAddresses.format(host));
 			}
 		}
 		catch (Exception e) {
@@ -832,7 +827,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		int port = this.uploadReceiver.externalTcpPort();
 
 		// An IPv6 address is enclosed in brackets in a URL, or before a port
-		String urlHost = host.getUriHost();
+		String urlHost = InetAddresses.uriHost(host);
 
 		log.debug("Upload ticket details: username '{}', password '{}...', host '{}:{}', hostkeys '{}'",
 			ticket.username, ticket.password.substring(0, 1), urlHost, port, hostKeys);
@@ -843,7 +838,7 @@ public final class JsConfigHelper implements UploadTicket.Owner {
 		result.put("id", ticket.id);
 		result.put("username", ticket.username);
 		result.put("password", ticket.password);
-		result.put("host", host.getCanonicalIp());
+		result.put("host", InetAddresses.format(host));
 		result.put("urlHost", urlHost);
 		result.put("port", port);
 		result.put("hostkeys", ProxyObject.fromMap(hostKeys));

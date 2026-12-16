@@ -92,8 +92,7 @@ import net.netshot.netshot.platform.database.schema.tables.DeviceCredentialSet;
 import net.netshot.netshot.platform.database.schema.tables.Domain;
 import net.netshot.netshot.platform.database.schema.tables.records.NetworkInterfaceIp4addressesRecord;
 import net.netshot.netshot.platform.database.schema.tables.records.NetworkInterfaceIp6addressesRecord;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.net.PhysicalAddress;
 import net.netshot.netshot.platform.query.FieldType;
 import net.netshot.netshot.platform.query.ListQuery;
@@ -201,20 +200,20 @@ public class DeviceRepository {
 		.convertFrom(r -> r.map(m -> toModule(m, MODULE)))
 		.as("modules");
 
-	private static final Field<Set<Network4Address>> IP4_ADDRESSES = DSL.multiset(
+	private static final Field<List<InterfaceAddress>> IP4_ADDRESSES = DSL.multiset(
 			DSL.select(NETWORK_INTERFACE_IP4ADDRESSES.ADDRESS, NETWORK_INTERFACE_IP4ADDRESSES.PREFIX_LENGTH,
 					NETWORK_INTERFACE_IP4ADDRESSES.ADDRESS_USAGE)
 				.from(NETWORK_INTERFACE_IP4ADDRESSES)
 				.where(NETWORK_INTERFACE_IP4ADDRESSES.NETWORK_INTERFACE.eq(NETWORK_INTERFACE.ID)))
-		.convertFrom(r -> (Set<Network4Address>) new LinkedHashSet<>(r.map(a -> Network4Address.fromColumns(a.value1(), a.value2(), a.value3()))))
+		.convertFrom(r -> r.map(a -> new InterfaceAddress(a.value1(), a.value2(), toEnum(InterfaceAddress.AddressUsage.class, a.value3()))))
 		.as("ip4_addresses");
 
-	private static final Field<Set<Network6Address>> IP6_ADDRESSES = DSL.multiset(
+	private static final Field<List<InterfaceAddress>> IP6_ADDRESSES = DSL.multiset(
 			DSL.select(NETWORK_INTERFACE_IP6ADDRESSES.ADDRESS, NETWORK_INTERFACE_IP6ADDRESSES.PREFIX_LENGTH,
 					NETWORK_INTERFACE_IP6ADDRESSES.ADDRESS_USAGE)
 				.from(NETWORK_INTERFACE_IP6ADDRESSES)
 				.where(NETWORK_INTERFACE_IP6ADDRESSES.NETWORK_INTERFACE.eq(NETWORK_INTERFACE.ID)))
-		.convertFrom(r -> (Set<Network6Address>) new LinkedHashSet<>(r.map(a -> Network6Address.fromColumns(a.value1(), a.value2(), a.value3()))))
+		.convertFrom(r -> r.map(a -> new InterfaceAddress(a.value1(), a.value2(), toEnum(InterfaceAddress.AddressUsage.class, a.value3()))))
 		.as("ip6_addresses");
 
 	/** The fields to select to build network interfaces (see {@link #toInterface}). */
@@ -378,12 +377,13 @@ public class DeviceRepository {
 	 */
 	public static NetworkInterface toInterface(Record r) {
 		Long physicalAddress = r.get(NETWORK_INTERFACE.PHYSICAL_ADDRESS);
+		Set<InterfaceAddress> addresses = new LinkedHashSet<>(r.get(IP4_ADDRESSES));
+		addresses.addAll(r.get(IP6_ADDRESSES));
 		return new NetworkInterface(
 			r.get(NETWORK_INTERFACE.ID),
 			r.get(NETWORK_INTERFACE.INTERFACE_NAME),
-			r.get(IP4_ADDRESSES),
-			r.get(IP6_ADDRESSES),
-			new PhysicalAddress(physicalAddress == null ? 0 : physicalAddress),
+			addresses,
+			physicalAddress == null ? null : new PhysicalAddress(physicalAddress),
 			r.get(NETWORK_INTERFACE.VRF_INSTANCE),
 			r.get(NETWORK_INTERFACE.VIRTUAL_DEVICE),
 			r.get(NETWORK_INTERFACE.DESCRIPTION),
@@ -1147,25 +1147,25 @@ public class DeviceRepository {
 				.set(NETWORK_INTERFACE.DESCRIPTION, networkInterface.description())
 				.set(NETWORK_INTERFACE.ENABLED, networkInterface.enabled())
 				.set(NETWORK_INTERFACE.LEVEL3, networkInterface.level3())
-				.set(NETWORK_INTERFACE.PHYSICAL_ADDRESS, networkInterface.physicalAddress().getLongAddress())
+				.set(NETWORK_INTERFACE.PHYSICAL_ADDRESS, networkInterface.physicalAddress().value())
 				.set(NETWORK_INTERFACE.VIRTUAL_DEVICE, networkInterface.virtualDevice())
 				.set(NETWORK_INTERFACE.VRF_INSTANCE, networkInterface.vrfInstance())
 				.returning(NETWORK_INTERFACE.ID)
 				.fetchOne(NETWORK_INTERFACE.ID);
-			for (Network4Address address : networkInterface.ip4Addresses()) {
+			for (InterfaceAddress address : networkInterface.ip4Addresses()) {
 				NetworkInterfaceIp4addressesRecord r = dsl.newRecord(NETWORK_INTERFACE_IP4ADDRESSES);
 				r.setNetworkInterface(interfaceId);
-				r.setAddress(address.getAddress());
-				r.setPrefixLength(address.getPrefixLength());
-				r.setAddressUsage(name(address.getAddressUsage()));
+				r.setAddress(address.address());
+				r.setPrefixLength(address.prefixLength());
+				r.setAddressUsage(address.usage().name());
 				r.insert();
 			}
-			for (Network6Address address : networkInterface.ip6Addresses()) {
+			for (InterfaceAddress address : networkInterface.ip6Addresses()) {
 				NetworkInterfaceIp6addressesRecord r = dsl.newRecord(NETWORK_INTERFACE_IP6ADDRESSES);
 				r.setNetworkInterface(interfaceId);
-				r.setAddress(address.getAddress());
-				r.setPrefixLength(address.getPrefixLength());
-				r.setAddressUsage(name(address.getAddressUsage()));
+				r.setAddress(address.address());
+				r.setPrefixLength(address.prefixLength());
+				r.setAddressUsage(address.usage().name());
 				r.insert();
 			}
 		}

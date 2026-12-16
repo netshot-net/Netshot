@@ -49,7 +49,6 @@ import org.snmp4j.smi.VariableBinding;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 
 import net.netshot.netshot.feature.access.SnmpSecurity;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.TestDrivers;
@@ -75,7 +74,7 @@ class SnmpTrapDriverTest {
 	 * @param drivers the drivers which recognized the trap
 	 * @param source the device which sent it
 	 */
-	private record Request(List<String> drivers, NetworkAddress source) {
+	private record Request(List<String> drivers, InetAddress source) {
 	}
 
 	private final List<Request> requests = new CopyOnWriteArrayList<>();
@@ -184,7 +183,7 @@ class SnmpTrapDriverTest {
 		Assertions.assertEquals(1L, this.stat("received"));
 		Assertions.assertEquals(1, this.requests.size());
 		Assertions.assertTrue(this.requests.get(0).drivers().contains("CiscoIOS12"), this.requests.get(0).drivers().toString());
-		Assertions.assertEquals("127.0.0.1", this.requests.get(0).source().getIp());
+		Assertions.assertEquals("127.0.0.1", this.requests.get(0).source().getHostAddress());
 	}
 
 	@Test

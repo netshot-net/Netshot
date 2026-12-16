@@ -432,13 +432,10 @@ class DeviceCreationServiceTest {
 		Task task = this.creationService.create(this.creation("2001:DB8:0:0::AB"));
 		Assertions.assertTrue(task.target().contains("2001:db8::ab"), task.target());
 		assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE, () -> this.creationService.create(this.creation("2001:db8:0:0:0:0:0:ab")));
-		// A link-local address, with the interface to reach it
-		this.creationService.create(this.creation("FE80::AB%eth7"));
-		assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE, () -> this.creationService.create(this.creation("fe80::ab%eth7")));
-		for (String address : List.of("::", "::1")) {
+		for (String address : List.of("::", "::1", "fe80::ab")) {
 			assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.creationService.create(this.creation(address)));
 		}
-		for (String address : List.of("[2001:db8::1]", "2001:db8::1%eth0", "2001:db8::1/64", "::ffff:10.0.0.1")) {
+		for (String address : List.of("[2001:db8::1]", "2001:db8::1%eth0", "fe80::ab%eth0", "2001:db8::1/64", "::ffff:10.0.0.1")) {
 			assertError(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, () -> this.creationService.create(this.creation(address)));
 		}
 	}

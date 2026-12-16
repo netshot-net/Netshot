@@ -35,7 +35,8 @@ import net.netshot.netshot.feature.inventory.device.Module;
 import net.netshot.netshot.feature.inventory.device.NetworkInterface;
 import net.netshot.netshot.feature.inventory.device.PartNumberCount;
 import net.netshot.netshot.feature.inventory.device.SoftwareVersionCount;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 
 /**
  * Maps the sub-resources of the devices (interfaces, modules) and the reference lists built from the devices
@@ -74,15 +75,15 @@ public class DeviceInventoryMapper {
 	 */
 	public DeviceInterfaceDto toDto(NetworkInterface networkInterface) {
 		List<DeviceInterfaceDto.IpAddress> addresses = new ArrayList<>();
-		networkInterface.ip4Addresses().forEach(a -> addresses.add(toDto(a, 4)));
-		networkInterface.ip6Addresses().forEach(a -> addresses.add(toDto(a, 6)));
+		networkInterface.ip4Addresses().forEach(a -> addresses.add(toDto(a)));
+		networkInterface.ip6Addresses().forEach(a -> addresses.add(toDto(a)));
 		return new DeviceInterfaceDto(networkInterface.id(), networkInterface.interfaceName(), networkInterface.interfaceName(),
 			networkInterface.description(), networkInterface.enabled(), networkInterface.level3(), networkInterface.vrfInstance(),
 			networkInterface.virtualDevice(), networkInterface.getMacAddress(), addresses);
 	}
 
-	private DeviceInterfaceDto.IpAddress toDto(NetworkAddress address, int version) {
-		return new DeviceInterfaceDto.IpAddress(address.getCanonicalIp(), address.getPrefixLength(), version, address.getAddressUsage());
+	private DeviceInterfaceDto.IpAddress toDto(InterfaceAddress address) {
+		return new DeviceInterfaceDto.IpAddress(InetAddresses.format(address.address()), address.prefixLength(), address.isIpv4() ? 4 : 6, address.usage());
 	}
 
 	/**

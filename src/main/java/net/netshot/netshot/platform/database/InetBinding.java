@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.platform.database;
 
+import net.netshot.netshot.platform.net.InetAddresses;
+
 import java.net.InetAddress;
 import java.sql.SQLException;
 import java.sql.SQLFeatureNotSupportedException;
@@ -35,7 +37,6 @@ import org.jooq.BindingSetStatementContext;
 import org.jooq.Converter;
 import org.jooq.impl.DSL;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * jOOQ binding of the PostgreSQL {@code inet} columns to {@link InetAddress}.
@@ -49,7 +50,7 @@ public class InetBinding implements Binding<Object, InetAddress> {
 	private static final long serialVersionUID = 1L;
 
 	private static final Converter<Object, InetAddress> CONVERTER =
-		Converter.ofNullable(Object.class, InetAddress.class, InetBinding::parse, NetworkAddress::format);
+		Converter.ofNullable(Object.class, InetAddress.class, InetBinding::parse, InetAddresses::format);
 
 	private static InetAddress parse(Object value) {
 		String text = value.toString();

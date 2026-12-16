@@ -45,7 +45,7 @@ import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceBinaryAttribute;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -124,7 +124,7 @@ class CiscoSxDriverTest {
 			Assertions.assertEquals(1, device.getModules().size(), "The number of modules is incorrect");
 			Assertions.assertEquals("SG300-28-K9", device.getModules().get(0).partNumber(),
 				"The module part number is incorrect");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("192.0.2.20", 24),
+			Assertions.assertEquals(InterfaceAddress.of("192.0.2.20", 24),
 				device.getNetworkInterface("vlan 1").ip4Addresses().iterator().next(),
 				"The vlan 1 interface IP address is incorrect");
 			Assertions.assertFalse(device.getNetworkInterface("vlan 10").enabled(), "The vlan 10 interface should be disabled");
@@ -160,7 +160,7 @@ class CiscoSxDriverTest {
 				"The module part number is incorrect");
 			Assertions.assertEquals("PSZ00000220", device.getModules().get(0).serialNumber(),
 				"The module serial number is incorrect");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("192.0.2.20", 24),
+			Assertions.assertEquals(InterfaceAddress.of("192.0.2.20", 24),
 				device.getNetworkInterface("vlan 1").ip4Addresses().iterator().next(),
 				"The vlan 1 interface IP address is incorrect");
 		}

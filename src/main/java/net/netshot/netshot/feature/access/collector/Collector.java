@@ -20,7 +20,6 @@ package net.netshot.netshot.feature.access.collector;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.Setting;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * The common settings and helpers of the collectors (services receiving data from devices: Syslog server,
@@ -49,7 +48,7 @@ public final class Collector {
 	 * @param clusterIpOverrides the local collector address to use instead of the global address of a domain,
 	 *     by global IP address
 	 */
-	public record Settings(Map<InetAddress, NetworkAddress> clusterIpOverrides) {
+	public record Settings(Map<InetAddress, InetAddress> clusterIpOverrides) {
 
 		/** The overrides of the domain server addresses, as {@code global|local} pairs separated by spaces. */
 		static final Setting<List<String>> DOMAIN_IP_OVERRIDE = Setting.list("netshot.cluster.domainipoverride", " +")
@@ -61,7 +60,7 @@ public final class Collector {
 		 * @return the settings
 		 */
 		public static Settings from(Config config) {
-			Map<InetAddress, NetworkAddress> ipOverrides = new HashMap<>();
+			Map<InetAddress, InetAddress> ipOverrides = new HashMap<>();
 			for (String override : config.get(DOMAIN_IP_OVERRIDE)) {
 				String[] parts = override.split("\\|");
 				if (parts.length != 2) {
@@ -69,15 +68,15 @@ public final class Collector {
 					continue;
 				}
 				try {
-					NetworkAddress global = NetworkAddress.getNetworkAddress(parts[0]);
-					NetworkAddress local = NetworkAddress.getNetworkAddress(parts[1]);
-					if (!local.isNormalUnicast()) {
+					InetAddress global = InetAddresses.of(parts[0]);
+					InetAddress local = InetAddresses.of(parts[1]);
+					if (!InetAddresses.isUnicast(local)) {
 						log.warn("Invalid IP address in netshot.cluster.domainipoverride ('{}' isn't a unicast address)... ignoring", parts[1]);
 						continue;
 					}
-					ipOverrides.put(global.getInetAddress(), local);
+					ipOverrides.put(global, local);
 				}
-				catch (UnknownHostException e) {
+				catch (IllegalArgumentException e) {
 					log.warn("Unable to parse IP address from netshot.cluster.domainipoverride", e);
 				}
 			}
@@ -95,20 +94,19 @@ public final class Collector {
 	 * @return the collector IP address to upload data to
 	 * @throws IllegalArgumentException
 	 */
-	public static NetworkAddress getCollectorAddress(Domain domain, Settings settings, InetAddress deviceAddress)
+	public static InetAddress getCollectorAddress(Domain domain, Settings settings, InetAddress deviceAddress)
 		throws IllegalArgumentException {
 		if (domain == null) {
 			throw new IllegalArgumentException("Unable to find collector address be cause domain is null");
 		}
-		List<NetworkAddress> addresses = Stream.of(domain.server4Address(), domain.server6Address())
+		List<InetAddress> addresses = Stream.<InetAddress>of(domain.server4Address(), domain.server6Address())
 			.filter(Objects::nonNull)
-			// By IP only: the prefix length of the domain address doesn't matter
-			.map(address -> settings.clusterIpOverrides().getOrDefault(address.getInetAddress(), address))
+			.map(address -> settings.clusterIpOverrides().getOrDefault(address, address))
 			.toList();
 		if (addresses.isEmpty()) {
 			throw new IllegalArgumentException("Domain %s (%d) has no server address".formatted(domain.name(), domain.id()));
 		}
-		return addresses.stream().filter(address -> deviceAddress != null && sameFamily(address.getInetAddress(), deviceAddress))
+		return addresses.stream().filter(address -> deviceAddress != null && sameFamily(address, deviceAddress))
 			.findFirst().orElse(addresses.getFirst());
 	}
 

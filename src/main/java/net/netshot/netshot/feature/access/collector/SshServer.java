@@ -119,7 +119,6 @@ import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.lifecycle.Service;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.runtime.BuildInfo;
 
 import org.apache.sshd.common.kex.KexProposalOption;
@@ -1277,9 +1276,9 @@ public final class SshServer implements Service, FileUploadReceiver {
 					session.getRemoteAddress(), username);
 				return false;
 			}
-			NetworkAddress source = null;
+			InetAddress source = null;
 			if (session.getRemoteAddress() instanceof InetSocketAddress iAddress) {
-				source = NetworkAddress.getNetworkAddress(iAddress.getAddress());
+				source = iAddress.getAddress();
 			}
 			if (!ticket.checkPassword(source, password)) {
 				log.warn("Authentication failed for incoming request on embedded SSH server from {}: credentials rejected for ticket {}",

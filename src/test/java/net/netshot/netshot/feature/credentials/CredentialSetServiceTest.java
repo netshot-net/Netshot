@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.feature.credentials;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -45,8 +47,7 @@ import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.secret.LocalSecret;
 import net.netshot.netshot.platform.secret.Secret;
@@ -82,7 +83,7 @@ class CredentialSetServiceTest {
 		this.service = new CredentialSetService(this.transactions, repositories.credentialSet(), repositories.domain(),
 			TestWiring.get().core().credentialSetAssembler());
 		this.domainId = TestDevices.addDomain(Domain.builder().name("Credentials domain").description("d")
-			.server4Address(new Network4Address("10.255.0.1")).server6Address(new Network6Address("::")).build()).id();
+			.server4Address((Inet4Address) InetAddresses.of("10.255.0.1")).server6Address((Inet6Address) InetAddresses.of("::")).build()).id();
 		this.vaultId = this.transactions.write(dsl -> TestWiring.get().core().repositories().vaultInstance().add(dsl,
 			HashicorpVaultKv2Instance.builder("Credentials vault")
 				.baseUrl("https://vault.example.net")

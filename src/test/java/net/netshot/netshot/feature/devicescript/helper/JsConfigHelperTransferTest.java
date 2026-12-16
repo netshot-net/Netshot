@@ -21,6 +21,7 @@ package net.netshot.netshot.feature.devicescript.helper;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.StringReader;
+import java.net.Inet4Address;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -75,7 +76,7 @@ import net.netshot.netshot.feature.inventory.config.attribute.ConfigNumericAttri
 import net.netshot.netshot.feature.inventory.config.attribute.ConfigTextAttribute;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestConfig;
@@ -143,7 +144,7 @@ class JsConfigHelperTransferTest {
 		properties.setProperty("netshot.sshserver.port", Integer.toString(TestNetwork.freePort()));
 		TestConfig.init(properties);
 		Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
-			.server4Address(new Network4Address("127.0.0.1", 32)).build();
+			.server4Address((Inet4Address) InetAddresses.of("127.0.0.1")).build();
 		this.device = new DeviceDraft(Device.create(DRIVER, "127.0.0.1", domain, "tester"));
 		this.config = new ConfigDraft(this.device.getId());
 		this.taskContext = new FakeTaskContext();

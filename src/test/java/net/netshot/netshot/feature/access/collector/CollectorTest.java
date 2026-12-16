@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.feature.access.collector;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
@@ -28,10 +30,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.domain.Domain;
-import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.testing.UnitTest;
 
 @UnitTest
@@ -49,22 +50,25 @@ class CollectorTest {
 		TestConfig.init(config);
 	}
 
-	private static Domain domain(Network4Address address) {
-		return Domain.builder().id(1).name("Domain").server4Address(address).build();
+	private static Domain domain(InetAddress address) {
+		return Domain.builder().id(1).name("Domain").server4Address((Inet4Address) address).build();
 	}
 
 	@Test
 	@DisplayName("Without override, the domain server address is used")
 	void noOverride() throws UnknownHostException {
-		Assertions.assertEquals("10.0.0.1", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.1")), Collector.Settings.from(TestConfig.store().current()), null).getIp());
+		Assertions.assertEquals("10.0.0.1", Collector.getCollectorAddress(domain(InetAddresses.of("10.0.0.1")), Collector.Settings.from(TestConfig.store().current()), null)
+			.getHostAddress());
 	}
 
 	@Test
 	@DisplayName("The override of the domain server address is used")
 	void override() throws UnknownHostException {
 		overrides("10.0.0.9|192.168.0.9 10.0.0.1|192.168.0.1");
-		Assertions.assertEquals("192.168.0.1", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.1")), Collector.Settings.from(TestConfig.store().current()), null).getIp());
-		Assertions.assertEquals("10.0.0.2", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.2")), Collector.Settings.from(TestConfig.store().current()), null).getIp());
+		Assertions.assertEquals("192.168.0.1", Collector.getCollectorAddress(domain(InetAddresses.of("10.0.0.1")), Collector.Settings.from(TestConfig.store().current()), null)
+			.getHostAddress());
+		Assertions.assertEquals("10.0.0.2", Collector.getCollectorAddress(domain(InetAddresses.of("10.0.0.2")), Collector.Settings.from(TestConfig.store().current()), null)
+			.getHostAddress());
 	}
 
 	@Test
@@ -85,14 +89,6 @@ class CollectorTest {
 	}
 
 	@Test
-	@DisplayName("The override applies whatever the prefix length of the domain address")
-	void overrideIgnoresPrefixLength() throws UnknownHostException {
-		overrides("10.0.0.1|192.168.0.1");
-		// As a domain created before 0.24 was stored (prefix length 0)
-		Assertions.assertEquals("192.168.0.1", Collector.getCollectorAddress(domain(new Network4Address("10.0.0.1", 0)), Collector.Settings.from(TestConfig.store().current()), null).getIp());
-	}
-
-	@Test
 	@DisplayName("A domain without server address is refused")
 	void noServerAddress() {
 		Assertions.assertThrows(IllegalArgumentException.class, () -> Collector.getCollectorAddress(domain(null), Collector.Settings.from(TestConfig.store().current()), null));
@@ -100,10 +96,10 @@ class CollectorTest {
 
 	private static String address(String server4, String server6, String device) throws UnknownHostException {
 		Domain domain = Domain.builder().id(1).name("Domain")
-			.server4Address(server4 == null ? null : new Network4Address(server4))
-			.server6Address(server6 == null ? null : new Network6Address(server6)).build();
-		return Collector.getCollectorAddress(domain, Collector.Settings.from(TestConfig.store().current()),
-			device == null ? null : InetAddress.getByName(device)).getCanonicalIp();
+			.server4Address(server4 == null ? null : (Inet4Address) InetAddresses.of(server4))
+			.server6Address(server6 == null ? null : (Inet6Address) InetAddresses.of(server6)).build();
+		return InetAddresses.format(Collector.getCollectorAddress(domain, Collector.Settings.from(TestConfig.store().current()),
+			device == null ? null : InetAddresses.of(device)));
 	}
 
 	@Test

@@ -39,7 +39,6 @@ import org.slf4j.LoggerFactory;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.TestNetwork;
 import net.netshot.netshot.testing.UnitTest;
@@ -101,7 +100,7 @@ class SshServerTest {
 			}
 
 			@Override
-			public boolean checkPassword(NetworkAddress source, String candidate) {
+			public boolean checkPassword(InetAddress source, String candidate) {
 				return password.equals(candidate);
 			}
 

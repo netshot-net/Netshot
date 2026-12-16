@@ -19,7 +19,6 @@
 package net.netshot.netshot.feature.access;
 
 import java.io.IOException;
-import java.net.Inet4Address;
 import java.net.InetAddress;
 
 import org.junit.jupiter.api.Assertions;
@@ -30,7 +29,6 @@ import org.testcontainers.junit.jupiter.Container;
 
 import net.netshot.netshot.feature.credentials.DeviceSnmpv3Community;
 import net.netshot.netshot.feature.vault.SecretResolver;
-import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.secret.LocalSecret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -53,7 +51,7 @@ class SnmpTest {
 	}
 
 	private static Snmp open(DeviceSnmpv3Community community) throws Exception {
-		Network4Address address = new Network4Address((Inet4Address) InetAddress.getByName(CONTAINER.getHost()), 32);
+		InetAddress address = InetAddress.getByName(CONTAINER.getHost());
 		return new Snmp(address, DeviceSimulators.mappedUdpPort(CONTAINER, 161), community, Snmp.Settings.from(TestConfig.store().current()), SecretResolver.LOCAL);
 	}
 

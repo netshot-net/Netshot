@@ -55,7 +55,7 @@ import net.netshot.netshot.feature.report.ReportExportSink.ExportedDevice;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedInterface;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedMembership;
 import net.netshot.netshot.feature.report.ReportExportSink.ExportedModule;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.query.Days;
 
 /**
@@ -221,8 +221,8 @@ public class ReportRepository {
 			.fetch(r -> {
 				NetworkInterface networkInterface = DeviceRepository.toInterface(r);
 				List<ExportedAddress> addresses = new ArrayList<>();
-				for (NetworkAddress address : networkInterface.getIpAddresses()) {
-					addresses.add(new ExportedAddress(address.getIp(), address.getPrefixLength(), address.getAddressUsage()));
+				for (InterfaceAddress address : networkInterface.ipAddresses()) {
+					addresses.add(new ExportedAddress(address.address().getHostAddress(), address.prefixLength(), address.usage()));
 				}
 				return new ExportedInterface(r.get(DEVICE.ID), r.get(DEVICE.NAME),
 					networkInterface.virtualDevice(), networkInterface.interfaceName(),

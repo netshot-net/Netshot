@@ -46,7 +46,6 @@ import net.netshot.netshot.feature.inventory.device.DeviceValidation;
 import net.netshot.netshot.feature.inventory.group.DynamicGroups;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.task.Task.Status;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskHandler;
@@ -55,6 +54,7 @@ import net.netshot.netshot.feature.task.TaskRun;
 import net.netshot.netshot.feature.task.TaskSubmitter;
 import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * Discovers the type of a device.
@@ -122,9 +122,9 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 		log.debug("Task {}. Starting autodiscovery process.", task.id());
 		boolean didTrySnmp = false;
 
-		NetworkAddress address;
+		InetAddress address;
 		try {
-			address = NetworkAddress.getNetworkAddress(InetAddress.getByName(spec.deviceAddress()));
+			address = InetAddress.getByName(spec.deviceAddress());
 		}
 		catch (UnknownHostException e) {
 			log.warn("Task {}. Unable to resolve device address '{}'.", task.id(), spec.deviceAddress(), e);
@@ -132,9 +132,9 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 			run.setStatus(Status.FAILURE);
 			return;
 		}
-		if (!address.isConnectable()) {
-			log.warn("Task {}. The device address '{}' is {}, not the address of a host.", task.id(), spec.deviceAddress(), address.getCanonicalIp());
-			run.logger.error("Invalid device address '{}': {} isn't the IP address of a host.", spec.deviceAddress(), address.getCanonicalIp());
+		if (!InetAddresses.isConnectable(address)) {
+			log.warn("Task {}. The device address '{}' is {}, not the address of a host.", task.id(), spec.deviceAddress(), InetAddresses.format(address));
+			run.logger.error("Invalid device address '{}': {} isn't the IP address of a host.", spec.deviceAddress(), InetAddresses.format(address));
 			run.setStatus(Status.FAILURE);
 			return;
 		}
@@ -285,7 +285,7 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 		return null;
 	}
 
-	private String snmpv1Discover(Task task, TaskRun run, NetworkAddress address, DeviceSnmpCommunity community) {
+	private String snmpv1Discover(Task task, TaskRun run, InetAddress address, DeviceSnmpCommunity community) {
 		log.trace("Task {}. SNMPv1 discovery with credential set {}.",
 			task.id(), community.name());
 		run.logger.trace("Trying SNMPv1 discovery (credentials {})", community.name());
@@ -304,7 +304,7 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 		return null;
 	}
 
-	private String snmpv2cDiscover(Task task, TaskRun run, NetworkAddress address, DeviceSnmpCommunity community) {
+	private String snmpv2cDiscover(Task task, TaskRun run, InetAddress address, DeviceSnmpCommunity community) {
 		log.trace("Task {}. SNMPv2c discovery with credential set {}.",
 			task.id(), community.name());
 		run.logger.trace("Trying SNMPv2c discovery (credential set {})", community.name());
@@ -323,7 +323,7 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 		return null;
 	}
 
-	private String snmpv3Discover(Task task, TaskRun run, NetworkAddress address, DeviceSnmpv3Community cred) {
+	private String snmpv3Discover(Task task, TaskRun run, InetAddress address, DeviceSnmpv3Community cred) {
 		log.trace("Task {}. SNMPv3 discovery with credential set {}.",
 			task.id(), cred.name());
 		run.logger.trace("Trying SNMPv3 discovery (credentials {})", cred.name());

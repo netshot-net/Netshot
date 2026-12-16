@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.api.rest.v0;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -62,9 +64,9 @@ import net.netshot.netshot.feature.inventory.device.NetworkInterface;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.InterfaceAddress.AddressUsage;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.api.v0.V0ContractGolden;
@@ -157,18 +159,12 @@ class InventoryDtoTest {
 	@Test
 	@DisplayName("An interface has the same representation as the entity, with IPv4 and IPv6 addresses of every usage")
 	void networkInterface() throws Exception {
-		Set<Network4Address> ip4 = new LinkedHashSet<>();
-		Set<Network6Address> ip6 = new LinkedHashSet<>();
-		Network4Address primary = new Network4Address("10.0.0.1", 24);
-		Network4Address secondary = new Network4Address("10.0.1.1", 24);
-		secondary.setAddressUsage(AddressUsage.SECONDARY);
-		NetworkInterface.addIpAddress(ip4, ip6, primary);
-		NetworkInterface.addIpAddress(ip4, ip6, secondary);
-		Network6Address v6 = new Network6Address("2001:db8::1", 64);
-		v6.setAddressUsage(AddressUsage.HSRP);
-		NetworkInterface.addIpAddress(ip4, ip6, v6);
+		Set<InterfaceAddress> addresses = new LinkedHashSet<>();
+		NetworkInterface.addIpAddress(addresses, InterfaceAddress.of("10.0.0.1", 24));
+		NetworkInterface.addIpAddress(addresses, InterfaceAddress.of("10.0.1.1", 24).withUsage(AddressUsage.SECONDARY));
+		NetworkInterface.addIpAddress(addresses, InterfaceAddress.of("2001:db8::1", 64).withUsage(AddressUsage.HSRP));
 		NetworkInterface networkInterface = NetworkInterface.builder().id(3).interfaceName("Gi0/0").virtualDevice("vd").vrfInstance("VRF1")
-			.enabled(true).level3(true).description("Uplink").ip4Addresses(ip4).ip6Addresses(ip6).build();
+			.enabled(true).level3(true).description("Uplink").ipAddresses(addresses).build();
 		NetworkInterface bare = NetworkInterface.builder().id(4).build();
 		List<NetworkInterface> entities = new ArrayList<>(List.of(networkInterface, bare));
 		List<NetworkInterfaceDto> dtos = DeviceCatalogMapper.toInterfaceDtos(entities, false);
@@ -190,7 +186,7 @@ class InventoryDtoTest {
 	@DisplayName("A domain is published with its IPv4 address only")
 	void domain() throws Exception {
 		Domain domain = Domain.builder().id(1).name("Paris DC").description("Paris data center")
-			.server4Address(new Network4Address("10.255.0.1")).server6Address(new Network6Address("::")).build();
+			.server4Address((Inet4Address) InetAddresses.of("10.255.0.1")).server6Address((Inet6Address) InetAddresses.of("::")).build();
 		DomainSummaryDto dto = DomainMapper.toSummaryDto(domain);
 		Assertions.assertEquals(Map.of("description", "Paris data center", "id", 1, "ipAddress", "10.255.0.1", "name", "Paris DC"),
 			JSON.readValue(json(dto), Map.class));

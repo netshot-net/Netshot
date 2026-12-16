@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next"
 import { LuCompass, LuSearch, LuX } from "react-icons/lu"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 import { useShallow } from "zustand/react/shallow"
-import { isIpv4, isScopedIpv6, isSubnet } from "@/utils/ip"
+import { isIpv4, isIpv6, isSubnet } from "@/utils/ip"
 import DeviceGroupBadge from "@/components/entity/DeviceGroupBadge"
 import { deviceListKey, deviceListParams, useDevices } from "../../api"
 import { useDeviceSidebarStore } from "../../stores"
@@ -30,7 +30,7 @@ function buildQuery(text: string): string {
   if (isSubnet(trimmed)) {
     return `[IP] in ${trimmed}`
   }
-  if (isIpv4(trimmed) || isScopedIpv6(trimmed)) {
+  if (isIpv4(trimmed) || isIpv6(trimmed)) {
     return `[IP] is ${trimmed}`
   }
   return `[Name] containsnocase "${trimmed.replace(/"/g, '\\"')}"`

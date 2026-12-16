@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.api.rest.v0.task;
 
+import java.net.Inet4Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -38,7 +39,6 @@ import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
-import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskCreation;
 import net.netshot.netshot.feature.task.type.CheckComplianceTask;
@@ -55,6 +55,8 @@ import net.netshot.netshot.feature.task.type.ScanSubnetsTask;
 import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.feature.task.type.TaskSpec;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.Subnet;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
 import net.netshot.netshot.testing.contract.Golden;
@@ -77,7 +79,7 @@ class TaskDtoTest {
 	private final DtoContract contract = new DtoContract(TaskDtoTest.class);
 
 	private static Domain domain() throws Exception {
-		return Domain.builder().id(3).name("Paris DC").description("Description").server4Address(new Network4Address("10.255.0.1")).build();
+		return Domain.builder().id(3).name("Paris DC").description("Description").server4Address((Inet4Address) InetAddresses.of("10.255.0.1")).build();
 	}
 
 	private static Device device(long id) throws Exception {
@@ -151,7 +153,7 @@ class TaskDtoTest {
 		tasks.add(filled(Task.of(PurgeDatabaseTask.builder().days(90).build(), "purge all", "Global", "tester"), 13, Task.Status.NEW));
 		tasks.add(filled(Task.of(PurgeDatabaseTask.builder().deviceIds(List.of(6L)).days(90).build(), "purge devices", "Global", "tester"),
 			14, Task.Status.NEW));
-		tasks.add(filled(ScanSubnetsTask.of(Set.of(new Network4Address("10.8.0.0", 24)), 3L, "scan", "{10.8.0.0/24}", "tester"),
+		tasks.add(filled(ScanSubnetsTask.of(Set.of(Subnet.of("10.8.0.0", 24)), 3L, "scan", "{10.8.0.0/24}", "tester"),
 			15, Task.Status.SUCCESS));
 		// The tasks which target nothing
 		tasks.add(filled(Task.of(new TakeGroupSnapshotTask(null, null, -1, false, false), "", "None", ""), 16, Task.Status.NEW));

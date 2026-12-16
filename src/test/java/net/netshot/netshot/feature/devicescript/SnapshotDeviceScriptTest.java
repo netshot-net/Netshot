@@ -264,9 +264,9 @@ class SnapshotDeviceScriptTest {
 		Assertions.assertFalse(eth0.enabled());
 		Assertions.assertEquals("0011.2233.4455", eth0.getMacAddress());
 		Assertions.assertEquals(List.of("10.1.1.1/24 PRIMARY", "10.1.2.1/24 SECONDARY"),
-			eth0.ip4Addresses().stream().map(a -> a.getIp() + "/" + a.getPrefixLength() + " " + a.getAddressUsage()).toList());
+			eth0.ip4Addresses().stream().map(a -> a + " " + a.usage()).toList());
 		Assertions.assertEquals(1, eth0.ip6Addresses().size());
-		Assertions.assertEquals(64, eth0.ip6Addresses().iterator().next().getPrefixLength());
+		Assertions.assertEquals(64, eth0.ip6Addresses().iterator().next().prefixLength());
 		NetworkInterface eth1 = interfaces.get(1);
 		Assertions.assertTrue(eth1.enabled() && eth1.level3(), "Enabled level 3 by default");
 		Assertions.assertTrue(device.getVrfInstances().contains("MGMT"), "VRFs can't be removed");

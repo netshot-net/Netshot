@@ -89,7 +89,7 @@ class GenericSNMPDriverTest {
 		Assertions.assertEquals("1.3.6.1.4.1.8072.3.2.10",
 			((DeviceTextAttribute) device.getAttribute("sysObjectId")).text(), "The sysObjectId is incorrect");
 		Assertions.assertNotNull(device.getNetworkInterface("eth0"), "The eth0 interface should have been created");
-		Assertions.assertNotEquals(0, device.getNetworkInterface("eth0").physicalAddress().getAddress(),
+		Assertions.assertNotEquals(0, device.getNetworkInterface("eth0").physicalAddress().value(),
 			"The eth0 MAC address should have been set");
 	}
 }

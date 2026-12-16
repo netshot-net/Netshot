@@ -37,7 +37,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.function.Executable;
 import org.quartz.SchedulerException;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.task.type.CheckComplianceTask;
@@ -53,6 +52,7 @@ import net.netshot.netshot.platform.database.Page;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.net.Subnet;
 import net.netshot.netshot.platform.query.Criterion;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.Lookup;
@@ -433,7 +433,7 @@ class TaskServiceTest {
 	void createScan() {
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("nope").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.256").build()));
-		for (String subnet : List.of("224.0.0.0/24", "127.0.0.1", "0.0.0.0/24", "255.255.255.255", "ff02::/120", "::1", "fe80::1%eth0")) {
+		for (String subnet : List.of("224.0.0.0/24", "127.0.0.1", "0.0.0.0/24", "255.255.255.255", "ff02::/120", "::1", "fe80::1", "fe80::/120", "fe80::1%eth0")) {
 			assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/24," + subnet).build()));
 		}
 		assertError(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/8").build()));
@@ -664,7 +664,7 @@ class TaskServiceTest {
 	void createIpv6Scan() {
 		Task scan = this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("2001:DB8:0::/118,10.0.1.5,2001:db8::1:1").build());
 		Assertions.assertEquals(Set.of("2001:db8::/118", "10.0.1.5/32", "2001:db8::1:1/128"),
-			((ScanSubnetsTask) scan.spec()).subnets().stream().map(NetworkAddress::getCanonicalPrefix).collect(Collectors.toSet()));
+			((ScanSubnetsTask) scan.spec()).subnets().stream().map(Subnet::toString).collect(Collectors.toSet()));
 		for (String subnet : List.of("2001:db8::/117", "2001:db8::/129", "10.0.0.0/33")) {
 			assertError(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets(subnet).build()));
 		}

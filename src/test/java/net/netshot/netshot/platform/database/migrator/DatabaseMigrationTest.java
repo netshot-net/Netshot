@@ -18,8 +18,7 @@
  */
 package net.netshot.netshot.platform.database.migrator;
 
-import java.net.Inet4Address;
-import java.net.InetAddress;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -52,12 +51,11 @@ import liquibase.database.jvm.JdbcConnection;
 import liquibase.parser.ChangeLogParserFactory;
 import liquibase.resource.ClassLoaderResourceAccessor;
 import liquibase.resource.ResourceAccessor;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.platform.crypto.Md5DesPasswordBasedEncryptor;
 import net.netshot.netshot.platform.crypto.Sha2AesPasswordBasedEncryptor;
 import net.netshot.netshot.platform.database.Database;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.testing.DatabaseTest.Boot;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDatabase;
@@ -195,14 +193,11 @@ class DatabaseMigrationTest {
 
 			// Compute the legacy int/bigint representations the same way the
 			// pre-migration application code used to.
-			int domainIpv4Int = Network4Address.inetAddressToInt(
-				(Inet4Address) InetAddress.getByName("10.20.30.40"));
-			Network6Address domainIpv6 = new Network6Address("2001:db8:1234::5678", 64);
-			int interfaceIpv4Int = Network4Address.inetAddressToInt(
-				(Inet4Address) InetAddress.getByName("192.168.100.1"));
-			Network6Address interfaceIpv6 = new Network6Address("fe80::dead:beef", 64);
-			int subnetIpv4Int = Network4Address.inetAddressToInt(
-				(Inet4Address) InetAddress.getByName("172.16.0.0"));
+			int domainIpv4Int = ByteBuffer.wrap(InetAddresses.of("10.20.30.40").getAddress()).getInt();
+			ByteBuffer domainIpv6 = ByteBuffer.wrap(InetAddresses.of("2001:db8:1234::5678").getAddress());
+			int interfaceIpv4Int = ByteBuffer.wrap(InetAddresses.of("192.168.100.1").getAddress()).getInt();
+			ByteBuffer interfaceIpv6 = ByteBuffer.wrap(InetAddresses.of("fe80::dead:beef").getAddress());
+			int subnetIpv4Int = ByteBuffer.wrap(InetAddresses.of("172.16.0.0").getAddress()).getInt();
 
 			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
 					Statement statement = connection.createStatement()) {
@@ -210,7 +205,7 @@ class DatabaseMigrationTest {
 					"insert into domain (id, name, version, ipv4_address, ipv4_pfxlen, ipv4_usage, "
 						+ "ipv6_address1, ipv6_address2, ipv6_usage) values "
 						+ "(1, 'MigrationTestDomain', 0, %d, 24, 0, %d, %d, 0)".formatted(
-							domainIpv4Int, domainIpv6.getAddress1(), domainIpv6.getAddress2()));
+							domainIpv4Int, domainIpv6.getLong(0), domainIpv6.getLong(8)));
 
 				statement.execute(
 					"insert into device (id, auto_try_credentials, version, ssh_port, telnet_port) "
@@ -223,7 +218,7 @@ class DatabaseMigrationTest {
 				statement.execute(
 					"insert into network_interface_ip6addresses (network_interface, address1, address2, prefix_length, address_usage) "
 						+ "values (1, %d, %d, 64, 0)".formatted(
-							interfaceIpv6.getAddress1(), interfaceIpv6.getAddress2()));
+							interfaceIpv6.getLong(0), interfaceIpv6.getLong(8)));
 
 				statement.execute(
 					"insert into task (id, version, dtype, debug_enabled, priority, "
@@ -554,8 +549,7 @@ class DatabaseMigrationTest {
 			// Stop right before 0.25.0_18 (MgmtAddressMigrator): the legacy int ipv4_address column is still there.
 			updateToChangeSet("0.25.0_17", "netshot");
 
-			int mgmtIpv4Int = Network4Address.inetAddressToInt(
-				(Inet4Address) InetAddress.getByName("10.1.2.3"));
+			int mgmtIpv4Int = ByteBuffer.wrap(InetAddresses.of("10.1.2.3").getAddress()).getInt();
 
 			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
 					Statement statement = connection.createStatement()) {
@@ -1216,7 +1210,6 @@ class DatabaseMigrationTest {
 					+ "(702, 0, '2001:DB8::1', 'INPRODUCTION'), "
 					+ "(703, 0, '[2001:db8::1]', 'PREPRODUCTION'), "
 					+ "(704, 0, '2001:db8:0::1', 'DISABLED'), "
-					+ "(705, 0, 'fe80:0::1%eth0', 'INPRODUCTION'), "
 					+ "(706, 0, 'Router1.example.net', 'INPRODUCTION'), "
 					+ "(707, 0, '10.0.0.1', 'INPRODUCTION'), "
 					+ "(708, 0, 'bad:address', 'INPRODUCTION')");
@@ -1235,7 +1228,6 @@ class DatabaseMigrationTest {
 					List.of("702", "2001:db8::1", "DISABLED", "1"),
 					List.of("703", "2001:db8::1", "DISABLED", "1"),
 					List.of("704", "2001:db8::1", "DISABLED", "0"),
-					List.of("705", "fe80::1%eth0", "INPRODUCTION", "0"),
 					List.of("706", "Router1.example.net", "INPRODUCTION", "0"),
 					List.of("707", "10.0.0.1", "INPRODUCTION", "0"),
 					List.of("708", "bad:address", "INPRODUCTION", "0")),

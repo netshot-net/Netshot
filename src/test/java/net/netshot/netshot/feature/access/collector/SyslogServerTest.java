@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
@@ -192,7 +192,7 @@ class SyslogServerTest {
 		Properties config = new Properties();
 		config.setProperty("netshot.syslog.port", Integer.toString(port));
 		TestConfig.init(config);
-		List<NetworkAddress> sources = new CopyOnWriteArrayList<>();
+		List<InetAddress> sources = new CopyOnWriteArrayList<>();
 		SyslogServer server = new SyslogServer(TestDrivers.registry(), (_, source) -> sources.add(source), TestConfig.store());
 		server.start();
 		try {
@@ -202,7 +202,7 @@ class SyslogServerTest {
 				socket.send(new DatagramPacket(data, data.length, InetAddress.getByName("::1"), port));
 			}
 			await(() -> !sources.isEmpty(), "No snapshot was requested");
-			Assertions.assertEquals("::1", sources.getFirst().getCanonicalIp());
+			Assertions.assertEquals("::1", InetAddresses.format(sources.getFirst()));
 		}
 		finally {
 			server.stop();

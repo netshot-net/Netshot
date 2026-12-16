@@ -23,7 +23,7 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
-import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
+import net.netshot.netshot.platform.net.InterfaceAddress.AddressUsage;
 
 /**
  * A network interface of a device. It has an {@code id} but no {@code url}: it is only reachable through its

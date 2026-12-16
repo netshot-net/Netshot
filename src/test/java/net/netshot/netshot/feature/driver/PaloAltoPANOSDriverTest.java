@@ -45,7 +45,7 @@ import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.net.PhysicalAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
@@ -104,24 +104,24 @@ class PaloAltoPANOSDriverTest {
 				"The chassis module serial number is incorrect");
 			Assertions.assertEquals(8, device.getNetworkInterfaces().size(), "The number of interfaces is incorrect");
 			// First row of the table, used to be skipped
-			Assertions.assertEquals(Network4Address.getNetworkAddress("198.51.100.2", 29),
+			Assertions.assertEquals(InterfaceAddress.of("198.51.100.2", 29),
 				device.getNetworkInterface("ethernet1/1").ip4Addresses().iterator().next(),
 				"The ethernet1/1 interface IP address is incorrect");
-			Assertions.assertEquals(new PhysicalAddress("00:00:5e:00:53:11"),
+			Assertions.assertEquals(PhysicalAddress.of("00:00:5e:00:53:11"),
 				device.getNetworkInterface("ethernet1/1").physicalAddress(),
 				"The ethernet1/1 interface MAC address is incorrect");
 			Assertions.assertEquals("1", device.getNetworkInterface("ethernet1/1").virtualDevice(),
 				"The ethernet1/1 interface vsys is incorrect");
 			Assertions.assertTrue(device.getNetworkInterface("ethernet1/2").ip4Addresses().isEmpty(),
 				"The ethernet1/2 interface shouldn't have any IP address");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("172.16.10.1", 26),
+			Assertions.assertEquals(InterfaceAddress.of("172.16.10.1", 26),
 				device.getNetworkInterface("ethernet1/2.810").ip4Addresses().iterator().next(),
 				"The ethernet1/2.810 interface IP address is incorrect");
 			// Interface without zone (empty column), used to lose its IP address
-			Assertions.assertEquals(Network4Address.getNetworkAddress("10.0.0.11", 24),
+			Assertions.assertEquals(InterfaceAddress.of("10.0.0.11", 24),
 				device.getNetworkInterface("ethernet1/7").ip4Addresses().iterator().next(),
 				"The ethernet1/7 interface IP address is incorrect");
-			Assertions.assertEquals(new PhysicalAddress("00:00:5e:00:53:17"),
+			Assertions.assertEquals(PhysicalAddress.of("00:00:5e:00:53:17"),
 				device.getNetworkInterface("ethernet1/7").physicalAddress(),
 				"The ethernet1/7 interface MAC address is incorrect");
 			Assertions.assertTrue(device.getNetworkInterface("tunnel").ip4Addresses().isEmpty(),

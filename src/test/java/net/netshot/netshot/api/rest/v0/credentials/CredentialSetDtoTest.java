@@ -19,6 +19,8 @@
 package net.netshot.netshot.api.rest.v0.credentials;
 
 import java.lang.reflect.RecordComponent;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -48,8 +50,7 @@ import net.netshot.netshot.feature.credentials.DeviceSshAccount;
 import net.netshot.netshot.feature.credentials.DeviceSshKeyAccount;
 import net.netshot.netshot.feature.credentials.DeviceTelnetAccount;
 import net.netshot.netshot.feature.domain.Domain;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.testing.contract.DtoContract;
@@ -82,7 +83,7 @@ class CredentialSetDtoTest {
 
 	private static Domain domain() throws Exception {
 		return Domain.builder().id(1).name("Paris DC").description("Paris data center").changeDate(Instant.ofEpochMilli(1_600_000_000_000L))
-			.server4Address(new Network4Address("10.255.0.1")).server6Address(new Network6Address("2001:db8::1")).build();
+			.server4Address((Inet4Address) InetAddresses.of("10.255.0.1")).server6Address((Inet6Address) InetAddresses.of("2001:db8::1")).build();
 	}
 
 	/**

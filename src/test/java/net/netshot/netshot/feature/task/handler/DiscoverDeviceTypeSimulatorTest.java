@@ -50,7 +50,7 @@ import net.netshot.netshot.feature.task.Task.Status;
 import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.feature.vault.SecretResolver;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.DeviceSimulators;
@@ -94,7 +94,7 @@ class DiscoverDeviceTypeSimulatorTest {
 	@BeforeAll
 	void checkReachable() {
 		try {
-			Snmp poller = new Snmp(NetworkAddress.getNetworkAddress(networkAddress(SWITCH)), v2c("public"),
+			Snmp poller = new Snmp(InetAddresses.of(networkAddress(SWITCH)), v2c("public"),
 				AccessSettings.defaults().snmp(), SecretResolver.LOCAL);
 			try {
 				poller.getAsString("1.3.6.1.2.1.1.2.0");

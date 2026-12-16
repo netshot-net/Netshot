@@ -29,7 +29,7 @@ import net.netshot.netshot.api.rest.v1.V1Links;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.domain.DomainDefinition;
 import net.netshot.netshot.feature.domain.DomainService;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.query.ListQuery;
 
 /**
@@ -54,10 +54,6 @@ public class DomainMapper {
 		this.links = links;
 	}
 
-	private String text(NetworkAddress address) {
-		return address == null ? null : address.getCanonicalIp();
-	}
-
 	/**
 	 * Maps a domain.
 	 *
@@ -70,7 +66,7 @@ public class DomainMapper {
 		}
 		return new DomainDto(domain.id(), this.links.of(PATH, domain.id()), domain.name(), domain.version(),
 			domain.changeDate(), domain.name(), domain.description(),
-			text(domain.server4Address()), text(domain.server6Address()));
+			InetAddresses.format(domain.server4Address()), InetAddresses.format(domain.server6Address()));
 	}
 
 	/**
@@ -81,7 +77,7 @@ public class DomainMapper {
 	 */
 	public DomainRequest toRequest(Domain domain) {
 		return new DomainRequest(domain.name(), domain.description(),
-			text(domain.server4Address()), text(domain.server6Address()));
+			InetAddresses.format(domain.server4Address()), InetAddresses.format(domain.server6Address()));
 	}
 
 	/**

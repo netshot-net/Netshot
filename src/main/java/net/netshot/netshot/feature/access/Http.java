@@ -20,10 +20,8 @@ package net.netshot.netshot.feature.access;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.URI;
-import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -42,7 +40,6 @@ import javax.net.ssl.SSLContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.glassfish.jersey.client.ClientConfig;
-import org.glassfish.jersey.client.HttpUrlConnectorProvider;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -66,7 +63,7 @@ import net.netshot.netshot.feature.driver.protocol.HttpConfig;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 import net.netshot.netshot.platform.tls.HttpsTrustPolicy;
@@ -222,12 +219,6 @@ public class Http implements Client {
 		}
 		try {
 			ClientConfig config = new ClientConfig();
-			NetworkAddress literal = NetworkAddress.parseScoped(this.host);
-			String zone = literal == null ? null : literal.getZone();
-			if (zone != null) {
-				// The URI of the request can't hold the zone of the address: it is only given to the connection
-				config.connectorProvider(new HttpUrlConnectorProvider().connectionFactory(url -> openScopedConnection(url, zone)));
-			}
 			// Without timeouts, a device which accepts the connection but never answers
 			// would block the task (and hold the device lock) forever
 			ClientBuilder builder = ClientBuilder.newBuilder().withConfig(config)
@@ -246,21 +237,6 @@ public class Http implements Client {
 		catch (Exception e) {
 			throw new IOException("Unable to initialize the HTTP client.", e);
 		}
-	}
-
-	/**
-	 * Opens a connection to a link-local IPv6 address, through a given network interface.
-	 * @param url the URL of the request
-	 * @param zone the zone of the address (name or index of the interface)
-	 * @return the connection
-	 * @throws IOException if the URL isn't valid
-	 */
-	private static HttpURLConnection openScopedConnection(URL url, String zone) throws IOException {
-		String scopedHost = url.getHost().replace("]", "%" + zone + "]");
-		// URI doesn't accept every zone; the parts of the URL are already encoded
-		@SuppressWarnings("deprecation")
-		URL scopedUrl = new URL(url.getProtocol(), scopedHost, url.getPort(), url.getFile());
-		return (HttpURLConnection) scopedUrl.openConnection();
 	}
 
 	/**
@@ -516,10 +492,10 @@ public class Http implements Client {
 		if (path != null && !path.isEmpty()) {
 			pathBuilder.append(path.startsWith("/") ? path : "/" + path);
 		}
-		NetworkAddress literal = NetworkAddress.parseScoped(this.host);
+		InetAddress literal = InetAddresses.parse(this.host);
 		return UriBuilder.newInstance()
 			.scheme(this.tls ? "https" : "http")
-			.host(literal == null ? this.host : literal.getUriHost())
+			.host(literal == null ? this.host : InetAddresses.uriHost(literal))
 			.port(this.port)
 			.replacePath(pathBuilder.toString())
 			.build();

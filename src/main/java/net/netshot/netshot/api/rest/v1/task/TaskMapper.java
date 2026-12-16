@@ -49,7 +49,7 @@ import net.netshot.netshot.feature.task.type.TakeGroupSnapshotTask;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.feature.task.type.TaskSpecs;
 import net.netshot.netshot.feature.task.type.TaskType;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.Subnet;
 
 /**
  * Maps the tasks to their v1 representation.
@@ -217,7 +217,7 @@ public class TaskMapper {
 			}
 			case ScanSubnetsTask s -> {
 				p.put("domainId", s.domainId());
-				p.put("subnets", s.subnets().stream().map(NetworkAddress::getCanonicalPrefix).sorted().toList());
+				p.put("subnets", s.subnets().stream().map(Subnet::toString).sorted().toList());
 			}
 			case PurgeDatabaseTask s -> {
 				p.put("days", s.days());
