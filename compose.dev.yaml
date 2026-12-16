@@ -85,11 +85,13 @@ services:
     environment:
       NETSHOT_SIMULATOR_DRIVER: Cisco_IOS
       NETSHOT_SIMULATOR_NAME: router3
+      NETSHOT_SIMULATOR_SERIAL: 97NETS97HOT
       NETSHOT_SIMULATOR_MGMT_IP: auto
     networks:
       - devices2
 
-  # Adds the simulated devices which aren't in Netshot yet, through its API, then exits. Run by each "up".
+  # Adds the simulated devices which aren't in Netshot yet (with a diagnostic and compliance rules), through
+  # its API, then exits. Run by each "up".
   add-devices:
     image: python:3.14-alpine
     restart: "no"
@@ -108,50 +110,7 @@ services:
 configs:
   # The script of the add-devices service
   add_devices.py:
-    content: |
-      import json, sys, time
-      from urllib.error import HTTPError
-      from urllib.request import Request, urlopen
-
-      headers = {"Content-Type": "application/json", "Accept": "application/json"}
-
-      def call(method, path, body=None):
-          data = json.dumps(body).encode() if body else None
-          with urlopen(Request("http://netshot:8080/api/v1" + path, data, headers, method=method), timeout=30) as response:
-              if response.headers["Set-Cookie"]:
-                  # By hand: a cookie jar doesn't send a Secure cookie over HTTP
-                  headers["Cookie"] = response.headers["Set-Cookie"].split(";")[0]
-              return json.load(response)
-
-      def login():
-          print("Waiting for Netshot to start")
-          for _ in range(120):
-              try:
-                  return call("POST", "/auth/session", {"username": "admin", "password": "netshot"})
-              except HTTPError as e:
-                  if e.code == 401:
-                      sys.exit("The default admin account was changed: simulated devices not added")
-              except OSError:
-                  pass
-              time.sleep(1)
-          sys.exit("Netshot doesn't answer: simulated devices not added")
-
-      def find_or_create(path, body):
-          found = call("GET", path + "?name=" + body["name"])["results"]
-          return (found[0] if found else call("POST", path, body))["id"]
-
-      login()
-      for address, driver in {"router1": "CiscoIOS12", "router2": "JuniperJunos", "router3": "CiscoIOS12"}.items():
-          if call("GET", "/devices?mgmtAddress=" + address)["results"]:
-              print(address, "is already in Netshot")
-              continue
-          # The server address is required, but not used by the simulated devices
-          domain = find_or_create("/domains", {"name": "Simulated", "server4Address": "192.0.2.1"})
-          credentials = find_or_create("/credential-sets", {"name": "Simulated", "type": "SSH",
-              "username": "admin", "password": "admin", "superPassword": "admin"})
-          call("POST", "/devices", {"mgmtAddress": address, "driver": driver, "mgmtDomain": domain,
-              "accesses": [{"accessName": "ssh", "globalCredentialSet": credentials}]})
-          print(address, "added")
+    file: ./dev/add_devices.py
 
 volumes:
   dbdata:

@@ -19,6 +19,7 @@ responsible for.
 - `src/main/resources/webui/` — React + TypeScript web UI (own `package.json`)
 - `docs/content/` — user/admin/developer documentation source (Markdown), built with [Zensical](docs/content/index.md); `docs/` itself also holds the Zensical/uv tooling (`docs/pyproject.toml`, `docs/uv.lock`) — keep it that way, content must stay under `docs/content/` and out of `docs/` directly, or the build breaks (Zensical copies everything under `docs_dir` verbatim, and a stray `docs/.venv` silently kills the theme asset build)
 - `dev/device-simulator/`, `dev/oidc-idp/` — containers used by the Docker Compose dev stack and by driver tests
+- `dev/add_devices.py` — adds the simulated devices to Netshot in the dev stack, with a diagnostic and compliance rules
 - `dev/radius-server/`, `dev/tacacs-server/` — RADIUS (FreeRADIUS) and TACACS+ (tac_plus-ng) servers with test users, used by the RADIUS/TACACS+ tests (`aaa.auth`)
 - `compose.dev*.yaml` — dev stacks (basic, demo data, OIDC, clustering)
 
@@ -31,7 +32,7 @@ Always use the Maven wrapper (`./mvnw`), not a system-installed `mvn` — it pin
   ```bash
   docker compose -f compose.dev.yaml up --build
   ```
-  Add `-f compose.dev.demo.yaml` for demo data (about 5000 devices, created the first time only; Docker Compose 5.3 or later), `-f compose.dev.oidc.yaml` for a local OIDC IdP, or `-f compose.dev.cluster.yaml` for two clustered nodes. UI at `https://localhost:8443/`. The `router1`/`router2`/`router3` simulated devices are added to Netshot through its API, with their domain and credentials (`admin`/`admin`, enable password `admin`), by the one-shot `add-devices` container, at each `up` (unless the default `admin`/`netshot` account was changed). `router3` is only reachable over IPv6 (its network has no IPv4). Rebuild (`--build`) after backend changes; the web UI hot-reloads on its own (the dev image doesn't embed it), and the drivers are read from the working tree (`src/main/resources/drivers`, mounted as the user drivers folder): after a driver change, reload the drivers (admin page) instead of rebuilding.
+  Add `-f compose.dev.demo.yaml` for demo data (about 5000 devices, created the first time only; Docker Compose 5.3 or later), `-f compose.dev.oidc.yaml` for a local OIDC IdP, or `-f compose.dev.cluster.yaml` for two clustered nodes. UI at `https://localhost:8443/`. The `router1`/`router2`/`router3` simulated devices are added to Netshot through its API, with their domain and credentials (`admin`/`admin`, enable password `admin`), a diagnostic and examples of compliance rules, by the one-shot `add-devices` container (`dev/add_devices.py`), at each `up` (unless the default `admin`/`netshot` account was changed). `router3` is only reachable over IPv6 (its network has no IPv4). Rebuild (`--build`) after backend changes; the web UI hot-reloads on its own (the dev image doesn't embed it), and the drivers are read from the working tree (`src/main/resources/drivers`, mounted as the user drivers folder): after a driver change, reload the drivers (admin page) instead of rebuilding.
 - Docs: managed with `uv` (see `docs/pyproject.toml` / `docs/uv.lock`) — use `uv run`/`uv sync` rather than bare `pip`/`venv` for anything under `docs/`.
 
 ## Tests and checks
