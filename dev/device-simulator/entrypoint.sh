@@ -26,6 +26,10 @@
 # values are baked as literal exports into the generated wrapper scripts
 # below instead of being left to environment inheritance.
 #
+# NETSHOT_SIMULATOR_MGMT_IP6 (optional, Cisco_IOS only) gives an IPv6 address
+# to the management interface, "auto" for the one of the container. The device
+# then has no IPv4 management address, unless NETSHOT_SIMULATOR_MGMT_IP is set.
+#
 # NETSHOT_SIMULATOR_VARIANT (optional) picks a platform variant in the
 # scripts that model several, e.g. Cisco_Sx "sx220", or HPE_ArubaOSSwitch
 # "commander" - see each script's header for the ones it knows.
@@ -47,6 +51,10 @@ SHELL_PATH="/usr/local/bin/netshot-simulator-cli"
 TELNET_PATH="/usr/local/bin/netshot-simulator-telnet"
 SCRIPT="${SCRIPT_DIR}/${DRIVER}.js"
 
+if [ "$NETSHOT_SIMULATOR_MGMT_IP6" = "auto" ]; then
+	NETSHOT_SIMULATOR_MGMT_IP6=$(hostname -I | tr ' ' '\n' | grep -m 1 : || true)
+fi
+
 if [ ! -f "$SCRIPT" ]; then
 	echo "Unknown NETSHOT_SIMULATOR_DRIVER: ${DRIVER}" >&2
 	echo "Available drivers:" >&2
@@ -56,10 +64,20 @@ if [ ! -f "$SCRIPT" ]; then
 	exit 1
 fi
 
+# By default, snmpd and socat only listen on IPv4
+SNMP_LISTEN="udp:161"
+TELNET_LISTEN="TCP4-LISTEN:23"
+if grep -q . /proc/net/if_inet6 2> /dev/null; then
+	SNMP_LISTEN="udp:161,udp6:161"
+	TELNET_LISTEN="TCP6-LISTEN:23,ipv6only=0"
+fi
+
 SNMP_CONFIG=$(node "$SCRIPT" snmp config)
 if [ -n "$SNMP_CONFIG" ]; then
 	printf '%s\n' "$SNMP_CONFIG" > /etc/snmp/snmpd.conf
-	/usr/sbin/snmpd -Lo -u root -g root
+	# "rocommunity" only applies to the IPv4 clients
+	printf '%s\n' "$SNMP_CONFIG" | sed -n 's/^rocommunity /rocommunity6 /p' >> /etc/snmp/snmpd.conf
+	/usr/sbin/snmpd -Lo -u root -g root "$SNMP_LISTEN"
 fi
 
 cat > "$SHELL_PATH" << WRAPPER
@@ -67,6 +85,7 @@ cat > "$SHELL_PATH" << WRAPPER
 export NETSHOT_SIMULATOR_NAME="${NETSHOT_SIMULATOR_NAME}"
 export NETSHOT_SIMULATOR_VERSION="${NETSHOT_SIMULATOR_VERSION}"
 export NETSHOT_SIMULATOR_MGMT_IP="${NETSHOT_SIMULATOR_MGMT_IP}"
+export NETSHOT_SIMULATOR_MGMT_IP6="${NETSHOT_SIMULATOR_MGMT_IP6}"
 export NETSHOT_SIMULATOR_LOCATION="${NETSHOT_SIMULATOR_LOCATION}"
 export NETSHOT_SIMULATOR_CONTACT="${NETSHOT_SIMULATOR_CONTACT}"
 export NETSHOT_SIMULATOR_SERIAL="${NETSHOT_SIMULATOR_SERIAL}"
@@ -83,6 +102,7 @@ cat > "$TELNET_PATH" << WRAPPER
 export NETSHOT_SIMULATOR_NAME="${NETSHOT_SIMULATOR_NAME}"
 export NETSHOT_SIMULATOR_VERSION="${NETSHOT_SIMULATOR_VERSION}"
 export NETSHOT_SIMULATOR_MGMT_IP="${NETSHOT_SIMULATOR_MGMT_IP}"
+export NETSHOT_SIMULATOR_MGMT_IP6="${NETSHOT_SIMULATOR_MGMT_IP6}"
 export NETSHOT_SIMULATOR_LOCATION="${NETSHOT_SIMULATOR_LOCATION}"
 export NETSHOT_SIMULATOR_CONTACT="${NETSHOT_SIMULATOR_CONTACT}"
 export NETSHOT_SIMULATOR_SERIAL="${NETSHOT_SIMULATOR_SERIAL}"
@@ -104,7 +124,7 @@ else
 fi
 echo "${USERNAME}:${PASSWORD}" | chpasswd
 
-socat TCP-LISTEN:23,reuseaddr,fork EXEC:"/usr/sbin/telnetd -E ${TELNET_PATH}" &
+socat "${TELNET_LISTEN},reuseaddr,fork" EXEC:"/usr/sbin/telnetd -E ${TELNET_PATH}" &
 
 ssh-keygen -A
 exec /usr/sbin/sshd -D -e

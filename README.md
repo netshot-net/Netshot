@@ -52,7 +52,9 @@ Go to https://docs.netshot.net for installation and other instructions.
 
 Once the stack is up, open the web interface at https://localhost:8443/ (self-signed certificate, served through the `rproxy` container).
 
-The `router1` and `router2` simulated devices can be added to the running Netshot instance using their Compose hostname (`router1` / `router2`) and credentials `admin` / `admin`.
+The `router1`, `router2` and `router3` simulated devices can be added to the running Netshot instance using their Compose hostname (`router1` / `router2` / `router3`) and credentials `admin` / `admin`. `router1` and `router3` (Cisco IOS) also need the enable password (*super password* of the credential set) `admin`.
+
+`router3` is only reachable over IPv6: its network has no IPv4. `docker compose -f compose.dev.yaml exec router3 hostname -I` gives its address, to add it by address rather than by name, or to scan its subnet (with an SNMP v2c credential set, community `public`). This network needs Docker Engine 28 or later, and IPv6 enabled in the kernel of the host.
 
 In the dev stack, the Netshot image is rebuilt (`--build`) only for backend changes: its jar doesn't embed the web UI (served by Vite from the `webui` container), and the device drivers are read from the working tree (`src/main/resources/drivers`, mounted as the user drivers folder), so a driver change only needs a *Reload drivers* from the admin page.
 

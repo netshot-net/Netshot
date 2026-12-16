@@ -19,6 +19,7 @@ services:
       - "./src/main/resources/drivers:/usr/local/netshot/drivers:ro"
     networks:
       - devices
+      - devices6
 
   webui:
     build:
@@ -76,6 +77,16 @@ services:
     networks:
       - front
 
+  # Only reachable over IPv6
+  router3:
+    build: ./dev/device-simulator
+    environment:
+      NETSHOT_SIMULATOR_DRIVER: Cisco_IOS
+      NETSHOT_SIMULATOR_NAME: router3
+      NETSHOT_SIMULATOR_MGMT_IP6: auto
+    networks:
+      - devices6
+
 volumes:
   dbdata:
   binarydata:
@@ -84,3 +95,7 @@ networks:
   front:
   database:
   devices:
+  # Without IPv4: the name of a device would be resolved to its IPv4 address first
+  devices6:
+    enable_ipv4: false
+    enable_ipv6: true

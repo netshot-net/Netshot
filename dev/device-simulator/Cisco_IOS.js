@@ -29,6 +29,9 @@
  * optional) customize the device identity - e.g. to run several
  * distinct-looking Cisco IOS instances side by side in a demo.
  *
+ * NETSHOT_SIMULATOR_MGMT_IP6 (optional) gives an IPv6 address (/64) to the
+ * management interface, which then only has an IPv4 one if _MGMT_IP is set.
+ *
  * NETSHOT_SIMULATOR_VARIANT picks the hardware line of "show version" (the
  * driver tells the family from it), taken from real devices:
  *   (unset)       CSR1000V
@@ -40,7 +43,8 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'router1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '15.5(3)S7b';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.168.200.101';
+const MGMT_IP6 = process.env.NETSHOT_SIMULATOR_MGMT_IP6 || '';
+const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || (MGMT_IP6 ? '' : '192.168.200.101');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'SNMPLOCATION';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'SNMPCONTACT';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || '96NETS96HOT';
@@ -197,8 +201,8 @@ interface Loopback0\r
 !\r
 interface GigabitEthernet1\r
  description Management\r
- ip address ${MGMT_IP} 255.255.255.0\r
- negotiation auto\r
+ ${MGMT_IP ? `ip address ${MGMT_IP} 255.255.255.0` : 'no ip address'}\r
+${MGMT_IP6 ? ` ipv6 address ${MGMT_IP6}/64\r\n` : ''} negotiation auto\r
 !\r
 interface GigabitEthernet2\r
  ip address 10.0.0.1 255.255.255.254\r
@@ -266,8 +270,7 @@ PID: CSR1000V          , VID:    , SN:\r
 const INTERFACES = {
 	GigabitEthernet1: `GigabitEthernet1 is up, line protocol is up\r
 Hardware is CSR vNIC, address is 5000.0001.0000 (bia 5000.0001.0000)\r
-Internet address is ${MGMT_IP}/24\r
-`,
+${MGMT_IP ? `Internet address is ${MGMT_IP}/24\r\n` : ''}`,
 	GigabitEthernet2: `GigabitEthernet2 is up, line protocol is up\r
 Hardware is CSR vNIC, address is 5000.0001.0001 (bia 5000.0001.0001)\r
 Internet address is 10.0.0.1/31\r
