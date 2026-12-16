@@ -24,7 +24,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -40,7 +42,9 @@ import net.netshot.netshot.feature.inventory.config.Config;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
+import net.netshot.netshot.feature.inventory.device.NetworkInterface;
 import net.netshot.netshot.platform.log.TaskContext;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -83,6 +87,13 @@ class CiscoAsyncOSDriverTest {
 			Config config = device.getNewConfig();
 			Assertions.assertNotNull(config, "The config doesn't exist");
 			Assertions.assertEquals("esa.netshot.lab", device.getName(), "The device name is incorrect");
+			// The netmask of the first interface is dotted in the configuration, the one of the second is hexadecimal
+			Map<String, Set<InterfaceAddress>> addresses = device.getNetworkInterfaces().stream()
+				.collect(Collectors.toMap(NetworkInterface::interfaceName, NetworkInterface::ipAddresses));
+			Assertions.assertEquals(Map.of(
+				"Production", Set.of(InterfaceAddress.of("172.16.1.10", 27)),
+				"Management", Set.of(InterfaceAddress.of("172.16.254.10", 27))),
+				addresses, "The interface addresses are incorrect");
 		}
 		finally {
 			accessManager.disconnectAll();

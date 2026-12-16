@@ -21,7 +21,7 @@ const Info = {
 	name: "CiscoAsyncOS",
 	description: "Cisco AsyncOS",
 	author: "Netshot Team",
-	version: "0.4"
+	version: "0.5"
 };
 
 const Config = {
@@ -198,6 +198,15 @@ function snapshot(cli, device, config) {
 		device.add("module", module);
 	}
 
+	// The netmask is either dotted (255.255.255.224) or hexadecimal (0xffffffe0), even in the same configuration
+	const parseNetmask = (netmask) => {
+		if (netmask.startsWith("0x")) {
+			const value = parseInt(netmask, 16);
+			return [24, 16, 8, 0].map((shift) => (value >>> shift) & 0xff).join(".");
+		}
+		return netmask.includes(".") ? netmask : parseInt(netmask);
+	};
+
 	// Interfaces
 	const interfacesMatch = configuration.match(/<interfaces>(.*?)<\/interfaces>/s);
 	if (interfacesMatch) {
@@ -214,11 +223,11 @@ function snapshot(cli, device, config) {
 				ip: [],
 			};
 			const ipMatch = interfaceConfig.match(/<ip>([0-9.]+)<\/ip>/);
-			const maskMatch = interfaceConfig.match(/<netmask>([0-9]+)<\/netmask>/);
+			const maskMatch = interfaceConfig.match(/<netmask>(0x[0-9a-fA-F]{1,8}|[0-9.]+)<\/netmask>/);
 			if (ipMatch && maskMatch) {
 				const ip = {
 					ip: ipMatch[1],
-					mask: parseInt(maskMatch[1]),
+					mask: parseNetmask(maskMatch[1]),
 					usage: "PRIMARY"
 				};
 				networkInterface.ip.push(ip);
