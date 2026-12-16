@@ -1,6 +1,8 @@
 import { Tooltip } from "@/components/ui/tooltip"
+import { QUERIES } from "@/constants"
 import { ExportDataTrigger } from "@/features/report/components"
 import { ButtonGroup, IconButton, Spacer, Stack, Text } from "@chakra-ui/react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { LuDownload, LuListChecks, LuRefreshCcw } from "react-icons/lu"
@@ -10,13 +12,13 @@ import { useDeviceSidebarStore } from "../../stores"
 
 export default function DeviceSidebarListToolbar() {
   const { t } = useTranslation()
-  const { isSelectedAll, total, selected, selectAll, refresh, listParams } = useDeviceSidebarStore(
+  const queryClient = useQueryClient()
+  const { isSelectedAll, total, selected, selectAll, listParams } = useDeviceSidebarStore(
     useShallow((state) => ({
       isSelectedAll: state.isSelectedAll,
       total: state.total,
       selected: state.selected,
       selectAll: state.selectAll,
-      refresh: state.refresh,
       listParams: state.listParams,
     }))
   )
@@ -36,11 +38,11 @@ export default function DeviceSidebarListToolbar() {
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true)
     try {
-      await refresh()
+      await queryClient.invalidateQueries({ queryKey: [QUERIES.DEVICE_LIST] })
     } finally {
       setIsRefreshing(false)
     }
-  }, [refresh])
+  }, [queryClient])
 
   return (
     <Stack direction="row" alignItems="center" px="6" py="3">

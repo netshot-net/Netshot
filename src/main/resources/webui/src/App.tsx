@@ -64,7 +64,7 @@ const ApiBrowserScreen = lazy(() =>
   })),
 )
 
-export const queryClient = new QueryClient({
+const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,

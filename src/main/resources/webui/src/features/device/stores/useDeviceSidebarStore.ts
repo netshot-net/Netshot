@@ -1,5 +1,3 @@
-import { queryClient } from "@/App"
-import { QUERIES } from "@/constants"
 import { ListParams } from "@/api/client"
 import { Device, DeviceDriver, GroupBrief } from "@/types"
 import { create } from "zustand"
@@ -25,7 +23,6 @@ export type DeviceSidebarStoreState = {
   setDevices(devices: Device[]): void
   setGroup(group: GroupBrief | null): void
   setQuery(query: string): void
-  refresh(): Promise<void>
 }
 
 export const useDeviceSidebarStore = create<DeviceSidebarStoreState>((set, get) => ({
@@ -83,9 +80,5 @@ export const useDeviceSidebarStore = create<DeviceSidebarStoreState>((set, get) 
 
   setQuery(query: string) {
     set({ query })
-  },
-
-  async refresh() {
-    await queryClient.invalidateQueries({ queryKey: [QUERIES.DEVICE_LIST] })
   },
 }))
