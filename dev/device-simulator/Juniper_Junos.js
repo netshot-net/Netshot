@@ -129,6 +129,9 @@ system {
             ssh;
         }
     }
+    ntp {
+        server 192.0.2.123;
+    }
 }
 interfaces {
     ge-0/0/0 {
@@ -155,6 +158,7 @@ function showConfigurationSet() {
 set system host-name ${HOSTNAME}
 set system services ssh
 set system services netconf ssh
+set system ntp server 192.0.2.123
 set interfaces ge-0/0/0 description "Uplink to core"
 ${MGMT_FAMILIES.flatMap(([family, ips]) => ips
 	.map((ip) => `set interfaces ge-0/0/0 unit 0 family ${family} address ${ip.join('/')}\n`)).join('')}set interfaces ge-0/0/1 disable
