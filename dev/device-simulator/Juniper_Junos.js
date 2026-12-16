@@ -23,7 +23,26 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'mx1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '21.4R3.15';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.0.0.1';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.0.0.1/30').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const MGMT_IPS6 = MGMT_IPS.filter(([ip]) => ip.includes(':'));
+const MGMT_FAMILIES = [['inet', MGMT_IPS4], ['inet6', MGMT_IPS6]].filter(([, ips]) => ips.length > 0);
+
+/** Gives the first (bit 0) or the last (bit 1) address of the subnet of an address. */
+function edgeAddress(ip, length, bit) {
+	const v4 = ip.includes('.');
+	const size = v4 ? 8 : 16;
+	const [left, right] = ip.split('::').map((half) => half.split(v4 ? '.' : ':').filter((part) => part !== ''));
+	const parts = right === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
+	const edge = parts.map((part, i) => {
+		const hostMask = 2 ** (size - Math.min(size, Math.max(0, length - size * i))) - 1;
+		const value = parseInt(part, v4 ? 10 : 16);
+		return (bit ? value | hostMask : value & ~hostMask).toString(v4 ? 10 : 16);
+	});
+	// The URL parser compresses the IPv6 addresses
+	return v4 ? edge.join('.') : new URL(`http://[${edge.join(':')}]`).hostname.slice(1, -1);
+}
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Room 42';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'netshot@example.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || 'JN123F456789';
@@ -115,10 +134,9 @@ interfaces {
     ge-0/0/0 {
         description "Uplink to core";
         unit 0 {
-            family inet {
-                address ${MGMT_IP}/30;
-            }
-        }
+${MGMT_FAMILIES.map(([family, ips]) => `            family ${family} {
+${ips.map((ip) => `                address ${ip.join('/')};\n`).join('')}            }
+`).join('')}        }
     }
     ge-0/0/1 {
         disable;
@@ -138,8 +156,8 @@ set system host-name ${HOSTNAME}
 set system services ssh
 set system services netconf ssh
 set interfaces ge-0/0/0 description "Uplink to core"
-set interfaces ge-0/0/0 unit 0 family inet address ${MGMT_IP}/30
-set interfaces ge-0/0/1 disable
+${MGMT_FAMILIES.flatMap(([family, ips]) => ips
+	.map((ip) => `set interfaces ge-0/0/0 unit 0 family ${family} address ${ip.join('/')}\n`)).join('')}set interfaces ge-0/0/1 disable
 set snmp location "${LOCATION}"
 set snmp contact "${CONTACT}"
 `);
@@ -176,11 +194,11 @@ function showInterfaces() {
   Logical interface ge-0/0/0.0 (Index 69) (SNMP ifIndex 513)
     Description: Uplink to core unit 0
     Flags: SNMP-Traps 0x0 Encapsulation: ENET2
-    Protocol inet, MTU: 1500
+${MGMT_FAMILIES.map(([family, ips]) => `    Protocol ${family}, MTU: 1500
       Flags: Sendbcast-pkt-to-re
-      Addresses, Flags: Is-Preferred Is-Primary
-        Destination: 10.0.0.0/30, Local: ${MGMT_IP}, Broadcast: 10.0.0.3
-Physical interface: ge-0/0/1, Administratively down, Physical link is Down
+${ips.map(([ip, length]) => `      Addresses, Flags: Is-Preferred Is-Primary
+        Destination: ${edgeAddress(ip, length, 0)}/${length}, Local: ${ip}${family === 'inet' ? `, Broadcast: ${edgeAddress(ip, length, 1)}` : ''}
+`).join('')}`).join('')}Physical interface: ge-0/0/1, Administratively down, Physical link is Down
   Interface index: 143, SNMP ifIndex: 514
   Link-level type: Ethernet, MTU: 1514, Speed: 1000mbps
   Hardware address: 00:11:22:33:44:56

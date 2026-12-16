@@ -29,7 +29,11 @@
 const SX220 = process.env.NETSHOT_SIMULATOR_VARIANT === 'sx220';
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || (SX220 ? 'sw2' : 'sw1');
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || (SX220 ? '1.1.0.14' : '1.4.11.5');
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.20';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.20/24').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const MGMT_IPS6 = MGMT_IPS.filter(([ip]) => ip.includes(':'));
+const toNetmask = (length) => [24, 16, 8, 0].map((shift) => (2 ** 32 - 2 ** (32 - length)) / 2 ** shift & 255).join('.');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Room 42';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'netshot@example.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || (SX220 ? 'PSZ00000220' : 'PSZ00000300');
@@ -67,9 +71,8 @@ snmp-server contact "${CONTACT}"
 ip ssh server
 !
 interface vlan 1
- ip address ${MGMT_IP} 255.255.255.0
- no ip address dhcp
-!
+${MGMT_IPS4.map(([ip, length]) => ` ip address ${ip} ${toNetmask(length)}\n`).join('')} no ip address dhcp
+${MGMT_IPS6.map((ip) => ` ipv6 address ${ip.join('/')}\n`).join('')}!
 interface vlan 10
  name USERS
  shutdown

@@ -25,7 +25,10 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'switch1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '0.31.0';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.18.25.40';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.18.25.40/24').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const toNetmask = (length) => [24, 16, 8, 0].map((shift) => (2 ** 32 - 2 ** (32 - length)) / 2 ** shift & 255).join('.');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'SNMPLOCATION';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'SNMPCONTACT';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || 'C48-A6-12627-0';
@@ -161,8 +164,7 @@ logging host 10.1.18.10
 		cfg += ' \n';
 	}
 	cfg += `interface ma1
-    ip address ${MGMT_IP} 255.255.255.0
-    ip default-gateway 10.18.25.254
+${MGMT_IPS4.slice(0, 1).map(([ip, length]) => `    ip address ${ip} ${toNetmask(length)}\n`).join('')}    ip default-gateway 10.18.25.254
  
 management snmp
     snmp-server community comm1 ro

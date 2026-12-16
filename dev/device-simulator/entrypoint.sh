@@ -26,9 +26,14 @@
 # values are baked as literal exports into the generated wrapper scripts
 # below instead of being left to environment inheritance.
 #
-# NETSHOT_SIMULATOR_MGMT_IP6 (optional, Cisco_IOS only) gives an IPv6 address
-# to the management interface, "auto" for the one of the container. The device
-# then has no IPv4 management address, unless NETSHOT_SIMULATOR_MGMT_IP is set.
+# NETSHOT_SIMULATOR_MGMT_IP gives the addresses the device shows for its
+# management interface (it doesn't change how the container is reached):
+#   "auto"            the actual IPv4 and IPv6 addresses of the container
+#   "auto4", "auto6"  the ones of one family only
+#   a list            addresses with their prefix length, separated by commas:
+#                     "192.0.2.5/24,2001:db8::5/64"
+# The scripts get the resulting list ("none" if it is empty). Arista_MOS,
+# Cisco_AsyncOS and ZPE_NodeGrid only show an IPv4 address.
 #
 # NETSHOT_SIMULATOR_VARIANT (optional) picks a platform variant in the
 # scripts that model several, e.g. Cisco_Sx "sx220", or HPE_ArubaOSSwitch
@@ -51,8 +56,22 @@ SHELL_PATH="/usr/local/bin/netshot-simulator-cli"
 TELNET_PATH="/usr/local/bin/netshot-simulator-telnet"
 SCRIPT="${SCRIPT_DIR}/${DRIVER}.js"
 
-if [ "$NETSHOT_SIMULATOR_MGMT_IP6" = "auto" ]; then
-	NETSHOT_SIMULATOR_MGMT_IP6=$(hostname -I | tr ' ' '\n' | grep -m 1 : || true)
+if [ -n "$NETSHOT_SIMULATOR_MGMT_IP" ]; then
+	NETSHOT_SIMULATOR_MGMT_IP=$(node -e '
+		const setting = process.env.NETSHOT_SIMULATOR_MGMT_IP;
+		const families = { auto: ["IPv4", "IPv6"], auto4: ["IPv4"], auto6: ["IPv6"] }[setting];
+		const addresses = !families ? setting.split(",") : Object.values(os.networkInterfaces()).flat()
+			.filter((a) => !a.internal && families.includes(a.family) && !/^fe[89ab]/i.test(a.address)).map((a) => a.cidr);
+		console.log(addresses.map((address) => {
+			const [ip, length, ...rest] = address.trim().split("/");
+			const bits = { 4: 32, 6: 128 }[net.isIP(ip)];
+			if (!bits || ip.includes("%") || rest.length > 0 || !/^\d{1,3}$/.test(length) || +length > bits) {
+				console.error(`Invalid NETSHOT_SIMULATOR_MGMT_IP "${address}": auto, auto4, auto6 or a list of address/length is expected`);
+				process.exit(1);
+			}
+			return `${bits === 32 ? ip : new URL(`http://[${ip}]`).hostname.slice(1, -1)}/${+length}`;
+		}).join() || "none");
+	')
 fi
 
 if [ ! -f "$SCRIPT" ]; then
@@ -85,7 +104,6 @@ cat > "$SHELL_PATH" << WRAPPER
 export NETSHOT_SIMULATOR_NAME="${NETSHOT_SIMULATOR_NAME}"
 export NETSHOT_SIMULATOR_VERSION="${NETSHOT_SIMULATOR_VERSION}"
 export NETSHOT_SIMULATOR_MGMT_IP="${NETSHOT_SIMULATOR_MGMT_IP}"
-export NETSHOT_SIMULATOR_MGMT_IP6="${NETSHOT_SIMULATOR_MGMT_IP6}"
 export NETSHOT_SIMULATOR_LOCATION="${NETSHOT_SIMULATOR_LOCATION}"
 export NETSHOT_SIMULATOR_CONTACT="${NETSHOT_SIMULATOR_CONTACT}"
 export NETSHOT_SIMULATOR_SERIAL="${NETSHOT_SIMULATOR_SERIAL}"
@@ -102,7 +120,6 @@ cat > "$TELNET_PATH" << WRAPPER
 export NETSHOT_SIMULATOR_NAME="${NETSHOT_SIMULATOR_NAME}"
 export NETSHOT_SIMULATOR_VERSION="${NETSHOT_SIMULATOR_VERSION}"
 export NETSHOT_SIMULATOR_MGMT_IP="${NETSHOT_SIMULATOR_MGMT_IP}"
-export NETSHOT_SIMULATOR_MGMT_IP6="${NETSHOT_SIMULATOR_MGMT_IP6}"
 export NETSHOT_SIMULATOR_LOCATION="${NETSHOT_SIMULATOR_LOCATION}"
 export NETSHOT_SIMULATOR_CONTACT="${NETSHOT_SIMULATOR_CONTACT}"
 export NETSHOT_SIMULATOR_SERIAL="${NETSHOT_SIMULATOR_SERIAL}"

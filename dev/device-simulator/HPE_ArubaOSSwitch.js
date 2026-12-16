@@ -27,7 +27,11 @@
 const COMMANDER = process.env.NETSHOT_SIMULATOR_VARIANT === 'commander';
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'sw3';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || 'YA.16.11.0010';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.30';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.30/24').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const MGMT_IPS6 = MGMT_IPS.filter(([ip]) => ip.includes(':'));
+const toNetmask = (length) => [24, 16, 8, 0].map((shift) => (2 ** 32 - 2 ** (32 - length)) / 2 ** shift & 255).join('.');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Room 42';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'netshot@example.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || 'CN00000001';
@@ -63,8 +67,8 @@ oobm
 vlan 1
    name "DEFAULT_VLAN"
    untagged 1-28
-   ip address ${MGMT_IP} 255.255.255.0
-   exit
+${MGMT_IPS4.map(([ip, length]) => `   ip address ${ip} ${toNetmask(length)}\n`).join('') || '   no ip address\n'}${
+	MGMT_IPS6.map((ip) => `   ipv6 address ${ip.join('/')}\n`).join('')}   exit
 vlan 10
    name "USERS"
    tagged 1

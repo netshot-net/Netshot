@@ -24,7 +24,9 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'NODEGRID-1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '3.1.16';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.10.16.16';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '10.10.16.16/24').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Nodegrid';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'support@zpesystems.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || '1416161616';
@@ -204,11 +206,11 @@ function cmdShowSettings() {
 /settings/network_connections/bond link_down_delay=0\r
 /settings/network_connections/bond arp_validate=none\r
 /settings/network_connections/bond bond_mac_policy=primary_interf\r
-/settings/network_connections/bond ipv4_mode=static\r
-/settings/network_connections/bond ipv4_address=${MGMT_IP}\r
-/settings/network_connections/bond ipv4_bitmask=24\r
+${MGMT_IPS4.slice(0, 1).map(([ip, length]) => `/settings/network_connections/bond ipv4_mode=static\r
+/settings/network_connections/bond ipv4_address=${ip}\r
+/settings/network_connections/bond ipv4_bitmask=${length}\r
 /settings/network_connections/bond ipv4_gateway=10.10.16.254\r
-/settings/network_connections/bond ipv6_mode=no_ipv6_address\r
+`).join('') || '/settings/network_connections/bond ipv4_mode=no_ipv4_address\r\n'}/settings/network_connections/bond ipv6_mode=no_ipv6_address\r
 /settings/snmp/system syscontact=${CONTACT}\r
 /settings/snmp/system syslocation="${LOCATION} "\r
 /settings/local_accounts/admin username=admin\r

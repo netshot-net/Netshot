@@ -25,7 +25,10 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'esa.netshot.lab';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '15.0.0-416';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '172.16.254.10';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '172.16.254.10/27').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const toHexNetmask = (length) => `0x${(2 ** 32 - 2 ** (32 - length)).toString(16).padStart(8, '0')}`;
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Rack 1';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'someone@example.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || 'BE59F09812A56BFCA12A-1478FC8D8A90';
@@ -200,10 +203,8 @@ function cmdShowConfig(showSecrets) {
     </interface>\r
     <interface>\r
       <interface_name>Management</interface_name>\r
-      <ip>${MGMT_IP}</ip>\r
-      <phys_interface>Management</phys_interface>\r
-      <netmask>0xffffffe0</netmask>\r
-      <interface_hostname>ciscom600v.lab.netshot.net</interface_hostname>\r
+${MGMT_IPS4.slice(0, 1).map(([ip]) => `      <ip>${ip}</ip>\r\n`).join('')}      <phys_interface>Management</phys_interface>\r
+${MGMT_IPS4.slice(0, 1).map(([, length]) => `      <netmask>${toHexNetmask(length)}</netmask>\r\n`).join('')}      <interface_hostname>ciscom600v.lab.netshot.net</interface_hostname>\r
       <sshd_port>22</sshd_port>\r
       <trailblazer_httpsd_port>4431</trailblazer_httpsd_port>\r
       <httpsd_port>443</httpsd_port>\r

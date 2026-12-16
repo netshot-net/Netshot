@@ -66,6 +66,7 @@ services:
     environment:
       NETSHOT_SIMULATOR_DRIVER: Cisco_IOS
       NETSHOT_SIMULATOR_NAME: router1
+      NETSHOT_SIMULATOR_MGMT_IP: auto
     networks:
       - devices
 
@@ -74,6 +75,7 @@ services:
     environment:
       NETSHOT_SIMULATOR_DRIVER: Juniper_Junos
       NETSHOT_SIMULATOR_NAME: router2
+      NETSHOT_SIMULATOR_MGMT_IP: auto
     networks:
       - devices
 
@@ -83,7 +85,7 @@ services:
     environment:
       NETSHOT_SIMULATOR_DRIVER: Cisco_IOS
       NETSHOT_SIMULATOR_NAME: router3
-      NETSHOT_SIMULATOR_MGMT_IP6: auto
+      NETSHOT_SIMULATOR_MGMT_IP: auto
     networks:
       - devices6
 

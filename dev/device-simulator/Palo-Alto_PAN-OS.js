@@ -26,7 +26,11 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'fw1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '11.1.6-h3';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.10';
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.0.2.10/29').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const MGMT_IPS6 = MGMT_IPS.filter(([ip]) => ip.includes(':'));
+const toNetmask = (length) => [24, 16, 8, 0].map((shift) => (2 ** 32 - 2 ** (32 - length)) / 2 ** shift & 255).join('.');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'Room 42';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'netshot@example.com';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || '012345678901';
@@ -189,10 +193,10 @@ config {
       deviceconfig {
         system {
           hostname ${HOSTNAME};
-          ip-address ${MGMT_IP};
-          netmask 255.255.255.248;
-          default-gateway 192.0.2.9;
-        }
+${MGMT_IPS4.slice(0, 1).map(([ip, length]) => `          ip-address ${ip};
+          netmask ${toNetmask(length)};
+`).join('')}          default-gateway 192.0.2.9;
+${MGMT_IPS6.slice(0, 1).map((ip) => `          ipv6-address ${ip.join('/')};\n`).join('')}        }
       }
     }
   }
@@ -205,13 +209,13 @@ config {
 function showSystemInfo() {
 	out(`
 hostname: ${HOSTNAME}
-ip-address: ${MGMT_IP}
+ip-address: ${MGMT_IPS4.length > 0 ? MGMT_IPS4[0][0] : 'unknown'}
 public-ip-address: unknown
-netmask: 255.255.255.248
+netmask: ${MGMT_IPS4.length > 0 ? toNetmask(MGMT_IPS4[0][1]) : 'unknown'}
 default-gateway: 192.0.2.9
 ip-assignment: static
 ip6-assignment: static
-ipv6-address: unknown
+ipv6-address: ${MGMT_IPS6.length > 0 ? MGMT_IPS6[0].join('/') : 'unknown'}
 ipv6-link-local-address: fe80::200:5eff:fe00:5300/64
 ipv6-default-gateway:
 mac-address: 00:00:5e:00:53:00

@@ -29,9 +29,6 @@
  * optional) customize the device identity - e.g. to run several
  * distinct-looking Cisco IOS instances side by side in a demo.
  *
- * NETSHOT_SIMULATOR_MGMT_IP6 (optional) gives an IPv6 address (/64) to the
- * management interface, which then only has an IPv4 one if _MGMT_IP is set.
- *
  * NETSHOT_SIMULATOR_VARIANT picks the hardware line of "show version" (the
  * driver tells the family from it), taken from real devices:
  *   (unset)       CSR1000V
@@ -43,8 +40,11 @@
 
 const HOSTNAME = process.env.NETSHOT_SIMULATOR_NAME || 'router1';
 const VERSION = process.env.NETSHOT_SIMULATOR_VERSION || '15.5(3)S7b';
-const MGMT_IP6 = process.env.NETSHOT_SIMULATOR_MGMT_IP6 || '';
-const MGMT_IP = process.env.NETSHOT_SIMULATOR_MGMT_IP || (MGMT_IP6 ? '' : '192.168.200.101');
+// [address, prefix length] of the management interface (see entrypoint.sh)
+const MGMT_IPS = (process.env.NETSHOT_SIMULATOR_MGMT_IP || '192.168.200.101/24').split(',').map((ip) => ip.split('/'));
+const MGMT_IPS4 = MGMT_IPS.filter(([ip]) => ip.includes('.'));
+const MGMT_IPS6 = MGMT_IPS.filter(([ip]) => ip.includes(':'));
+const toNetmask = (length) => [24, 16, 8, 0].map((shift) => (2 ** 32 - 2 ** (32 - length)) / 2 ** shift & 255).join('.');
 const LOCATION = process.env.NETSHOT_SIMULATOR_LOCATION || 'SNMPLOCATION';
 const CONTACT = process.env.NETSHOT_SIMULATOR_CONTACT || 'SNMPCONTACT';
 const SERIAL = process.env.NETSHOT_SIMULATOR_SERIAL || '96NETS96HOT';
@@ -179,6 +179,16 @@ function showStartupHead() {
 `);
 }
 
+function managementAddresses() {
+	// IOS lists the secondary addresses before the primary one
+	const lines = MGMT_IPS4.map(([ip, length], i) => ` ip address ${ip} ${toNetmask(length)}${i > 0 ? ' secondary' : ''}`).reverse();
+	if (lines.length === 0) {
+		lines.push(' no ip address');
+	}
+	lines.push(...MGMT_IPS6.map((ip) => ` ipv6 address ${ip.join('/')}`));
+	return lines.map((line) => `${line}\r\n`).join('');
+}
+
 function showRunning() {
 	out(`!\r
 ! Last configuration change at 12:12:12 UTC Sat Jan 12 2022 by admin\r
@@ -201,8 +211,7 @@ interface Loopback0\r
 !\r
 interface GigabitEthernet1\r
  description Management\r
- ${MGMT_IP ? `ip address ${MGMT_IP} 255.255.255.0` : 'no ip address'}\r
-${MGMT_IP6 ? ` ipv6 address ${MGMT_IP6}/64\r\n` : ''} negotiation auto\r
+${managementAddresses()} negotiation auto\r
 !\r
 interface GigabitEthernet2\r
  ip address 10.0.0.1 255.255.255.254\r
@@ -270,7 +279,7 @@ PID: CSR1000V          , VID:    , SN:\r
 const INTERFACES = {
 	GigabitEthernet1: `GigabitEthernet1 is up, line protocol is up\r
 Hardware is CSR vNIC, address is 5000.0001.0000 (bia 5000.0001.0000)\r
-${MGMT_IP ? `Internet address is ${MGMT_IP}/24\r\n` : ''}`,
+${MGMT_IPS4.length > 0 ? `Internet address is ${MGMT_IPS4[0].join('/')}\r\n` : ''}`,
 	GigabitEthernet2: `GigabitEthernet2 is up, line protocol is up\r
 Hardware is CSR vNIC, address is 5000.0001.0001 (bia 5000.0001.0001)\r
 Internet address is 10.0.0.1/31\r
