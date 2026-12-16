@@ -54,6 +54,7 @@ import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.feature.inventory.device.Module;
 import net.netshot.netshot.feature.inventory.device.NetworkInterface;
+import net.netshot.netshot.platform.runtime.BuildInfo;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestConfig;
@@ -184,6 +185,16 @@ class SnapshotDeviceScriptTest {
 			this.deviceServer.getPort(), "admin", "admin", this.taskContext);
 		this.ssh.setConnectionTimeout(5000);
 		this.ssh.connect(false);
+	}
+
+	@Test
+	@DisplayName("Logs the versions of Netshot and of the driver")
+	void versionsLogged() throws Exception {
+		register("SnapshotVersionDriver", "");
+		this.snapshot(device("SnapshotVersionDriver"), null);
+
+		Assertions.assertTrue(this.taskContext.getLog().contains(
+			"using Netshot version %s, driver SnapshotVersionDriver version 1.0".formatted(BuildInfo.VERSION)), this.taskContext.getLog());
 	}
 
 	@Test

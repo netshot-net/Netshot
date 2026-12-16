@@ -55,6 +55,7 @@ import net.netshot.netshot.feature.inventory.config.attribute.ConfigAttribute;
 import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.platform.log.TaskContext;
+import net.netshot.netshot.platform.runtime.BuildInfo;
 import net.netshot.netshot.platform.script.JsUtils;
 import net.netshot.netshot.feature.inventory.config.attribute.BinaryFileStorage;
 
@@ -187,8 +188,8 @@ public final class SnapshotDeviceScript extends DeviceScript {
 		clientFactory.setOptions(options);
 
 		try (Context context = driver.getContext()) {
-			this.taskContext.info("Starting snapshot of device {} using driver {} version {}",
-				device.getId(), driver.getName(), driver.getVersion());
+			this.taskContext.info("Starting snapshot of device {} using Netshot version {}, driver {} version {}",
+				device.getId(), BuildInfo.VERSION, driver.getName(), driver.getVersion());
 			driver.loadCode(context);
 			JsDeviceHelper deviceHelper = new JsDeviceHelper(this.driverRegistry, this.connectors.reads(), device, jsCliHelper, this.taskContext, false);
 			options.setDeviceHelper(deviceHelper);
