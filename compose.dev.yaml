@@ -75,7 +75,7 @@ services:
       NETSHOT_SIMULATOR_DRIVER: Juniper_Junos
       NETSHOT_SIMULATOR_NAME: router2
     networks:
-      - front
+      - devices
 
   # Only reachable over IPv6
   router3:
