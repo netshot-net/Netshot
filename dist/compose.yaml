@@ -34,6 +34,9 @@ services:
       traefik.http.routers.netshot-https.rule: "PathPrefix(`/`)"
       traefik.http.routers.netshot-https.tls: true
       traefik.http.routers.netshot-https.entrypoints: "web-secure"
+      # Compress the answers, as Netshot doesn't do it itself
+      traefik.http.routers.netshot-https.middlewares: "netshot-compress"
+      traefik.http.middlewares.netshot-compress.compress: true
       traefik.http.services.netshot.loadbalancer.server.port: "8080"
     expose:
       - 8080

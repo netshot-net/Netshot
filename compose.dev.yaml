@@ -39,6 +39,9 @@ services:
       traefik.http.routers.webui-https.tls: true
       traefik.http.routers.webui-https.entrypoints: "web-secure"
       traefik.http.routers.webui-https.priority: 10000
+      # Compress the answers, as Netshot doesn't do it itself
+      traefik.http.routers.webui-https.middlewares: "webui-compress"
+      traefik.http.middlewares.webui-compress.compress: true
       traefik.http.services.webui.loadbalancer.server.port: "3000"
     volumes:
       - "./src/main/resources/webui:/app"
