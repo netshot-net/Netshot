@@ -45,7 +45,7 @@ In the text comparisons (`is`, `contains`, `startswith`...), the `%` and `_` cha
 
 ## Exporting the device list
 
-The download button above the device list opens the **Export data** dialog of the [reports](reports.md#data-export), for the devices of the list: all the devices matching the current search or group, or only the selected devices (up to 500; select all to export the whole list). The format and the additional sheets are the same as in the reports.
+The download button above the device list opens the **Export data** dialog of the [reports](reports.md#data-export), for the devices of the list: all the devices matching the current search or group, or only the selected devices (up to 500; select all to export the whole list). The format and the additional sheets are the same as in the reports. When only the selected devices are exported to Excel, the _Summary_ sheet gives their number (_Selected Devices_).
 
 ## Device groups
 

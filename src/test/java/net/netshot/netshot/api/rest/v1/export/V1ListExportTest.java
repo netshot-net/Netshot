@@ -268,6 +268,51 @@ class V1ListExportTest {
 	}
 
 	@Test
+	@DisplayName("Device workbook: the summary gives the number of selected devices, only if the export is limited to specific devices")
+	void deviceWorkbookSelectedDevices() throws Exception {
+		long otherId = this.admin.get("/devices?name=router00003").json().get("results").get(0).get("id").asLong();
+		try (XSSFWorkbook workbook = workbook(this.export("/devices?id=" + this.router1.id() + "&id=" + otherId + "&include=", XLSX))) {
+			Sheet summary = workbook.getSheetAt(0);
+			Assertions.assertEquals("Summary", summary.getSheetName());
+			Row row = summary.getRow(summary.getLastRowNum());
+			Assertions.assertEquals("Selected Devices", row.getCell(0).getStringCellValue());
+			Assertions.assertEquals(2, (int) row.getCell(1).getNumericCellValue());
+			Assertions.assertEquals(2, workbook.getSheet("Devices").getLastRowNum());
+		}
+		try (XSSFWorkbook workbook = workbook(this.export("/devices?tag=edge&include=", XLSX))) {
+			workbook.getSheet("Summary").forEach(row -> Assertions.assertNotEquals("Selected Devices", row.getCell(0).getStringCellValue()));
+		}
+	}
+
+	@Test
+	@DisplayName("Device workbook: the summary names the domains and groups of the filters, which don't restrict the groups sheet")
+	void deviceWorkbookSelectedDomainAndGroup() throws Exception {
+		var group = this.admin.get("/groups?device=" + this.router1.id()).json().get("results").get(0);
+		TestDevices.addStaticGroup("Other-" + System.nanoTime(), this.router1);
+		long domainId = this.router1.mgmtDomain().id();
+		try (XSSFWorkbook workbook = workbook(this.export("/devices?mgmtDomain=" + domainId + "&group=" + group.get("id").asLong()
+			+ "&include=groups", XLSX))) {
+			Assertions.assertEquals(this.router1.mgmtDomain().name() + " (" + domainId + ")", summaryValue(workbook, "Selected Domain"));
+			Assertions.assertEquals(textOf(group.get("name")) + " (" + group.get("id").asLong() + ")", summaryValue(workbook, "Selected Group"));
+			Assertions.assertEquals(1, workbook.getSheet("Devices").getLastRowNum());
+			Assertions.assertEquals(2, workbook.getSheet("Group Memberships").getLastRowNum());
+		}
+		try (XSSFWorkbook workbook = workbook(this.export("/devices?include=", XLSX))) {
+			Assertions.assertEquals("Any", summaryValue(workbook, "Selected Domain"));
+			Assertions.assertEquals("Any", summaryValue(workbook, "Selected Group"));
+		}
+	}
+
+	private static String summaryValue(XSSFWorkbook workbook, String title) {
+		for (Row row : workbook.getSheet("Summary")) {
+			if (title.equals(row.getCell(0).getStringCellValue())) {
+				return row.getCell(1).getStringCellValue();
+			}
+		}
+		return null;
+	}
+
+	@Test
 	@DisplayName("Errors: include without the Excel format, unknown sheet, unsupported or not allowed formats")
 	void errors() throws Exception {
 		Answer json = this.admin.get("/devices?include=interfaces");

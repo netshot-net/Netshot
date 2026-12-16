@@ -52,10 +52,12 @@ public class XlsxReportWriter implements ReportExportSink {
 	private final SXSSFWorkbook workBook;
 	private final String version;
 	private final String userName;
+	private final Integer selectedDeviceCount;
 	private final CellStyle datetimeCellStyle;
 	private final CellStyle dateCellStyle;
 	private final CellStyle titleCellStyle;
 	private final CellStyle percentCellStyle;
+	private final CellStyle countCellStyle;
 
 	/** The sheet being written, and the index of its last row. */
 	private Sheet sheet;
@@ -73,9 +75,23 @@ public class XlsxReportWriter implements ReportExportSink {
 	 * @param userName the name of the user exporting the data, shown in the summary
 	 */
 	public XlsxReportWriter(SXSSFWorkbook workBook, String version, String userName) {
+		this(workBook, version, userName, null);
+	}
+
+	/**
+	 * Instantiates the writer, for an export which may be limited to specific devices.
+	 *
+	 * @param workBook the workbook to write to (closed by the caller)
+	 * @param version the Netshot version, shown in the summary
+	 * @param userName the name of the user exporting the data, shown in the summary
+	 * @param selectedDeviceCount the number of selected devices, shown in the summary, or null if the export
+	 *     is not limited to specific devices
+	 */
+	public XlsxReportWriter(SXSSFWorkbook workBook, String version, String userName, Integer selectedDeviceCount) {
 		this.workBook = workBook;
 		this.version = version;
 		this.userName = userName;
+		this.selectedDeviceCount = selectedDeviceCount;
 		CreationHelper createHelper = workBook.getCreationHelper();
 		this.datetimeCellStyle = workBook.createCellStyle();
 		this.datetimeCellStyle.setDataFormat(createHelper.createDataFormat().getFormat("yyyy-mm-dd hh:mm"));
@@ -89,6 +105,9 @@ public class XlsxReportWriter implements ReportExportSink {
 		this.percentCellStyle = workBook.createCellStyle();
 		this.percentCellStyle.setDataFormat(workBook.createDataFormat()
 			.getFormat(BuiltinFormats.getBuiltinFormat(0x09)));
+		// Aligned with the other values of the summary, which are texts
+		this.countCellStyle = workBook.createCellStyle();
+		this.countCellStyle.setAlignment(HorizontalAlignment.LEFT);
 	}
 
 	@Override
@@ -123,6 +142,14 @@ public class XlsxReportWriter implements ReportExportSink {
 		row.createCell(0).setCellValue("Selected Group");
 		row.getCell(0).setCellStyle(this.titleCellStyle);
 		row.createCell(1).setCellValue(groups == null ? "Any" : String.join(", ", groups));
+		if (this.selectedDeviceCount != null) {
+			row = summarySheet.createRow(++summaryY);
+			row.createCell(0).setCellValue("Selected Devices");
+			row.getCell(0).setCellStyle(this.titleCellStyle);
+			cell = row.createCell(1);
+			cell.setCellValue(this.selectedDeviceCount);
+			cell.setCellStyle(this.countCellStyle);
+		}
 		summarySheet.setDefaultColumnStyle(0, this.titleCellStyle);
 	}
 

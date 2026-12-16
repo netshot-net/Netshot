@@ -89,8 +89,8 @@ public class ReportService {
 	}
 
 	private void exportSummary(DSLContext dsl, ReportExportSelection selection, ReportExportSink sink) {
-		Set<Long> domains = selection.domains();
-		Set<Long> groups = selection.groups();
+		Set<Long> domains = selection.summaryDomains();
+		Set<Long> groups = selection.summaryGroups();
 		sink.summary(domains.isEmpty() ? null : this.repository.findDomainNames(dsl, domains),
 			groups.isEmpty() ? null : this.repository.findGroupNames(dsl, groups));
 	}

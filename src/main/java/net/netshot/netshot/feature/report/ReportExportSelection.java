@@ -33,6 +33,9 @@ import java.util.Set;
  * @param deviceGroups whether to export the groups and their memberships
  * @param deviceDriverAttributes whether to export the driver-specific attributes
  * @param devices the devices to export (null: any; combined with the domains and groups)
+ * @param summaryDomains the domains named in the summary (empty: any); they filter nothing, for a caller which
+ *     already restricted the devices to them
+ * @param summaryGroups the groups named in the summary (empty: any); they filter nothing either
  */
 public record ReportExportSelection(
 	Set<Long> domains,
@@ -44,7 +47,9 @@ public record ReportExportSelection(
 	boolean compliance,
 	boolean deviceGroups,
 	boolean deviceDriverAttributes,
-	Set<Long> devices) {
+	Set<Long> devices,
+	Set<Long> summaryDomains,
+	Set<Long> summaryGroups) {
 
 	/**
 	 * Creates a selection which isn't restricted to some devices.
@@ -62,6 +67,6 @@ public record ReportExportSelection(
 	public ReportExportSelection(Set<Long> domains, Set<Long> groups, boolean interfaces, boolean inventory,
 		boolean inventoryHistory, boolean locations, boolean compliance, boolean deviceGroups, boolean deviceDriverAttributes) {
 		this(domains, groups, interfaces, inventory, inventoryHistory, locations, compliance, deviceGroups,
-			deviceDriverAttributes, null);
+			deviceDriverAttributes, null, domains, groups);
 	}
 }

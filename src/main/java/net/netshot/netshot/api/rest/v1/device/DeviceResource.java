@@ -111,6 +111,15 @@ public class DeviceResource {
 	/** The parameter listing the sheets of the Excel workbook export. */
 	static final String INCLUDE = "include";
 
+	/** The filter on the device IDs, which limits the list to specific devices. */
+	private static final String ID = "id";
+
+	/** The filter on the domain of the devices. */
+	private static final String MGMT_DOMAIN = "mgmtDomain";
+
+	/** The filter on the groups of the devices. */
+	private static final String GROUP = "group";
+
 	/** The name of the sheet of the devices in the Excel workbook export. */
 	private static final String DEVICES_SHEET = "Devices";
 
@@ -258,12 +267,14 @@ public class DeviceResource {
 		devices.results().forEach(device -> ids.add(device.id()));
 		ReportExportSelection selection = new ReportExportSelection(Set.of(), Set.of(), include.contains("interfaces"),
 			include.contains("inventory") || include.contains("inventoryHistory"), include.contains("inventoryHistory"),
-			false, include.contains("compliance"), include.contains("groups"), include.contains("driverAttributes"), ids);
+			false, include.contains("compliance"), include.contains("groups"), include.contains("driverAttributes"), ids,
+			this.filteredIds(MGMT_DOMAIN), this.filteredIds(GROUP));
 		String userName = ((User) this.securityContext.getUserPrincipal()).username();
+		Integer selectedDeviceCount = this.uriInfo.getQueryParameters().containsKey(ID) ? ids.size() : null;
 		ListExport.write(this.request, output -> {
 			SXSSFWorkbook workBook = new SXSSFWorkbook(100);
 			try {
-				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, userName), false);
+				this.reportService.export(selection, new XlsxReportWriter(workBook, BuildInfo.VERSION, userName, selectedDeviceCount), false);
 				XlsxListWriter.writeSheet(workBook, table, DEVICES_SHEET);
 				// After the summary
 				workBook.setSheetOrder(DEVICES_SHEET, 1);
@@ -274,6 +285,21 @@ public class DeviceResource {
 			}
 		});
 		return devices;
+	}
+
+	/**
+	 * Gets the IDs the request filters a reference on (exact match).
+	 *
+	 * @param parameter the filter parameter
+	 * @return the IDs (empty if the request doesn't have this filter)
+	 */
+	private Set<Long> filteredIds(String parameter) {
+		Set<Long> ids = new HashSet<>();
+		List<String> texts = this.uriInfo.getQueryParameters().get(parameter);
+		if (texts != null) {
+			ListSchema.DEVICES.schema().criterion(parameter, texts).values().forEach(value -> ids.add((Long) value));
+		}
+		return ids;
 	}
 
 	/**
