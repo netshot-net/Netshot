@@ -38,6 +38,12 @@ Go to https://docs.netshot.net for installation and other instructions.
   docker compose -f compose.dev.yaml up --build
   ```
 
+* With demo data (about 5000 more devices, created the first time only):
+
+  ```bash
+  docker compose -f compose.dev.yaml -f compose.dev.demo.yaml up --build
+  ```
+
 * With a local OIDC identity provider:
 
   ```bash
@@ -50,11 +56,13 @@ Go to https://docs.netshot.net for installation and other instructions.
   docker compose -f compose.dev.yaml -f compose.dev.cluster.yaml up --build
   ```
 
+The additional files can be combined. The demo data need Docker Compose 5.3 or later (init containers).
+
 Once the stack is up, open the web interface at https://localhost:8443/ (self-signed certificate, served through the `rproxy` container).
 
-The `router1`, `router2` and `router3` simulated devices can be added to the running Netshot instance using their Compose hostname (`router1` / `router2` / `router3`) and credentials `admin` / `admin`. `router1` and `router3` (Cisco IOS) also need the enable password (*super password* of the credential set) `admin`.
+The `router1`, `router2` and `router3` simulated devices are added to Netshot, with their domain and credentials, by the `add-devices` container, which runs at each `docker compose up`, then exits. It uses the API with the default `admin` / `netshot` account, and adds nothing if the password of this account was changed. A simulated device deleted from Netshot is added again by the next `up`: disable it instead. The credentials of the devices are `admin` / `admin`, with `admin` as enable password (*super password* of the credential set) for `router1` and `router3` (Cisco IOS).
 
-`router3` is only reachable over IPv6: its network has no IPv4. `docker compose -f compose.dev.yaml exec router3 hostname -I` gives its address, to add it by address rather than by name, or to scan its subnet (with an SNMP v2c credential set, community `public`). This network needs Docker Engine 28 or later, and IPv6 enabled in the kernel of the host.
+`router3` is only reachable over IPv6: its network has no IPv4. `docker compose -f compose.dev.yaml exec router3 hostname -I` gives its address, to scan its subnet for example (with an SNMP v2c credential set, community `public`). This network needs Docker Engine 28 or later, and IPv6 enabled in the kernel of the host.
 
 In the dev stack, the Netshot image is rebuilt (`--build`) only for backend changes: its jar doesn't embed the web UI (served by Vite from the `webui` container), and the device drivers are read from the working tree (`src/main/resources/drivers`, mounted as the user drivers folder), so a driver change only needs a *Reload drivers* from the admin page.
 

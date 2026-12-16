@@ -15,8 +15,8 @@ services:
     volumes:
       - "./src/main/resources/drivers:/usr/local/netshot/drivers:ro"
     networks:
-      - devices
-      - devices6
+      - devices1
+      - devices2
     environment:
       NETSHOT_CLUSTER_ENABLED: true
       NETSHOT_CLUSTER_ID: xtjub9ja2hz6enu52ue9

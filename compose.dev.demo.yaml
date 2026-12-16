@@ -1,0 +1,13 @@
+services:
+  netshot:
+    # Init container: fills the database with the demo data (about 5000 devices) before Netshot starts.
+    # It runs each time the container is created: once the demo data are there, the command fails
+    # without changing anything, which must not prevent Netshot from starting.
+    # --force: the simulated devices (so their domain) may already be there.
+    pre_start:
+      - command:
+          - sh
+          - -c
+          - >-
+            java -jar /usr/local/netshot/netshot.jar demo generate --force
+            || echo "Demo data not created (already there?)"
