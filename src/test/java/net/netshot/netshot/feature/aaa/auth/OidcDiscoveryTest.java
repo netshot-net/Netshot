@@ -48,7 +48,7 @@ class OidcDiscoveryTest {
 
 	@BeforeEach
 	void startIdp() throws Exception {
-		this.idpServer = new FakeOidcIdpServer(URI.create("http://127.0.0.1:%d/".formatted(TestNetwork.freePort())));
+		this.idpServer = new FakeOidcIdpServer(URI.create("http://127.0.0.1:%d/".formatted(TestNetwork.freeTcpPort())));
 		this.idpServer.registerClient("netshot", "secret", URI.create("http://localhost:8080/"));
 		this.idpServer.start();
 		this.oidc = new Oidc(TestConfig.store());
@@ -103,7 +103,7 @@ class OidcDiscoveryTest {
 	@DisplayName("An unreachable IdP makes the service unhealthy, stopping the service disables OIDC")
 	void unreachableIdp() throws Exception {
 		Properties config = this.oidcConfig();
-		config.setProperty("netshot.aaa.oidc.idp.url", "http://127.0.0.1:%d/".formatted(TestNetwork.freePort()));
+		config.setProperty("netshot.aaa.oidc.idp.url", "http://127.0.0.1:%d/".formatted(TestNetwork.freeTcpPort()));
 		TestConfig.init(config);
 		this.discovery.start();
 		await(() -> (Long) this.discovery.stats().get("failures") > 0, "No failure reported");

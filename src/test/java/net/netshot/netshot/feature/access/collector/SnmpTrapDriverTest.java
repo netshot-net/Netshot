@@ -85,7 +85,7 @@ class SnmpTrapDriverTest {
 
 	@BeforeEach
 	void start() {
-		this.port = TestNetwork.freePort();
+		this.port = TestNetwork.freeUdpPort();
 		Properties config = new Properties();
 		config.setProperty("netshot.snmptrap.port", Integer.toString(this.port));
 		config.setProperty("netshot.snmptrap.listenaddress", "127.0.0.1");

@@ -68,7 +68,7 @@ class V0ApplicationTest {
 	 * @param enabled the value of netshot.http.api.v0.enabled
 	 */
 	private void checkServed(boolean enabled) throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		Properties original = TestConfig.properties();
 		Properties config = TestConfig.properties();
 		config.setProperty("netshot.http.ssl.enabled", "false");

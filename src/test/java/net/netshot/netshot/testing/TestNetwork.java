@@ -20,13 +20,14 @@ package net.netshot.netshot.testing;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 
 import org.junit.jupiter.api.Assumptions;
 
 /**
- * Network helpers for the tests starting the embedded HTTP server.
+ * Network helpers for the tests starting a server.
  */
 public final class TestNetwork {
 
@@ -38,13 +39,26 @@ public final class TestNetwork {
 	 * don't compete for a fixed port.
 	 * @return a TCP port which was free when checked
 	 */
-	public static int freePort() {
+	public static int freeTcpPort() {
 		try (ServerSocket socket = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
 			socket.setReuseAddress(true);
 			return socket.getLocalPort();
 		}
 		catch (IOException e) {
 			throw new UncheckedIOException("Unable to find a free TCP port", e);
+		}
+	}
+
+	/**
+	 * Finds a free local UDP port (a port which is free in TCP may be used in UDP).
+	 * @return a UDP port which was free, on every local address, when checked
+	 */
+	public static int freeUdpPort() {
+		try (DatagramSocket socket = new DatagramSocket(0)) {
+			return socket.getLocalPort();
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException("Unable to find a free UDP port", e);
 		}
 	}
 
@@ -65,6 +79,6 @@ public final class TestNetwork {
 	 * @return the API URL
 	 */
 	public static String freeLocalApiUrl() {
-		return "http://localhost:" + freePort() + "/api";
+		return "http://localhost:" + freeTcpPort() + "/api";
 	}
 }

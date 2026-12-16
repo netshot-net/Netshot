@@ -141,7 +141,7 @@ class JsConfigHelperTransferTest {
 		properties.setProperty("netshot.snapshots.binary.path", this.storageDir.toString());
 		properties.setProperty("netshot.sshserver.listenaddress", "127.0.0.1");
 		properties.setProperty("netshot.sshserver.hostkeypath", Files.createDirectories(this.tempDir.resolve("keys")).toString());
-		properties.setProperty("netshot.sshserver.port", Integer.toString(TestNetwork.freePort()));
+		properties.setProperty("netshot.sshserver.port", Integer.toString(TestNetwork.freeTcpPort()));
 		TestConfig.init(properties);
 		Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
 			.server4Address((Inet4Address) InetAddresses.of("127.0.0.1")).build();
@@ -618,7 +618,7 @@ class JsConfigHelperTransferTest {
 			this.sshServer.stop();
 			Properties properties = TestConfig.properties();
 			properties.setProperty("netshot.sshserver.scp.enabled", "false");
-			properties.setProperty("netshot.sshserver.port", Integer.toString(TestNetwork.freePort()));
+			properties.setProperty("netshot.sshserver.port", Integer.toString(TestNetwork.freeTcpPort()));
 			TestConfig.init(properties);
 			this.sshServer = new SshServer(TestConfig.store());
 			this.sshServer.start();

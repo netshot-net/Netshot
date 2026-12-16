@@ -153,7 +153,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("With the SSH server, the ticket is registered, then cleared when the helper is released")
 	void ticketRegistered() throws Exception {
-		SshServer sshServer = this.startServer(TestNetwork.freePort());
+		SshServer sshServer = this.startServer(TestNetwork.freeTcpPort());
 		try {
 			Assertions.assertTrue(sshServer.isRunning());
 			JsConfigHelper helper = this.helper(sshServer);
@@ -171,7 +171,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("The ticket given to the driver holds the address, port, credentials and host keys of the SSH server")
 	void ticketForDriver() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		SshServer sshServer = this.startServer(port);
 		try {
 			ProxyObject ticket = this.deviceHelper(sshServer).requestUpload("scp", null);
@@ -210,7 +210,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("The host keys are kept in netshot.sshserver.hostkeypath: the same after a restart")
 	void hostKeysKeptAcrossRestarts() throws Exception {
-		SshServer first = this.startServer(TestNetwork.freePort());
+		SshServer first = this.startServer(TestNetwork.freeTcpPort());
 		Map<String, String> keys;
 		try {
 			keys = hostKeys(first);
@@ -218,7 +218,7 @@ class JsConfigHelperUploadTest {
 		finally {
 			first.stop();
 		}
-		SshServer second = this.startServer(TestNetwork.freePort());
+		SshServer second = this.startServer(TestNetwork.freeTcpPort());
 		try {
 			Assertions.assertEquals(keys, hostKeys(second));
 		}
@@ -262,7 +262,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("A login with a wrong password is reported in the task log, with the logs of the SSH session once")
 	void wrongPasswordInTaskLog() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		SshServer sshServer = this.startServer(port);
 		try {
 			FakeTaskContext context = new FakeTaskContext();
@@ -285,7 +285,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("A failed negotiation is logged (INFO) with each option without algorithm in common, and the algorithms of both sides")
 	void failedNegotiationLogged() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		SshServer sshServer = this.startServer(port);
 		Logger serverLogger = (Logger) LoggerFactory.getLogger(SshServer.class);
 		ListAppender<ILoggingEvent> logs = new ListAppender<>();
@@ -319,7 +319,7 @@ class JsConfigHelperUploadTest {
 	@Test
 	@DisplayName("The ticket gives the server address of the same family as the device, in brackets in a URL if it is an IPv6 one")
 	void ticketFamily() throws Exception {
-		SshServer sshServer = this.startServer(TestNetwork.freePort());
+		SshServer sshServer = this.startServer(TestNetwork.freeTcpPort());
 		try {
 			Domain domain = Domain.builder().id(1).name("Lab").description("Lab domain")
 				.server4Address((Inet4Address) InetAddresses.of("10.0.0.254")).server6Address((Inet6Address) InetAddresses.of("2001:db8::fe")).build();

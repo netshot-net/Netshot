@@ -83,7 +83,7 @@ class SyslogServerTest {
 	@Test
 	@DisplayName("Receives the messages, and releases the port when stopped")
 	void receiveThenStop() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		SyslogServer server = server(port);
 		server.start();
 		await(server::isHealthy, "The server isn't listening");
@@ -101,7 +101,7 @@ class SyslogServerTest {
 	@Test
 	@DisplayName("Keeps trying to open the port while it's used, and is unhealthy meanwhile")
 	void retriesWhilePortUsed() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		SyslogServer server = server(port);
 		try (DatagramSocket _ = new DatagramSocket(port)) {
 			server.start();
@@ -115,12 +115,12 @@ class SyslogServerTest {
 	@Test
 	@DisplayName("Applies a change of the port live")
 	void portChangedLive() throws Exception {
-		int firstPort = TestNetwork.freePort();
+		int firstPort = TestNetwork.freeUdpPort();
 		SyslogServer server = server(firstPort);
 		server.start();
 		try {
 			await(server::isHealthy, "The server isn't listening");
-			int secondPort = TestNetwork.freePort();
+			int secondPort = TestNetwork.freeUdpPort();
 			configure(secondPort, false);
 			await(() -> server.isHealthy() && (Integer) server.stats().get("port") == secondPort, "The server didn't move to the new port");
 			send(secondPort, "<189>Oct 25 10:00:00 router1 Some message which no driver matches");
@@ -139,12 +139,12 @@ class SyslogServerTest {
 	@Test
 	@DisplayName("After a port change, reports listening only once the new port is open")
 	void listeningMeansNewPortOpen() throws Exception {
-		SyslogServer server = server(TestNetwork.freePort());
+		SyslogServer server = server(TestNetwork.freeUdpPort());
 		server.start();
 		try {
 			await(server::isHealthy, "The server isn't listening");
 			for (int i = 0; i < 30; i++) {
-				int port = TestNetwork.freePort();
+				int port = TestNetwork.freeUdpPort();
 				configure(port, false);
 				// Checked right after the change: the former socket must not count as listening on the new port
 				if (server.isHealthy() && (Integer) server.stats().get("port") == port) {
@@ -163,7 +163,7 @@ class SyslogServerTest {
 	@Test
 	@DisplayName("Disabled live: closes its port and stays healthy, then listens again once enabled")
 	void disabledLive() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		SyslogServer server = server(port);
 		server.start();
 		try {
@@ -188,7 +188,7 @@ class SyslogServerTest {
 	@DisplayName("Receives the messages sent in IPv6, with the default listen address")
 	void receiveIpv6() throws Exception {
 		TestNetwork.assumeIpv6();
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		Properties config = new Properties();
 		config.setProperty("netshot.syslog.port", Integer.toString(port));
 		TestConfig.init(config);

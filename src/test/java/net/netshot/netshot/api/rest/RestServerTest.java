@@ -44,7 +44,7 @@ class RestServerTest {
 	@Test
 	@DisplayName("Listens once started, counts the requests by status class, and releases the port when stopped")
 	void startCountStop() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		Properties config = TestConfig.properties();
 		config.setProperty("netshot.http.ssl.enabled", "false");
 		config.setProperty("netshot.http.baseurl", "http://127.0.0.1:%d".formatted(port));

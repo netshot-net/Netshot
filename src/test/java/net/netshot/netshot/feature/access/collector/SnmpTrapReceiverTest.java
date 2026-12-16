@@ -190,7 +190,7 @@ class SnmpTrapReceiverTest {
 	@Test
 	@DisplayName("Applies a change of the port live, closes its port when disabled (and stays healthy), and releases it when stopped")
 	void appliedLive() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		TestConfig.init(properties(port, false, "public"));
 		SnmpTrapReceiver receiver = new SnmpTrapReceiver(null, (_, _) -> { }, TestConfig.store());
 		receiver.start();
@@ -199,7 +199,7 @@ class SnmpTrapReceiverTest {
 			Assertions.assertTrue(used(port));
 			Assertions.assertEquals(port, receiver.stats().get("port"));
 
-			int newPort = TestNetwork.freePort();
+			int newPort = TestNetwork.freeUdpPort();
 			TestConfig.init(properties(newPort, false, "public"));
 			Assertions.assertEquals(newPort, receiver.stats().get("port"));
 			Assertions.assertTrue(used(newPort));
@@ -223,7 +223,7 @@ class SnmpTrapReceiverTest {
 	@Test
 	@DisplayName("A configuration applied after the stop (a reload already running) doesn't open the receiver again")
 	void appliedAfterStop() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		TestConfig.init(properties(port, false, "public"));
 		long threadsBefore = poolThreads();
 		SnmpTrapReceiver receiver = new SnmpTrapReceiver(null, (_, _) -> { }, TestConfig.store());
@@ -248,7 +248,7 @@ class SnmpTrapReceiverTest {
 	@Test
 	@DisplayName("Starts unhealthy, without failing nor leaving its threads, when its port is used")
 	void portUsed() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		long threadsBefore = poolThreads();
 		try (DatagramSocket _ = new DatagramSocket(new InetSocketAddress(InetAddress.getLoopbackAddress(), port))) {
 			TestConfig.init(properties(port, false, "public"));
@@ -299,7 +299,7 @@ class SnmpTrapReceiverTest {
 	@Test
 	@DisplayName("Receives the SNMPv3 traps of its users, also after a device access with another SNMPv3 user (each has its own USM)")
 	void v3TrapAfterDeviceAccess() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeUdpPort();
 		Properties properties = properties(port, false, "");
 		properties.setProperty("netshot.snmptrap.user", "trapuser SHA trapauth1");
 		properties.setProperty("netshot.snmptrap.engineid", "80:00:1f:88:80:01:02:03:04");
@@ -311,7 +311,7 @@ class SnmpTrapReceiverTest {
 			DeviceSnmpv3Community community = DeviceSnmpv3Community.builder().name("device").username(LocalSecret.of("deviceuser"))
 				.authType(DeviceSnmpv3Community.AuthProtocol.SHA).authKey(LocalSecret.of("deviceauth1"))
 				.privType(DeviceSnmpv3Community.PrivProtocol.NONE).build();
-			new Snmp(InetAddresses.of("127.0.0.1"), TestNetwork.freePort(), community, Snmp.Settings.from(TestConfig.store().current()), SecretResolver.LOCAL).stop();
+			new Snmp(InetAddresses.of("127.0.0.1"), TestNetwork.freeUdpPort(), community, Snmp.Settings.from(TestConfig.store().current()), SecretResolver.LOCAL).stop();
 			sendV3Trap(port, "trapuser", "trapauth1");
 			long deadline = System.currentTimeMillis() + 10000;
 			while ((Long) receiver.stats().get("received") < 1L && System.currentTimeMillis() < deadline) {

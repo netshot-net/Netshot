@@ -155,7 +155,7 @@ class SshServerTest {
 	@Test
 	@DisplayName("A device can't log in with an unknown ticket, a ticket which isn't valid anymore, or a wrong password; the refusals are audited")
 	void ticketRefusals() throws Exception {
-		int port = TestNetwork.freePort();
+		int port = TestNetwork.freeTcpPort();
 		Properties config = new Properties();
 		config.setProperty("netshot.sshserver.port", Integer.toString(port));
 		config.setProperty("netshot.sshserver.listenaddress", "127.0.0.1");
