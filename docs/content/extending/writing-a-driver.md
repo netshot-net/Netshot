@@ -303,7 +303,7 @@ Calling `cli.macro("enable")` from `telnet`'s freshly-connected state chases: `u
 
 ### Parsing configurations
 
-To parse a configuration or any indented command output (nested blocks, Junos/PAN-OS `{ }` or FortiOS `config`/`edit` syntaxes), drivers can use the global `Toolbox.ConfigTree` parser, see [Script toolbox](../user-guide/script-toolbox.md). The `cli.findSections(text, regex)` function is deprecated.
+To parse a configuration or any indented command output (nested blocks, Junos/PAN-OS `{ }`, FortiOS `config`/`edit` or F5 tmsh syntaxes), drivers can use the global `Toolbox.ConfigTree` parser, see [Script toolbox](../user-guide/script-toolbox.md). The `cli.findSections(text, regex)` function is deprecated.
 
 ### SNMP poller
 

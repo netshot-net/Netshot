@@ -33,7 +33,7 @@
  */
 (() => {
 
-	const SYNTAXES = ["indent", "braces", "fortios"];
+	const SYNTAXES = ["indent", "braces", "fortios", "tmsh"];
 
 	const toRegExp = (regex, functionName) => {
 		if (typeof regex === "string") {
@@ -95,6 +95,16 @@
 		};
 	};
 
+	/**
+	 * Split the words of a tmsh property, unquoted. A backslash is kept before a letter or
+	 * a digit (it belongs to the value, e.g. "GET /\r\n"), and removed otherwise (\", \\, \?).
+	 */
+	const splitTmshWords = (text) =>
+		scanTmshStatement([text], 0).tokens.map((token) => {
+			const word = /^"[\s\S]*"$/.test(token.text) ? token.text.slice(1, -1) : token.text;
+			return word.replace(/\\([^A-Za-z0-9])/g, "$1");
+		});
+
 	const execRegExp = (regex, text) => {
 		regex.lastIndex = 0;
 		return regex.exec(text);
@@ -128,6 +138,10 @@
 			this.closing = null;
 			/** Whether this is a comment line. */
 			this.isComment = false;
+			/** With the tmsh syntax: "property", "block", "script" (object holding a script, and its lines). */
+			this._kind = null;
+			/** Whether the block is written on a single line, i.e. raw includes the child nodes. */
+			this._inline = false;
 		}
 
 		/** The (raw) source lines of the child nodes, recursively. */
@@ -136,6 +150,9 @@
 			const walk = (node) => {
 				for (const child of node.children) {
 					lines.push(child.raw);
+					if (child._inline) {
+						continue;
+					}
 					walk(child);
 					if (child.closing !== null) {
 						lines.push(child.closing);
@@ -273,16 +290,35 @@
 			return this._candidates(recursive).filter((node) => predicate(node));
 		}
 
+		/** Whether this is a tmsh list, e.g. vlans { /Common/v1 /Common/v2 }: a block only made of single words. */
+		get _isList() {
+			return this._kind === "block" && this.children.length > 0 && this.children.every((child) =>
+				child.isComment || (child._kind === "property" && splitTmshWords(child.text).length === 1));
+		}
+
 		/**
-		 * Get the settings ("set <key> <values...>" direct child lines, FortiOS-style) of this node,
-		 * as a key -> values map. The values are unquoted, a later line overrides an earlier one
-		 * with the same key, and "unset <key>" removes the key.
+		 * Get the properties of this node, as a key -> values map: the "set <key> <values...>" direct
+		 * child lines (FortiOS-style), or the properties and lists of the block with the tmsh syntax.
+		 * The values are unquoted, a later line overrides an earlier one with the same key,
+		 * and "unset <key>" removes the key.
 		 * @returns an object mapping each key to the array of its values
 		 */
-		settings() {
-			const settings = {};
+		properties() {
+			const properties = {};
 			for (const child of this.children) {
 				if (child.isComment) {
+					continue;
+				}
+				if (child._kind !== null) {
+					if (child._kind === "property" || child._isList) {
+						const words = splitTmshWords(child.text);
+						for (const item of (child._kind === "block" ? child.children : [])) {
+							if (!item.isComment) {
+								words.push(...splitTmshWords(item.text));
+							}
+						}
+						properties[words[0]] = words.slice(1);
+					}
 					continue;
 				}
 				const setting = parseSetting(child.text);
@@ -290,34 +326,34 @@
 					continue;
 				}
 				if (setting.unset) {
-					delete settings[setting.key];
+					delete properties[setting.key];
 				}
 				else {
-					settings[setting.key] = setting.values;
+					properties[setting.key] = setting.values;
 				}
 			}
-			return settings;
+			return properties;
 		}
 
 		/**
-		 * Get the values of a setting ("set <key> <values...>" direct child line), unquoted.
-		 * @param key - the setting key
-		 * @returns the array of values, empty if the setting is not found
+		 * Get the values of a property (see properties), unquoted.
+		 * @param key - the property key
+		 * @returns the array of values, empty if the property is not found
 		 */
-		settingValues(key) {
-			const settings = this.settings();
-			return Object.prototype.hasOwnProperty.call(settings, key) ? settings[key] : [];
+		propertyValues(key) {
+			const properties = this.properties();
+			return Object.prototype.hasOwnProperty.call(properties, key) ? properties[key] : [];
 		}
 
 		/**
-		 * Get the value of a setting ("set <key> <values...>" direct child line), unquoted,
+		 * Get the value of a property (see properties), unquoted,
 		 * multiple values being joined with a space.
-		 * @param key - the setting key
-		 * @returns the value, or null if the setting is not found
+		 * @param key - the property key
+		 * @returns the value, or null if the property is not found
 		 */
-		setting(key) {
-			const settings = this.settings();
-			return Object.prototype.hasOwnProperty.call(settings, key) ? settings[key].join(" ") : null;
+		property(key) {
+			const properties = this.properties();
+			return Object.prototype.hasOwnProperty.call(properties, key) ? properties[key].join(" ") : null;
 		}
 
 		toString() {
@@ -491,10 +527,317 @@
 		return root;
 	};
 
+	/**
+	 * Read the tokens of a tmsh statement, starting at the given line: the words, and the { and }
+	 * delimiters. A statement is a single line, unless a quoted word spans multiple lines.
+	 * The special characters are ignored within quotes, or when following a backslash.
+	 * @returns { raw, end, tokens }: the source line(s), the index of the last one, and the tokens
+	 */
+	const scanTmshStatement = (lines, start) => {
+		let raw = lines[start];
+		let end = start;
+		const tokens = [];
+		let i = 0;
+		while (true) {
+			while (i < raw.length && /\s/.test(raw.charAt(i))) {
+				i++;
+			}
+			if (i >= raw.length) {
+				break;
+			}
+			const tokenStart = i;
+			if (raw.charAt(i) === "{" || raw.charAt(i) === "}") {
+				const next = raw.charAt(i + 1);
+				if (next === "" || next === "}" || /\s/.test(next) || (next === "\"" && raw.charAt(i) === "{")) {
+					tokens.push({ text: raw.charAt(i), delimiter: true, start: i, end: i + 1 });
+					i++;
+					continue;
+				}
+			}
+			if (raw.charAt(i) === "#" && tokens.length > 0 && tokens[tokens.length - 1].text === "}") {
+				// Trailing comment
+				break;
+			}
+			if (raw.charAt(i) === "\"") {
+				let quotedRaw = raw;
+				let quotedEnd = end;
+				let j = i + 1;
+				while (true) {
+					if (j >= quotedRaw.length) {
+						if (quotedEnd + 1 >= lines.length) {
+							j = -1;
+							break;
+						}
+						const added = [];
+						// Add the lines up to the next quote
+						do {
+							quotedEnd++;
+							added.push(lines[quotedEnd]);
+						} while (quotedEnd + 1 < lines.length && lines[quotedEnd].indexOf("\"") < 0);
+						quotedRaw += "\n" + added.join("\n");
+						continue;
+					}
+					const c = quotedRaw.charAt(j);
+					if (c === "\\") {
+						j += 2;
+						continue;
+					}
+					j++;
+					if (c === "\"") {
+						break;
+					}
+				}
+				if (j >= 0) {
+					raw = quotedRaw;
+					end = quotedEnd;
+					i = j;
+				}
+				else {
+					// Never closed: an ordinary character
+					i++;
+				}
+			}
+			const isQuoted = i > tokenStart + 1;
+			while (i < raw.length && !/\s/.test(raw.charAt(i))
+					&& !(isQuoted && /[{}]/.test(raw.charAt(i)))) {
+				i += (raw.charAt(i) === "\\" && i + 1 < raw.length && raw.charAt(i + 1) !== "\n") ? 2 : 1;
+			}
+			tokens.push({ text: raw.slice(tokenStart, i), delimiter: false, start: tokenStart, end: i });
+		}
+		return { raw, end, tokens };
+	};
+
+	/** The opening line of a top-level tmsh object, e.g. "ltm virtual /Common/vs1 {". */
+	const TMSH_OBJECT = new RegExp("^(analytics|api-protection|apm|asm|auth|cli|cm|gtm|ilx|ltm|mgmt|net|pem|saas"
+		+ "|security|sys|vcmp|wam|wom)\\s+[^\\s{][^{]*\\{");
+
+	/** The top-level objects whose content is a script. */
+	const TMSH_SCRIPT_OBJECT =
+		/^\s*((?:ltm rule|gtm rule|pem irule|cli script|sys application apl-script)\s+(?:"(?:\\.|[^"\\])*"|\S+))\s*\{(.*)$/;
+
+	/** The blocks holding a script within other objects: [top-level object, block]. */
+	const TMSH_SCRIPT_BLOCKS = [
+		[/^sys icall script\s/, /^\s*(definition)\s*\{(.*)$/],
+		[/^sys application template\s/, /^\s*(html-help|implementation|macro|presentation)\s*\{(.*)$/],
+	];
+
+	/**
+	 * Find the end of a script, by counting the braces as Tcl does.
+	 * @returns the position { line, column } of the closing brace, null if not found
+	 */
+	const findTclBlockEnd = (lines, start, column, limit) => {
+		let depth = 1;
+		for (let l = start; l < limit; l++) {
+			const special = /\\.|[{}]/g;
+			special.lastIndex = (l === start) ? column : 0;
+			let match;
+			while ((match = special.exec(lines[l])) !== null) {
+				if (match[0] === "{") {
+					depth++;
+				}
+				else if (match[0] === "}") {
+					depth--;
+					if (depth === 0) {
+						return { line: l, column: match.index };
+					}
+				}
+			}
+		}
+		return null;
+	};
+
+	/**
+	 * Parse a F5 TMOS configuration (tmsh syntax): nested "name { ... }" blocks of properties.
+	 * The block delimiters are removed from node text, and the items of a single-line
+	 * block (e.g. "vlans { /Common/v1 /Common/v2 }") are child nodes, as if they were on their
+	 * own line. Quoted values may span multiple lines. # lines are flagged as comments.
+	 * The scripts (e.g. iRules) are not parsed: each line is a child node of the object.
+	 */
+	const parseTmsh = (text) => {
+		const root = new ConfigNode("", "", 0, -1, null);
+		const lines = splitLines(text);
+		let current = root;
+		let object = null;
+
+		const addNode = (parent, kind, nodeText, raw, l, indent) => {
+			const node = new ConfigNode(nodeText, raw, l + 1, indent, parent);
+			node._kind = kind;
+			parent.children.push(node);
+			return node;
+		};
+
+		const addScriptLine = (node, content, raw, l, indent) => {
+			if (content !== "") {
+				addNode(node, "script", content, raw, l, indent).isComment = content.startsWith("#");
+			}
+		};
+
+		/** Add a script node, and return the index of its last line. */
+		const addScript = (start, name, firstLine, blockRegex) => {
+			const raw = lines[start];
+			const indent = leadingSpaces(raw);
+			const node = addNode(current, "script", name, raw, start, indent);
+			const firstColumn = raw.length - firstLine.length;
+			const inlineEnd = findTclBlockEnd(lines, start, firstColumn, start + 1);
+			if (inlineEnd !== null) {
+				const content = raw.slice(firstColumn, inlineEnd.column).trim();
+				addScriptLine(node, content, content, start, 0);
+				node._inline = true;
+				return start;
+			}
+			// The script can't go beyond the next top-level object, or the next script of the same object
+			const isNextScript = (line) => blockRegex !== null && leadingSpaces(line) === indent && blockRegex.test(line);
+			let limit = start + 1;
+			while (limit < lines.length && !TMSH_OBJECT.test(lines[limit]) && !isNextScript(lines[limit])) {
+				limit++;
+			}
+			// The closing brace is on its own line, with the same indentation as the opening line
+			const isClosing = (line) => line.trim() === "}" && leadingSpaces(line) === indent;
+			let end = -1;
+			if (current === root) {
+				// The last closing brace before the next object: more reliable than counting the braces,
+				// which may be unbalanced in the comments of the script
+				for (let l = limit - 1; l > start && end < 0; l--) {
+					if (isClosing(lines[l])) {
+						end = l;
+					}
+				}
+			}
+			else {
+				const blockEnd = findTclBlockEnd(lines, start, firstColumn, limit);
+				if (blockEnd !== null && isClosing(lines[blockEnd.line])) {
+					end = blockEnd.line;
+				}
+				for (let l = start + 1; l < limit && end < 0; l++) {
+					if (isClosing(lines[l])) {
+						end = l;
+					}
+				}
+			}
+			addScriptLine(node, firstLine.trim(), firstLine.trim(), start, 0);
+			for (let l = start + 1; l < (end < 0 ? limit : end); l++) {
+				addScriptLine(node, lines[l].trim(), lines[l], l, leadingSpaces(lines[l]));
+			}
+			if (end < 0) {
+				return limit - 1;
+			}
+			node.closing = lines[end];
+			return end;
+		};
+
+		for (let l = 0; l < lines.length; l++) {
+			const content = lines[l].trim();
+			if (content === "") {
+				continue;
+			}
+			const indent = leadingSpaces(lines[l]);
+			if (content.startsWith("#")) {
+				addNode(current, null, content, lines[l], l, indent).isComment = true;
+				continue;
+			}
+
+			let script = null;
+			let scriptRegex = null;
+			if (current === root) {
+				script = TMSH_SCRIPT_OBJECT.exec(lines[l]);
+			}
+			else {
+				for (const [objectRegex, blockRegex] of TMSH_SCRIPT_BLOCKS) {
+					if (objectRegex.test(object.text)) {
+						scriptRegex = blockRegex;
+						script = blockRegex.exec(lines[l]);
+					}
+				}
+			}
+			if (script !== null) {
+				l = addScript(l, script[1], script[2], scriptRegex);
+				continue;
+			}
+
+			const start = l;
+			const { raw, end, tokens } = scanTmshStatement(lines, start);
+			l = end;
+
+			if (tokens.every((token) => token.delimiter && token.text === "}")) {
+				for (let t = 0; t < tokens.length && current !== root; t++) {
+					if (t === tokens.length - 1 || current.parent === root) {
+						current.closing = raw;
+					}
+					current = current.parent;
+				}
+				continue;
+			}
+
+			if (tokens.length > 1 && tokens[tokens.length - 1].text === "{") {
+				// A brace may also be a value (e.g. "data {"): then the enclosing block ends right after
+				let next = l + 1;
+				while (next < lines.length && lines[next].trim() === "") {
+					next++;
+				}
+				if (next < lines.length && lines[next].trim() === "}" && leadingSpaces(lines[next]) < indent) {
+					tokens[tokens.length - 1].delimiter = false;
+				}
+			}
+
+			// The blocks opened on this line, and the pending words
+			const opened = [];
+			let words = [];
+			const addProperties = () => {
+				if (words.length > 0 && opened.length === 0) {
+					const nodeText = raw.slice(words[0].start, words[words.length - 1].end);
+					addNode(current, "property", nodeText, raw, start, indent);
+				}
+				else {
+					for (const word of words) {
+						addNode(current, "property", word.text, word.text, start, 0);
+					}
+				}
+				words = [];
+			};
+			for (const token of tokens) {
+				if (token.delimiter && token.text === "{") {
+					let name = words;
+					if (opened.length > 0) {
+						// Within a single-line block, the previous words are other items
+						name = words.slice(-1);
+						words = words.slice(0, -1);
+						addProperties();
+					}
+					words = [];
+					const nodeStart = name.length > 0 ? name[0].start : token.start;
+					const nodeText = name.length > 0 ? raw.slice(nodeStart, name[name.length - 1].end) : "";
+					const isNested = opened.length > 0;
+					current = addNode(current, "block", nodeText, isNested ? raw.slice(nodeStart) : raw,
+						start, isNested ? 0 : indent);
+					if (current.parent === root) {
+						object = current;
+					}
+					opened.push({ node: current, start: nodeStart });
+				}
+				else if (token.delimiter && opened.length > 0) {
+					addProperties();
+					const block = opened.pop();
+					block.node._inline = true;
+					if (opened.length > 0) {
+						block.node.raw = raw.slice(block.start, token.end);
+					}
+					current = block.node.parent;
+				}
+				else {
+					// A closing brace without any opening one is a value (e.g. "data }")
+					words.push(token);
+				}
+			}
+			addProperties();
+		}
+		return root;
+	};
+
 	const PARSERS = {
 		indent: parseIndent,
 		braces: parseBraces,
 		fortios: parseFortiOs,
+		tmsh: parseTmsh,
 	};
 
 	const ConfigTree = Object.freeze({
@@ -504,7 +847,7 @@
 		/**
 		 * Parse a configuration text into a tree.
 		 * @param text - the configuration text
-		 * @param options - { syntax: "indent" (default) | "braces" | "fortios",
+		 * @param options - { syntax: "indent" (default) | "braces" | "fortios" | "tmsh",
 		 *     indented: true to keep the original indentation in the node text (and match it in the queries) }
 		 * @returns the root node, whose children are the top-level configuration lines
 		 */

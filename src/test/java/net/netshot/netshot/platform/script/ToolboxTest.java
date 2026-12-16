@@ -531,6 +531,83 @@ class ToolboxTest {
 		end
 		""";
 
+	/** F5 TMOS configuration (tmsh syntax), with the corner cases: quoted braces, scripts, lists... */
+	private static final String F5_TMOS = """
+		#TMSH-VERSION: 15.1.8
+
+		ltm data-group internal /Common/messages {
+		    records {
+		        /api/v1 { }
+		        "a b" {
+		            data "unbalanced { in \\"quotes\\"
+		}
+		over lines"
+		        }
+		        open {
+		            data {
+		        }
+		        close {
+		            data }
+		        }
+		    }
+		    type string
+		}
+		ltm monitor http /Common/http_app {
+		    defaults-from /Common/http
+		    recv "^HTTP/1\\\\.1 (200|302)"
+		    send "GET /health\\?full=1 HTTP/1.1\\r\\nHost: app\\r\\n\\r\\n"
+		}
+		ltm rule /Common/redirect {
+		# unbalanced { brace in a comment
+		when HTTP_REQUEST {
+
+		    if { [HTTP::uri] eq "/" } {
+		        set static::x 1
+		        HTTP::redirect "https://[HTTP::host]/"
+		    }
+		}
+		}
+
+		# Virtual servers
+		ltm virtual /Common/vs1 {
+		    description "Main \\"web\\" VIP"
+		    destination /Common/192.0.2.10:443
+		    disabled
+		    monitor min 1 of { /Common/http /Common/tcp }
+		    profiles {
+		        /Common/http { }
+		        /Common/clientssl {
+		            context clientside
+		        }
+		    }
+		    rules {
+		        /Common/redirect
+		    }
+		    vlans { /Common/external "/Common/my vlan" }
+		    vlans-enabled
+		}
+		ltm virtual /Common/vs2 { }
+		sys icall script /Common/backup {
+		    app-service none
+		    definition {
+		foreach x { a b } {
+		    puts "$x \\{"
+		}
+		    }
+		    description none
+		}
+		sys ecm cloud-provider /Common/test {
+		    items {
+		        {
+		            name a
+		        }
+		        {
+		            name b
+		        }
+		    }
+		}
+		""";
+
 	/** JavaScript harness: runs one case and returns the result as JSON. */
 	private static final String JS_RUNNER = """
 		function runToolboxCase(text, caseJson) {
@@ -570,8 +647,8 @@ class ToolboxTest {
 		    case "path": result = node.path; break;
 		    case "parents": result = node.filter(() => true, { recursive: true })
 		        .map((n) => [n.line, n.parent === n ? "self" : n.parent.line]); break;
-		    case "settings": result = node.settings(); break;
-		    case "setting": result = [node.setting(c.regex), node.settingValues(c.regex)]; break;
+		    case "properties": result = node.properties(); break;
+		    case "property": result = [node.property(c.regex), node.propertyValues(c.regex)]; break;
 		    default: throw `Unknown op ${c.op}`;
 		    }
 		    return JSON.stringify(result);
@@ -625,10 +702,10 @@ class ToolboxTest {
 		    elif op == "parents":
 		        result = [[n.line, "self" if n.parent is n else n.parent.line]
 		                  for n in node.filter(lambda n: True, recursive=True)]
-		    elif op == "settings":
-		        result = node.settings()
-		    elif op == "setting":
-		        result = [node.setting(c["regex"]), node.setting_values(c["regex"])]
+		    elif op == "properties":
+		        result = node.properties()
+		    elif op == "property":
+		        result = [node.property(c["regex"]), node.property_values(c["regex"])]
 		    else:
 		        raise ValueError("Unknown op " + op)
 		    return json.dumps(result)
@@ -1003,21 +1080,21 @@ class ToolboxTest {
 				.expect("[[1,\"self\"],[2,1],[3,2],[4,1],[5,\"self\"]]"),
 			new ToolboxCase("parents-of-query-result", "a\n b\n  c\nd\n", "indent", "parents").on("^a$")
 				.expect("[[2,1],[3,2]]"),
-			new ToolboxCase("fortios-settings", FORTINET_FORTIOS, "fortios", "settings").on("^edit \"wan1\"$")
+			new ToolboxCase("fortios-properties", FORTINET_FORTIOS, "fortios", "properties").on("^edit \"wan1\"$")
 				.expect("{\"vdom\":[\"root\"],\"ip\":[\"198.51.100.2\",\"255.255.255.248\"],\"allowaccess\":[\"ping\",\"https\",\"ssh\"],"
 					+ "\"type\":[\"physical\"],\"role\":[\"wan\"]}"),
-			new ToolboxCase("fortios-settings-indented", FORTINET_FORTIOS, "fortios", "settings").indented().on("^ *edit 1$")
+			new ToolboxCase("fortios-properties-indented", FORTINET_FORTIOS, "fortios", "properties").indented().on("^ *edit 1$")
 				.expect("{\"ip\":[\"198.51.100.3\",\"255.255.255.248\"],\"allowaccess\":[\"ping\"]}"),
-			new ToolboxCase("fortios-settings-certificate", FORTINET_FORTIOS, "fortios", "settings").on("^edit \"branch-cert\"$")
+			new ToolboxCase("fortios-properties-certificate", FORTINET_FORTIOS, "fortios", "properties").on("^edit \"branch-cert\"$")
 				.expect("{\"password\":[\"ENC\",\"fakefakefake\"],\"comments\":[\"Multi-line certificate\"],\"certificate\":[\"-----BE"
 					+ "GIN CERTIFICATE-----\\nMIIBszCCAVmgAwIBAgIUFAKEFAKEFAKEFAKEFAKEFAKEFAKEwCgYIKoZIzj0EAwIw\\nFAKEFAKEFAKE"
 					+ "\\n-----END CERTIFICATE-----\"]}"),
-			new ToolboxCase("fortios-setting-multiple", FORTINET_FORTIOS, "fortios", "setting").on("^config firewall policy$").on("^edit 2$")
+			new ToolboxCase("fortios-property-multiple", FORTINET_FORTIOS, "fortios", "property").on("^config firewall policy$").on("^edit 2$")
 				.regex("service")
 				.expect("[\"HTTP HTTPS\",[\"HTTP\",\"HTTPS\"]]"),
-			new ToolboxCase("fortios-setting-missing", FORTINET_FORTIOS, "fortios", "setting").on("^edit \"dmz\"$").regex("role")
+			new ToolboxCase("fortios-property-missing", FORTINET_FORTIOS, "fortios", "property").on("^edit \"dmz\"$").regex("role")
 				.expect("[null,[]]"),
-			new ToolboxCase("settings-quoting",
+			new ToolboxCase("properties-quoting",
 				"config a\n"
 					+ "    set comments \"say \\\"hi\\\" to C:\\\\temp\"\n"
 					+ "    set empty \"\"\n"
@@ -1031,9 +1108,177 @@ class ToolboxTest {
 					+ "    set removed yes\n"
 					+ "    unset removed\n"
 					+ "    setting nope\n"
-					+ "end\n", "fortios", "settings").on("^config a$")
+					+ "end\n", "fortios", "properties").on("^config a$")
 				.expect("{\"comments\":[\"say \\\"hi\\\" to C:\\\\temp\"],\"empty\":[\"\"],\"novalue\":[],\"mixed\":[\"one\",\"two three\","
 					+ "\"four\"],\"joined\":[\"abc de\"],\"raw\":[\"back\\\\slash\"],\"status\":[\"disable\"]}"),
+			new ToolboxCase("tmos-tree", F5_TMOS, "tmsh", "tree")
+				.expectOutline("""
+					1:0 #TMSH-VERSION: 15.1.8 (comment)
+					3:0 ltm data-group internal /Common/messages [}]
+					  4:4 records [}]
+					    5:8 /api/v1
+					    6:8 "a b" [}]
+					      7:12 data "unbalanced { in \\"quotes\\"\\n}\\nover lines"
+					    11:8 open [}]
+					      12:12 data {
+					    14:8 close [}]
+					      15:12 data }
+					  18:4 type string
+					20:0 ltm monitor http /Common/http_app [}]
+					  21:4 defaults-from /Common/http
+					  22:4 recv "^HTTP/1\\\\.1 (200|302)"
+					  23:4 send "GET /health\\?full=1 HTTP/1.1\\r\\nHost: app\\r\\n\\r\\n"
+					25:0 ltm rule /Common/redirect [}]
+					  26:0 # unbalanced { brace in a comment (comment)
+					  27:0 when HTTP_REQUEST {
+					  29:4 if { [HTTP::uri] eq "/" } {
+					  30:8 set static::x 1
+					  31:8 HTTP::redirect "https://[HTTP::host]/"
+					  32:4 }
+					  33:0 }
+					36:0 # Virtual servers (comment)
+					37:0 ltm virtual /Common/vs1 [}]
+					  38:4 description "Main \\"web\\" VIP"
+					  39:4 destination /Common/192.0.2.10:443
+					  40:4 disabled
+					  41:4 monitor min 1 of
+					    41:0 /Common/http
+					    41:0 /Common/tcp
+					  42:4 profiles [}]
+					    43:8 /Common/http
+					    44:8 /Common/clientssl [}]
+					      45:12 context clientside
+					  48:4 rules [}]
+					    49:8 /Common/redirect
+					  51:4 vlans
+					    51:0 /Common/external
+					    51:0 "/Common/my vlan"
+					  52:4 vlans-enabled
+					54:0 ltm virtual /Common/vs2
+					55:0 sys icall script /Common/backup [}]
+					  56:4 app-service none
+					  57:4 definition [}]
+					    58:0 foreach x { a b } {
+					    59:4 puts "$x \\{"
+					    60:0 }
+					  62:4 description none
+					64:0 sys ecm cloud-provider /Common/test [}]
+					  65:4 items [}]
+					    66:8  [}]
+					      67:12 name a
+					    69:8  [}]
+					      70:12 name b
+					"""),
+			new ToolboxCase("tmos-find-with-child", F5_TMOS, "tmsh", "findWithChild").regex("^ltm virtual (\\S+)$").child("^disabled$")
+				.expect("[[37,\"ltm virtual /Common/vs1\",[\"ltm virtual /Common/vs1\",\"/Common/vs1\"]]]"),
+			new ToolboxCase("tmos-find-in-script", F5_TMOS, "tmsh", "find").on("^ltm rule ").regex("HTTP::(redirect)")
+				.expect("[[31,\"HTTP::redirect \\\"https://[HTTP::host]/\\\"\",[\"HTTP::redirect\",\"redirect\"]]]"),
+			new ToolboxCase("tmos-find-values-list", F5_TMOS, "tmsh", "findValues").on("^ltm virtual /Common/vs1$").on("^vlans$").regex(".*")
+				.expect("[\"/Common/external\",\"\\\"/Common/my vlan\\\"\"]"),
+			new ToolboxCase("tmos-path", F5_TMOS, "tmsh", "path").on("^context ")
+				.expect("[\"ltm virtual /Common/vs1\",\"profiles\",\"/Common/clientssl\",\"context clientside\"]"),
+			new ToolboxCase("tmos-config", "ltm virtual vs {\n    pool p\n    vlans { a b }\n    x {\n        y { }\n    }\n}\n", "tmsh", "config")
+				.on("^ltm virtual")
+				.expect("[\"    pool p\\n    vlans { a b }\\n    x {\\n        y { }\\n    }\","
+					+ "[\"    pool p\",\"    vlans { a b }\",\"    x {\",\"        y { }\",\"    }\"]]"),
+			new ToolboxCase("tmos-config-inline", "ltm virtual vs {\n    vlans { a b }\n}\n", "tmsh", "config").on("^vlans$")
+				.expect("[\"a\\nb\",[\"a\",\"b\"]]"),
+			new ToolboxCase("tmos-indented-tree", "ltm virtual vs {\n    pool p\n    vlans { a b }\n}\n", "tmsh", "tree").indented()
+				.expectOutline("""
+					1:0 ltm virtual vs [}]
+					  2:4     pool p
+					  3:4     vlans
+					    3:0 a
+					    3:0 b
+					"""),
+			new ToolboxCase("tmos-properties", F5_TMOS, "tmsh", "properties").on("^ltm virtual /Common/vs1$")
+				.expect("{\"description\":[\"Main \\\"web\\\" VIP\"],\"destination\":[\"/Common/192.0.2.10:443\"],\"disabled\":[],"
+					+ "\"monitor\":[\"min\",\"1\",\"of\",\"/Common/http\",\"/Common/tcp\"],\"rules\":[\"/Common/redirect\"],"
+					+ "\"vlans\":[\"/Common/external\",\"/Common/my vlan\"],\"vlans-enabled\":[]}"),
+			new ToolboxCase("tmos-properties-indented", F5_TMOS, "tmsh", "property").indented().on("^ltm virtual /Common/vs1$").regex("vlans")
+				.expect("[\"/Common/external /Common/my vlan\",[\"/Common/external\",\"/Common/my vlan\"]]"),
+			new ToolboxCase("tmos-properties-escapes", F5_TMOS, "tmsh", "properties").on("^ltm monitor")
+				.expect("{\"defaults-from\":[\"/Common/http\"],\"recv\":[\"^HTTP/1\\\\.1 (200|302)\"],"
+					+ "\"send\":[\"GET /health?full=1 HTTP/1.1\\\\r\\\\nHost: app\\\\r\\\\n\\\\r\\\\n\"]}"),
+			new ToolboxCase("tmos-property-multiline", F5_TMOS, "tmsh", "property").on("^\"a b\"$").regex("data")
+				.expect("[\"unbalanced { in \\\"quotes\\\"\\n}\\nover lines\",[\"unbalanced { in \\\"quotes\\\"\\n}\\nover lines\"]]"),
+			new ToolboxCase("tmos-property-flag", F5_TMOS, "tmsh", "property").on("^ltm virtual /Common/vs1$").regex("disabled")
+				.expect("[\"\",[]]"),
+			new ToolboxCase("tmos-property-missing", F5_TMOS, "tmsh", "property").on("^ltm virtual /Common/vs1$").regex("pool")
+				.expect("[null,[]]"),
+			new ToolboxCase("tmos-properties-script", F5_TMOS, "tmsh", "properties").on("^ltm rule ")
+				.expect("{}"),
+			new ToolboxCase("tmos-inline", "a { b { c d } e {} } # comment\r\nf {\"en\" g }\r\nh { i } }\r\n", "tmsh", "tree")
+				.expectOutline("""
+					1:0 a
+					  1:0 b
+					    1:0 c
+					    1:0 d
+					  1:0 e
+					2:0 f
+					  2:0 "en"
+					  2:0 g
+					3:0 h
+					  3:0 i
+					3:0 }
+					"""),
+			new ToolboxCase("tmos-scripts", """
+				ltm rule /Common/oneline { when HTTP_REQUEST { pool p } }
+				ltm rule "/Common/with space" {
+				}
+				ltm rule /Common/unterminated {
+				when HTTP_REQUEST {
+				ltm rule /Common/quote {
+				# it isn"t closed
+				}
+				sys application template /Common/app {
+				    actions {
+				        definition {
+				            html-help {
+				            }
+				            implementation {
+				# unbalanced {
+				            }
+				            macro {
+				# unbalanced }
+				            }
+				            role-acl { admin manager }
+				        }
+				    }
+				}
+				net vlan /Common/v {
+				    tag 10
+				}
+				""", "tmsh", "tree")
+				.expectOutline("""
+					1:0 ltm rule /Common/oneline
+					  1:0 when HTTP_REQUEST { pool p }
+					2:0 ltm rule "/Common/with space" [}]
+					4:0 ltm rule /Common/unterminated
+					  5:0 when HTTP_REQUEST {
+					6:0 ltm rule /Common/quote [}]
+					  7:0 # it isn"t closed (comment)
+					9:0 sys application template /Common/app [}]
+					  10:4 actions [}]
+					    11:8 definition [}]
+					      12:12 html-help [}]
+					      14:12 implementation [}]
+					        15:0 # unbalanced { (comment)
+					      17:12 macro [}]
+					        18:0 # unbalanced } (comment)
+					      20:12 role-acl
+					        20:0 admin
+					        20:0 manager
+					24:0 net vlan /Common/v [}]
+					  25:4 tag 10
+					"""),
+			new ToolboxCase("tmos-unbalanced", "ltm pool a {\n    b \"c\n}\n}\nltm pool d {\n    e f\n", "tmsh", "tree")
+				.expectOutline("""
+					1:0 ltm pool a [}]
+					  2:4 b "c
+					5:0 ltm pool d
+					  6:4 e f
+					"""),
 			new ToolboxCase("empty-text", "", "indent", "tree")
 				.expectOutline(""),
 			new ToolboxCase("unbalanced-braces", "a {\n  b;\n}\n}\nc {\n  d {\n    e;\n", "braces", "tree")

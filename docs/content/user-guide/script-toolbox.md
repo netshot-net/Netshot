@@ -30,6 +30,7 @@ config = ConfigTree.parse(device.get("running_config"))
 | `indent` (default) | Cisco IOS, IOS-XE, IOS-XR, NX-OS, Arista EOS, Aruba, and most indentation-based configurations | A line is a child of the previous less indented line. Blank lines are skipped, comment lines (starting with `!`) are kept as comment nodes. A multi-line banner (`banner motd ^C` ... `^C`, or Arista-like `banner login` ... `EOF`) is kept as a single node. |
 | `braces` | Juniper Junos, Palo Alto PAN-OS | `name {` opens a block, `}` closes it, statements end with `;`. These delimiters are removed from the node text (`host-name mx1;` becomes `host-name mx1`). `#` comment lines and `/* ... */` comments (possibly multi-line) are kept as comment nodes. Prefixes like `inactive:` are kept in the text. |
 | `fortios` | Fortinet FortiOS, FortiMail... | `config ...` blocks end with `end`, `edit ...` blocks end with `next`. `#` comment lines are kept as comment nodes, a quoted value spanning multiple lines (e.g. a certificate) is kept as a single node. |
+| `tmsh` | F5 BIG-IP TMOS | `name {` opens a block, `}` closes it, with one property per line. See [F5 TMOS configurations](#f5-tmos-configurations). |
 
 By default, the node text is trimmed. With the `indented` option (`{ indented: true }` in JavaScript, `indented=True` in Python), the node text keeps its original indentation, and the queries match it, as [ciscoconfparse](#migrating-from-ciscoconfparse) does: for example `^\s+shutdown$` matches the ` shutdown` line of an interface, and `^interface` only matches the top-level lines.
 
@@ -44,7 +45,7 @@ Each node has the following properties:
 
 | Property | Description |
 |----------|-------------|
-| `text` | The line, trimmed (and without the `{`, `}`, `;` delimiters with the `braces` syntax). With the `indented` option, prefixed by the original indentation. |
+| `text` | The line, trimmed (and without the `{`, `}`, `;` delimiters with the `braces` and `tmsh` syntaxes). With the `indented` option, prefixed by the original indentation. |
 | `raw` | The original line (or lines, for a multi-line node). |
 | `line` | The line number in the configuration (starting at 1; 0 for the root node). |
 | `indent` | The number of leading whitespace characters (-1 for the root node). |
@@ -72,17 +73,19 @@ The queries are methods available on every node (including the root node). They 
 
 As the node text is trimmed by default, a regular expression can be anchored with `^` regardless of the indentation, e.g. `/^shutdown$/` to match the ` shutdown` line of an interface. The comment lines are nodes too, so a broad regular expression (such as `.*`) also matches them; check `isComment`/`is_comment` to tell them apart.
 
-### Settings
+### Properties
 
 FortiOS-style configurations list the parameters of a block as `set <key> <values...>` lines. These methods read them from the **direct children** of a node (the lines of nested `config` blocks are not included), on any syntax:
 
 | JavaScript | Python | Returns |
 |------------|--------|---------|
-| `settings()` | `settings()` | An object/dict mapping each key to the array/list of its values. |
-| `setting(key)` | `setting(key)` | The value of the setting, multiple values being joined with a space, or `null`/`None` if not found. |
-| `settingValues(key)` | `setting_values(key)` | The values of the setting, as an array/list (empty if not found). |
+| `properties()` | `properties()` | An object/dict mapping each key to the array/list of its values. |
+| `property(key)` | `property(key)` | The value of the property, multiple values being joined with a space, or `null`/`None` if not found. |
+| `propertyValues(key)` | `property_values(key)` | The values of the property, as an array/list (empty if not found). |
 
 The values are split on whitespace and unquoted: double-quoted parts may contain spaces, line breaks (e.g. certificates) and `\`-escaped characters (`\"`, `\\`). Lines are read in order: a later `set` line overrides an earlier one with the same key, and an `unset <key>` line removes the key. Comment lines are ignored.
+
+With the `tmsh` syntax, these methods read the [properties and lists of the block](#f5-tmos-configurations).
 
 ```
 config system interface
@@ -98,13 +101,65 @@ end
 ```javascript
 const config = Toolbox.ConfigTree.parse(device.get("configuration"), { syntax: "fortios" });
 const port1 = config.find(/^config system interface$/)[0].find(/^edit "port1"$/)[0];
-port1.setting("role");               // "lan"
-port1.setting("ip");                 // "10.0.0.1 255.255.255.0"
-port1.setting("description");        // 'Uplink to "core"'
-port1.setting("vdom");               // null
-port1.settingValues("allowaccess");  // ["ping", "https", "ssh"]
-port1.settings();                    // { ip: ["10.0.0.1", "255.255.255.0"], allowaccess: [...], ... }
+port1.property("role");               // "lan"
+port1.property("ip");                 // "10.0.0.1 255.255.255.0"
+port1.property("description");        // 'Uplink to "core"'
+port1.property("vdom");               // null
+port1.propertyValues("allowaccess");  // ["ping", "https", "ssh"]
+port1.properties();                    // { ip: ["10.0.0.1", "255.255.255.0"], allowaccess: [...], ... }
 ```
+
+### F5 TMOS configurations
+
+The `tmsh` syntax parses the configuration of the F5 BIG-IP devices, as displayed by `tmsh list` or `show running-config`, or as found in `bigip.conf`:
+
+```
+ltm rule /Common/redirect {
+when HTTP_REQUEST {
+    HTTP::redirect "https://[HTTP::host][HTTP::uri]"
+}
+}
+ltm virtual /Common/web {
+    description "Main \"web\" server"
+    destination /Common/192.0.2.10:443
+    disabled
+    profiles {
+        /Common/clientssl {
+            context clientside
+        }
+        /Common/http { }
+    }
+    rules {
+        /Common/redirect
+    }
+    vlans { /Common/external /Common/internal }
+}
+```
+
+* The `{` and `}` delimiters are removed from the node text. An empty block (`/Common/http { }`) is a node without children, and a block without name (`{` alone) is a node with an empty text.
+* The items of a list written on a single line (`vlans { /Common/external /Common/internal }`) are child nodes, as if each one was on its own line.
+* Quoted values are kept as they are in the text (with their quotes), and may contain braces or span multiple lines.
+* `#` comment lines are kept as comment nodes.
+* Scripts are not parsed: each line of the script is a direct child of its object, e.g. of `ltm rule /Common/redirect`. This applies to the `ltm rule`, `gtm rule`, `pem irule`, `cli script` and `sys application apl-script` objects, to the `definition` of a `sys icall script`, and to the sections of a `sys application template` (`implementation`, `presentation`, `macro`, `html-help`).
+
+The [properties](#properties) of a node are its `key value` lines, and its lists of single words; the other blocks (such as `profiles` above) are not included. A property without value (`disabled`) has an empty array of values, and an empty string as value. The values are unquoted, and the `\` escaping a special character is removed (`\"`, `\\`, `\?`), but kept before a letter or a digit (`\r\n` in the `send` string of a monitor).
+
+```javascript
+const config = Toolbox.ConfigTree.parse(device.get("runningConfig"), { syntax: "tmsh" });
+const web = config.find(/^ltm virtual \/?Common\/web$/)[0];
+web.property("description");             // 'Main "web" server'
+web.propertyValues("vlans");             // ["/Common/external", "/Common/internal"]
+web.property("disabled") !== null;       // true
+web.property("pool");                    // null
+// The iRules with an HTTP redirection
+config.findWithChild(/^ltm rule (\S+)/, /HTTP::redirect/).map((rule) => rule.match[1]);
+```
+
+!!! note
+    The single-line output of `tmsh list one-line` is not properly supported: it doesn't separate the properties of a block from each other.
+
+!!! note
+    The object names in the running configuration taken by Netshot don't start with a `/` (`ltm virtual Common/web`), since it's displayed from the root folder: `\/?` in the regular expressions matches both forms.
 
 ### Examples
 
@@ -175,10 +230,10 @@ function check(device, debug) {
     .flatMap((intf) => {
       const name = intf.match[1];
       const issues = [];
-      if (intf.setting("role") !== null) {
+      if (intf.property("role") !== null) {
         issues.push(`${name} has a role`);
       }
-      if (intf.setting("device-identification") === "enable") {
+      if (intf.property("device-identification") === "enable") {
         issues.push(`${name} has device identification enabled`);
       }
       return issues;
