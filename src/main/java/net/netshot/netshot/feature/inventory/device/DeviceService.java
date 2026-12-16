@@ -213,9 +213,9 @@ public class DeviceService {
 	}
 
 	private Device applyChange(DSLContext dsl, Device device, DeviceChange change) {
-		if (!change.mgmtAddress().equals(device.mgmtAddress())) {
-			DeviceValidation.validateMgmtAddress(change.mgmtAddress(), false);
-		}
+		// The stored address may not be valid any more: it is only checked if it changes
+		String mgmtAddress = change.mgmtAddress().equals(device.mgmtAddress()) ? device.mgmtAddress()
+			: DeviceValidation.validateMgmtAddress(change.mgmtAddress(), false);
 		DeviceValidation.validateTags(change.tags() == null ? null : List.copyOf(change.tags()));
 		DeviceValidation.validateComments(change.comments());
 		Domain domain = this.domainRepository.find(dsl, change.mgmtDomainId());
@@ -231,12 +231,12 @@ public class DeviceService {
 		Device.DeviceBuilder edited = device.toBuilder()
 			.status(change.status() == null ? Status.INPRODUCTION : change.status())
 			.comments(change.comments() == null ? "" : change.comments())
-			.mgmtAddress(change.mgmtAddress())
+			.mgmtAddress(mgmtAddress)
 			.mgmtDomain(domain)
 			.accesses(Device.mergeAccesses(device.accesses(), accesses))
 			.options(options == null ? Map.of() : options)
 			.tags(Device.normalizeTags(change.tags()));
-		if (!change.mgmtAddress().equals(device.mgmtAddress())) {
+		if (!mgmtAddress.equals(device.mgmtAddress())) {
 			// The new address is resolved once the change is committed (see refreshCachedIpAddress)
 			edited.cachedIpAddress(null);
 		}

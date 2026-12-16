@@ -243,6 +243,8 @@ class SnapshotDeviceScriptTest {
 			});
 			device.add("networkInterface", { name: "eth1" });
 			device.add("networkInterface", { name: "bad", ip: [{ ip: "999.1.1.1", mask: 24 }] });
+			device.add("networkInterface", { name: "name", ip: [{ ip: "localhost", mask: 24 }] });
+			device.add("networkInterface", { name: "empty", ip: [{ ip: "", mask: 24 }] });
 			device.add("vrf", "MGMT");
 			device.add("virtualDevice", "ctx1");
 			device.add("tag", "snapshot");

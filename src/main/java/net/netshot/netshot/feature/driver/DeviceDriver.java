@@ -62,7 +62,7 @@ import net.netshot.netshot.feature.driver.protocol.HttpConfig;
 import net.netshot.netshot.feature.driver.protocol.SshConfig;
 import net.netshot.netshot.feature.driver.protocol.TelnetConfig;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.script.ScriptToolbox;
 
 /**
@@ -857,7 +857,7 @@ public class DeviceDriver implements Comparable<DeviceDriver> {
 	 *                    Where the script of the driver logs (the log of the receiver)
 	 * @return true to trigger a snapshot of the device
 	 */
-	public boolean analyzeSyslog(String message, Network4Address ip, TaskContext taskContext) {
+	public boolean analyzeSyslog(String message, NetworkAddress ip, TaskContext taskContext) {
 		if (!canAnalyzeSyslog) {
 			return false;
 		}
@@ -894,7 +894,7 @@ public class DeviceDriver implements Comparable<DeviceDriver> {
 	 *                    Where the script of the driver logs (the log of the receiver)
 	 * @return true to trigger a snapshot of the device
 	 */
-	public boolean analyzeTrap(Map<String, Object> data, Network4Address ip, TaskContext taskContext) {
+	public boolean analyzeTrap(Map<String, Object> data, NetworkAddress ip, TaskContext taskContext) {
 		if (!canAnalyzeTraps) {
 			return false;
 		}

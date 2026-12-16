@@ -5,6 +5,6 @@ export type MgmtDomain = {
   changeDate: number;
   name: string;
   description: string;
-  server4Address: Address;
-  server6Address: Address;
+  server4Address: Address | null;
+  server6Address: Address | null;
 };

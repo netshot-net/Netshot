@@ -82,7 +82,7 @@ public class DeviceInventoryMapper {
 	}
 
 	private DeviceInterfaceDto.IpAddress toDto(NetworkAddress address, int version) {
-		return new DeviceInterfaceDto.IpAddress(address.getIp(), address.getPrefixLength(), version, address.getAddressUsage());
+		return new DeviceInterfaceDto.IpAddress(address.getCanonicalIp(), address.getPrefixLength(), version, address.getAddressUsage());
 	}
 
 	/**

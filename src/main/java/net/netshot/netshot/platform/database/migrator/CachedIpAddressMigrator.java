@@ -19,7 +19,6 @@
 package net.netshot.netshot.platform.database.migrator;
 
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -85,11 +84,9 @@ public class CachedIpAddressMigrator implements CustomSqlChange {
 			return null;
 		}
 		try {
-			// A literal (IPv4 dotted quad, or an address with a colon) is parsed
-			// by InetAddress without any lookup
-			return InetAddress.getByName(trimmed);
+			return InetAddress.ofLiteral(trimmed);
 		}
-		catch (UnknownHostException | SecurityException e) {
+		catch (IllegalArgumentException e) {
 			return null;
 		}
 	}

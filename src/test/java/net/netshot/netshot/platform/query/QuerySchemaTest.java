@@ -91,6 +91,10 @@ class QuerySchemaTest {
 		assertInvalid("date", "2026-10-30T10:00:00");
 		assertInvalid("date", "yesterday");
 		assertInvalid("ip", "router.example.com");
+		// Not a literal address: refused, without any name resolution
+		assertInvalid("ip", "300.1.1.1");
+		assertInvalid("ip", "localhost");
+		assertInvalid("ip__net", "300.1.1.0/24");
 		assertInvalid("ip__net", "10.0.0.0/33");
 		assertInvalid("ip__net", "10.0.0.0");
 		assertInvalid("flag", "yes");

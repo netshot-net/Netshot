@@ -153,7 +153,7 @@ class V1DomainResourceTest {
 
 		// Read-only properties are ignored, so that a read representation can be sent back
 		Answer roundTrip = this.admin.post("/domains",
-			object("id", 5, "url", "x", "revision", 3, "name", "B", "server4Address", "10.0.0.3", "server6Address", "::"));
+			object("id", 5, "url", "x", "revision", 3, "name", "B", "server4Address", "10.0.0.3", "server6Address", null));
 		Assertions.assertEquals(201, roundTrip.status(), roundTrip.toString());
 	}
 
@@ -173,7 +173,7 @@ class V1DomainResourceTest {
 		Assertions.assertTrue(next.startsWith("/api/v1/domains?") && next.contains("count=true") && next.contains("limit=2")
 			&& next.contains("cursor="), next);
 		Assertions.assertEquals(List.of("D1", "D2"), values(page, "name"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(page.get("results").get(0)));
 
 		// The next page follows the last item, even if the list changed meanwhile (an offset would skip D3)
 		this.admin.delete("/domains/" + longOf(page.get("results").get(1).get("id")));
@@ -263,7 +263,7 @@ class V1DomainResourceTest {
 			"server4Address", "server6Address"), names(this.admin.get("/domains?view=full").json().get("results").get(0)));
 		Assertions.assertEquals(Set.of("id", "name", "description"),
 			names(this.admin.get("/domains?fields=name,description").json().get("results").get(0)));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(this.admin.get("/domains/" + id + "?view=brief").json()));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(this.admin.get("/domains/" + id + "?view=brief").json()));
 		Assertions.assertEquals(Set.of("id", "server4Address"), names(this.admin.get("/domains/" + id + "?fields=server4Address").json()));
 		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "server4Address", "server6Address"),
 			names(this.admin.get("/domains/" + id + "?omit=description").json()));
@@ -398,5 +398,28 @@ class V1DomainResourceTest {
 		Answer yaml = new V1Client(this.server, null).get("/openapi.yaml", "Accept", "application/yaml");
 		Assertions.assertEquals(200, yaml.status(), yaml.toString());
 		Assertions.assertTrue(yaml.body().contains("/domains/{id}:"), yaml.body());
+	}
+
+	@Test
+	@DisplayName("The IPv6 address of a domain is set, filtered on, patched and removed; one of the two addresses is required")
+	void ipv6Address() throws Exception {
+		Answer created = this.admin.post("/domains", object("name", "Paris6", "description", null, "server6Address", "2001:DB8:0:0::1"));
+		Assertions.assertEquals(201, created.status());
+		long id = created.json().get("id").asLong();
+		Assertions.assertTrue(created.json().get("server4Address").isNull());
+		Assertions.assertEquals("2001:db8::1", textOf(created.json().get("server6Address")));
+		Assertions.assertEquals(List.of("Paris6"), values(this.admin.get("/domains?server6Address=2001:db8:0::1").json(), "name"));
+		Assertions.assertEquals(List.of("Paris6"), values(this.admin.get("/domains?server6Address__net=2001:db8::/32").json(), "name"));
+
+		// A patch of one address keeps the other one
+		Answer both = this.admin.patch("/domains/" + id, object("server4Address", "10.0.1.1"));
+		Assertions.assertEquals(200, both.status());
+		Assertions.assertEquals("10.0.1.1", textOf(both.json().get("server4Address")));
+		Assertions.assertEquals("2001:db8::1", textOf(both.json().get("server6Address")));
+		Answer removed = this.admin.patch("/domains/" + id, object("server6Address", null));
+		Assertions.assertTrue(removed.json().get("server6Address").isNull());
+		Assertions.assertEquals(400, this.admin.patch("/domains/" + id, object("server4Address", null)).status(), "No address left");
+		Assertions.assertEquals(400, this.admin.post("/domains", object("name", "Nowhere")).status());
+		Assertions.assertEquals(400, this.admin.post("/domains", object("name", "Wrong", "server6Address", "10.0.0.1")).status());
 	}
 }

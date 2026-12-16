@@ -18,11 +18,14 @@
  */
 package net.netshot.netshot.feature.access.collector;
 
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.feature.domain.Domain;
@@ -68,6 +71,10 @@ public final class Collector {
 				try {
 					NetworkAddress global = NetworkAddress.getNetworkAddress(parts[0]);
 					NetworkAddress local = NetworkAddress.getNetworkAddress(parts[1]);
+					if (!local.isNormalUnicast()) {
+						log.warn("Invalid IP address in netshot.cluster.domainipoverride ('{}' isn't a unicast address)... ignoring", parts[1]);
+						continue;
+					}
 					ipOverrides.put(global.getInetAddress(), local);
 				}
 				catch (UnknownHostException e) {
@@ -79,22 +86,40 @@ public final class Collector {
 	}
 
 	/**
-	 * Find the collector IP address to use for the given domain.
+	 * Find the collector IP address to use for the given domain: the one of the same family (IPv4, IPv6) as the
+	 * address the device is accessed at, otherwise the one of the other family. The overrides of the local cluster
+	 * member apply first (an override may be of the other family).
 	 * @param domain to look for
 	 * @param settings the collector settings (the IP addresses overridden for the cluster members)
+	 * @param deviceAddress the address the device is accessed at, or null if it isn't known (IPv4 is then preferred)
 	 * @return the collector IP address to upload data to
 	 * @throws IllegalArgumentException
 	 */
-	public static NetworkAddress getCollectorAddress(Domain domain, Settings settings) throws IllegalArgumentException {
+	public static NetworkAddress getCollectorAddress(Domain domain, Settings settings, InetAddress deviceAddress)
+		throws IllegalArgumentException {
 		if (domain == null) {
 			throw new IllegalArgumentException("Unable to find collector address be cause domain is null");
 		}
-		NetworkAddress ip = domain.server4Address();
-		if (ip == null) {
+		List<NetworkAddress> addresses = Stream.of(domain.server4Address(), domain.server6Address())
+			.filter(Objects::nonNull)
+			// By IP only: the prefix length of the domain address doesn't matter
+			.map(address -> settings.clusterIpOverrides().getOrDefault(address.getInetAddress(), address))
+			.toList();
+		if (addresses.isEmpty()) {
 			throw new IllegalArgumentException("Domain %s (%d) has no server address".formatted(domain.name(), domain.id()));
 		}
-		// By IP only: the prefix length of the domain address doesn't matter
-		return settings.clusterIpOverrides().getOrDefault(ip.getInetAddress(), ip);
+		return addresses.stream().filter(address -> deviceAddress != null && sameFamily(address.getInetAddress(), deviceAddress))
+			.findFirst().orElse(addresses.getFirst());
+	}
+
+	/**
+	 * Tells whether two addresses are of the same family (IPv4, IPv6).
+	 * @param a an address
+	 * @param b the other address
+	 * @return true if the family is the same
+	 */
+	public static boolean sameFamily(InetAddress a, InetAddress b) {
+		return a instanceof Inet4Address == b instanceof Inet4Address;
 	}
 
 }

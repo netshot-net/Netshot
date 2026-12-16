@@ -18,6 +18,8 @@
  */
 package net.netshot.netshot.feature.access.collector;
 
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.List;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
@@ -33,6 +35,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.testing.ScriptEngineTest;
 import net.netshot.netshot.testing.TestDrivers;
@@ -175,6 +178,31 @@ class SyslogServerTest {
 			configure(port, false);
 			await(() -> (Boolean) server.stats().get("listening"), "The server didn't listen again");
 			Assertions.assertEquals(true, server.stats().get("enabled"));
+		}
+		finally {
+			server.stop();
+		}
+	}
+
+	@Test
+	@DisplayName("Receives the messages sent in IPv6, with the default listen address")
+	void receiveIpv6() throws Exception {
+		TestNetwork.assumeIpv6();
+		int port = TestNetwork.freePort();
+		Properties config = new Properties();
+		config.setProperty("netshot.syslog.port", Integer.toString(port));
+		TestConfig.init(config);
+		List<NetworkAddress> sources = new CopyOnWriteArrayList<>();
+		SyslogServer server = new SyslogServer(TestDrivers.registry(), (_, source) -> sources.add(source), TestConfig.store());
+		server.start();
+		try {
+			await(server::isHealthy, "The server isn't listening");
+			try (DatagramSocket socket = new DatagramSocket()) {
+				byte[] data = "<189>Oct 25 10:00:00 %SYS-5-CONFIG_I: Configured from console by vty0".getBytes(StandardCharsets.UTF_8);
+				socket.send(new DatagramPacket(data, data.length, InetAddress.getByName("::1"), port));
+			}
+			await(() -> !sources.isEmpty(), "No snapshot was requested");
+			Assertions.assertEquals("::1", sources.getFirst().getCanonicalIp());
 		}
 		finally {
 			server.stop();

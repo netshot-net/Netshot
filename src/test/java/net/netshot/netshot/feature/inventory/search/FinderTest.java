@@ -493,7 +493,7 @@ class FinderTest {
 			null,
 			List.of("router00005"));
 		assertFinder("[IP] contains 2016:1:5:1::abcd",
-			"[IP] contains 2016:1:5:1:0:0:0:abcd",
+			"[IP] contains 2016:1:5:1::abcd",
 			List.of("router00005"));
 		// The management address has no subnet
 		assertFinder("[IP] contains 172.16.0.50",
@@ -1067,10 +1067,29 @@ class FinderTest {
 			Map.entry("[MAC] is 0011.2233.4455", "[MAC] is 0011.2233.4455"),
 			Map.entry("[mac] IN 0011.2233.0000/32", "[MAC] in 0011.2233.0000/32"),
 			Map.entry("[IP] is 10.0.0.0/8", "[IP] is 10.0.0.0/8"),
-			Map.entry("[IP] is 2016:1::1/64", "[IP] is 2016:1:0:0:0:0:0:1/64"),
+			Map.entry("[IP] is 2016:1::1/64", "[IP] is 2016:1::1/64"),
 			Map.entry("[Domain] is 42", "[Domain] is 42"),
 			Map.entry("not not [Name] is \"a\"", "not (not ([Name] is \"a\"))"));
 		return cases.stream().map(c -> DynamicTest.dynamicTest(c.getKey(), () -> Assertions.assertEquals(c.getValue(),
 			new Finder(c.getKey(), TestDrivers.registry(), TestWiring.get().core().transactions()).getFormattedQuery())));
+	}
+
+	@Test
+	@DisplayName("Every writing of an IPv6 address is accepted, the query is formatted with the canonical one")
+	void ipv6Writings() throws Exception {
+		Map<String, String> queries = Map.of(
+			"[IP] is ::", "[IP] is ::",
+			"[IP] in ::/0", "[IP] in ::/0",
+			"[IP] is ::1", "[IP] is ::1",
+			"[IP] is 64:ff9b::10.0.0.1", "[IP] is 64:ff9b::a00:1",
+			"[IP] is 2001:DB8:0:0:0:0:0:1", "[IP] is 2001:db8::1",
+			"[IP] is fe80::1%eth0", "[IP] is fe80::1",
+			"([IP] in 2001:db8:1::/48) and ([IP] is 2001:db8:1::)", "([IP] in 2001:db8:1::/48) and ([IP] is 2001:db8:1::)");
+		for (Map.Entry<String, String> query : queries.entrySet()) {
+			Assertions.assertEquals(query.getValue(),
+				new Finder(query.getKey(), TestDrivers.registry(), TestWiring.get().core().transactions()).getFormattedQuery(), query.getKey());
+		}
+		Assertions.assertThrows(FinderParseException.class,
+			() -> new Finder("[IP] in 2001:db8::/129", TestDrivers.registry(), TestWiring.get().core().transactions()));
 	}
 }

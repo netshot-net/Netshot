@@ -21,7 +21,7 @@ To add many devices at once:
 
 - **Add device...** dropdown → **Scan subnet(s) for devices...**
 - Select the domain for the discovered devices.
-- Enter one IP address (e.g. `1.2.3.4`) or subnet (e.g. `1.2.3.0/24`) per line, then click **Scan**.
+- Enter one IP address (e.g. `1.2.3.4`, `2001:db8::1`) or subnet (e.g. `1.2.3.0/24`, `2001:db8::/120`) per entry, then click **Run**. The biggest subnets which can be scanned are `/22` in IPv4 and `/118` in IPv6 (1024 addresses). Only unicast addresses can be scanned.
 - Netshot polls each address with the SNMP credential sets known for the domain and creates devices from the responses.
 
 ## Searching for devices
@@ -130,7 +130,11 @@ Each network access on a device — not just the primary one — carries its own
 !!! note
     Hostname verification isn't offered as an independent toggle: outside of **Trust any**, it's always enabled together with certificate validation — checking the hostname alone, without validating the certificate chain, wouldn't add real protection.
 
-A device's management address can be an IP address or a resolvable hostname.
+A device's management address can be an IPv4 address, an IPv6 address or a resolvable hostname.
+
+- An IPv6 address is stored and shown in its canonical form (`2001:DB8:0:0::1` becomes `2001:db8::1`).
+- A link-local IPv6 address needs the network interface of the Netshot server to reach it through, as a zone: `fe80::1%eth0`. In a cluster, this interface must have the same name on every node.
+- When a hostname resolves to both IPv4 and IPv6 addresses, the first one given by Java is used: IPv4 by default. Start Netshot with `-Djava.net.preferIPv6Addresses=true` (or `system`, to follow the order of the system) to change this. The other addresses aren't tried if the first one doesn't answer.
 
 ## Snapshots
 

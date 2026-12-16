@@ -24,7 +24,7 @@ const Info = {
 	name: "FortinetFortiManager", /* Unique identifier of the driver within Netshot. */
 	description: "Fortinet FortiManager and FortiAnalyzer", /* Description to be used in the UI. */
 	author: "Najihel",
-	version: "3.3" /* Version will appear in the Admin tab. */
+	version: "3.4" /* Version will appear in the Admin tab. */
 };
 
 /**
@@ -267,7 +267,7 @@ function snapshot(cli, device, config) {
 			const ticket = config.requestUpload();
 			const backupName = "backup.dat";
 			const encryptPass = "netshot";
-			cli.command(`execute backup all-settings sftp ${ticket.host}:${ticket.port} ${backupName} ${ticket.username} ${ticket.password} ${encryptPass}`);
+			cli.command(`execute backup all-settings sftp ${ticket.urlHost}:${ticket.port} ${backupName} ${ticket.username} ${ticket.password} ${encryptPass}`);
 			let md5 = null;
 			// The backup output is checked every 5 seconds, for 30 minutes at most
 			const checkInterval = 5000;

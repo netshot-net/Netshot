@@ -19,7 +19,6 @@
 package net.netshot.netshot.platform.query;
 
 import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -32,6 +31,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * The type of a field which can be filtered on: it tells which lookups apply and how the values given as
@@ -56,12 +56,6 @@ public enum FieldType {
 	DAY(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.LT, Lookup.LTE, Lookup.GT, Lookup.GTE, Lookup.EMPTY)),
 	/** IP address (IPv4 or IPv6). */
 	INET(EnumSet.of(Lookup.EXACT, Lookup.N, Lookup.NET, Lookup.EMPTY));
-
-	/** IPv4 address literal. */
-	private static final Pattern IPV4 = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}$");
-
-	/** Hexadecimal digits, colons and dots: IPv6 address literal (checked by InetAddress afterwards). */
-	private static final Pattern IPV6 = Pattern.compile("^[0-9a-fA-F:.]*:[0-9a-fA-F:.]*$");
 
 	/** The lookups which apply to the type. */
 	private final Set<Lookup> lookups;
@@ -173,18 +167,12 @@ public enum FieldType {
 	 * @return the address
 	 */
 	private static InetAddress parseAddress(String parameter, String text) {
-		NetshotException error = NetshotException.invalidParameter(parameter,
-			"Invalid value '%s' for parameter '%s': an IP address is expected".formatted(text, parameter));
-		if (!IPV4.matcher(text).matches() && !IPV6.matcher(text).matches()) {
-			throw error;
+		NetworkAddress address = NetworkAddress.parse(text);
+		if (address == null) {
+			throw NetshotException.invalidParameter(parameter,
+				"Invalid value '%s' for parameter '%s': an IP address is expected".formatted(text, parameter));
 		}
-		try {
-			// A literal (checked above): no name resolution
-			return InetAddress.getByName(text);
-		}
-		catch (UnknownHostException e) {
-			throw error;
-		}
+		return address.getInetAddress();
 	}
 
 	/**

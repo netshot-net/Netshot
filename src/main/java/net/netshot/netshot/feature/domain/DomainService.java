@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.feature.domain;
 
-import java.net.UnknownHostException;
 import java.util.function.Function;
 
 import org.jooq.exception.DataAccessException;
@@ -33,6 +32,7 @@ import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.net.Network4Address;
 import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.QuerySchema;
@@ -120,22 +120,7 @@ public class DomainService {
 	 *         or the domain can't be stored
 	 */
 	public Domain create(DomainDefinition definition) {
-		String name = definition.name() == null ? "" : definition.name().trim();
-		if (name.isEmpty()) {
-			log.warn("User posted an empty domain name.");
-			throw new NetshotException(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, "Invalid domain name.");
-		}
-		String description = definition.description() == null ? "" : definition.description().trim();
-		Domain definedDomain;
-		try {
-			Network4Address v4Address = parseServerAddress(definition.server4Address());
-			Network6Address v6Address = new Network6Address("::");
-			definedDomain = Domain.builder().name(name).description(description).server4Address(v4Address).server6Address(v6Address).build();
-		}
-		catch (UnknownHostException e) {
-			log.warn("User posted an invalid IP address.");
-			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
-		}
+		Domain definedDomain = validate(definition);
 		Domain domain;
 		try {
 			domain = this.transactions.write(dsl -> this.repository.add(dsl, definedDomain));
@@ -178,6 +163,7 @@ public class DomainService {
 					.name(valid.name())
 					.description(valid.description())
 					.server4Address(valid.server4Address())
+					.server6Address(valid.server6Address())
 					.build());
 			});
 		}
@@ -228,32 +214,43 @@ public class DomainService {
 	}
 
 	/**
-	 * Parses the IPv4 address of the server of a domain, which must be a normal unicast address.
+	 * Parses an address of the server of a domain, which must be a literal and normal unicast address.
 	 *
 	 * @param address the address, as posted
-	 * @return the address
-	 * @throws UnknownHostException if the address is malformed
-	 * @throws NetshotException if there is no address, or it isn't a normal unicast one
+	 * @return the address, or null if there is none
+	 * @throws NetshotException if the address is malformed, or isn't a normal unicast one
 	 */
-	private static Network4Address parseServerAddress(String address) throws UnknownHostException {
+	private static NetworkAddress parseServerAddress(String address) {
 		if (address == null) {
-			log.warn("User posted no IP address.");
+			return null;
+		}
+		if (address.isBlank()) {
+			log.warn("User posted an empty IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 		}
-		Network4Address v4Address = new Network4Address(address);
-		if (!v4Address.isNormalUnicast()) {
+		NetworkAddress ip = NetworkAddress.parse(address.trim());
+		if (ip == null) {
+			log.warn("User posted a malformed IP address.");
+			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
+		}
+		if (!ip.isNormalUnicast()) {
 			log.warn("User posted an invalid IP address.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 		}
-		return v4Address;
+		return ip;
+	}
+
+	private static NetshotException wrongFamily(String family) {
+		log.warn("User posted an IP address which isn't an {} one.", family);
+		return new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address: an %s address is expected".formatted(family));
 	}
 
 	/**
-	 * Checks the definition of a domain, for an edition.
+	 * Checks the definition of a domain.
 	 *
 	 * @param definition the definition
-	 * @return the name, description and IPv4 server address it gives (trimmed), as a domain
-	 * @throws NetshotException if the name is empty or the address is invalid
+	 * @return the name, description and server addresses it gives (trimmed), as a domain
+	 * @throws NetshotException if the name is empty, an address is invalid, or there is no address
 	 */
 	private static Domain validate(DomainDefinition definition) {
 		String name = definition.name() == null ? "" : definition.name().trim();
@@ -261,13 +258,23 @@ public class DomainService {
 			log.warn("User posted an invalid domain name.");
 			throw new NetshotException(ErrorCode.NETSHOT_INVALID_DOMAIN_NAME, "Invalid domain name.");
 		}
-		String description = definition.description() == null ? "" : definition.description().trim();
-		try {
-			return Domain.builder().name(name).description(description).server4Address(parseServerAddress(definition.server4Address())).build();
+		NetworkAddress v4Address = parseServerAddress(definition.server4Address());
+		NetworkAddress v6Address = parseServerAddress(definition.server6Address());
+		if (v4Address == null && v6Address == null) {
+			log.warn("User posted no IP address.");
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address: the domain needs an IPv4 or an IPv6 server address");
 		}
-		catch (UnknownHostException e) {
-			log.warn("User posted an invalid IP address.");
-			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
+		if (v4Address instanceof Network6Address) {
+			throw wrongFamily("IPv4");
 		}
+		if (v6Address instanceof Network4Address) {
+			throw wrongFamily("IPv6");
+		}
+		return Domain.builder()
+			.name(name)
+			.description(definition.description() == null ? "" : definition.description().trim())
+			.server4Address((Network4Address) v4Address)
+			.server6Address((Network6Address) v6Address)
+			.build();
 	}
 }

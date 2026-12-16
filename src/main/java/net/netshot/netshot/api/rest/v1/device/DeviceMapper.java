@@ -55,6 +55,7 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttri
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.feature.inventory.search.SearchService;
 import net.netshot.netshot.platform.error.NetshotException;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.query.Days;
 import net.netshot.netshot.platform.query.ListQuery;
 
@@ -151,7 +152,7 @@ public class DeviceMapper {
 			this.domainMapper.toDto(device.mgmtDomain()), device.family(), device.driver(),
 			driverDescription(driverRegistry, device.driver()), device.networkClass(), device.softwareVersion(),
 			device.softwareLevel(), device.serialNumber(), device.location(), device.contact(), device.comments(),
-			device.cachedIpAddress() == null ? null : device.cachedIpAddress().getHostAddress(),
+			NetworkAddress.format(device.cachedIpAddress()),
 			device.compliant(), device.isEndOfLife(), device.isEndOfSale(),
 			Days.of(device.eolDate()), toDto(device.eolModule()), Days.of(device.eosDate()), toDto(device.eosModule()),
 			device.lastSnapshotSuccessDate(), device.lastSnapshotFailureDate(),

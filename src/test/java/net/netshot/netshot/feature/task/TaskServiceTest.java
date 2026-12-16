@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.feature.task;
 
+import java.util.stream.Collectors;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.api.function.Executable;
 import org.quartz.SchedulerException;
 
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.task.type.CheckComplianceTask;
@@ -431,6 +433,9 @@ class TaskServiceTest {
 	void createScan() {
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("nope").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.256").build()));
+		for (String subnet : List.of("224.0.0.0/24", "127.0.0.1", "0.0.0.0/24", "255.255.255.255", "ff02::/120", "::1", "fe80::1%eth0")) {
+			assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/24," + subnet).build()));
+		}
 		assertError(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("10.0.0.0/8").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN, () -> this.service.create(creation("ScanSubnetsTask").domain(0L).subnets("10.0.0.0/24").build()));
 		assertError(ErrorCode.NETSHOT_INVALID_DOMAIN, () -> this.service.create(creation("ScanSubnetsTask").domain(99_999_999L).subnets("10.0.0.0/24").build()));
@@ -651,6 +656,20 @@ class TaskServiceTest {
 				this.priority, this.comments, false, this.limitHours, this.days, this.configDays, this.configSize,
 				this.configKeepDays, this.moduleDays, this.removeOrphanFiles, this.script, this.driver, this.userInputs, this.secretInputs,
 				this.dontRunDiagnostics, false, this.runSnapshot, false, false);
+		}
+	}
+
+	@Test
+	@DisplayName("create() accepts IPv6 subnets up to /118")
+	void createIpv6Scan() {
+		Task scan = this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets("2001:DB8:0::/118,10.0.1.5,2001:db8::1:1").build());
+		Assertions.assertEquals(Set.of("2001:db8::/118", "10.0.1.5/32", "2001:db8::1:1/128"),
+			((ScanSubnetsTask) scan.spec()).subnets().stream().map(NetworkAddress::getCanonicalPrefix).collect(Collectors.toSet()));
+		for (String subnet : List.of("2001:db8::/117", "2001:db8::/129", "10.0.0.0/33")) {
+			assertError(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets(subnet).build()));
+		}
+		for (String subnet : List.of("2001:db8::/", "fe80::%eth0/120", "2001:db8::zz/120", "2001:db8::/99999999999")) {
+			assertError(ErrorCode.NETSHOT_INVALID_SUBNET, () -> this.service.create(creation("ScanSubnetsTask").domain(this.domainId).subnets(subnet).build()));
 		}
 	}
 }

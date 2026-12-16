@@ -41,6 +41,7 @@ import net.netshot.netshot.feature.driver.DrivenDevice;
 import net.netshot.netshot.feature.inventory.compliance.ConformanceLevel;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.query.Days;
 
 /**
@@ -301,9 +302,15 @@ public record Device(
 	 * every connection.
 	 *
 	 * @param address the management address
-	 * @return the IP address, or null if the address can't currently be resolved
+	 * @return the IP address, or null if the address can't currently be resolved, or resolves to an address which isn't
+	 *         the one of a host (multicast, broadcast, unspecified...)
 	 */
 	public static InetAddress resolveIpAddress(String address) {
+		InetAddress ip = lookUp(address);
+		return ip == null || NetworkAddress.getNetworkAddress(ip).isConnectable() ? ip : null;
+	}
+
+	private static InetAddress lookUp(String address) {
 		if (address == null) {
 			return null;
 		}
@@ -311,7 +318,10 @@ public record Device(
 			return InetAddress.getByName(address);
 		}
 		catch (UnknownHostException e) {
-			return null;
+			// A link-local address in a zone (network interface) which the local host doesn't have, another cluster
+			// member may: the address itself is known. Null for a host name.
+			NetworkAddress literal = NetworkAddress.parseScoped(address);
+			return literal == null ? null : literal.getInetAddress();
 		}
 	}
 

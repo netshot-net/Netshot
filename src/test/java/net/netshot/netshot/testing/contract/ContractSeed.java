@@ -235,8 +235,8 @@ public final class ContractSeed {
 
 	private void seedDomains() {
 		DomainService domains = TestWiring.get().inventory().domainService();
-		this.created("domain.paris", domains.create(new DomainDefinition("Paris DC", "Paris data center", "10.255.0.1")).id());
-		this.created("domain.lyon", domains.create(new DomainDefinition("Lyon DC", "Lyon data center", "10.255.1.1")).id());
+		this.created("domain.paris", domains.create(new DomainDefinition("Paris DC", "Paris data center", "10.255.0.1", null)).id());
+		this.created("domain.lyon", domains.create(new DomainDefinition("Lyon DC", "Lyon data center", "10.255.1.1", null)).id());
 	}
 
 	private void seedVault() {

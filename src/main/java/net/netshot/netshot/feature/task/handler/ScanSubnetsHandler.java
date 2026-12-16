@@ -20,10 +20,10 @@ package net.netshot.netshot.feature.task.handler;
 
 import static net.netshot.netshot.platform.database.schema.Tables.DEVICE;
 
-import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -34,7 +34,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.netshot.netshot.feature.credentials.CredentialSetRepository;
 import net.netshot.netshot.feature.credentials.DeviceCredentialSet;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.task.Task.Status;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.TaskHandler;
@@ -79,35 +79,19 @@ public class ScanSubnetsHandler implements TaskHandler<ScanSubnetsTask> {
 
 		List<Task> children = this.childTaskOrchestrator.reloadExistingChildren(run);
 		if (children.isEmpty()) {
-			Set<Integer> toScan = new HashSet<Integer>();
+			Set<InetAddress> toScan = new LinkedHashSet<>();
 			List<DeviceCredentialSet> knownCommunities;
 			try {
-				for (Network4Address subnet : spec.subnets()) {
-					int address1 = subnet.getSubnetMin();
-					int address2 = subnet.getSubnetMax();
-					int min = address1 > address2 ? address2 : address1;
-					int max = address1 > address2 ? address1 : address2;
-					if (min < max - 1) {
-						min++; // Avoid subnet network address
-						max--;
-					}
-					log.trace("Task {}. Will scan from {} to {}.", task.id(), min, max);
-					run.logger.info("Will scan {} (from {} to {})", subnet.getPrefix(), min, max);
-					List<InetAddress> existingAddresses = this.transactions.read(dsl -> dsl.select(DEVICE.CACHED_IP_ADDRESS)
+				for (NetworkAddress subnet : spec.subnets()) {
+					List<InetAddress> addresses = subnet.listAddresses();
+					log.trace("Task {}. Will scan {}.", task.id(), subnet.getCanonicalPrefix());
+					run.logger.info("Will scan {} (from {} to {})", subnet.getCanonicalPrefix(),
+						NetworkAddress.format(addresses.getFirst()), NetworkAddress.format(addresses.getLast()));
+					toScan.addAll(addresses);
+					toScan.removeAll(new HashSet<>(this.transactions.read(dsl -> dsl.select(DEVICE.CACHED_IP_ADDRESS)
 						.from(DEVICE)
 						.where(DSL.condition("{0} <<= cast({1} as inet)", DEVICE.CACHED_IP_ADDRESS, DSL.val(subnet.getPrefix())))
-						.fetch(DEVICE.CACHED_IP_ADDRESS));
-					Set<Integer> existing = new HashSet<>();
-					for (InetAddress ip : existingAddresses) {
-						if (ip instanceof Inet4Address ip4) {
-							existing.add(Network4Address.inetAddressToInt(ip4));
-						}
-					}
-					for (int a = min; a <= max; a++) {
-						if (!existing.contains(a)) {
-							toScan.add(a);
-						}
-					}
+						.fetch(DEVICE.CACHED_IP_ADDRESS))));
 				}
 			}
 			catch (DataAccessException e) {
@@ -136,22 +120,22 @@ public class ScanSubnetsHandler implements TaskHandler<ScanSubnetsTask> {
 			log.trace("Task {}. Will try {} SNMP communities.", task.id(), knownCommunities.size());
 
 			children = new ArrayList<>();
-			for (int a : toScan) {
+			for (InetAddress ip : toScan) {
 				try {
-					Network4Address address = new Network4Address(a, 32);
+					NetworkAddress address = NetworkAddress.getNetworkAddress(ip);
 					if (!address.isNormalUnicast()) {
-						log.trace("Task {}. Bad address {} skipped.", task.id(), a);
-						run.logger.info("Skipping {}.", address.getIp());
+						log.trace("Task {}. Bad address {} skipped.", task.id(), address.getCanonicalIp());
+						run.logger.info("Skipping {}.", address.getCanonicalIp());
 						continue;
 					}
-					run.logger.info("Adding a task to scan {}", address.getIp());
-					log.trace("Task {}. Will add a discovery task for device with IP {} ({}).",
-						task.id(), a, address.getIp());
+					run.logger.info("Adding a task to scan {}", address.getCanonicalIp());
+					log.trace("Task {}. Will add a discovery task for device with IP {}.",
+						task.id(), address.getCanonicalIp());
 					Set<Long> credentialSetIds = new HashSet<>();
 					for (DeviceCredentialSet credentialSet : knownCommunities) {
 						credentialSetIds.add(credentialSet.id());
 					}
-					children.add(DiscoverDeviceTypeTask.of(address.getIp(), spec.domainId(), credentialSetIds, task.comments(), task.author()));
+					children.add(DiscoverDeviceTypeTask.of(address.getCanonicalIp(), spec.domainId(), credentialSetIds, task.comments(), task.author()));
 				}
 				catch (Exception e) {
 					log.error("Task {}. Error while adding discovery task.", task.id(), e);

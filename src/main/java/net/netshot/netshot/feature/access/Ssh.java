@@ -23,6 +23,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
@@ -855,6 +857,11 @@ public class Ssh extends Cli {
 			throw new IOException(e);
 		}
 
+	}
+
+	@Override
+	public InetAddress getRemoteAddress() {
+		return this.session != null && this.session.getRemoteAddress() instanceof InetSocketAddress remote ? remote.getAddress() : null;
 	}
 
 	/*(non-Javadoc)

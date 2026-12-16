@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 
 import { Tooltip } from "@/components/ui/tooltip"
 import { DeviceAccess, DeviceAccessDefinition, DriverProtocol } from "@/types"
+import { urlHost } from "@/utils/ip"
 
 /**
  * URL scheme and standard (implicit) port for each protocol that has a natural link to
@@ -42,7 +43,7 @@ function resolveAccessLink(access: DeviceAccess, mgmtAddress: string, definition
   return {
     accessName: access.accessName ?? "",
     scheme: link.scheme,
-    url: `${link.scheme}://${host}${portSuffix}`,
+    url: `${link.scheme}://${urlHost(host)}${portSuffix}`,
     priority: definition.priority,
   }
 }

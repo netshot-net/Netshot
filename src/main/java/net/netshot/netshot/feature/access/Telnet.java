@@ -20,6 +20,7 @@ package net.netshot.netshot.feature.access;
 
 import java.io.IOException;
 import java.io.PrintStream;
+import java.net.InetAddress;
 
 import org.apache.commons.net.telnet.InvalidTelnetOptionException;
 import org.apache.commons.net.telnet.TelnetClient;
@@ -140,6 +141,11 @@ public class Telnet extends Cli {
 		catch (Exception e) {
 			//
 		}
+	}
+
+	@Override
+	public InetAddress getRemoteAddress() {
+		return this.telnet == null ? null : this.telnet.getRemoteAddress();
 	}
 
 	public TelnetConfig getTelnetConfig() {

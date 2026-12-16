@@ -69,4 +69,15 @@ public record DeviceCreation(
 		Map<String, Object> options, String comments, List<String> tags, String author) {
 		this(autoDiscover, ipAddress, domainId, deviceType, accesses, options, comments, tags, author, List.of());
 	}
+
+	/**
+	 * Gives the same command, with another management address.
+	 *
+	 * @param address the management address
+	 * @return the command
+	 */
+	public DeviceCreation withIpAddress(String address) {
+		return new DeviceCreation(this.autoDiscover, address, this.domainId, this.deviceType, this.accesses, this.options,
+			this.comments, this.tags, this.author, this.specificCredentials);
+	}
 }

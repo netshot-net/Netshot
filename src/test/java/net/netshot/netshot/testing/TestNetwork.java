@@ -23,6 +23,8 @@ import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 
+import org.junit.jupiter.api.Assumptions;
+
 /**
  * Network helpers for the tests starting the embedded HTTP server.
  */
@@ -43,6 +45,18 @@ public final class TestNetwork {
 		}
 		catch (IOException e) {
 			throw new UncheckedIOException("Unable to find a free TCP port", e);
+		}
+	}
+
+	/**
+	 * Skips the test if the host has no IPv6 loopback address (a container without IPv6).
+	 */
+	public static void assumeIpv6() {
+		try (ServerSocket _ = new ServerSocket(0, 1, InetAddress.getByName("::1"))) {
+			// The address can be used
+		}
+		catch (IOException e) {
+			Assumptions.abort("No IPv6 on this host: " + e.getMessage());
 		}
 	}
 

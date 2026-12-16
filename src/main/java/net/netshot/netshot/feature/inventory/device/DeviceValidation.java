@@ -18,7 +18,6 @@
  */
 package net.netshot.netshot.feature.inventory.device;
 
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,8 +38,7 @@ import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.OptionDefinition;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.tls.CaCertificates;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -54,13 +52,15 @@ import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
  */
 public final class DeviceValidation {
 
-	/** Strict IPv4 dotted-quad pattern (each octet 0-255), to detect an IPv4 literal without ever risking a DNS lookup. */
-	private static final Pattern IPV4_LITERAL_PATTERN = Pattern.compile(
-		"^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$");
-
-	/** RFC-1123-ish hostname/FQDN pattern. */
+	/**
+	 * RFC-1123-ish hostname/FQDN pattern. The last label can't be a number: such a text would be read as an IPv4 address
+	 * when it is resolved ({@code 10.1} is 10.0.0.1, {@code 2130706433} is 127.0.0.1).
+	 */
 	private static final Pattern HOSTNAME_PATTERN = Pattern.compile(
-		"^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$");
+		"^(?=.{1,253}$)(?!(?:.*\\.)?(?:[0-9]+|0[xX][0-9a-fA-F]*)$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$");
+
+	/** The names of the local host (RFC 6761). */
+	private static final Pattern LOCAL_HOST_PATTERN = Pattern.compile("(?:.+\\.)?localhost", Pattern.CASE_INSENSITIVE);
 
 	/** Recognized SSH public key algorithm name prefixes, to locate the algorithm token in a pasted line. */
 	private static final Pattern SSH_KEY_TYPE_PATTERN = Pattern.compile(
@@ -135,43 +135,40 @@ public final class DeviceValidation {
 	/**
 	 * Validates a device management/connect address, accepting an IPv4 literal, an IPv6
 	 * literal, or a syntactically valid hostname/FQDN. Never performs a DNS lookup:
-	 * hostnames are only resolved later, at actual connect time.
+	 * hostnames are only resolved later, at actual connect time. A link-local IPv6 address
+	 * may have a zone, the network interface of the Netshot server to use ({@code fe80::1%eth0}).
 	 *
 	 * @param address the address to validate
 	 * @param allowLoopback whether a loopback address should be accepted (used for the
 	 *                      optional "connect address" override, which may point to a
 	 *                      local port-forwarded tunnel)
+	 * @return the address to store: an IP address in its canonical form (compressed IPv6), a hostname as given
 	 * @throws NetshotException if the address is malformed or invalid
 	 */
-	public static void validateMgmtAddress(String address, boolean allowLoopback) {
+	public static String validateMgmtAddress(String address, boolean allowLoopback) {
 		if (address == null || "".equals(address)) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		if (IPV4_LITERAL_PATTERN.matcher(address).matches()) {
-			try {
-				Network4Address v4Address = new Network4Address(address);
-				if (!v4Address.isNormalUnicast() && !(allowLoopback && v4Address.isLoopback())) {
-					throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
-				}
+		NetworkAddress networkAddress = NetworkAddress.parseScoped(address);
+		if (networkAddress != null) {
+			if (!networkAddress.isNormalUnicast() && !(allowLoopback && networkAddress.isLoopback())) {
+				throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 			}
-			catch (UnknownHostException e) {
-				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
+			if (networkAddress.getZone() != null && !networkAddress.getInetAddress().isLinkLocalAddress()) {
+				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address: only a link-local address can have a zone");
 			}
+			return networkAddress.getScopedIp();
 		}
-		else if (address.contains(":")) {
-			try {
-				Network6Address v6Address = new Network6Address(address);
-				if (v6Address.isMulticast()) {
-					throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
-				}
-			}
-			catch (UnknownHostException e) {
-				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
-			}
+		if (address.contains(":")) {
+			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		else if (!HOSTNAME_PATTERN.matcher(address).matches()) {
+		if (!HOSTNAME_PATTERN.matcher(address).matches()) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address or hostname");
 		}
+		if (!allowLoopback && LOCAL_HOST_PATTERN.matcher(address).matches()) {
+			throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid hostname: the local host can't be managed");
+		}
+		return address;
 	}
 
 	/**
@@ -211,14 +208,16 @@ public final class DeviceValidation {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_REQUEST_PARAMETER,
 					"Missing access name in one of the device accesses.");
 			}
-			if (input.address() != null && !input.address().isEmpty()) {
-				validateMgmtAddress(input.address(), true);
+			String address = input.address();
+			if (address != null && !address.isEmpty()) {
+				address = validateMgmtAddress(input.address(), true);
 			}
 			if (input.port() != null && (input.port() < 1 || input.port() > 65535)) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_PORT,
 					"Invalid port for access '" + input.accessName() + "'.");
 			}
 			DeviceAccess access = input.toBuilder()
+				.address(address)
 				.sshHostKeyVerification(input.sshHostKeyVerification() == null
 					? DeviceAccess.SshHostKeyVerification.TRUST_ANY : input.sshHostKeyVerification())
 				.sshTrustedHostKeys(normalizeSshTrustedHostKeys(input.sshTrustedHostKeys(), input.accessName()))

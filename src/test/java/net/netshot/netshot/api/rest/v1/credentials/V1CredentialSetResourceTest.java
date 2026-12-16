@@ -265,7 +265,7 @@ class V1CredentialSetResourceTest {
 			"username", "usernameVault", "hasPassword", "passwordVault", "hasSuperPassword", "superPasswordVault", "hasPrivateKey",
 			"privateKeyVault", "hasCommunity", "communityVault", "authType", "hasAuthKey", "authKeyVault", "privType", "hasPrivKey",
 			"privKeyVault"), names(full));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address"), names(full.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(full.get("mgmtDomain")));
 
 		Answer get = this.admin.get("/credential-sets/" + ssh1);
 		Assertions.assertEquals(200, get.status());

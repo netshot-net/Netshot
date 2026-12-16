@@ -128,14 +128,13 @@ public class DeviceCreationService {
 	 * created if the discovery succeeds. Otherwise the device is immediately created and an initial
 	 * "take snapshot" task is created.</p>
 	 *
-	 * @param creation the device to add
+	 * @param request the device to add
 	 * @return the created task
 	 * @throws NetshotException if the command is invalid, the device already exists,
 	 *         or the device or the task can't be stored or scheduled
 	 */
-	public Task create(DeviceCreation creation) {
-		String deviceAddress = creation.ipAddress();
-		DeviceValidation.validateMgmtAddress(deviceAddress, false);
+	public Task create(DeviceCreation request) {
+		DeviceCreation creation = request.withIpAddress(DeviceValidation.validateMgmtAddress(request.ipAddress(), false));
 		DeviceValidation.validateTags(creation.tags());
 		DeviceValidation.validateComments(creation.comments());
 		CreationContext context = this.loadCreationContext(creation);

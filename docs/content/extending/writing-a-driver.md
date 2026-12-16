@@ -476,13 +476,14 @@ Other methods: `tryNextCredentials()` (manual credential fallback, see above), `
 
 #### Uploads to Netshot
 
-`config.requestUpload(options)` registers a one-time upload ticket on the embedded SSH server and returns it. `options` (optional): `method` (`scp` or `sftp`, both allowed by default) and `sourceIp` (the only address the device may connect from). The device can only use the protocol(s) of the ticket: another one is refused, with an error in the task log. Note that the `scp` command of OpenSSH 9.0 and later transfers over SFTP by default: for such devices, request `sftp` (or both). A requested protocol which is disabled on the SSH server (`netshot.sshserver.scp.enabled`, `netshot.sshserver.sftp.enabled`) is left out of the ticket, with a warning in the task log. It fails when the SSH server isn't running, or when none of the requested protocols is enabled. The ticket holds:
+`config.requestUpload(options)` registers a one-time upload ticket on the embedded SSH server and returns it. `options` (optional): `method` (`scp` or `sftp`, both allowed by default) and `sourceIp` (the only address the device may connect from: an IP address, not a host name). The device can only use the protocol(s) of the ticket: another one is refused, with an error in the task log. Note that the `scp` command of OpenSSH 9.0 and later transfers over SFTP by default: for such devices, request `sftp` (or both). A requested protocol which is disabled on the SSH server (`netshot.sshserver.scp.enabled`, `netshot.sshserver.sftp.enabled`) is left out of the ticket, with a warning in the task log. It fails when the SSH server isn't running, or when none of the requested protocols is enabled. The ticket holds:
 
 | Field | Content |
 |---|---|
 | `id` | The ticket ID, for `awaitUpload` and `commitUpload`. |
 | `username`, `password` | One-time credentials of the ticket. |
-| `host`, `port` | The address of Netshot as the devices of the domain see it (the server address of the domain, or its cluster override) and the external port of the SSH server (`netshot.sshserver.externalport`). |
+| `host`, `port` | The address of Netshot as the devices of the domain see it (the server address of the domain, or its cluster override) and the external port of the SSH server (`netshot.sshserver.externalport`). The address is the one of the same family (IPv4 or IPv6) as the address Netshot is connected to the device with, if the domain has it. |
+| `urlHost` | `host` for a URL, or to be followed by `:port`: an IPv6 address is enclosed in brackets (`[2001:db8::1]`), an IPv4 one is the same as `host`. |
 | `hostkeys` | The public host keys of the SSH server, by key algorithm: `{"ssh-ed25519": "AAAAC3Nz...", "ecdsa-sha2-nistp256": "AAAAE2Vj...", "ssh-rsa": "AAAAB3Nz..."}`, one per key type of `netshot.sshserver.hostkeyalgorithms`. |
 
 Over SFTP, the device can list the folder of its upload, set the permissions or the times of its file (ignored: the file stays private to Netshot) and sync it; links, copies, locks, ownership changes and downloads are refused.

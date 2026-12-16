@@ -123,6 +123,26 @@ class DeviceValidationTest {
 	}
 
 	@Test
+	@DisplayName("A management address is a unicast address or a host name; a connect address may be a local one")
+	void managementAddress() {
+		for (String address : List.of("10.1.1.1", "2001:db8::1", "fe80::1%eth0", "router1", "router1.example.net", "1router.example.net", "10.example")) {
+			Assertions.assertEquals(address, DeviceValidation.validateMgmtAddress(address, false));
+		}
+		for (String address : List.of("0.0.0.0", "0.1.2.3", "224.0.0.5", "240.0.0.1", "255.255.255.255", "::", "::10.0.0.1", "ff02::1", "ff02::1%eth0")) {
+			assertRefused("Invalid IP address", () -> DeviceValidation.validateMgmtAddress(address, false));
+			assertRefused("Invalid IP address", () -> DeviceValidation.validateMgmtAddress(address, true));
+		}
+		// Would be read as IPv4 addresses when they are resolved
+		for (String address : List.of("10", "10.1", "300.1.1.1", "1.2.3.4.5", "2130706433", "0x7f000001", "0x7f.1", "router1.10")) {
+			assertRefused("Malformed IP address or hostname", () -> DeviceValidation.validateMgmtAddress(address, true));
+		}
+		for (String address : List.of("127.0.0.1", "::1", "localhost", "LocalHost", "router1.localhost")) {
+			Assertions.assertThrows(NetshotException.class, () -> DeviceValidation.validateMgmtAddress(address, false), address);
+			Assertions.assertEquals(address, DeviceValidation.validateMgmtAddress(address, true));
+		}
+	}
+
+	@Test
 	@DisplayName("The custom CA trust mode needs a valid certificate")
 	void customCa() {
 		DeviceAccess customCa = DeviceAccess.of("ssh").toBuilder().httpsCaTrustMode(HttpsCaTrustMode.CUSTOM_CA).build();

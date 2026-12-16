@@ -281,10 +281,11 @@ class DeviceCreationServiceTest {
 	@Test
 	@DisplayName("create() accepts host names and IPv6 addresses")
 	void createHostNameAndIpv6() {
-		Device byName = this.createDevice("localhost");
-		Assertions.assertEquals("localhost", byName.mgmtAddress());
+		Device byName = this.createDevice("router.invalid");
+		Assertions.assertEquals("router.invalid", byName.mgmtAddress());
 		Device byIpv6 = this.createDevice("2001:db8::" + Integer.toHexString(this.addressCounter.getAndIncrement()));
 		Assertions.assertTrue(byIpv6.mgmtAddress().startsWith("2001:db8::"));
+		assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.creationService.create(this.creation("localhost")));
 	}
 
 	@Test
@@ -423,5 +424,22 @@ class DeviceCreationServiceTest {
 
 	private static SecretChange local(String value) {
 		return new SecretChange.Local(value);
+	}
+
+	@Test
+	@DisplayName("create() normalizes an IPv6 address, and finds its duplicates however they are written")
+	void createIpv6() {
+		Task task = this.creationService.create(this.creation("2001:DB8:0:0::AB"));
+		Assertions.assertTrue(task.target().contains("2001:db8::ab"), task.target());
+		assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE, () -> this.creationService.create(this.creation("2001:db8:0:0:0:0:0:ab")));
+		// A link-local address, with the interface to reach it
+		this.creationService.create(this.creation("FE80::AB%eth7"));
+		assertError(ErrorCode.NETSHOT_DUPLICATE_DEVICE, () -> this.creationService.create(this.creation("fe80::ab%eth7")));
+		for (String address : List.of("::", "::1")) {
+			assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.creationService.create(this.creation(address)));
+		}
+		for (String address : List.of("[2001:db8::1]", "2001:db8::1%eth0", "2001:db8::1/64", "::ffff:10.0.0.1")) {
+			assertError(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, () -> this.creationService.create(this.creation(address)));
+		}
 	}
 }

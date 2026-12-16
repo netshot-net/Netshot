@@ -32,6 +32,9 @@ import net.netshot.netshot.feature.domain.DomainDefinition;
  */
 public final class DomainMapper {
 
+	/** The IPv6 address of a domain which has an IPv4 one only, as this API always published it. */
+	private static final String NO_IPV6_ADDRESS = "0:0:0:0:0:0:0:0";
+
 	private DomainMapper() {
 		// Static helpers only
 	}
@@ -56,7 +59,7 @@ public final class DomainMapper {
 			domain.name(),
 			domain.description(),
 			domain.server4Address() == null ? null : domain.server4Address().getIp(),
-			domain.server6Address() == null ? null : domain.server6Address().getIp());
+			domain.server6Address() == null ? NO_IPV6_ADDRESS : domain.server6Address().getIp());
 	}
 
 	/**
@@ -86,12 +89,16 @@ public final class DomainMapper {
 	}
 
 	/**
-	 * Maps a request to add or edit a domain to the definition given to the service.
+	 * Maps a request to add or edit a domain to the definition given to the service. This API only knows the IPv4
+	 * address of a domain, which it requires.
 	 *
 	 * @param request the request
+	 * @param existing the edited domain, which keeps its IPv6 address, or null for a new domain
 	 * @return the definition
 	 */
-	public static DomainDefinition toDefinition(DomainRequest request) {
-		return new DomainDefinition(request.getName(), request.getDescription(), request.getIpAddress());
+	public static DomainDefinition toDefinition(DomainRequest request, Domain existing) {
+		return new DomainDefinition(request.getName(), request.getDescription(),
+			request.getIpAddress() == null ? "" : request.getIpAddress(),
+			existing == null || existing.server6Address() == null ? null : existing.server6Address().getIp());
 	}
 }

@@ -45,7 +45,6 @@ import net.netshot.netshot.api.rest.v0.PaginationParams;
 import net.netshot.netshot.api.rest.v0.ResponseCodeFilter;
 import net.netshot.netshot.api.rest.v0.V0Lists;
 import net.netshot.netshot.feature.aaa.user.User;
-import net.netshot.netshot.feature.domain.DomainDefinition;
 import net.netshot.netshot.feature.domain.DomainService;
 
 /**
@@ -113,7 +112,7 @@ public class DomainResource {
 	@Tag(name = "Admin", description = "Administrative actions")
 	public DomainSummaryDto addDomain(DomainRequest newDomain) throws WebApplicationException {
 		log.debug("REST request, add a domain");
-		DomainSummaryDto domain = DomainMapper.toSummaryDto(this.domainService.create(DomainMapper.toDefinition(newDomain)));
+		DomainSummaryDto domain = DomainMapper.toSummaryDto(this.domainService.create(DomainMapper.toDefinition(newDomain, null)));
 		ResponseCodeFilter.suggest(this.request, Response.Status.CREATED);
 		return domain;
 	}
@@ -139,8 +138,7 @@ public class DomainResource {
 	public DomainSummaryDto setDomain(@PathParam("id") @Parameter(description = "Domain ID") Long id, DomainRequest rsDomain)
 		throws WebApplicationException {
 		log.debug("REST request, edit domain {}.", id);
-		DomainDefinition definition = DomainMapper.toDefinition(rsDomain);
-		return DomainMapper.toSummaryDto(this.domainService.update(id, _ -> definition, null));
+		return DomainMapper.toSummaryDto(this.domainService.update(id, existing -> DomainMapper.toDefinition(rsDomain, existing), null));
 	}
 
 	/**

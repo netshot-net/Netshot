@@ -58,7 +58,7 @@ public final class TaskParameterCatalog {
 		Map.entry("userInputValues", "object, the value (string) of each user input of the script"),
 		Map.entry("secretInputs", "object, the location of each secret input read from a Vault instance: {vaultInstance, path}"),
 		Map.entry("domainId", "integer, the ID of the domain of the new devices"),
-		Map.entry("subnets", "list of strings, the IPv4 subnets to scan (address/length, from /22 to /32)"),
+		Map.entry("subnets", "list of strings, the subnets to scan (address/length, from /22 to /32 in IPv4, from /118 to /128 in IPv6)"),
 		Map.entry("days", "integer, the age in days of the tasks to delete, at least 2 (90 by default)"),
 		Map.entry("configDays", "integer, the age in days of the configurations to delete, more than 3 and than configKeepDays (-1 by default: none)"),
 		Map.entry("configSize", "integer, only the configurations bigger than this size in kB (0 by default: any)"),

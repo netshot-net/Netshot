@@ -21,7 +21,6 @@ package net.netshot.netshot.feature.access.collector;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
@@ -45,7 +44,7 @@ import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.lifecycle.Service;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * A Syslog server receives the syslog messages from devices and triggers
@@ -331,24 +330,21 @@ public final class SyslogServer implements Service {
 	 */
 	private void process(DatagramPacket packet) {
 		try {
-			InetAddress address = packet.getAddress();
-			if (address instanceof Inet4Address ip4Address) {
-				Network4Address source = new Network4Address(ip4Address, 32);
-				String message = new String(packet.getData(), 0, packet.getLength());
-				log.trace("Received Syslog message: '{}'.", message);
-				List<String> matchingDrivers = new ArrayList<>();
-				for (DeviceDriver driver : this.driverRegistry.getAllDrivers()) {
-					if (driver.analyzeSyslog(message, source, DRIVER_LOG)) {
-						matchingDrivers.add(driver.getName());
-					}
-				}
-				if (matchingDrivers.size() > 0) {
-					this.matched.incrementAndGet();
-					this.snapshotRequester.requestSnapshot(matchingDrivers, source);
+			NetworkAddress source = NetworkAddress.getNetworkAddress(packet.getAddress());
+			String message = new String(packet.getData(), 0, packet.getLength());
+			log.trace("Received Syslog message: '{}'.", message);
+			List<String> matchingDrivers = new ArrayList<>();
+			for (DeviceDriver driver : this.driverRegistry.getAllDrivers()) {
+				if (driver.analyzeSyslog(message, source, DRIVER_LOG)) {
+					matchingDrivers.add(driver.getName());
 				}
 			}
+			if (matchingDrivers.size() > 0) {
+				this.matched.incrementAndGet();
+				this.snapshotRequester.requestSnapshot(matchingDrivers, source);
+			}
 		}
-		catch (UnknownHostException | RuntimeException e) {
+		catch (RuntimeException e) {
 			log.error("Error while processing a Syslog message", e);
 		}
 	}

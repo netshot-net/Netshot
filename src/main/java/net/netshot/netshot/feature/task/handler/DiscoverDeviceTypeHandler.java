@@ -132,6 +132,12 @@ public class DiscoverDeviceTypeHandler implements TaskHandler<DiscoverDeviceType
 			run.setStatus(Status.FAILURE);
 			return;
 		}
+		if (!address.isConnectable()) {
+			log.warn("Task {}. The device address '{}' is {}, not the address of a host.", task.id(), spec.deviceAddress(), address.getCanonicalIp());
+			run.logger.error("Invalid device address '{}': {} isn't the IP address of a host.", spec.deviceAddress(), address.getCanonicalIp());
+			run.setStatus(Status.FAILURE);
+			return;
+		}
 
 		List<DeviceCredentialSet> credentialSets = loadCredentialSets(spec);
 		log.trace("Task {}. {} credential sets in the list.", task.id(), credentialSets.size());

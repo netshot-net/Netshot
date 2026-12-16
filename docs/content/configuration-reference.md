@@ -152,7 +152,7 @@ The embedded Syslog server listens for messages that indicate a device configura
 | Parameter | Description | Reload |
 |---|---|---|
 | `netshot.syslog.port` | UDP port to listen on. Default: `514` (requires root on Linux). | Yes |
-| `netshot.syslog.listenaddress` | IP address to bind to. Default: `0.0.0.0`. | Yes |
+| `netshot.syslog.listenaddress` | IP address to bind to. Default: `0.0.0.0` (every IPv4 and IPv6 address of the host). | Yes |
 | `netshot.syslog.enabled` | Enables the embedded Syslog server. Default: `true`. Formerly `netshot.syslog.disabled` (inverted), still read. | Yes |
 
 To avoid running as root, listen on a high port (e.g. `1514`) and redirect with `iptables`, as described in the [installation guide](installation/linux.md).
@@ -164,7 +164,7 @@ The embedded SNMP trap receiver listens for traps that indicate a device configu
 | Parameter | Description | Reload |
 |---|---|---|
 | `netshot.snmptrap.port` | UDP port to listen on. Default: `162` (requires root on Linux). | Yes |
-| `netshot.snmptrap.listenaddress` | IP address to bind to. Default: `0.0.0.0`. | Yes |
+| `netshot.snmptrap.listenaddress` | IP address to bind to. Default: `0.0.0.0` (every IPv4 and IPv6 address of the host). | Yes |
 | `netshot.snmptrap.community` | SNMP community (or space-separated list of communities) accepted from devices. No SNMP v1/v2c trap is accepted unless set. | Yes |
 | `netshot.snmptrap.engineid` | SNMP engine ID, as hexadecimal bytes separated by colons (e.g. `80:00:1f:88:80:...`). Default: auto-generated at startup. | Yes |
 | `netshot.snmptrap.user` | SNMPv3 user(s) allowed to send traps, space-separated for multiple entries. Format: `username protocols [authkey] [privkey]`, where `protocols` is a pipe-separated list of auth (`MD5`, `SHA`, `HMAC128SHA224`, `HMAC192SHA256`, `HMAC256SHA384`, `HMAC384SHA512`) and privacy (`DES`, `3DES`, `AES128`, `AES192`, `AES256`) protocols. No SNMPv3 user is defined by default. | Yes |
@@ -184,7 +184,7 @@ Netshot embeds an SSH server, primarily so managed devices can push their backup
 | `netshot.sshserver.scp.enabled` | Enables the SCP server (requires the SSH server). Default: `true`. | Restart |
 | `netshot.sshserver.port` | TCP port to listen on. Default: `2022`. | Restart |
 | `netshot.sshserver.externalport` | External TCP port as seen by managed devices, if different from `.port` (e.g. behind NAT). Defaults to `.port`. | Restart |
-| `netshot.sshserver.listenaddress` | IP address to bind to. Default: `0.0.0.0`. | Restart |
+| `netshot.sshserver.listenaddress` | IP address to bind to. Default: `0.0.0.0` (every IPv4 and IPv6 address of the host). | Restart |
 | `netshot.sshserver.hostkeypath` | Path to persist SSH host keys. Defaults to the system temp folder (keys regenerate on reboot) — set this explicitly in production so device-side host key pinning stays valid across restarts. | Restart |
 | `netshot.sshserver.maxconcurrentsessions` | Maximum concurrent SSH server sessions. Default: `10`. | Restart |
 | `netshot.sshserver.kexalgorithms` | Comma-separated list of key exchange algorithms. | Restart |
@@ -379,4 +379,4 @@ See [Clustering and High Availability](clustering-ha.md) for the full model.
 | `netshot.cluster.master.priority` | Priority to become cluster master (higher wins). | Restart |
 | `netshot.cluster.runner.priority` | Priority to be selected as a task runner (higher wins). | Restart |
 | `netshot.cluster.runner.weight` | Relative weight for task distribution once selected as a runner. | Restart |
-| `netshot.cluster.domainipoverride` | Overrides the domain IP address advertised by this node (e.g. for the embedded SSH server), formatted as `real_ip\|advertised_ip` pairs separated by spaces. | Yes |
+| `netshot.cluster.domainipoverride` | Overrides the domain IP address advertised by this node (e.g. for the embedded SSH server), formatted as `real_ip\|advertised_ip` pairs separated by spaces, e.g. `10.0.0.1\|10.0.0.2 2001:db8::1\|2001:db8::2`. Each pair applies to the IPv4 or the IPv6 address of the domains; both IP addresses of a domain can be overridden. Only unicast IP addresses are accepted: a pair with another address or a host name is ignored, with a warning in the log. | Yes |

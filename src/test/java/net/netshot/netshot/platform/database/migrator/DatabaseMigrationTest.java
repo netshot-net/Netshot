@@ -252,7 +252,7 @@ class DatabaseMigrationTest {
 					"select address from network_interface_ip6addresses where network_interface = 1",
 					"fe80::dead:beef");
 				assertInetColumn(statement,
-					"select ipv4address from scan_subnets_task_subnets where scan_subnets_task = 1",
+					"select address from scan_subnets_task_subnets where scan_subnets_task = 1",
 					"172.16.0.0");
 			}
 		}
@@ -1195,6 +1195,58 @@ class DatabaseMigrationTest {
 					List.of("5", "[Name] is \"y\""),
 					List.of("6", "none")),
 					rows(statement, "select id, coalesce(query, 'none') from dynamic_device_group order by id", 2));
+			}
+		}
+	}
+
+	@Nested
+	@DisplayName("0.26.0_23 and 0.26.0_24 - canonical IPv6 addresses, optional IPv6 address of the domains, IPv6 subnets")
+	class Ipv6MigrationTest {
+
+		@Test
+		@DisplayName("The addresses are rewritten, the duplicates found this way are disabled, and '::' becomes no address")
+		void rewritesAddresses() throws Exception {
+			TestConfig.init(DatabaseMigrationTest.this.getFreshDatabaseConfig("ipv6migrationtest"));
+			updateToChangeSet("0.26.0_21", "netshot");
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				statement.execute("insert into device (id, version, mgmt_address, status) values "
+					+ "(701, 0, '2001:db8:0:0:0:0:0:1', 'INPRODUCTION'), "
+					+ "(702, 0, '2001:DB8::1', 'INPRODUCTION'), "
+					+ "(703, 0, '[2001:db8::1]', 'PREPRODUCTION'), "
+					+ "(704, 0, '2001:db8:0::1', 'DISABLED'), "
+					+ "(705, 0, 'fe80:0::1%eth0', 'INPRODUCTION'), "
+					+ "(706, 0, 'Router1.example.net', 'INPRODUCTION'), "
+					+ "(707, 0, '10.0.0.1', 'INPRODUCTION'), "
+					+ "(708, 0, 'bad:address', 'INPRODUCTION')");
+				statement.execute("insert into device_access (device, access_name, address, ssh_host_key_verification, https_ca_trust_mode) values "
+					+ "(701, 'ssh', '2001:DB8:0::2', 'TRUST_ANY', 'TRUST_ANY'), (702, 'ssh', null, 'TRUST_ANY', 'TRUST_ANY')");
+				statement.execute("insert into domain (id, version, name, ipv4_address, ipv6_address) values "
+					+ "(801, 0, 'A', '10.0.0.1', '::'), (802, 0, 'B', '10.0.0.1', '2001:db8::1'), (803, 0, 'C', '10.0.0.1', null)");
+			}
+
+			Database.migrate(TestConfig.store().current());
+
+			try (Connection connection = Database.openUnpooledConnection(TestConfig.store().current());
+					Statement statement = connection.createStatement()) {
+				Assertions.assertEquals(List.of(
+					List.of("701", "2001:db8::1", "INPRODUCTION", "0"),
+					List.of("702", "2001:db8::1", "DISABLED", "1"),
+					List.of("703", "2001:db8::1", "DISABLED", "1"),
+					List.of("704", "2001:db8::1", "DISABLED", "0"),
+					List.of("705", "fe80::1%eth0", "INPRODUCTION", "0"),
+					List.of("706", "Router1.example.net", "INPRODUCTION", "0"),
+					List.of("707", "10.0.0.1", "INPRODUCTION", "0"),
+					List.of("708", "bad:address", "INPRODUCTION", "0")),
+					rows(statement, "select id, mgmt_address, status, version from device order by id", 4));
+				Assertions.assertEquals(List.of(List.of("2001:db8::2"), List.of("null")),
+					rows(statement, "select coalesce(address, 'null') from device_access order by device", 1));
+				Assertions.assertEquals(List.of(List.of("null"), List.of("2001:db8::1"), List.of("null")),
+					rows(statement, "select coalesce(host(ipv6_address), 'null') from domain order by id", 1));
+				SQLException e = Assertions.assertThrows(SQLException.class, () -> statement.execute(
+					"insert into device (id, version, mgmt_address, status) values (710, 0, '2001:DB8::1', 'INPRODUCTION')"));
+				Assertions.assertTrue(e.getMessage().contains("uk_device_active_mgmt_address"), e.getMessage());
 			}
 		}
 	}

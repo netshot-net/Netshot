@@ -21,7 +21,7 @@ var Info = {
 	name: "CiscoISE",
 	description: "Cisco ISE",
 	author: "Netshot Team",
-	version: "1.2"
+	version: "1.3"
 };
 
 var Config = {
@@ -299,7 +299,7 @@ function snapshot(cli, device, config) {
 				cli.macro("configure")
 				cli.command(`no repository ${repository}`);
 				cli.command(`repository ${repository}`);
-				cli.command(`url sftp://${ticket.host}/`);
+				cli.command(`url sftp://${ticket.urlHost}/`);
 				cli.command(`user ${ticket.username} password plain ${ticket.password}`);
 				cli.macro("end");
 

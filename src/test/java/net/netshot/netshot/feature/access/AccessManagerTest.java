@@ -493,10 +493,56 @@ class AccessManagerTest {
 	}
 
 	@Test
+	@DisplayName("No connection is opened to an address which isn't the one of a host (a device name may resolve to anything)")
+	void notHostAddress() {
+		for (String address : List.of("224.0.0.1", "0.0.0.0", "255.255.255.255", "ff02::1")) {
+			DeviceDraft device = new DeviceDraft(Device.create("CiscoIOS12", address, Domain.builder().name("Test domain").build(), "test"));
+			Assertions.assertNull(device.getCachedIpAddress(), address);
+			AccessManager manager = AccessManager.forDevice(TestDrivers.registry(), TestConnectors.local(), device, new FakeTaskContext(), null);
+			AccessDefinition ssh = sshAccess("ssh");
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveAddress(ssh), address);
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(ssh), address);
+			device.putDeviceAccess(DeviceAccess.of("ssh").toBuilder().address(address).build());
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveAddress(ssh), address);
+			Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(ssh), address);
+		}
+	}
+
+	@Test
 	@DisplayName("Without management address nor access address, there is no host to connect to")
 	void noHost() {
 		AccessManager manager = AccessManager.forDevice(TestDrivers.registry(), TestConnectors.local(), fakeDevice(), new FakeTaskContext(), null);
 		UnknownHostException error = Assertions.assertThrows(UnknownHostException.class, () -> manager.resolveHost(sshAccess("ssh")));
 		Assertions.assertEquals("Unable to resolve a host to connect to for access 'ssh'.", error.getMessage());
+	}
+
+	@Test
+	@DisplayName("The connected address is the one of the last opened access, otherwise the resolved management address")
+	void connectedAddress() throws Exception {
+		DeviceDraft device = fakeDevice();
+		AccessManager manager = new AccessManager(TestDrivers.registry(), TestConnectors.local(), null, device,
+			NetworkAddress.getNetworkAddress("10.0.0.1"), new FakeTaskContext(),
+			new LinkedHashSet<>(List.of(DeviceSshAccount.builder().username(Secret.local("a")).password(Secret.local("b")).name("c").build())));
+		Assertions.assertEquals(InetAddress.getByName("10.0.0.1"), manager.getConnectedAddress());
+		InetAddress connected = InetAddress.getByName("2001:db8::1");
+		Resolution resolution = manager.newResolution(List.of(sshAccess("ssh")), (_, _) -> new Client() {
+			@Override
+			public void connect() {
+				// Always succeeds
+			}
+
+			@Override
+			public void disconnect() {
+				// Nothing to close
+			}
+
+			@Override
+			public InetAddress getRemoteAddress() {
+				return connected;
+			}
+		});
+		Assertions.assertEquals(InetAddress.getByName("10.0.0.1"), manager.getConnectedAddress(), "Not connected yet");
+		resolution.ensureResolved(true);
+		Assertions.assertEquals(connected, manager.getConnectedAddress());
 	}
 }
