@@ -51,7 +51,7 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceBinaryAttrib
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttribute;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -117,7 +117,7 @@ class CiscoIOS12DriverTest {
 				.text().contains("ip ssh version 2"), "The running config is not correct");
 			Assertions.assertEquals("96NETS96HOT",
 				device.getModules().get(0).serialNumber(), "The first module serial number is incorrect");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("192.168.200.101", 24),
+			Assertions.assertEquals(InterfaceAddress.of("192.168.200.101", 24),
 				device.getNetworkInterface("GigabitEthernet1").ip4Addresses().iterator().next(),
 				"The first interface IP address is incorrect");
 		}

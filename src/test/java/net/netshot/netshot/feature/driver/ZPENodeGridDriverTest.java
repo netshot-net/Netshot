@@ -46,7 +46,7 @@ import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttribute;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -113,7 +113,7 @@ class ZPENodeGridDriverTest {
 				.text().contains("enable_banner=no"), "The settings are not correct");
 			Assertions.assertEquals("1416161616",
 				device.getModules().get(0).serialNumber(), "The first module serial number is incorrect");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("10.10.16.16", 24),
+			Assertions.assertEquals(InterfaceAddress.of("10.10.16.16", 24),
 				device.getNetworkInterface("bond").ip4Addresses().iterator().next(),
 				"The bond interface IP address is incorrect");
 			Assertions.assertNotNull(device.getNetworkInterface("usbS1"), "The usbS1 interface does not exist");

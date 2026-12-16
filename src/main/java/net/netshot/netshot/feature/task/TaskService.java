@@ -18,7 +18,7 @@
  */
 package net.netshot.netshot.feature.task;
 
-import java.net.UnknownHostException;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -70,7 +70,8 @@ import net.netshot.netshot.platform.database.DatabaseErrors;
 import net.netshot.netshot.platform.database.Transactions;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
+import net.netshot.netshot.platform.net.Subnet;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 import net.netshot.netshot.platform.query.QuerySchema;
@@ -500,33 +501,27 @@ public class TaskService {
 
 	private Task buildScanSubnetsTask(TaskCreation c) {
 		log.trace("Adding a ScanSubnetsTask");
-		Set<NetworkAddress> subnets = new HashSet<>();
+		Set<Subnet> subnets = new HashSet<>();
 		String[] rsSubnets = c.subnets().split(SUBNET_SEPARATORS);
 		for (String rsSubnet : rsSubnets) {
 			String[] parts = rsSubnet.split("/", 2);
-			NetworkAddress ip = NetworkAddress.parse(parts[0]);
+			InetAddress ip = InetAddresses.parse(parts[0]);
 			if (ip == null || parts.length > 1 && !PREFIX_LENGTH_PATTERN.matcher(parts[1]).matches()) {
 				log.warn("User posted an invalid subnet '{}'.", rsSubnet);
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_SUBNET, String.format("Invalid subnet '%s'.", rsSubnet));
 			}
-			int maxLength = ip.getPrefixLength();
+			int maxLength = InetAddresses.bits(ip);
 			int length = parts.length > 1 ? Integer.parseInt(parts[1]) : maxLength;
 			if (length > maxLength || length < maxLength - MAX_SCAN_HOST_BITS) {
 				log.warn("User posted an invalid prefix length {}.", rsSubnet);
 				throw new NetshotException(ErrorCode.NETSHOT_SCAN_SUBNET_TOO_BIG, String.format("Invalid prefix length for '%s'.", rsSubnet));
 			}
-			if (!ip.isNormalUnicast()) {
+			if (!InetAddresses.isUnicast(ip)) {
 				log.warn("User posted a subnet which can't be scanned '{}'.", rsSubnet);
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_SUBNET,
 					String.format("Invalid subnet '%s': only unicast addresses can be scanned.", rsSubnet));
 			}
-			try {
-				subnets.add(NetworkAddress.getNetworkAddress(ip.getInetAddress(), length));
-			}
-			catch (UnknownHostException e) {
-				log.warn("User posted an invalid subnet '{}'.", rsSubnet, e);
-				throw new NetshotException(ErrorCode.NETSHOT_INVALID_SUBNET, String.format("Invalid subnet '%s'.", rsSubnet));
-			}
+			subnets.add(new Subnet(ip, length));
 		}
 		if (subnets.isEmpty()) {
 			log.warn("User posted an invalid subnet list '{}'.", c.subnets());
@@ -553,11 +548,11 @@ public class TaskService {
 		}
 		StringBuilder target = new StringBuilder();
 		target.append("{");
-		for (NetworkAddress subnet : subnets) {
+		for (Subnet subnet : subnets) {
 			if (target.length() > 1) {
 				target.append(", ");
 			}
-			target.append(subnet.getCanonicalPrefix());
+			target.append(subnet);
 		}
 		target.append("}");
 		return ScanSubnetsTask.of(subnets, domain.id(), c.comments(), target.toString(), c.author());

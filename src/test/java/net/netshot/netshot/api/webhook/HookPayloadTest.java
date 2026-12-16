@@ -21,6 +21,8 @@ package net.netshot.netshot.api.webhook;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.lang.annotation.Annotation;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,8 +60,7 @@ import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.Module;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
@@ -170,8 +171,8 @@ class HookPayloadTest {
 	 */
 	@Test
 	void devicesWithEveryKindOfCredentialSet() throws Exception {
-		Domain domain = Domain.builder().name("lab").description("The lab").server4Address(new Network4Address("10.0.0.1"))
-			.server6Address(new Network6Address("2001:db8::1")).build();
+		Domain domain = Domain.builder().name("lab").description("The lab").server4Address((Inet4Address) InetAddresses.of("10.0.0.1"))
+			.server6Address((Inet6Address) InetAddresses.of("2001:db8::1")).build();
 		List<DeviceCredentialSet> credentialSets = new ArrayList<>();
 		credentialSets.add(DeviceSnmpv1Community.builder().community(Secret.local("zsecret1")).name("v1").build());
 		credentialSets.add(DeviceSnmpv2cCommunity.builder().community(Secret.local("zsecret2")).name("v2c").build());

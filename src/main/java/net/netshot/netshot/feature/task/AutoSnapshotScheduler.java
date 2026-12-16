@@ -23,6 +23,8 @@ import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERF
 import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERFACE_IP4ADDRESSES;
 import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERFACE_IP6ADDRESSES;
 
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.util.List;
 import java.util.Objects;
 
@@ -40,8 +42,7 @@ import net.netshot.netshot.feature.task.type.TakeSnapshotTask;
 import net.netshot.netshot.platform.config.Config;
 import net.netshot.netshot.platform.config.ConfigStore;
 import net.netshot.netshot.platform.config.Setting;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * Schedules the automatic snapshots of the devices which signal a configuration change
@@ -113,8 +114,8 @@ public class AutoSnapshotScheduler {
 	 * @param address the address the message comes from
 	 * @return true if a snapshot is scheduled (or was already)
 	 */
-	public boolean scheduleSnapshotIfNeeded(List<String> drivers, NetworkAddress address) {
-		log.debug("Request to take a snapshot of device with IP {}, if necessary.", address.getCanonicalIp());
+	public boolean scheduleSnapshotIfNeeded(List<String> drivers, InetAddress address) {
+		log.debug("Request to take a snapshot of device with IP {}, if necessary.", InetAddresses.format(address));
 		List<Device> devices;
 		try {
 			log.trace("Retrieving the device.");
@@ -126,7 +127,7 @@ public class AutoSnapshotScheduler {
 			return true;
 		}
 		if (devices.isEmpty()) {
-			log.warn("No device with such IP address {} in the database.", address.getCanonicalIp());
+			log.warn("No device with such IP address {} in the database.", InetAddresses.format(address));
 			return false;
 		}
 
@@ -156,30 +157,23 @@ public class AutoSnapshotScheduler {
 	 * @param address the address the message comes from
 	 * @return the device IDs
 	 */
-	private List<Long> findSenders(DSLContext dsl, NetworkAddress address) {
+	private List<Long> findSenders(DSLContext dsl, InetAddress address) {
 		Condition inProduction = DEVICE.STATUS.eq(Device.Status.INPRODUCTION.name());
-		Condition managedAt = DEVICE.CACHED_IP_ADDRESS.eq(address.getInetAddress());
-		List<Long> ids = dsl.select(DEVICE.ID).from(DEVICE).where(inProduction, managedAt).orderBy(DEVICE.ID).fetch(DEVICE.ID);
-		if (ids.size() > 1 && address.getInetAddress().isLinkLocalAddress()) {
-			// The same link-local address can be used on several links: the management address has the right zone
-			String scoped = address.getScopedIp();
-			ids = dsl.select(DEVICE.ID).from(DEVICE).where(inProduction, managedAt, DSL.lower(DEVICE.MGMT_ADDRESS).eq(DSL.lower(DSL.val(scoped))))
-				.orderBy(DEVICE.ID).fetch(DEVICE.ID);
-		}
+		List<Long> ids = dsl.select(DEVICE.ID).from(DEVICE).where(inProduction, DEVICE.CACHED_IP_ADDRESS.eq(address)).orderBy(DEVICE.ID).fetch(DEVICE.ID);
 		if (!ids.isEmpty() || !this.settings.get().autoSnapshotAnyIp()) {
 			return ids;
 		}
 		log.debug("No device with such management IP {} in the database. Looking for this address in the interface table.",
-			address.getCanonicalIp());
-		Select<Record1<Long>> interfaces = address instanceof Network6Address
+			InetAddresses.format(address));
+		Select<Record1<Long>> interfaces = address instanceof Inet6Address
 			? DSL.select(NETWORK_INTERFACE_IP6ADDRESSES.NETWORK_INTERFACE).from(NETWORK_INTERFACE_IP6ADDRESSES)
-				.where(NETWORK_INTERFACE_IP6ADDRESSES.ADDRESS.eq(address.getInetAddress()))
+				.where(NETWORK_INTERFACE_IP6ADDRESSES.ADDRESS.eq(address))
 			: DSL.select(NETWORK_INTERFACE_IP4ADDRESSES.NETWORK_INTERFACE).from(NETWORK_INTERFACE_IP4ADDRESSES)
-				.where(NETWORK_INTERFACE_IP4ADDRESSES.ADDRESS.eq(address.getInetAddress()));
+				.where(NETWORK_INTERFACE_IP4ADDRESSES.ADDRESS.eq(address));
 		ids = dsl.selectDistinct(DEVICE.ID).from(DEVICE).join(NETWORK_INTERFACE).on(NETWORK_INTERFACE.DEVICE.eq(DEVICE.ID))
 			.where(inProduction, NETWORK_INTERFACE.ID.in(interfaces)).limit(2).fetch(DEVICE.ID);
 		if (ids.size() > 1) {
-			log.warn("Several devices have an interface with the IP address {}: unable to tell which one sent the message.", address.getCanonicalIp());
+			log.warn("Several devices have an interface with the IP address {}: unable to tell which one sent the message.", InetAddresses.format(address));
 			return List.of();
 		}
 		return ids;

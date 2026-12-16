@@ -1,14 +1,14 @@
 import i18n from "@/i18n"
 import { tKey, type TranslationKey } from "@/i18n/tKey"
-import { isIpv4, isIpv6, isScannable, isScopedIpv6, isUnicast } from "./ip"
+import { isIpv4, isIpv6, isScannable, isUnicast } from "./ip"
 
 // The last label can't be a number: such a text would be read as an IPv4 address
 const HOSTNAME_PATTERN =
   /^(?=.{1,253}$)(?!(?:.*\.)?(?:\d+|0[xX][0-9a-fA-F]*)$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/
 
 function isHostAddress(value: string): boolean {
-  if (isIpv4(value) || isScopedIpv6(value)) {
-    return isUnicast(value.split("%")[0])
+  if (isIpv4(value) || isIpv6(value)) {
+    return isUnicast(value)
   }
   return HOSTNAME_PATTERN.test(value) && !/^(.+\.)?localhost$/i.test(value)
 }
@@ -31,7 +31,7 @@ export default {
   scannable(message?: TranslationKey) {
     return rule(isScannable, message || tKey("network.thisIsNotASubnetToScan"))
   },
-  // Accepts an IPv4 literal, an IPv6 literal (with a zone for a link-local one), or a hostname/FQDN
+  // Accepts an IPv4 literal, an IPv6 literal, or a hostname/FQDN
   // (the mgmt/connect address is resolved lazily at connect time, so this is a syntax-only check).
   hostOrIp(message?: TranslationKey) {
     return rule(isHostAddress, message || tKey("common.thisIsNotAValidIpAddressOrHostname"))

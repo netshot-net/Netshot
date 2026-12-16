@@ -44,7 +44,6 @@ import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.lifecycle.Service;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * A Syslog server receives the syslog messages from devices and triggers
@@ -330,7 +329,7 @@ public final class SyslogServer implements Service {
 	 */
 	private void process(DatagramPacket packet) {
 		try {
-			NetworkAddress source = NetworkAddress.getNetworkAddress(packet.getAddress());
+			InetAddress source = packet.getAddress();
 			String message = new String(packet.getData(), 0, packet.getLength());
 			log.trace("Received Syslog message: '{}'.", message);
 			List<String> matchingDrivers = new ArrayList<>();

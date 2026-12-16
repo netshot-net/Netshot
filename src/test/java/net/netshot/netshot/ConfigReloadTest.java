@@ -40,7 +40,7 @@ import net.netshot.netshot.feature.access.collector.Collector;
 import net.netshot.netshot.feature.devicescript.helper.PythonFileSystem;
 import net.netshot.netshot.feature.inventory.config.attribute.ConfigBinaryFileAttribute;
 import net.netshot.netshot.platform.config.Config;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.UnitTest;
 import net.netshot.netshot.feature.vault.VaultManager;
 import net.netshot.netshot.testing.TestConfig;
@@ -93,7 +93,7 @@ class ConfigReloadTest {
 		Assertions.assertEquals(1234, Ssh.Settings.from(TestConfig.store().current()).connectionTimeout());
 		Assertions.assertEquals(List.of("aes256-ctr", "aes128-ctr"), Ssh.Settings.from(TestConfig.store().current()).ciphers());
 		Assertions.assertEquals(4321, Telnet.Settings.from(TestConfig.store().current()).receiveTimeout());
-		Assertions.assertEquals(NetworkAddress.getNetworkAddress("192.168.0.1"),
+		Assertions.assertEquals(InetAddresses.of("192.168.0.1"),
 			Collector.Settings.from(TestConfig.store().current()).clusterIpOverrides().get(InetAddress.getByName("10.0.0.1")));
 		Assertions.assertEquals(2222, new VaultManager(_ -> null, TestConfig.store()).settings().httpReadTimeoutMs());
 		Assertions.assertEquals(this.tempDir.normalize(), ConfigBinaryFileAttribute.Settings.from(TestConfig.store().current()).storageFolderPath());

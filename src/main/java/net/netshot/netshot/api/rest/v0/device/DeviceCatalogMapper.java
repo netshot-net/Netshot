@@ -29,7 +29,7 @@ import net.netshot.netshot.feature.driver.OptionDefinition;
 import net.netshot.netshot.feature.inventory.device.DeviceTagCount;
 import net.netshot.netshot.feature.inventory.device.Module;
 import net.netshot.netshot.feature.inventory.device.NetworkInterface;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 
 /**
  * Maps the sub-resources of the devices (interfaces, modules), the search result, the device
@@ -88,9 +88,9 @@ public final class DeviceCatalogMapper {
 			networkInterface.getMacAddress());
 	}
 
-	private static List<NetworkInterfaceDto.Address> toAddressDtos(Iterable<? extends NetworkAddress> addresses) {
+	private static List<NetworkInterfaceDto.Address> toAddressDtos(List<InterfaceAddress> addresses) {
 		List<NetworkInterfaceDto.Address> dtos = new ArrayList<>();
-		addresses.forEach(address -> dtos.add(new NetworkInterfaceDto.Address(address.getIp(), address.getPrefixLength(), address.getAddressUsage())));
+		addresses.forEach(address -> dtos.add(new NetworkInterfaceDto.Address(address.address().getHostAddress(), address.prefixLength(), address.usage())));
 		return dtos;
 	}
 

@@ -44,7 +44,7 @@ import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttribute;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -102,7 +102,7 @@ class AristaMOSDriverTest {
 			Assertions.assertEquals("C48-A6-12627-0", device.getModules().get(0).serialNumber(),
 				"The chassis module serial number is incorrect");
 			Assertions.assertEquals(
-				Network4Address.getNetworkAddress("10.18.25.40", 24),
+				InterfaceAddress.of("10.18.25.40", 24),
 				device.getNetworkInterface("ma1").ip4Addresses().iterator().next(),
 				"The ma1 interface IP address is incorrect");
 		}

@@ -125,10 +125,10 @@ class DeviceValidationTest {
 	@Test
 	@DisplayName("A management address is a unicast address or a host name; a connect address may be a local one")
 	void managementAddress() {
-		for (String address : List.of("10.1.1.1", "2001:db8::1", "fe80::1%eth0", "router1", "router1.example.net", "1router.example.net", "10.example")) {
+		for (String address : List.of("10.1.1.1", "2001:db8::1", "router1", "router1.example.net", "1router.example.net", "10.example")) {
 			Assertions.assertEquals(address, DeviceValidation.validateMgmtAddress(address, false));
 		}
-		for (String address : List.of("0.0.0.0", "0.1.2.3", "224.0.0.5", "240.0.0.1", "255.255.255.255", "::", "::10.0.0.1", "ff02::1", "ff02::1%eth0")) {
+		for (String address : List.of("0.0.0.0", "0.1.2.3", "224.0.0.5", "240.0.0.1", "255.255.255.255", "::", "::10.0.0.1", "ff02::1", "fe80::1", "febf::1")) {
 			assertRefused("Invalid IP address", () -> DeviceValidation.validateMgmtAddress(address, false));
 			assertRefused("Invalid IP address", () -> DeviceValidation.validateMgmtAddress(address, true));
 		}

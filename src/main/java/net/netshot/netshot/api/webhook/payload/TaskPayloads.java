@@ -258,8 +258,8 @@ public final class TaskPayloads {
 			date(domain.changeDate()),
 			domain.name(),
 			domain.description(),
-			domain.server4Address() == null ? null : domain.server4Address().getIp(),
-			domain.server6Address() == null ? null : domain.server6Address().getIp());
+			domain.server4Address() == null ? null : domain.server4Address().getHostAddress(),
+			domain.server6Address() == null ? null : domain.server6Address().getHostAddress());
 	}
 
 	// A secret never goes into a payload: its local value is replaced by the mask when there is one (it is not decrypted).

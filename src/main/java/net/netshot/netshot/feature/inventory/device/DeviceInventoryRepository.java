@@ -26,7 +26,6 @@ import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERF
 import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERFACE_IP6ADDRESSES;
 
 import java.net.InetAddress;
-import java.text.ParseException;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -81,13 +80,12 @@ public class DeviceInventoryRepository {
 		.build();
 
 	private static long macAddress(String text) {
-		try {
-			return new PhysicalAddress(text).getAddress();
-		}
-		catch (ParseException e) {
+		PhysicalAddress address = PhysicalAddress.parse(text);
+		if (address == null) {
 			throw NetshotException.invalidParameter("macAddress",
 				"Invalid value '%s' for parameter 'macAddress': a MAC address is expected".formatted(text));
 		}
+		return address.value();
 	}
 
 	private static Condition hasAddress(Lookup lookup, Object value) {

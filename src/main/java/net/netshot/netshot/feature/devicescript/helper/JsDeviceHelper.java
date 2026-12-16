@@ -62,10 +62,8 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttri
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
-import net.netshot.netshot.platform.net.NetworkAddress.AddressUsage;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InterfaceAddress.AddressUsage;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.net.PhysicalAddress;
 import net.netshot.netshot.platform.script.JsUtils;
 
@@ -183,33 +181,32 @@ public final class JsDeviceHelper {
 					.enabled(getBooleanMember(data, "enabled", true))
 					.level3(getBooleanMember(data, "level3", true))
 					.description(getStringMember(data, "description", ""))
-					.physicalAddress(new PhysicalAddress(
+					.physicalAddress(PhysicalAddress.of(
 						getStringMember(data, "mac", "0000.0000.0000")));
-				Set<Network4Address> ip4Addresses = new LinkedHashSet<>();
-				Set<Network6Address> ip6Addresses = new LinkedHashSet<>();
+				Set<InterfaceAddress> addresses = new LinkedHashSet<>();
 				Value ipAddresses = data.getMember("ip");
 				if (ipAddresses != null) {
 					for (long i = 0; i < ipAddresses.getArraySize(); i++) {
 						Value ip = ipAddresses.getArrayElement(i);
-						NetworkAddress address = null;
+						InterfaceAddress address;
 						if (ip.hasMember("ipv6")) {
-							address = new Network6Address(ip.getMember("ipv6").asString(), ip.getMember("mask").asInt());
+							address = InterfaceAddress.of(ip.getMember("ipv6").asString(), ip.getMember("mask").asInt());
 						}
 						else if (ip.getMember("mask").isNumber()) {
-							address = new Network4Address(ip.getMember("ip").asString(), ip.getMember("mask").asInt());
+							address = InterfaceAddress.of(ip.getMember("ip").asString(), ip.getMember("mask").asInt());
 						}
 						else {
-							address = new Network4Address(ip.getMember("ip").asString(), ip.getMember("mask").asString());
+							address = InterfaceAddress.of(ip.getMember("ip").asString(), ip.getMember("mask").asString());
 						}
 						Value usage = ip.getMember("usage");
 						if (usage != null) {
-							address.setAddressUsage(AddressUsage.valueOf(usage.asString()));
+							address = address.withUsage(AddressUsage.valueOf(usage.asString()));
 						}
-						NetworkInterface.addIpAddress(ip4Addresses, ip6Addresses, address);
+						NetworkInterface.addIpAddress(addresses, address);
 					}
 				}
 
-				device.addNetworkInterface(networkInterface.ip4Addresses(ip4Addresses).ip6Addresses(ip6Addresses).build());
+				device.addNetworkInterface(networkInterface.ipAddresses(addresses).build());
 			}
 			else if ("vrf".equals(key)) {
 				device.addVrfInstance(data.asString());
@@ -482,18 +479,18 @@ public final class JsDeviceHelper {
 				networkInterface.put("enabled", ni.enabled());
 				networkInterface.put("level3", ni.level3());
 				List<Object> ips = new ArrayList<>();
-				for (Network4Address address : ni.ip4Addresses()) {
+				for (InterfaceAddress address : ni.ip4Addresses()) {
 					Map<String, Object> ip = new HashMap<>();
-					ip.put("ip", address.getIp());
-					ip.put("mask", Integer.toString(address.getPrefixLength()));
-					ip.put("usage", address.getAddressUsage().toString());
+					ip.put("ip", address.address().getHostAddress());
+					ip.put("mask", Integer.toString(address.prefixLength()));
+					ip.put("usage", address.usage().toString());
 					ips.add(ProxyObject.fromMap(ip));
 				}
-				for (Network6Address address : ni.ip6Addresses()) {
+				for (InterfaceAddress address : ni.ip6Addresses()) {
 					Map<String, Object> ip = new HashMap<>();
-					ip.put("ipv6", address.getIp());
-					ip.put("mask", Integer.toString(address.getPrefixLength()));
-					ip.put("usage", address.getAddressUsage().toString());
+					ip.put("ipv6", address.address().getHostAddress());
+					ip.put("mask", Integer.toString(address.prefixLength()));
+					ip.put("usage", address.usage().toString());
 					ips.add(ProxyObject.fromMap(ip));
 				}
 				networkInterface.put("ip", ProxyArray.fromList(ips));

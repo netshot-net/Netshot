@@ -22,6 +22,7 @@ import static net.netshot.netshot.testing.api.v1.V1Json.boolOf;
 import static net.netshot.netshot.testing.api.v1.V1Json.longOf;
 import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
+import java.net.Inet4Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,7 @@ import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
@@ -82,9 +83,9 @@ class V1DeviceResourceTest {
 		this.admin = new V1Client(server, UiUser.LEVEL_ADMIN);
 		TestDevices.deleteAll();
 		this.paris = TestDevices.addDomain(Domain.builder().name("Paris-" + System.nanoTime()).description("Paris DC")
-			.server4Address(new Network4Address("10.1.1.1")).build());
+			.server4Address((Inet4Address) InetAddresses.of("10.1.1.1")).build());
 		this.lyon = TestDevices.addDomain(Domain.builder().name("Lyon-" + System.nanoTime()).description("Lyon DC")
-			.server4Address(new Network4Address("10.2.2.2")).build());
+			.server4Address((Inet4Address) InetAddresses.of("10.2.2.2")).build());
 		this.router1 = TestDevices.add(FakeDeviceFactory.getFakeCiscoIosDevice(this.paris, null, 1).toBuilder()
 			.tags(Set.of("core", "edge")).location("Paris 1").build());
 		this.router2 = TestDevices.add(FakeDeviceFactory.getFakeCiscoIosDevice(this.paris, null, 2).toBuilder()

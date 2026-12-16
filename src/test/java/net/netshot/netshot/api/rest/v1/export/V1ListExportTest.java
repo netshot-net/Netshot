@@ -23,6 +23,7 @@ import static net.netshot.netshot.testing.api.v1.V1Json.textOf;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.Inet4Address;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import net.netshot.netshot.feature.aaa.user.UiUser;
 import net.netshot.netshot.feature.domain.Domain;
 import net.netshot.netshot.feature.inventory.device.Device;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.ApiTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
@@ -85,7 +86,7 @@ class V1ListExportTest {
 		this.admin = new V1Client(server, UiUser.LEVEL_ADMIN);
 		TestDevices.deleteAll();
 		Domain paris = TestDevices.addDomain(Domain.builder().name("Paris-" + System.nanoTime()).description("Paris DC")
-			.server4Address(new Network4Address("10.1.1.1")).build());
+			.server4Address((Inet4Address) InetAddresses.of("10.1.1.1")).build());
 		this.router1 = TestDevices.add(FakeDeviceFactory.getFakeCiscoIosDevice(paris, null, 1).toBuilder()
 			.comments("Line 1, \"quoted\"\nLine 2").tags(Set.of("core", "edge")).location("Paris 1").build());
 		TestDevices.add(FakeDeviceFactory.getFakeCiscoIosDevice(paris, null, 2).toBuilder().tags(Set.of("core")).location("Paris 2").build());

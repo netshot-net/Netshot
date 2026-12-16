@@ -44,7 +44,6 @@ import net.netshot.netshot.platform.config.Setting;
 import net.netshot.netshot.platform.lifecycle.Service;
 import net.netshot.netshot.platform.lifecycle.ServiceManager;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import org.snmp4j.CommandResponder;
 import org.snmp4j.CommandResponderEvent;
 import org.snmp4j.MessageDispatcherImpl;
@@ -490,7 +489,7 @@ public final class SnmpTrapReceiver implements CommandResponder, AuthenticationF
 		Address address = event.getPeerAddress();
 		if (address instanceof IpAddress ipAddress) {
 			try {
-				NetworkAddress source = NetworkAddress.getNetworkAddress(ipAddress.getInetAddress());
+				InetAddress source = ipAddress.getInetAddress();
 				Map<String, Object> data = new HashMap<>();
 				for (VariableBinding var : event.getPDU().getVariableBindings()) {
 					data.put(var.getOid().toDottedString(), var.getVariable().toString());

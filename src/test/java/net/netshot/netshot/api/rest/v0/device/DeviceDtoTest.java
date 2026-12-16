@@ -19,6 +19,8 @@
 package net.netshot.netshot.api.rest.v0.device;
 
 import java.lang.reflect.RecordComponent;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -66,8 +68,7 @@ import net.netshot.netshot.feature.inventory.device.attribute.DeviceNumericAttri
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceTextAttribute;
 import net.netshot.netshot.feature.inventory.group.DynamicDeviceGroup;
 import net.netshot.netshot.feature.inventory.group.StaticDeviceGroup;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.feature.vault.SecretChange;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
@@ -94,7 +95,7 @@ class DeviceDtoTest {
 
 	private static Domain domain(long id, String name) throws Exception {
 		return Domain.builder().id(id).changeDate(Instant.ofEpochMilli(1_600_000_000_000L)).name(name).description("Description of " + name)
-			.server4Address(new Network4Address("10.255.0.1")).server6Address(new Network6Address("2001:db8::1")).build();
+			.server4Address((Inet4Address) InetAddresses.of("10.255.0.1")).server6Address((Inet6Address) InetAddresses.of("2001:db8::1")).build();
 	}
 
 	private static Device fullDevice() throws Exception {

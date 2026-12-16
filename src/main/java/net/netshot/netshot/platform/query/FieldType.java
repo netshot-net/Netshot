@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * The type of a field which can be filtered on: it tells which lookups apply and how the values given as
@@ -167,12 +167,12 @@ public enum FieldType {
 	 * @return the address
 	 */
 	private static InetAddress parseAddress(String parameter, String text) {
-		NetworkAddress address = NetworkAddress.parse(text);
+		InetAddress address = InetAddresses.parse(text);
 		if (address == null) {
 			throw NetshotException.invalidParameter(parameter,
 				"Invalid value '%s' for parameter '%s': an IP address is expected".formatted(text, parameter));
 		}
-		return address.getInetAddress();
+		return address;
 	}
 
 	/**
@@ -197,9 +197,9 @@ public enum FieldType {
 		catch (NumberFormatException e) {
 			throw error;
 		}
-		if (length < 0 || length > address.getAddress().length * 8) {
+		if (length < 0 || length > InetAddresses.bits(address)) {
 			throw error;
 		}
-		return address.getHostAddress() + "/" + length;
+		return InetAddresses.format(address) + "/" + length;
 	}
 }

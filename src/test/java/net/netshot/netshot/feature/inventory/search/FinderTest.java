@@ -21,6 +21,7 @@ package net.netshot.netshot.feature.inventory.search;
 import static net.netshot.netshot.platform.database.schema.Tables.DEVICE;
 
 import java.io.IOException;
+import java.net.Inet4Address;
 import java.security.GeneralSecurityException;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -69,7 +70,7 @@ import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticNumericResult;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticTextResult;
 import net.netshot.netshot.feature.inventory.search.Finder.FinderParseException;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestDrivers;
@@ -113,7 +114,7 @@ class FinderTest {
 		for (int i = 1; i < 3; i++) {
 			testDomains.add(TestDevices.addDomain(Domain.builder()
 				.name("Domain %d".formatted(i)).description("Test Domain for devices")
-				.server4Address(new Network4Address("10.%d.1.1".formatted(i))).build()));
+				.server4Address((Inet4Address) InetAddresses.of("10.%d.1.1".formatted(i))).build()));
 		}
 
 		TestWiring.get().core().transactions().run(dsl -> {
@@ -1083,7 +1084,7 @@ class FinderTest {
 			"[IP] is ::1", "[IP] is ::1",
 			"[IP] is 64:ff9b::10.0.0.1", "[IP] is 64:ff9b::a00:1",
 			"[IP] is 2001:DB8:0:0:0:0:0:1", "[IP] is 2001:db8::1",
-			"[IP] is fe80::1%eth0", "[IP] is fe80::1",
+			"[IP] is FE80::1", "[IP] is fe80::1",
 			"([IP] in 2001:db8:1::/48) and ([IP] is 2001:db8:1::)", "([IP] in 2001:db8:1::/48) and ([IP] is 2001:db8:1::)");
 		for (Map.Entry<String, String> query : queries.entrySet()) {
 			Assertions.assertEquals(query.getValue(),

@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv2cCommunity;
 import net.netshot.netshot.feature.credentials.DeviceSshAccount;
 import net.netshot.netshot.feature.domain.Domain;
@@ -39,7 +38,7 @@ import net.netshot.netshot.feature.task.Task;
 import net.netshot.netshot.feature.task.Task.Status;
 import net.netshot.netshot.feature.task.type.DiscoverDeviceTypeTask;
 import net.netshot.netshot.feature.task.type.ScanSubnetsTask;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.Subnet;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestDevices;
@@ -75,7 +74,7 @@ class ScanSubnetsHandlerTest {
 	}
 
 	private Task scan(String address, int prefixLength) throws Exception {
-		return ScanSubnetsTask.of(Set.of(new Network4Address(address, prefixLength)), this.domain.id(), "Scan", address, "tester");
+		return ScanSubnetsTask.of(Set.of(Subnet.of(address, prefixLength)), this.domain.id(), "Scan", address, "tester");
 	}
 
 	private void community(String name, Domain mgmtDomain) {
@@ -138,7 +137,7 @@ class ScanSubnetsHandlerTest {
 	void scansAnIpv6Subnet() throws Exception {
 		this.community("global", null);
 		TestDevices.add(Device.create("CiscoIOS12", "2001:db8::12", this.domain, "tester"));
-		long id = this.runner.run(ScanSubnetsTask.of(Set.of(NetworkAddress.getNetworkAddress("2001:db8::10", 126)), this.domain.id(), "Scan", "v6", "tester"));
+		long id = this.runner.run(ScanSubnetsTask.of(Set.of(Subnet.of("2001:db8::10", 126)), this.domain.id(), "Scan", "v6", "tester"));
 
 		Assertions.assertEquals(Status.SUCCESS, TaskRunner.load(id).status());
 		Assertions.assertEquals(Set.of("2001:db8::10", "2001:db8::11", "2001:db8::13"), addresses(TaskRunner.children(id)));

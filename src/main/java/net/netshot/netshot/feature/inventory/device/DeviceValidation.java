@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.feature.inventory.device;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -38,7 +39,7 @@ import net.netshot.netshot.feature.driver.DeviceDriver;
 import net.netshot.netshot.feature.driver.OptionDefinition;
 import net.netshot.netshot.platform.error.ErrorCode;
 import net.netshot.netshot.platform.error.NetshotException;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.tls.CaCertificates;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
@@ -136,7 +137,7 @@ public final class DeviceValidation {
 	 * Validates a device management/connect address, accepting an IPv4 literal, an IPv6
 	 * literal, or a syntactically valid hostname/FQDN. Never performs a DNS lookup:
 	 * hostnames are only resolved later, at actual connect time. A link-local IPv6 address
-	 * may have a zone, the network interface of the Netshot server to use ({@code fe80::1%eth0}).
+	 * is refused: it can only be reached through a given network interface.
 	 *
 	 * @param address the address to validate
 	 * @param allowLoopback whether a loopback address should be accepted (used for the
@@ -149,15 +150,12 @@ public final class DeviceValidation {
 		if (address == null || "".equals(address)) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");
 		}
-		NetworkAddress networkAddress = NetworkAddress.parseScoped(address);
-		if (networkAddress != null) {
-			if (!networkAddress.isNormalUnicast() && !(allowLoopback && networkAddress.isLoopback())) {
+		InetAddress ip = InetAddresses.parse(address);
+		if (ip != null) {
+			if (!InetAddresses.isUnicast(ip) && !(allowLoopback && ip.isLoopbackAddress())) {
 				throw new NetshotException(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, "Invalid IP address");
 			}
-			if (networkAddress.getZone() != null && !networkAddress.getInetAddress().isLinkLocalAddress()) {
-				throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address: only a link-local address can have a zone");
-			}
-			return networkAddress.getScopedIp();
+			return InetAddresses.format(ip);
 		}
 		if (address.contains(":")) {
 			throw new NetshotException(ErrorCode.NETSHOT_MALFORMED_IP_ADDRESS, "Malformed IP address");

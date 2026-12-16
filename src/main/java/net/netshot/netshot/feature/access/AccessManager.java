@@ -40,7 +40,7 @@ import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.feature.vault.SecretResolver;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.tls.HttpsCaTrustMode;
 
 /**
@@ -96,7 +96,7 @@ public class AccessManager {
 	@Getter
 	private final DeviceDraft device;
 	@Getter
-	private final NetworkAddress address;
+	private final InetAddress address;
 	@Getter
 	private final TaskContext taskContext;
 	private final java.util.Set<DeviceCredentialSet> oneTimeCredentialSets;
@@ -123,7 +123,7 @@ public class AccessManager {
 	 * @param oneTimeCredentialSets one-time credential sets to try first (may be null/empty)
 	 */
 	public AccessManager(DriverRegistry driverRegistry, Connectors connectors, Supplier<List<DeviceCredentialSet>> autoPoolLoader,
-			DeviceDraft device, NetworkAddress address, TaskContext taskContext, java.util.Set<DeviceCredentialSet> oneTimeCredentialSets) {
+			DeviceDraft device, InetAddress address, TaskContext taskContext, java.util.Set<DeviceCredentialSet> oneTimeCredentialSets) {
 		this.driverRegistry = driverRegistry;
 		this.connectors = connectors;
 		this.autoPoolLoader = autoPoolLoader;
@@ -178,19 +178,15 @@ public class AccessManager {
 	public static AccessManager forDevice(DriverRegistry driverRegistry, Connectors connectors, DeviceDraft device, TaskContext taskContext,
 			java.util.Set<DeviceCredentialSet> oneTimeCredentialSets) {
 		device.setCachedIpAddress(Device.resolveIpAddress(device.getMgmtAddress()));
-		NetworkAddress address = null;
 		InetAddress cachedIp = device.getCachedIpAddress();
 		if (cachedIp == null) {
 			log.warn("Unable to resolve management address '{}' of device {}.",
 				device.getMgmtAddress(), device.getId());
 			taskContext.warn("Unable to resolve management address '{}'.", device.getMgmtAddress());
 		}
-		else {
-			address = NetworkAddress.getNetworkAddress(cachedIp);
-		}
 		Long domainId = device.getMgmtDomain() == null ? null : device.getMgmtDomain().id();
 		Supplier<List<DeviceCredentialSet>> autoPoolLoader = () -> connectors.reads().findUsableCredentialSets(domainId);
-		return new AccessManager(driverRegistry, connectors, autoPoolLoader, device, address, taskContext, oneTimeCredentialSets);
+		return new AccessManager(driverRegistry, connectors, autoPoolLoader, device, cachedIp, taskContext, oneTimeCredentialSets);
 	}
 
 	/**
@@ -203,10 +199,10 @@ public class AccessManager {
 	 * @throws IOException if the access has no override and the default address
 	 *         itself failed to resolve, or if the override address is malformed
 	 */
-	public NetworkAddress resolveAddress(AccessDefinition accessDef) throws IOException {
+	public InetAddress resolveAddress(AccessDefinition accessDef) throws IOException {
 		DeviceAccess access = this.device.getDeviceAccess(accessDef.getName());
 		if (access != null && access.address() != null && !access.address().isEmpty()) {
-			NetworkAddress override = NetworkAddress.getNetworkAddress(InetAddress.getByName(access.address()));
+			InetAddress override = InetAddress.getByName(access.address());
 			requireConnectable(access.address(), override);
 			return override;
 		}
@@ -246,9 +242,9 @@ public class AccessManager {
 		return checkHost(mgmtAddress);
 	}
 
-	private static void requireConnectable(String host, NetworkAddress address) throws UnknownHostException {
-		if (!address.isConnectable()) {
-			throw new UnknownHostException("The address '%s' can't be used: %s isn't the IP address of a host.".formatted(host, address.getCanonicalIp()));
+	private static void requireConnectable(String host, InetAddress address) throws UnknownHostException {
+		if (!InetAddresses.isConnectable(address)) {
+			throw new UnknownHostException("The address '%s' can't be used: %s isn't the IP address of a host.".formatted(host, InetAddresses.format(address)));
 		}
 	}
 
@@ -261,7 +257,7 @@ public class AccessManager {
 			// The client will report it
 			return host;
 		}
-		requireConnectable(host, NetworkAddress.getNetworkAddress(ip));
+		requireConnectable(host, ip);
 		return host;
 	}
 
@@ -293,7 +289,7 @@ public class AccessManager {
 				return remote;
 			}
 		}
-		return this.address == null ? null : this.address.getInetAddress();
+		return this.address;
 	}
 
 	/** Test-only: when set, every {@link Resolution} instantly "resolves" to this client. */
@@ -649,7 +645,7 @@ public class AccessManager {
 					return AttemptOutcome.AUTH_FAILED;
 				}
 				log.warn("Unable to connect to access '{}' on {}.", candidate.accessDef.getName(),
-					AccessManager.this.address == null ? "?" : AccessManager.this.address.getIp(), e);
+					AccessManager.this.address == null ? "?" : InetAddresses.format(AccessManager.this.address), e);
 				AccessManager.this.taskContext.warn("Unable to connect to access '{}': {}",
 					candidate.accessDef.getName(), e.getMessage());
 				// Protocol-level failure (not an auth rejection): abort remaining

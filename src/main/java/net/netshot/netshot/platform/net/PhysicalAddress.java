@@ -18,148 +18,82 @@
  */
 package net.netshot.netshot.platform.net;
 
-import java.text.ParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import lombok.Getter;
-import lombok.Setter;
-
 /**
  * A MAC address.
+ *
+ * @param value the 48 bits of the address
  */
-public final class PhysicalAddress {
+public record PhysicalAddress(long value) {
 
-	/** The address. */
-	@Getter
-	@Setter
-	private long address;
+	/** The address of an interface which has none. */
+	public static final PhysicalAddress NONE = new PhysicalAddress(0);
+
+	private static final int BYTES = 6;
+
+	/** 0011.2233.4455, 0011-2233-4455. */
+	private static final Pattern WORDS = Pattern.compile(
+		"([0-9A-F]{2})([0-9A-F]{2})[-.]([0-9A-F]{2})([0-9A-F]{2})[-.]([0-9A-F]{2})([0-9A-F]{2})", Pattern.CASE_INSENSITIVE);
+
+	/** 00:11:22:33:44:55, 00-11-22-33-44-55, 0:11:22:33:44:55. */
+	private static final Pattern SEPARATE_BYTES = Pattern.compile(
+		"([0-9A-F]{1,2})[-.:]([0-9A-F]{1,2})[-.:]([0-9A-F]{1,2})[-.:]([0-9A-F]{1,2})[-.:]([0-9A-F]{1,2})[-.:]([0-9A-F]{1,2})",
+		Pattern.CASE_INSENSITIVE);
 
 	/**
-	 * Instantiates a new physical address.
+	 * Checks the value.
 	 */
-	protected PhysicalAddress() {
-
+	public PhysicalAddress {
+		if (value >>> (BYTES * 8) != 0) {
+			throw new IllegalArgumentException("Invalid MAC address %x".formatted(value));
+		}
 	}
 
 	/**
-	 * Instantiates a new physical address.
+	 * Reads a MAC address, in any of the usual forms.
 	 *
-	 * @param address the address
+	 * @param text the text
+	 * @return the address, or null if the text isn't a MAC address
 	 */
-	public PhysicalAddress(long address) {
-		this.address = address;
-	}
-
-	/**
-	 * Instantiates a new physical address.
-	 *
-	 * @param address the address
-	 * @throws ParseException the parse exception
-	 */
-	public PhysicalAddress(String address) throws ParseException {
-		long[] result = new long[6];
-		String[] patterns = {
-			"^(?<b0>[0-9A-F]{2})(?<b1>[0-9A-F]{2})[\\-\\.](?<b2>[0-9A-F]{2})(?<b3>[0-9A-F]{2})[\\.\\-](?<b4>[0-9A-F]{2})(?<b5>[0-9A-F]{2})$",
-			"^(?<b0>[0-9A-F]{1,2})[\\-\\.:](?<b1>[0-9A-F]{1,2})[\\-\\.:](?<b2>[0-9A-F]{1,2})[\\-\\.:]"
-				+ "(?<b3>[0-9A-F]{1,2})[\\-\\.:](?<b4>[0-9A-F]{1,2})[\\-\\.:](?<b5>[0-9A-F]{1,2})$"
-		};
-		for (String pattern : patterns) {
-			Pattern p = Pattern.compile(pattern, Pattern.CASE_INSENSITIVE);
-			Matcher m = p.matcher(address);
-			if (m.find()) {
-				try {
-					result[0] = Integer.parseInt(m.group("b0"), 16);
-					result[1] = Integer.parseInt(m.group("b1"), 16);
-					result[2] = Integer.parseInt(m.group("b2"), 16);
-					result[3] = Integer.parseInt(m.group("b3"), 16);
-					result[4] = Integer.parseInt(m.group("b4"), 16);
-					result[5] = Integer.parseInt(m.group("b5"), 16);
-					this.address = result[0] << 40 | result[1] << 32 | result[2] << 24
-						| result[3] << 16 | result[4] << 8 | result[5];
-					return;
+	public static PhysicalAddress parse(String text) {
+		if (text == null) {
+			return null;
+		}
+		for (Pattern pattern : new Pattern[] { WORDS, SEPARATE_BYTES }) {
+			Matcher matcher = pattern.matcher(text);
+			if (matcher.matches()) {
+				long value = 0;
+				for (int i = 1; i <= BYTES; i++) {
+					value = value << 8 | Integer.parseInt(matcher.group(i), 16);
 				}
-				catch (Exception e) {
-
-				}
+				return new PhysicalAddress(value);
 			}
 		}
-		throw new ParseException("Couldn't parse the MAC address", 0);
-	}
-
-	/*(non-Javadoc)
-	 * @see java.lang.Object#hashCode()
-	 */
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + (int) (address ^ (address >>> 32));
-		return result;
-	}
-
-	/*(non-Javadoc)
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		PhysicalAddress other = (PhysicalAddress) obj;
-		return address == other.address;
+		return null;
 	}
 
 	/**
-	 * Parses the mac address.
+	 * Reads a MAC address, as {@link #parse}.
 	 *
-	 * @param address the address
-	 * @return the physical address
-	 * @throws ParseException the parse exception
+	 * @param text the text
+	 * @return the address
+	 * @throws IllegalArgumentException if the text isn't a MAC address
 	 */
-	public static PhysicalAddress parseMacAddress(String address) throws ParseException {
-		return new PhysicalAddress(address);
+	public static PhysicalAddress of(String text) {
+		PhysicalAddress address = parse(text);
+		if (address == null) {
+			throw new IllegalArgumentException("Invalid MAC address '%s'".formatted(text));
+		}
+		return address;
 	}
 
 	/**
-	 * To bytes.
-	 *
-	 * @return the byte[]
-	 */
-	private byte[] toBytes() {
-		byte[] chunks = new byte[6];
-		chunks[0] = (byte) ((address >> 40) & 0xFF);
-		chunks[1] = (byte) ((address >> 32) & 0xFF);
-		chunks[2] = (byte) ((address >> 24) & 0xFF);
-		chunks[3] = (byte) ((address >> 16) & 0xFF);
-		chunks[4] = (byte) ((address >> 8) & 0xFF);
-		chunks[5] = (byte) (address & 0xFF);
-		return chunks;
-	}
-
-	/*(non-Javadoc)
-	 * @see java.lang.Object#toString()
+	 * Gets the canonical text of the address ({@code 0011.2233.4455}).
 	 */
 	@Override
 	public String toString() {
-		byte[] macAddress = toBytes();
-		return String.format("%02x%02x.%02x%02x.%02x%02x",
-			macAddress[0], macAddress[1], macAddress[2],
-			macAddress[3], macAddress[4], macAddress[5]);
-	}
-
-	/**
-	 * Gets the long address.
-	 *
-	 * @return the long address
-	 */
-	public long getLongAddress() {
-		return this.address;
+		return "%04x.%04x.%04x".formatted(this.value >>> 32, this.value >>> 16 & 0xFFFF, this.value & 0xFFFF);
 	}
 }

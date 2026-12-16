@@ -58,8 +58,8 @@ public final class DomainMapper {
 			date(domain.changeDate()),
 			domain.name(),
 			domain.description(),
-			domain.server4Address() == null ? null : domain.server4Address().getIp(),
-			domain.server6Address() == null ? NO_IPV6_ADDRESS : domain.server6Address().getIp());
+			domain.server4Address() == null ? null : domain.server4Address().getHostAddress(),
+			domain.server6Address() == null ? NO_IPV6_ADDRESS : domain.server6Address().getHostAddress());
 	}
 
 	/**
@@ -73,7 +73,7 @@ public final class DomainMapper {
 			domain.id(),
 			domain.name(),
 			domain.description(),
-			domain.server4Address() == null ? null : domain.server4Address().getIp());
+			domain.server4Address() == null ? null : domain.server4Address().getHostAddress());
 	}
 
 	/**
@@ -99,6 +99,6 @@ public final class DomainMapper {
 	public static DomainDefinition toDefinition(DomainRequest request, Domain existing) {
 		return new DomainDefinition(request.getName(), request.getDescription(),
 			request.getIpAddress() == null ? "" : request.getIpAddress(),
-			existing == null || existing.server6Address() == null ? null : existing.server6Address().getIp());
+			existing == null || existing.server6Address() == null ? null : existing.server6Address().getHostAddress());
 	}
 }

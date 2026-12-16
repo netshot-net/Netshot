@@ -48,8 +48,7 @@ import net.netshot.netshot.feature.inventory.device.NetworkInterface;
 import net.netshot.netshot.feature.inventory.device.attribute.DeviceAttribute;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 
 /**
  * Gives a Python compliance rule read access to the device (and to the other devices); the rule can only
@@ -288,18 +287,18 @@ public final class PyDeviceHelper {
 				networkInterface.put("enabled", ni.enabled());
 				networkInterface.put("level3", ni.level3());
 				List<Object> ips = new ArrayList<>();
-				for (Network4Address address : ni.ip4Addresses()) {
+				for (InterfaceAddress address : ni.ip4Addresses()) {
 					Map<Object, Object> ip = new HashMap<>();
-					ip.put("ip", address.getIp());
-					ip.put("mask", Integer.toString(address.getPrefixLength()));
-					ip.put("usage", address.getAddressUsage().toString());
+					ip.put("ip", address.address().getHostAddress());
+					ip.put("mask", Integer.toString(address.prefixLength()));
+					ip.put("usage", address.usage().toString());
 					ips.add(ProxyHashMap.from(ip));
 				}
-				for (Network6Address address : ni.ip6Addresses()) {
+				for (InterfaceAddress address : ni.ip6Addresses()) {
 					Map<Object, Object> ip = new HashMap<>();
-					ip.put("ipv6", address.getIp());
-					ip.put("mask", Integer.toString(address.getPrefixLength()));
-					ip.put("usage", address.getAddressUsage().toString());
+					ip.put("ipv6", address.address().getHostAddress());
+					ip.put("mask", Integer.toString(address.prefixLength()));
+					ip.put("usage", address.usage().toString());
 					ips.add(ProxyHashMap.from(ip));
 				}
 				networkInterface.put("ip", ProxyArray.fromList(ips));

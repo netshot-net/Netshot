@@ -40,7 +40,6 @@ import org.snmp4j.transport.DefaultUdpTransportMapping;
 
 import net.netshot.netshot.feature.credentials.DeviceSnmpv2cCommunity;
 import net.netshot.netshot.feature.vault.SecretResolver;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.UnitTest;
 
@@ -52,7 +51,7 @@ class SnmpNoAnswerTest {
 	private static final String IF_INDEX = "1.3.6.1.2.1.2.2.1.1";
 
 	private static Snmp open(int port) throws IOException {
-		return new Snmp(NetworkAddress.getNetworkAddress(InetAddress.getLoopbackAddress()), port,
+		return new Snmp(InetAddress.getLoopbackAddress(), port,
 			DeviceSnmpv2cCommunity.builder().name("c").community(Secret.local("public")).build(), new Snmp.Settings(200, 0), SecretResolver.LOCAL);
 	}
 

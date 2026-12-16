@@ -19,6 +19,7 @@
 package net.netshot.netshot.feature.devicescript.helper;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import net.netshot.netshot.feature.access.Snmp;
 import net.netshot.netshot.feature.credentials.DeviceSnmpCommunity;
 import net.netshot.netshot.feature.driver.DeviceDriver.AccessDefinition;
 import net.netshot.netshot.platform.log.TaskContext;
+import net.netshot.netshot.platform.net.InetAddresses;
 
 /**
  * This class is used to pass SNMP control to JavaScript.
@@ -81,10 +83,10 @@ public class JsSnmpHelper {
 	private Client buildClient(AccessDefinition accessDef, net.netshot.netshot.feature.credentials.DeviceCredentialSet credentialSet)
 			throws IOException {
 		DeviceSnmpCommunity resolvedCommunity = (DeviceSnmpCommunity) credentialSet;
-		net.netshot.netshot.platform.net.NetworkAddress address = this.accessManager.resolveAddress(accessDef);
+		InetAddress address = this.accessManager.resolveAddress(accessDef);
 		int port = this.accessManager.resolvePort(accessDef);
 		this.taskContext.debug("Trying access '{}' ({}) using credentials '{}', at {}:{}.",
-			accessDef.getName(), accessDef.getProtocol(), resolvedCommunity.name(), address.getIp(), port);
+			accessDef.getName(), accessDef.getProtocol(), resolvedCommunity.name(), InetAddresses.format(address), port);
 		Snmp snmp = new Snmp(address, port, resolvedCommunity, this.accessManager.settings().snmp(), this.accessManager.secrets());
 		try {
 			snmp.getAsString("1.3.6.1.2.1.1.3.0"); /* sysUptime.0 */

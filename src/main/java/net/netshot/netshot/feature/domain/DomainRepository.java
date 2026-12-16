@@ -20,6 +20,8 @@ package net.netshot.netshot.feature.domain;
 
 import static net.netshot.netshot.platform.database.schema.Tables.DOMAIN;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -29,8 +31,6 @@ import org.jooq.Record;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.QueryMapping.Option;
 import net.netshot.netshot.platform.database.Versions;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
 import net.netshot.netshot.platform.query.ListQuery;
 import net.netshot.netshot.platform.query.ListResult;
 
@@ -53,8 +53,8 @@ public class DomainRepository {
 			return null;
 		}
 		return new Domain(id, r.get(d.VERSION), r.get(d.CHANGE_DATE), r.get(d.NAME), r.get(d.DESCRIPTION),
-			Network4Address.fromColumns(r.get(d.IPV4_ADDRESS), null, null),
-			Network6Address.fromColumns(r.get(d.IPV6_ADDRESS), null, null));
+			(Inet4Address) r.get(d.IPV4_ADDRESS),
+			(Inet6Address) r.get(d.IPV6_ADDRESS));
 	}
 
 	private static Domain toDomain(Record r) {
@@ -124,15 +124,13 @@ public class DomainRepository {
 	 * @return the stored domain
 	 */
 	public Domain add(DSLContext dsl, Domain domain) {
-		Network4Address v4 = domain.server4Address();
-		Network6Address v6 = domain.server6Address();
 		long id = dsl.insertInto(DOMAIN)
 			.set(DOMAIN.VERSION, 0)
 			.set(DOMAIN.CHANGE_DATE, now())
 			.set(DOMAIN.NAME, domain.name())
 			.set(DOMAIN.DESCRIPTION, domain.description())
-			.set(DOMAIN.IPV4_ADDRESS, v4 == null ? null : v4.getAddress())
-			.set(DOMAIN.IPV6_ADDRESS, v6 == null ? null : v6.getAddress())
+			.set(DOMAIN.IPV4_ADDRESS, domain.server4Address())
+			.set(DOMAIN.IPV6_ADDRESS, domain.server6Address())
 			.returning(DOMAIN.ID)
 			.fetchOne(DOMAIN.ID);
 		return this.find(dsl, id);
@@ -158,15 +156,13 @@ public class DomainRepository {
 	 * @return the saved domain, or null if there is no such domain
 	 */
 	public Domain save(DSLContext dsl, Domain domain) {
-		Network4Address v4 = domain.server4Address();
-		Network6Address v6 = domain.server6Address();
 		int updated = dsl.update(DOMAIN)
 			.set(DOMAIN.VERSION, DOMAIN.VERSION.plus(1))
 			.set(DOMAIN.CHANGE_DATE, now())
 			.set(DOMAIN.NAME, domain.name())
 			.set(DOMAIN.DESCRIPTION, domain.description())
-			.set(DOMAIN.IPV4_ADDRESS, v4 == null ? null : v4.getAddress())
-			.set(DOMAIN.IPV6_ADDRESS, v6 == null ? null : v6.getAddress())
+			.set(DOMAIN.IPV4_ADDRESS, domain.server4Address())
+			.set(DOMAIN.IPV6_ADDRESS, domain.server6Address())
 			.where(DOMAIN.ID.eq(domain.id()))
 			.execute();
 		return updated == 0 ? null : this.find(dsl, domain.id());

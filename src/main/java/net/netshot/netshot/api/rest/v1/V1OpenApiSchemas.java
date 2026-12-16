@@ -60,7 +60,7 @@ import net.netshot.netshot.feature.inventory.config.ConfigDelta;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.group.DeviceGroup;
 import net.netshot.netshot.feature.vault.HashicorpVaultKv2Instance;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 
 /**
  * Completes the schemas of the v1 OpenAPI document:
@@ -106,7 +106,7 @@ final class V1OpenApiSchemas {
 		Map.entry(DeviceSnmpv3Community.PrivProtocol.class, "SnmpV3PrivProtocol"),
 		Map.entry(HashicorpVaultKv2Instance.AuthMethod.class, "VaultAuthMethod"),
 		Map.entry(HookTrigger.TriggerType.class, "HookTriggerType"),
-		Map.entry(NetworkAddress.AddressUsage.class, "IpAddressUsage"),
+		Map.entry(InterfaceAddress.AddressUsage.class, "IpAddressUsage"),
 		Map.entry(ClusterMember.MastershipStatus.class, "ClusterMemberStatus"));
 
 	private V1OpenApiSchemas() {

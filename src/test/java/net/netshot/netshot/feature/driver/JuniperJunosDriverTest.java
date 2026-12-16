@@ -43,7 +43,7 @@ import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
 import net.netshot.netshot.platform.log.TaskContext;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InterfaceAddress;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DeviceSimulators;
 import net.netshot.netshot.testing.SimulatorTest;
@@ -97,7 +97,7 @@ class JuniperJunosDriverTest {
 			Assertions.assertEquals(2, device.getModules().size(), "The number of modules is incorrect");
 			Assertions.assertEquals("JN123F456789", device.getModules().get(0).serialNumber(),
 				"The chassis module serial number is incorrect");
-			Assertions.assertEquals(Network4Address.getNetworkAddress("10.0.0.1", 30),
+			Assertions.assertEquals(InterfaceAddress.of("10.0.0.1", 30),
 				device.getNetworkInterface("ge-0/0/0.0").ip4Addresses().iterator().next(),
 				"The ge-0/0/0.0 interface IP address is incorrect");
 		}

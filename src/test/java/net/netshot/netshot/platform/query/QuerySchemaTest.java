@@ -74,7 +74,7 @@ class QuerySchemaTest {
 		Assertions.assertEquals(new Criterion("ip", Lookup.EXACT, List.of(InetAddress.getByName("10.0.0.1"))),
 			SCHEMA.criterion("ip", List.of("10.0.0.1")));
 		Assertions.assertEquals(new Criterion("ip", Lookup.NET, List.of("10.0.0.0/8")), SCHEMA.criterion("ip__net", List.of("10.0.0.0/8")));
-		Assertions.assertEquals(new Criterion("ip", Lookup.NET, List.of("2001:db8:0:0:0:0:0:0/32")),
+		Assertions.assertEquals(new Criterion("ip", Lookup.NET, List.of("2001:db8::/32")),
 			SCHEMA.criterion("ip__net", List.of("2001:db8::/32")));
 		Assertions.assertEquals(new Criterion("name", Lookup.EMPTY, List.of(true)), SCHEMA.criterion("name__empty", List.of("TRUE")));
 		Assertions.assertEquals(new Criterion("flag", Lookup.EXACT, List.of(false)), SCHEMA.criterion("flag", List.of("false")));

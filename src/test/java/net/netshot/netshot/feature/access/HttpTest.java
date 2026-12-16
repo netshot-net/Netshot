@@ -19,8 +19,6 @@
 package net.netshot.netshot.feature.access;
 
 import java.util.ArrayList;
-import java.net.NetworkInterface;
-import java.net.Inet6Address;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -48,8 +46,8 @@ import org.junit.jupiter.api.Test;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.testing.TestNetwork;
-import net.netshot.netshot.platform.net.NetworkAddress;
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.access.Http.HttpResult;
 import net.netshot.netshot.feature.credentials.DeviceHttpAccount;
@@ -402,14 +400,10 @@ class HttpTest {
 	}
 
 	@Test
-	@DisplayName("An IPv6 host is reached, with or without a zone")
+	@DisplayName("An IPv6 host is reached")
 	void ipv6Host() throws Exception {
 		TestNetwork.assumeIpv6();
 		HttpServer server6 = HttpServer.create(new InetSocketAddress("::", 0), 0);
-		List<String> hosts = new ArrayList<>(List.of("::1"));
-		NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses)
-			.filter(address -> address instanceof Inet6Address && address.isLinkLocalAddress())
-			.findFirst().ifPresent(address -> hosts.add(NetworkAddress.getNetworkAddress(address).getScopedIp()));
 		List<String> received = new ArrayList<>();
 		server6.createContext("/", exchange -> {
 			received.add(exchange.getRequestHeaders().getFirst("Host"));
@@ -419,12 +413,10 @@ class HttpTest {
 		server6.start();
 		try {
 			int port6 = server6.getAddress().getPort();
-			for (String host : hosts) {
-				Http http = new Http(host, port6, false, Http.Settings.from(TestConfig.store().current()), new FakeTaskContext(), SecretResolver.LOCAL);
-				Assertions.assertEquals(204, http.request("GET", "/status", null, null, null, null, new HttpConfig(), null).getStatus(), host);
-				Assertions.assertEquals(NetworkAddress.parseScoped(host).getUriHost() + ":" + port6, received.getLast());
-				Assertions.assertEquals(NetworkAddress.parseScoped(host).getInetAddress(), http.getRemoteAddress());
-			}
+			Http http = new Http("::1", port6, false, Http.Settings.from(TestConfig.store().current()), new FakeTaskContext(), SecretResolver.LOCAL);
+			Assertions.assertEquals(204, http.request("GET", "/status", null, null, null, null, new HttpConfig(), null).getStatus());
+			Assertions.assertEquals("[::1]:" + port6, received.getLast());
+			Assertions.assertEquals(InetAddresses.of("::1"), http.getRemoteAddress());
 		}
 		finally {
 			server6.stop(0);

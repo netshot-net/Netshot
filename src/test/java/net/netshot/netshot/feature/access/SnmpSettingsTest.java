@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 import net.netshot.netshot.feature.credentials.DeviceSnmpv2cCommunity;
 import net.netshot.netshot.feature.vault.SecretResolver;
 import net.netshot.netshot.platform.config.Config;
-import net.netshot.netshot.platform.net.Network4Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.UnitTest;
 
@@ -60,7 +60,7 @@ class SnmpSettingsTest {
 		DeviceSnmpv2cCommunity community = DeviceSnmpv2cCommunity.builder().name("test").community(Secret.local("public")).build();
 		try (DatagramSocket device = new DatagramSocket(0, InetAddress.getLoopbackAddress())) {
 			device.setSoTimeout(2000);
-			Snmp snmp = new Snmp(new Network4Address("127.0.0.1"), device.getLocalPort(), community, new Snmp.Settings(200, 2),
+			Snmp snmp = new Snmp(InetAddresses.of("127.0.0.1"), device.getLocalPort(), community, new Snmp.Settings(200, 2),
 				SecretResolver.LOCAL);
 			long start = System.nanoTime();
 			try {

@@ -18,6 +18,7 @@
  */
 package net.netshot.netshot.feature.domain;
 
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.TestDevices;
 import net.netshot.netshot.testing.TestWiring;
@@ -81,7 +82,7 @@ class DomainServiceTest {
 		Domain stored = this.transactions.read(dsl -> new DomainRepository().find(dsl, created.id()));
 		Assertions.assertEquals(name, stored.name());
 		Assertions.assertEquals("desc", stored.description());
-		Assertions.assertEquals("10.255.0.1", stored.server4Address().getIp());
+		Assertions.assertEquals("10.255.0.1", stored.server4Address().getHostAddress());
 		Assertions.assertNull(stored.server6Address());
 	}
 
@@ -113,7 +114,7 @@ class DomainServiceTest {
 			() -> this.service.update(created.id(), _ -> definition(created.name(), "10.255.4.300"), null));
 		assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.service.update(created.id(), _ -> definition(created.name(), null), null));
 		Assertions.assertEquals("10.255.4.1", this.service.list(ListQuery.ALL).items().stream()
-			.filter(d -> d.id() == created.id()).findFirst().orElseThrow().server4Address().getIp());
+			.filter(d -> d.id() == created.id()).findFirst().orElseThrow().server4Address().getHostAddress());
 	}
 
 	@Test
@@ -153,7 +154,7 @@ class DomainServiceTest {
 		Domain stored = this.transactions.read(dsl -> new DomainRepository().find(dsl, created.id()));
 		Assertions.assertEquals(name, stored.name());
 		Assertions.assertEquals("new", stored.description());
-		Assertions.assertEquals("10.255.3.9", stored.server4Address().getIp());
+		Assertions.assertEquals("10.255.3.9", stored.server4Address().getHostAddress());
 	}
 
 	@Test
@@ -174,7 +175,7 @@ class DomainServiceTest {
 		assertError(ErrorCode.NETSHOT_DUPLICATE_DOMAIN, () -> this.service.update(other.id(), _ -> definition(name, "10.255.5.3"), null));
 		Domain stored = this.transactions.read(dsl -> new DomainRepository().find(dsl, other.id()));
 		Assertions.assertNotEquals(name, stored.name());
-		Assertions.assertEquals("10.255.5.2", stored.server4Address().getIp());
+		Assertions.assertEquals("10.255.5.2", stored.server4Address().getHostAddress());
 	}
 
 	@Test
@@ -210,10 +211,10 @@ class DomainServiceTest {
 	void ipv6Address() {
 		Domain created = this.service.create(definition6(this.nextName(), null, "2001:DB8:0:0::1"));
 		Assertions.assertNull(created.server4Address());
-		Assertions.assertEquals("2001:db8::1", created.server6Address().getCanonicalIp());
+		Assertions.assertEquals("2001:db8::1", InetAddresses.format(created.server6Address()));
 		Domain both = this.service.update(created.id(), d -> definition6(d.name(), "10.255.8.1", "2001:db8::2"), null);
-		Assertions.assertEquals("10.255.8.1", both.server4Address().getIp());
-		Assertions.assertEquals("2001:db8::2", both.server6Address().getCanonicalIp());
+		Assertions.assertEquals("10.255.8.1", both.server4Address().getHostAddress());
+		Assertions.assertEquals("2001:db8::2", InetAddresses.format(both.server6Address()));
 		Domain v4 = this.service.update(created.id(), d -> definition6(d.name(), "10.255.8.1", null), null);
 		Assertions.assertNull(v4.server6Address());
 		assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.service.update(created.id(), d -> definition6(d.name(), null, null), null));
@@ -222,7 +223,7 @@ class DomainServiceTest {
 	@Test
 	@DisplayName("Invalid IPv6 addresses, and addresses of the other family, are refused")
 	void invalidIpv6Address() {
-		for (String address : List.of("::", "::1", "ff02::1", "", " ")) {
+		for (String address : List.of("::", "::1", "fe80::1", "ff02::1", "", " ")) {
 			assertError(ErrorCode.NETSHOT_INVALID_IP_ADDRESS, () -> this.service.create(definition6("X", "10.255.8.2", address)));
 		}
 		for (String address : List.of("2001:db8::zz", "fe80::1%eth0", "[2001:db8::1]", "netshot.example.net", "10.0.0.1", "::ffff:10.0.0.1")) {

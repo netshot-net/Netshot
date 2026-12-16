@@ -36,7 +36,6 @@ import static net.netshot.netshot.platform.database.schema.Tables.NETWORK_INTERF
 import static net.netshot.netshot.platform.database.schema.Tables.POLICY;
 import static net.netshot.netshot.platform.database.schema.Tables.RULE;
 
-import java.net.UnknownHostException;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.time.Instant;
@@ -78,9 +77,9 @@ import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.Device.NetworkClass;
 import net.netshot.netshot.platform.database.QueryMapping;
 import net.netshot.netshot.platform.database.Transactions;
-import net.netshot.netshot.platform.net.Network4Address;
-import net.netshot.netshot.platform.net.Network6Address;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.net.PhysicalAddress;
+import net.netshot.netshot.platform.net.Subnet;
 
 /**
  * A Finder finds devices based on a text expression.
@@ -255,10 +254,10 @@ public class Finder {
 		IPV4("^\\s*(?<val>((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))", ""),
 
 		/** The SUBNET v6. */
-		SUBNETV6("^\\s*(?<val>" + Network6Address.REGEX + "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9])(?![0-9]))", ""),
+		SUBNETV6("^\\s*(?<val>" + ipv6Regex() + "/(1[01][0-9]|12[0-8]|[0-9][0-9]|[0-9])(?![0-9]))", ""),
 
-		/** The IP v6 (its zone is accepted but ignored: the addresses are stored without it). */
-		IPV6("^\\s*(?<val>" + Network6Address.REGEX + ")(?:%[A-Za-z0-9_.-]+)?", ""),
+		/** The IP v6. */
+		IPV6("^\\s*(?<val>" + ipv6Regex() + ")", ""),
 
 		/** The macsubnet. */
 		MACSUBNET("^\\s*(?<val>[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}/(4[0-8]|[1-3][0-9]|[0-9]))", ""),
@@ -275,6 +274,10 @@ public class Finder {
 		/** Enum keyword. */
 		ENUMWORD("^\\s*(?<val>[A-Z0-9_]+)", "");
 
+		private static final String IPV4_REGEX = "(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)";
+
+		private static final String HEXTET = "[0-9A-Fa-f]{1,4}";
+
 		/** The pattern. */
 		private Pattern pattern;
 
@@ -290,6 +293,31 @@ public class Finder {
 		TokenType(String pattern, String command) {
 			this.pattern = Pattern.compile(pattern);
 			this.command = command;
+		}
+
+		/**
+		 * Gives the regular expression of an IPv6 address in a query, possibly compressed or with an embedded IPv4
+		 * address, not followed by another address character.
+		 *
+		 * @return the regular expression
+		 */
+		private static String ipv6Regex() {
+			StringBuilder regex = new StringBuilder("(?:");
+			// Not compressed: 8 groups, the last two ones possibly as an IPv4 address
+			regex.append("(?:").append(HEXTET).append(":){7}").append(HEXTET);
+			regex.append("|(?:").append(HEXTET).append(":){6}").append(IPV4_REGEX);
+			// Compressed: at most 7 groups around the "::", given the number of groups on its left
+			for (int left = 0; left <= 7; left++) {
+				String start = left == 0 ? "" : HEXTET + "(?::" + HEXTET + "){" + (left - 1) + "}";
+				if (left <= 5) {
+					regex.append('|').append(start).append("::(?:").append(HEXTET).append(":){0,").append(5 - left).append('}').append(IPV4_REGEX);
+				}
+				regex.append('|').append(start).append("::");
+				if (left <= 6) {
+					regex.append("(?:").append(HEXTET).append("(?::").append(HEXTET).append("){0,").append(6 - left).append("})?");
+				}
+			}
+			return regex.append(")(?![0-9A-Fa-f:.])").toString();
 		}
 
 		/*(non-Javadoc)
@@ -1312,10 +1340,8 @@ public class Finder {
 				}
 
 				macExpr.sign = comparator.type;
-				try {
-					macExpr.target = new PhysicalAddress(mac);
-				}
-				catch (ParseException e) {
+				macExpr.target = PhysicalAddress.parse(mac);
+				if (macExpr.target == null) {
 					throw new FinderParseException("Error while parsing MAC address at character %d.".formatted(value.position));
 				}
 				return macExpr;
@@ -1343,12 +1369,12 @@ public class Finder {
 			Condition where;
 			if (this.sign == TokenType.IN) {
 				long mask = 0xFFFFFFFFFFFFFFFFL << (48 - this.prefixLength);
-				long min = this.target.getLongAddress() & mask;
-				long max = this.target.getLongAddress() | ~mask;
+				long min = this.target.value() & mask;
+				long max = this.target.value() | ~mask;
 				where = ni.PHYSICAL_ADDRESS.ge(min).and(ni.PHYSICAL_ADDRESS.le(max));
 			}
 			else {
-				where = ni.PHYSICAL_ADDRESS.eq(this.target.getLongAddress());
+				where = ni.PHYSICAL_ADDRESS.eq(this.target.value());
 			}
 			return DEVICE.ID.in(DSL.select(d.ID).from(d).leftJoin(ni).on(ni.DEVICE.eq(d.ID)).where(where));
 		}
@@ -1366,7 +1392,7 @@ public class Finder {
 		public boolean withMask;
 
 		/** The target. */
-		public Network4Address target;
+		public Subnet target;
 
 		/**
 		 * Parses the tokens to create an expression.
@@ -1413,9 +1439,9 @@ public class Finder {
 
 				ipExpr.sign = comparator.type;
 				try {
-					ipExpr.target = new Network4Address(ip, prefixLength);
+					ipExpr.target = Subnet.of(ip, prefixLength);
 				}
-				catch (UnknownHostException e) {
+				catch (IllegalArgumentException e) {
 					throw new FinderParseException(
 						"Error while parsing IP address at character %d.".formatted(value.position));
 				}
@@ -1430,7 +1456,7 @@ public class Finder {
 		@Override
 		public String toString() {
 			return "[IP] %s %s".formatted(this.sign,
-				this.withMask ? this.target.getCanonicalPrefix() : this.target.getCanonicalIp());
+				this.withMask ? this.target : InetAddresses.format(this.target.address()));
 		}
 
 
@@ -1442,21 +1468,21 @@ public class Finder {
 			Condition onDevice = null;
 			Condition where;
 			if (this.sign == TokenType.IN) {
-				String cidr = this.target.getPrefix();
+				String cidr = this.target.toString();
 				onDevice = DSL.condition("{0} <<= cast({1} as inet)", d.CACHED_IP_ADDRESS, DSL.val(cidr));
 				where = DSL.condition("{0} <<= cast({1} as inet)", ip4.ADDRESS, DSL.val(cidr));
 			}
 			else if (this.withMask) {
-				where = ip4.ADDRESS.eq(DSL.val(this.target.getInetAddress(), ip4.ADDRESS.getDataType()))
-					.and(ip4.PREFIX_LENGTH.eq(this.target.getPrefixLength()));
+				where = ip4.ADDRESS.eq(DSL.val(this.target.address(), ip4.ADDRESS.getDataType()))
+					.and(ip4.PREFIX_LENGTH.eq(this.target.prefixLength()));
 			}
 			else if (this.sign == TokenType.CONTAINS) {
 				where = DSL.condition("{0} <<= cast((host({1}) || '/' || {2}) as inet)",
-					DSL.val(this.target.getInetAddress(), ip4.ADDRESS.getDataType()), ip4.ADDRESS, ip4.PREFIX_LENGTH);
+					DSL.val(this.target.address(), ip4.ADDRESS.getDataType()), ip4.ADDRESS, ip4.PREFIX_LENGTH);
 			}
 			else {
-				onDevice = d.CACHED_IP_ADDRESS.eq(DSL.val(this.target.getInetAddress(), d.CACHED_IP_ADDRESS.getDataType()));
-				where = ip4.ADDRESS.eq(DSL.val(this.target.getInetAddress(), ip4.ADDRESS.getDataType()));
+				onDevice = d.CACHED_IP_ADDRESS.eq(DSL.val(this.target.address(), d.CACHED_IP_ADDRESS.getDataType()));
+				where = ip4.ADDRESS.eq(DSL.val(this.target.address(), ip4.ADDRESS.getDataType()));
 			}
 			return DEVICE.ID.in(ipDevices(d, onDevice, DSL.select(ni.DEVICE).from(ip4).join(ni).on(ni.ID.eq(ip4.NETWORK_INTERFACE))
 				.where(where).and(ni.DEVICE.isNotNull())));
@@ -1475,7 +1501,7 @@ public class Finder {
 		public boolean withMask;
 
 		/** The target. */
-		public Network6Address target;
+		public Subnet target;
 
 		/**
 		 * Parses the tokens to create an expression.
@@ -1519,9 +1545,9 @@ public class Finder {
 
 				ipExpr.sign = comparator.type;
 				try {
-					ipExpr.target = new Network6Address(ip, prefixLength);
+					ipExpr.target = Subnet.of(ip, prefixLength);
 				}
-				catch (UnknownHostException e) {
+				catch (IllegalArgumentException e) {
 					throw new FinderParseException(
 						"Error while parsing IP address at character %d.".formatted(value.position));
 				}
@@ -1536,7 +1562,7 @@ public class Finder {
 		@Override
 		public String toString() {
 			return "[IP] %s %s".formatted(this.sign,
-				this.withMask ? this.target.getCanonicalPrefix() : this.target.getCanonicalIp());
+				this.withMask ? this.target : InetAddresses.format(this.target.address()));
 		}
 
 
@@ -1548,21 +1574,21 @@ public class Finder {
 			Condition onDevice = null;
 			Condition where;
 			if (this.sign == TokenType.IN) {
-				String cidr = this.target.getPrefix();
+				String cidr = this.target.toString();
 				onDevice = DSL.condition("{0} <<= cast({1} as inet)", d.CACHED_IP_ADDRESS, DSL.val(cidr));
 				where = DSL.condition("{0} <<= cast({1} as inet)", ip6.ADDRESS, DSL.val(cidr));
 			}
 			else if (this.withMask) {
-				where = ip6.ADDRESS.eq(DSL.val(this.target.getInetAddress(), ip6.ADDRESS.getDataType()))
-					.and(ip6.PREFIX_LENGTH.eq(this.target.getPrefixLength()));
+				where = ip6.ADDRESS.eq(DSL.val(this.target.address(), ip6.ADDRESS.getDataType()))
+					.and(ip6.PREFIX_LENGTH.eq(this.target.prefixLength()));
 			}
 			else if (this.sign == TokenType.CONTAINS) {
 				where = DSL.condition("{0} <<= cast((host({1}) || '/' || {2}) as inet)",
-					DSL.val(this.target.getInetAddress(), ip6.ADDRESS.getDataType()), ip6.ADDRESS, ip6.PREFIX_LENGTH);
+					DSL.val(this.target.address(), ip6.ADDRESS.getDataType()), ip6.ADDRESS, ip6.PREFIX_LENGTH);
 			}
 			else {
-				onDevice = d.CACHED_IP_ADDRESS.eq(DSL.val(this.target.getInetAddress(), d.CACHED_IP_ADDRESS.getDataType()));
-				where = ip6.ADDRESS.eq(DSL.val(this.target.getInetAddress(), ip6.ADDRESS.getDataType()));
+				onDevice = d.CACHED_IP_ADDRESS.eq(DSL.val(this.target.address(), d.CACHED_IP_ADDRESS.getDataType()));
+				where = ip6.ADDRESS.eq(DSL.val(this.target.address(), ip6.ADDRESS.getDataType()));
 			}
 			return DEVICE.ID.in(ipDevices(d, onDevice, DSL.select(ni.DEVICE).from(ip6).join(ni).on(ni.ID.eq(ip6.NETWORK_INTERFACE))
 				.where(where).and(ni.DEVICE.isNotNull())));

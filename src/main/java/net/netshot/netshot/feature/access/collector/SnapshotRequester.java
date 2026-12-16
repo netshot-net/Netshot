@@ -18,9 +18,9 @@
  */
 package net.netshot.netshot.feature.access.collector;
 
+import java.net.InetAddress;
 import java.util.List;
 
-import net.netshot.netshot.platform.net.NetworkAddress;
 
 /**
  * Where the receivers (Syslog server, SNMP trap receiver) report a configuration change signaled by a device:
@@ -35,5 +35,5 @@ public interface SnapshotRequester {
 	 * @param drivers the names of the drivers which recognized a configuration change in the message
 	 * @param source the address the message came from
 	 */
-	void requestSnapshot(List<String> drivers, NetworkAddress source);
+	void requestSnapshot(List<String> drivers, InetAddress source);
 }

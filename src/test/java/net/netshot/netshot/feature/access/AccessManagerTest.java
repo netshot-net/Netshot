@@ -40,7 +40,7 @@ import net.netshot.netshot.feature.driver.DeviceDriver.DriverProtocol;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
 import net.netshot.netshot.feature.inventory.device.DeviceDraft;
-import net.netshot.netshot.platform.net.NetworkAddress;
+import net.netshot.netshot.platform.net.InetAddresses;
 import net.netshot.netshot.platform.secret.Secret;
 import net.netshot.netshot.testing.DatabaseTest;
 import net.netshot.netshot.testing.TestConnectors;
@@ -448,7 +448,7 @@ class AccessManagerTest {
 	@DisplayName("resolveAddress/resolvePort use the device's per-access override when set, for any access name")
 	void perAccessOverrideResolution() throws IOException {
 		DeviceDraft device = fakeDevice();
-		NetworkAddress defaultAddress = NetworkAddress.getNetworkAddress(InetAddress.getByName("10.0.0.1"));
+		InetAddress defaultAddress = InetAddresses.of("10.0.0.1");
 
 		// A brand new, non-legacy access ("alternateSsh") with no override at all:
 		// should fall back to the default address and the driver-declared default port.
@@ -463,7 +463,7 @@ class AccessManagerTest {
 		override = override.toBuilder().address("192.168.1.50").build();
 		override = override.toBuilder().port(2223).build();
 		device.putDeviceAccess(override);
-		NetworkAddress overrideAddress = NetworkAddress.getNetworkAddress(InetAddress.getByName("192.168.1.50"));
+		InetAddress overrideAddress = InetAddresses.of("192.168.1.50");
 		Assertions.assertEquals(overrideAddress, manager.resolveAddress(alternateSsh));
 		Assertions.assertEquals(2223, manager.resolvePort(alternateSsh));
 
@@ -488,7 +488,7 @@ class AccessManagerTest {
 		Assertions.assertEquals("router.invalid", manager.resolveHost(ssh), "The host name is still given to the HTTP accesses");
 
 		device.putDeviceAccess(DeviceAccess.of("ssh").toBuilder().address("192.168.1.50").build());
-		Assertions.assertEquals(NetworkAddress.getNetworkAddress(InetAddress.getByName("192.168.1.50")), manager.resolveAddress(ssh));
+		Assertions.assertEquals(InetAddresses.of("192.168.1.50"), manager.resolveAddress(ssh));
 		Assertions.assertEquals("192.168.1.50", manager.resolveHost(ssh));
 	}
 
@@ -521,7 +521,7 @@ class AccessManagerTest {
 	void connectedAddress() throws Exception {
 		DeviceDraft device = fakeDevice();
 		AccessManager manager = new AccessManager(TestDrivers.registry(), TestConnectors.local(), null, device,
-			NetworkAddress.getNetworkAddress("10.0.0.1"), new FakeTaskContext(),
+			InetAddresses.of("10.0.0.1"), new FakeTaskContext(),
 			new LinkedHashSet<>(List.of(DeviceSshAccount.builder().username(Secret.local("a")).password(Secret.local("b")).name("c").build())));
 		Assertions.assertEquals(InetAddress.getByName("10.0.0.1"), manager.getConnectedAddress());
 		InetAddress connected = InetAddress.getByName("2001:db8::1");
