@@ -34,45 +34,31 @@ public class ScanSubnetsTaskSubnetsRecord extends TableRecordImpl<ScanSubnetsTas
 	}
 
 	/**
-	 * Setter for <code>scan_subnets_task_subnets.address_usage</code>.
-	 */
-	public void setAddressUsage(String value) {
-		set(1, value);
-	}
-
-	/**
-	 * Getter for <code>scan_subnets_task_subnets.address_usage</code>.
-	 */
-	public String getAddressUsage() {
-		return (String) get(1);
-	}
-
-	/**
 	 * Setter for <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
 	public void setPrefixLength(Integer value) {
-		set(2, value);
+		set(1, value);
 	}
 
 	/**
 	 * Getter for <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
 	public Integer getPrefixLength() {
-		return (Integer) get(2);
+		return (Integer) get(1);
 	}
 
 	/**
 	 * Setter for <code>scan_subnets_task_subnets.address</code>.
 	 */
 	public void setAddress(InetAddress value) {
-		set(3, value);
+		set(2, value);
 	}
 
 	/**
 	 * Getter for <code>scan_subnets_task_subnets.address</code>.
 	 */
 	public InetAddress getAddress() {
-		return (InetAddress) get(3);
+		return (InetAddress) get(2);
 	}
 
 	// -------------------------------------------------------------------------
@@ -89,11 +75,10 @@ public class ScanSubnetsTaskSubnetsRecord extends TableRecordImpl<ScanSubnetsTas
 	/**
 	 * Create a detached, initialised ScanSubnetsTaskSubnetsRecord
 	 */
-	public ScanSubnetsTaskSubnetsRecord(Long scanSubnetsTask, String addressUsage, Integer prefixLength, InetAddress address) {
+	public ScanSubnetsTaskSubnetsRecord(Long scanSubnetsTask, Integer prefixLength, InetAddress address) {
 		super(ScanSubnetsTaskSubnets.SCAN_SUBNETS_TASK_SUBNETS);
 
 		setScanSubnetsTask(scanSubnetsTask);
-		setAddressUsage(addressUsage);
 		setPrefixLength(prefixLength);
 		setAddress(address);
 		resetTouchedOnNotNull();

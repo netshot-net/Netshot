@@ -68,11 +68,6 @@ public class ScanSubnetsTaskSubnets extends TableImpl<ScanSubnetsTaskSubnetsReco
 	public final TableField<ScanSubnetsTaskSubnetsRecord, Long> SCAN_SUBNETS_TASK = createField(DSL.name("scan_subnets_task"), SQLDataType.BIGINT.nullable(false), this, "");
 
 	/**
-	 * The column <code>scan_subnets_task_subnets.address_usage</code>.
-	 */
-	public final TableField<ScanSubnetsTaskSubnetsRecord, String> ADDRESS_USAGE = createField(DSL.name("address_usage"), SQLDataType.VARCHAR(32), this, "");
-
-	/**
 	 * The column <code>scan_subnets_task_subnets.prefix_length</code>.
 	 */
 	public final TableField<ScanSubnetsTaskSubnetsRecord, Integer> PREFIX_LENGTH = createField(DSL.name("prefix_length"), SQLDataType.INTEGER, this, "");

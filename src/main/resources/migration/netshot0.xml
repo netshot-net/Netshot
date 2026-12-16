@@ -2629,4 +2629,8 @@
 			<column name="expiration_date" type="datetime"/>
 		</addColumn>
 	</changeSet>
+	<changeSet author="netshot" id="0.26.0_26">
+		<!-- The usage (primary, secondary...) only applies to the address of an interface, not to a subnet to scan -->
+		<dropColumn tableName="scan_subnets_task_subnets" columnName="address_usage"/>
+	</changeSet>
 </databaseChangeLog>
