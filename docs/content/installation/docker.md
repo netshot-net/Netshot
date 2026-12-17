@@ -53,8 +53,8 @@ The Netshot container image has no built-in secrets: at least the encryption pas
 You can try different versions of the Netshot container:
 
 * `ghcr.io/netshot-net/netshot:latest` for the last release
-* `ghcr.io/netshot-net/netshot:master` for the latest code
-* `ghcr.io/netshot-net/netshot:sha-...` for a specific commit
+* `ghcr.io/netshot-net/netshot:X.Y.Z` for a specific version (e.g. `0.25.2`)
+* `ghcr.io/netshot-net/netshot:sha-...` for a specific commit of the `master` or `develop` branch
 
 ## Building from the code repository
 
