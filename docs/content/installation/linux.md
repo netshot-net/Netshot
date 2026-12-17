@@ -51,8 +51,9 @@ Compatibility matrix:
 | 0.19.x | 17.0.8-graal | - |
 | 0.20.x | 21.0.4-graal | 23.1.5 |
 | 0.21.x - 0.23.x | 21.0.6-graal | 24.1.2 |
-| 0.24.0 - 0.25.0 | 21.0.9-graal | 24.1.2 |
-| 0.25.1 and newer | 25.0.5.1-graal (or newer 25.0.x) | 25.0.4.1.1 |
+| 0.24.0 - 0.25.1 | 21.0.9-graal | 24.1.2 |
+| 0.25.2 | 21.0.12-graal | 24.1.2 |
+| 0.26.0 and newer | 25.0.5.1-graal (or newer 25.0.x) | 25.0.5.1 |
 
 For modern GraalVM versions:
 
@@ -214,7 +215,7 @@ wget --quiet https://github.com/oracle/graalpython/releases/download/graal-${GRA
     mv graalpy-community-${GRAALPY_VERSION}-linux-amd64 /usr/lib/graalpy
 ```
 
-For Netshot 0.24.x - 0.25.0, use `GRAALPY_VERSION="24.1.2"` and the `graalpy-jvm-${GRAALPY_VERSION}-linux-amd64.tar.gz` archive (extracted folder `graalpy-${GRAALPY_VERSION}-linux-amd64`) instead.
+For Netshot 0.24.x - 0.25.x, use `GRAALPY_VERSION="24.1.2"` and the `graalpy-jvm-${GRAALPY_VERSION}-linux-amd64.tar.gz` archive (extracted folder `graalpy-${GRAALPY_VERSION}-linux-amd64`) instead.
 
 Once GraalPy is installed, you can create a virtualenv to install external packages: see the [Python virtualenv](../extending/python-virtualenv.md) page.
 
