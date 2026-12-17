@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://docs.netshot.net/dev/troubleshooting/">
       
       
-        <link rel="prev" href="../extending/python-virtualenv/">
+        <link rel="prev" href="../extending/backend-architecture/">
       
       
       
@@ -490,6 +490,8 @@
       
         
       
+        
+      
     
     
     
@@ -602,6 +604,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -940,6 +969,8 @@
       
         
       
+        
+      
     
     
     
@@ -1017,6 +1048,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/webhooks/" class="md-nav__link">
         
   
@@ -1052,6 +1110,8 @@
   
     
     
+      
+        
       
         
       
@@ -1171,6 +1231,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1375,17 +1462,19 @@
 
 <h1 id="snapshot-troubleshooting">Snapshot troubleshooting<a class="headerlink" href="#snapshot-troubleshooting" title="Permanent link">&para;</a></h1>
 <h2 id="enabling-full-trace-debug">Enabling full trace debug<a class="headerlink" href="#enabling-full-trace-debug" title="Permanent link">&para;</a></h2>
-<p>If snapshots keep failing on a specific device, you may want to collect a full trace of the commands and replies exchanged in the background between Netshot and the device. A hidden option makes this easy.</p>
+<p>If snapshots keep failing on a specific device, you may want to collect a full trace of the commands and replies exchanged in the background between Netshot and the device.</p>
 <ol>
-<li>Select the device, and click the <strong>Snapshot</strong> button to open the <strong>Take snapshot</strong> dialog.</li>
-<li>Double-click the icon (the blue arrow) to reveal the checkbox <strong>Enable full debug of the CLI session (only for troubleshooting)</strong>. Tick the box and click <strong>Save</strong> to start the snapshot.</li>
-<li>After the snapshot has failed, click the <strong>Download debug logs</strong> link to get the full trace.</li>
+<li>Select the device, and click the <strong>Take snapshot</strong> button to open the snapshot dialog.</li>
+<li>Tick <strong>Enable full trace of the CLI session (only for troubleshooting)</strong> and click <strong>Run</strong> to start the snapshot. The task dialog opens.</li>
+<li>Once the task is over, click the <strong>Debug logs</strong> button of the task dialog to download the full trace (this needs the read-write permission level or above).</li>
 </ol>
+<p>The same option exists in the dialog to run a script on a device.</p>
 <h2 id="capturing-ssh-traces">Capturing SSH traces<a class="headerlink" href="#capturing-ssh-traces" title="Permanent link">&para;</a></h2>
+<p>The full trace above shows what is exchanged inside the CLI session. If the SSH connection itself fails (key exchange, algorithms, authentication), the logs of the SSH library (Apache Mina SSHD) give more details.</p>
 <ol>
-<li>Add the following line to <code>/etc/netshot.conf</code>:</li>
+<li>Add the following line to the Netshot configuration file (e.g. <code>/etc/netshot.conf</code>). This parameter is only read from the configuration file, not from environment variables:</li>
 </ol>
-<div class="language-ini highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">netshot.log.class.onl.netfishers.netshot.device.access.Ssh$JschLogger</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ALL</span>
+<div class="language-ini highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">netshot.log.class.org.apache.sshd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">DEBUG</span>
 </span></code></pre></div>
 <ol>
 <li>Reload Netshot to apply:</li>
@@ -1393,7 +1482,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>systemctl<span class="w"> </span>reload<span class="w"> </span>netshot.service
 </span></code></pre></div>
 <ol>
-<li>Start a snapshot and extract the logs from <code>/var/log/netshot/netshot.log</code>.</li>
+<li>Start a snapshot and extract the logs from the Netshot log file (<code>netshot.log.file</code>, e.g. <code>/var/log/netshot/netshot.log</code>, or the container output when it is set to <code>CONSOLE</code>).</li>
 <li>Remove the config line and reload Netshot to disable the temporary debug.</li>
 </ol>
 
@@ -1435,7 +1524,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../extending/python-virtualenv/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Python virtualenv for additional packages">
+          <a href="../extending/backend-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Backend architecture">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1445,7 +1534,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Python virtualenv for additional packages
+                Backend architecture
               </div>
             </div>
           </a>

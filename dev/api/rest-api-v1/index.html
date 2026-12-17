@@ -1,0 +1,2722 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Configuration and Compliance Management Software for network devices">
+      
+      
+      
+        <link rel="canonical" href="https://docs.netshot.net/dev/api/rest-api-v1/">
+      
+      
+        <link rel="prev" href="../rest-api/">
+      
+      
+        <link rel="next" href="../webhooks/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.ico">
+      <meta name="generator" content="zensical-0.0.55">
+    
+    
+      
+        <title>REST API v1 - Netshot</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.20815dad.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#rest-api-v1" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Netshot" class="md-header__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="Netshot">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Netshot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              REST API v1
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Netshot" class="md-nav__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="Netshot">
+
+    </a>
+    Netshot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Installation
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/building-from-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building from source
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Upgrading
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Devices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/device-drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device drivers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Examples
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/compliance-rule-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: text-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/compliance-rule-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: script-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostic example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clustering-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clustering and High Availability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API and integrations
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  API and integrations
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rest-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Objects
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#methods-and-statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Methods and statuses
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lists
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#views-and-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Views and fields
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export-csv-and-excel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export (CSV and Excel)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statistics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resources
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domains" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Domains
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configurations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Catalogs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Groups
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tasks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostics
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnostic-results-of-a-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostic results of a device
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Scripts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credential-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credential sets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vault-instances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vault instances
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Compliance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compliance-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Compliance results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#users" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Users
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API tokens
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hooks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#system" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        System
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Webhooks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending Netshot
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Extending Netshot
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/writing-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a new driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/loading-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading an alternative driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/python-virtualenv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#formats" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formats
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Objects
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#methods-and-statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Methods and statuses
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lists
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#views-and-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Views and fields
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export-csv-and-excel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Export (CSV and Excel)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statistics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resources
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Resources">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#domains" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Domains
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configurations
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Catalogs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Groups
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tasks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostics
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#diagnostic-results-of-a-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Diagnostic results of a device
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Scripts
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credential-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credential sets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#vault-instances" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vault instances
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Compliance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compliance-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Compliance results
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#users" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Users
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        API tokens
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hooks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#system" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        System
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../rest-api/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    API and integrations
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="rest-api-v1">REST API v1<a class="headerlink" href="#rest-api-v1" title="Permanent link">&para;</a></h1>
+<p>The v1 REST API is served under <code>/api/v1</code>, beside the <a href="../rest-api/">legacy API</a> (<code>/api</code>), which is unchanged. It shares the authentication of the legacy API (API tokens, <code>Authorization: Bearer</code> with an API token or a <a href="../rest-api/#jwt-access-tokens-oidc">JWT access token</a>, session cookie) and its permission levels.</p>
+<p>The Web UI is built on the v1 API: any feature of the Web UI has its endpoints here. The OpenAPI document describes every endpoint: <code>https://&lt;server:port&gt;/api/v1/openapi.json</code> (or <code>.yaml</code>); an API browser is built into the Web UI (<strong>Help</strong> menu).</p>
+<h2 id="formats">Formats<a class="headerlink" href="#formats" title="Permanent link">&para;</a></h2>
+<p>Requests and responses are JSON (default), XML or YAML, chosen with the <code>Content-Type</code> and <code>Accept</code> headers. The three formats carry the same representation:</p>
+<ul>
+<li>Dates are ISO-8601 strings in UTC, with milliseconds: <code>2026-10-30T09:12:44.000Z</code>. Dates in requests and filters may have any offset (<code>2026-10-30T10:00:00+01:00</code>); a date without offset is refused.</li>
+<li>The properties which are days (the end-of-sale and end-of-life dates) are dates without time, the same in any time zone, in the representations, requests and filters: <code>2030-01-01</code> (a date and time is refused).</li>
+<li>Every property is written, <code>null</code> included (<code>xsi:nil="true"</code> in XML).</li>
+<li>In XML, the root element is the kind of object (<code>&lt;domain&gt;</code>, <code>&lt;device&gt;</code>, <code>&lt;list&gt;</code> for a page, <code>&lt;problem&gt;</code> for an error), and a list is the repetition of its element, without wrapper (<code>&lt;tags&gt;core&lt;/tags&gt;&lt;tags&gt;edge&lt;/tags&gt;</code>), in requests as in responses.</li>
+</ul>
+<h2 id="objects">Objects<a class="headerlink" href="#objects" title="Permanent link">&para;</a></h2>
+<p>Every object has an <code>id</code>, a <code>url</code> (the path of the object, e.g. <code>/api/v1/domains/3</code>) and a <code>display</code> name. Every object which can be changed also has a <code>revision</code>, which is also its <code>ETag</code>, and a <code>changeDate</code>. The revision changes with every change of the object as <code>GET</code> reads it: of its own properties and of the lists it holds (the accesses, interfaces, modules and attributes of a device, the target groups of a policy, the exemptions of a rule, the triggers of a hook...). Two exceptions: the dates of the last snapshot of a device, and the values computed from other objects (the compliance of a device, the members of a dynamic group, the position of a software rule when another one moves). The API tokens can't be changed: they only have a <code>changeDate</code>, the date they were created. A configuration never changes either: it has no revision (nor <code>ETag</code>).</p>
+<p>A reference to another object (the domain of a device, its groups...) is always an object, never a bare ID: by default its brief view (<code>id</code>, <code>url</code>, <code>display</code> and a few identifying properties), its full view with <code>expand</code>. In requests, a reference is given by its ID (<code>"mgmtDomain": 3</code>) or by an object with its ID (<code>"mgmtDomain": {"id": 3}</code>, so the object read can be sent back).</p>
+<p>A device driver is a reference too, identified by its name instead of an ID: <code>"driver": {"name": "CiscoIOS12", "description": "Cisco IOS and IOS-XE"}</code> by default, the whole driver with <code>expand=driver</code>. When the driver isn't loaded anymore, only its <code>name</code> is known (<code>description</code> is <code>null</code>). In requests, it is given by its name (<code>"driver": "CiscoIOS12"</code>) or by an object with its name; the filters, <code>sort</code> and <code>groupBy</code> on <code>driver</code> use the name.</p>
+<p>Secrets (passwords, keys, communities...) are write-only: they are never returned, not even masked; <code>hasPassword</code>-like properties tell whether they are set. In a <code>PUT</code> or a <code>PATCH</code>, an absent secret is unchanged and a <code>null</code> one is cleared (where it is optional).</p>
+<h2 id="methods-and-statuses">Methods and statuses<a class="headerlink" href="#methods-and-statuses" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Effect</th>
+<th>Success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /things</code></td>
+<td>List (see below)</td>
+<td>200</td>
+</tr>
+<tr>
+<td><code>GET /things/{id}</code></td>
+<td>Get one object</td>
+<td>200, with its <code>ETag</code></td>
+</tr>
+<tr>
+<td><code>POST /things</code></td>
+<td>Create</td>
+<td>201, with <code>Location</code> and the new object</td>
+</tr>
+<tr>
+<td><code>PUT /things/{id}</code></td>
+<td>Replace: an absent optional property takes its default value, an absent required one is refused</td>
+<td>200, with the object</td>
+</tr>
+<tr>
+<td><code>PATCH /things/{id}</code></td>
+<td>Update the given properties only (<a href="https://www.rfc-editor.org/rfc/rfc7396">JSON merge patch</a>, <code>Content-Type: application/merge-patch+json</code>; <code>null</code> clears a property; a list is replaced as a whole)</td>
+<td>200, with the object</td>
+</tr>
+<tr>
+<td><code>DELETE /things/{id}</code></td>
+<td>Delete</td>
+<td>204</td>
+</tr>
+<tr>
+<td><code>POST /things/{id}/&lt;action&gt;</code></td>
+<td>Action starting a task (snapshot, compliance check...)</td>
+<td>202, with <code>Location</code> and the task</td>
+</tr>
+</tbody>
+</table>
+<p>The OpenAPI document declares the exact statuses of each operation: its success status with its headers (<code>Location</code>, <code>ETag</code>; <code>Link</code> and <code>X-Total-Count</code> for the exports), and the error statuses it can answer (as <code>Problem</code> documents, see <a href="#errors">Errors</a>).</p>
+<p>An unknown object is always a 404. <code>PUT</code>, <code>PATCH</code> and <code>DELETE</code> accept an <code>If-Match</code> header holding the ETag (revision) the object must still be at: if it was changed meanwhile, the request is refused with a 412. Without <code>If-Match</code>, a change can't fail because of a concurrent one: the object is locked while it is changed, and a <code>PATCH</code> applies to its latest version.</p>
+<p>The answers can't be cached (<code>Cache-Control: no-store</code>), and <code>If-None-Match</code> isn't supported: a <code>GET</code> always gives the current state. The ETag only tells whether the object itself was changed: its representation also has computed values and properties of other objects (the compliance of a device, its domain...), which don't change its revision.</p>
+<p>The read-only properties of an object (<code>id</code>, <code>url</code>, <code>revision</code>, dates...) are ignored in a request body, so an object read with <code>GET</code> can be modified and sent back with <code>PUT</code>. Adding a device and the actions of a device (<code>snapshot</code>, <code>run-script</code>...) are the exceptions: their body isn't the object they answer, so any property they don't take is refused. A body is read strictly, and refused (400) with an unknown property, a property given twice, a <code>null</code> for a required property or as an item of a list, decimals for an integer, a text longer than its maximum length, or anything after the object. The maximum lengths (<code>maxLength</code>) are in the OpenAPI document; the one of a secret is in bytes (UTF-8), as it is stored encrypted.</p>
+<h2 id="lists">Lists<a class="headerlink" href="#lists" title="Permanent link">&para;</a></h2>
+<p>A list answers one page, in an envelope (here with <code>count=true</code>):</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;limit&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;next&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1/devices?count=true&amp;cursor=eyJ2IjoxLCJzIjoi...&amp;limit=100&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">&quot;results&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="err">...</span><span class="w"> </span><span class="p">]</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+</span></code></pre></div>
+<ul>
+<li><code>limit</code> is the size of the page. Without <code>limit</code>, a page holds <code>netshot.http.api.pagesize.default</code> items (100, see the <a href="../../configuration-reference/#embedded-http-server">configuration reference</a>); there is no maximum. <code>limit=0</code> gives all the matching items in one answer (<code>limit</code> is then <code>0</code> in the answer, and <code>next</code> is <code>null</code>).</li>
+<li>The pages follow each other by cursor (keyset paging): <code>next</code> is the path of the next page, with a <code>cursor</code> parameter (the position of the last item of the page), or <code>null</code> on the last page (a page with a <code>next</code> link is full, and the next one isn't empty). Follow <code>next</code> as it is: the cursor is opaque (don't parse or build it), and a page starts after the last item of the previous one, even if items were added or removed meanwhile (none is skipped or given twice, unlike with an offset). A cursor continues its own list only: same path, filters, <code>q</code> and <code>sort</code>; only <code>limit</code>, <code>count</code> and the selection parameters (<code>view</code>, <code>fields</code>, <code>omit</code>, <code>expand</code>) can change from a page to the next one, anything else is refused (400, on <code>cursor</code>). There is no <code>offset</code> (400) nor previous page; a cursor doesn't expire.</li>
+<li><code>count</code> is the total number of matching items, given with <code>count=true</code> only (absent otherwise): counting costs more than reading a page on a large list.</li>
+<li><code>sort=name,-changeDate</code> sorts the list (<code>-</code> for a descending order); the empty values come last in both directions (with <code>sort=-lastSnapshotSuccessDate</code>, the devices never snapshotted are at the end); the ID always ends the order, in the direction of the last sorted field (<code>sort=-name</code> orders the devices of the same name by decreasing ID), so that the pages are defined. Without <code>sort</code>, a list is in the order of its IDs (the cheapest, indexed order), except where its resource tells otherwise (tasks: newest first; configurations: by decreasing change date; software rules: by priority; compliance results: by device, then rule).</li>
+<li><code>q=&lt;text&gt;</code> searches the text in the main text properties (case-insensitive).</li>
+</ul>
+<h3 id="filters">Filters<a class="headerlink" href="#filters" title="Permanent link">&para;</a></h3>
+<p>Any other parameter is a filter on a property, NetBox style: <code>&lt;property&gt;=&lt;value&gt;</code> for an exact match, or <code>&lt;property&gt;__&lt;lookup&gt;=&lt;value&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Lookup</th>
+<th>Meaning</th>
+<th>Lookup</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(none)</td>
+<td>equal to</td>
+<td><code>n</code></td>
+<td>not equal to</td>
+</tr>
+<tr>
+<td><code>ie</code></td>
+<td>equal to, ignoring case</td>
+<td><code>nie</code></td>
+<td>not equal to, ignoring case</td>
+</tr>
+<tr>
+<td><code>ic</code></td>
+<td>contains, ignoring case</td>
+<td><code>nic</code></td>
+<td>doesn't contain, ignoring case</td>
+</tr>
+<tr>
+<td><code>isw</code></td>
+<td>starts with, ignoring case</td>
+<td><code>nisw</code></td>
+<td>doesn't start with, ignoring case</td>
+</tr>
+<tr>
+<td><code>iew</code></td>
+<td>ends with, ignoring case</td>
+<td><code>niew</code></td>
+<td>doesn't end with, ignoring case</td>
+</tr>
+<tr>
+<td><code>regex</code></td>
+<td>matches a regular expression</td>
+<td><code>iregex</code></td>
+<td>matches, ignoring case</td>
+</tr>
+<tr>
+<td><code>lt</code>, <code>lte</code>, <code>gt</code>, <code>gte</code></td>
+<td>lower / greater than (numbers, dates)</td>
+<td><code>empty</code></td>
+<td><code>true</code>: null or empty, <code>false</code>: has a value</td>
+</tr>
+<tr>
+<td><code>net</code></td>
+<td>IP address within a subnet (<code>10.0.0.0/8</code>)</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A parameter given several times matches any of its values (<code>status=INPRODUCTION&amp;status=PREPRODUCTION</code>), and none of them for the negated lookups; different parameters must all match. The bounds (<code>lt</code>, <code>lte</code>, <code>gt</code>, <code>gte</code>) and <code>empty</code> take a single value: repeated, they are refused (400). A reference to another object (<code>mgmtDomain</code>, <code>group</code>, <code>device</code>, <code>policy</code>...) is filtered by its ID, with the exact match, <code>n</code> and <code>empty</code> only (no <code>empty</code> for the group of a device, which can be in several ones; nor for the <code>id</code>, never empty). Wildcards (<code>%</code>, <code>_</code>) are literal. A date is a date (<code>2026-10-30</code>, midnight UTC) or a date and time with offset.</p>
+<p>A list under an object (<code>/api/v1/devices/{id}/configs</code>, <code>/api/v1/groups/{id}/devices</code>, <code>/api/v1/compliance/policies/{id}/rules</code>...) is restricted to that object: it has no filter on it (<code>device</code>, <code>group</code>, <code>policy</code>...), which is refused (400).</p>
+<p>The OpenAPI document declares the filters of each list (one parameter per property and lookup), and lists the properties it can be sorted, searched and (statistics) grouped by. An unknown parameter, an unknown property, a lookup which doesn't apply to the property or an invalid value is refused with a 400 error naming the parameter.</p>
+<h3 id="views-and-fields">Views and fields<a class="headerlink" href="#views-and-fields" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>view=brief</code> or <code>view=full</code>: a list answers the brief view of its items by default, a single object its full view.</li>
+<li><code>fields=name,mgmtDomain.description</code>: only these properties (and <code>id</code>); a dotted path selects in a nested object (<code>mgmtDomain.id</code>: only the ID of the domain).</li>
+<li><code>omit=attributes,accesses</code>: every property but these.</li>
+<li><code>expand=mgmtDomain,ownerGroups</code>: the full view of these referenced objects instead of their brief view (the OpenAPI document lists the references of each representation, <code>DeviceExpand</code>...). An expanded reference is written even when the view or <code>fields</code> doesn't include it (<code>GET /api/v1/devices?expand=mgmtDomain</code> gives the brief view of the devices with their full domain); expanding an omitted property is refused (400), and so is <code>expand</code> on an object which refers to no other one.</li>
+</ul>
+<p>The brief view of an object is meant to name it and tell what it is, in a list as in the objects which refer to it. Besides <code>id</code>, <code>url</code> and <code>display</code>, it has:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Properties of the brief view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device</td>
+<td><code>name</code>, <code>mgmtAddress</code>, <code>status</code>, <code>family</code>, <code>driver</code>, <code>networkClass</code></td>
+</tr>
+<tr>
+<td>Device driver</td>
+<td><code>name</code>, <code>description</code></td>
+</tr>
+<tr>
+<td>Domain</td>
+<td><code>name</code>, <code>description</code></td>
+</tr>
+<tr>
+<td>Group</td>
+<td><code>name</code>, <code>folder</code>, <code>type</code></td>
+</tr>
+<tr>
+<td>Configuration</td>
+<td><code>device</code>, <code>changeDate</code>, <code>author</code></td>
+</tr>
+<tr>
+<td>Task</td>
+<td><code>type</code>, <code>status</code>, <code>creationDate</code>, <code>executionDate</code></td>
+</tr>
+<tr>
+<td>Diagnostic</td>
+<td><code>name</code>, <code>type</code>, <code>resultType</code>, <code>enabled</code></td>
+</tr>
+<tr>
+<td>Policy</td>
+<td><code>name</code></td>
+</tr>
+<tr>
+<td>Rule</td>
+<td><code>type</code>, <code>name</code>, <code>enabled</code></td>
+</tr>
+<tr>
+<td>Script</td>
+<td><code>name</code>, <code>folder</code>, <code>driver</code>, <code>creator</code></td>
+</tr>
+<tr>
+<td>Credential set, Vault instance</td>
+<td><code>name</code>, <code>type</code></td>
+</tr>
+<tr>
+<td>Hook</td>
+<td><code>type</code>, <code>name</code>, <code>enabled</code>, <code>targetUrl</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>fields</code> to get other properties in a list, such as the compliance of the devices (<code>fields=name,compliant</code>) or the policy of the rules (<code>fields=name,policy</code>). The OpenAPI document gives the brief view of every object (<code>DeviceBrief</code>...).</p>
+<p>These parameters also apply to the answer of a change (<code>POST</code>, <code>PUT</code>, <code>PATCH</code>): an invalid one is refused (400) before anything is changed. An operation without an object to answer (a deletion, a download, the statistics) doesn't take them.</p>
+<p>Omitting the heavy properties also makes the request lighter on the server (for instance, a device list which only needs summary properties doesn't load the attributes and accesses of the devices).</p>
+<h3 id="export-csv-and-excel">Export (CSV and Excel)<a class="headerlink" href="#export-csv-and-excel" title="Permanent link">&para;</a></h3>
+<p>The lists can be exported as a file instead of JSON, XML or YAML, with the <code>Accept</code> header of the list request: <code>text/csv</code> (RFC 4180, UTF-8 without BOM, header row) or <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code> (an Excel workbook with one sheet).</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;X-Netshot-API-Token: &lt;token&gt;&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: text/csv&quot;</span><span class="w"> </span>-o<span class="w"> </span>devices.csv<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="s1">&#39;https://&lt;server:port&gt;/api/v1/devices?status=INPRODUCTION&amp;fields=name,mgmtAddress,mgmtDomain&#39;</span>
+</span></code></pre></div>
+<p>The export is the same list as in JSON: same filters, <code>q</code>, <code>sort</code> and selection (<code>view</code>, <code>fields</code>, <code>omit</code>). The answer is an attachment (<code>Content-Disposition: attachment; filename="devices-20261101-120000.csv"</code>), without the list envelope; the number of matching items is in the <code>X-Total-Count</code> header (with <code>count=true</code>). A client which prefers JSON, or accepts <code>*/*</code>, gets JSON; only the lists can be exported (406 otherwise).</p>
+<ul>
+<li>Columns: the properties of the items (the brief view by default: <code>view=full</code> or <code>fields</code> for more). A nested object gives dotted columns (<code>mgmtDomain.description</code>, selected with <code>fields</code>), a reference gives its <code>display</code>, a driver the columns <code>driver.name</code> and <code>driver.description</code>, a list gives one cell (<code>;</code>-separated), an empty value an empty cell. Dates are ISO-8601 (UTC); in Excel, numbers, booleans and dates (UTC) are typed cells. In CSV, a text starting with <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> gets a leading <code>'</code>, so spreadsheet applications don't run it as a formula.</li>
+<li>An export isn't paginated: it has all the matching items, unless <code>limit</code> is given; the next rows are then given by the <code>Link</code> header (<code>&lt;...cursor=...&gt;; rel="next"</code>, absent on the last rows), and the <code>cursor</code> of a list page can be exported too. It can't have more than <code>netshot.http.api.export.maxrows</code> rows (100000 by default, see the <a href="../../configuration-reference/#embedded-http-server">configuration reference</a>): beyond, the request is refused (400), asking for filters or <code>limit</code>.</li>
+</ul>
+<h2 id="statistics">Statistics<a class="headerlink" href="#statistics" title="Permanent link">&para;</a></h2>
+<p>The lists which can be counted have a <code>stats</code> sub-resource (<code>/api/v1/devices/stats</code>, <code>/api/v1/configs/stats</code>, <code>/api/v1/tasks/stats</code>), which counts the objects matching the filters of the list (with <code>q</code>, and <code>query</code> for the devices):</p>
+<ul>
+<li><code>groupBy=status,mgmtDomain</code>: counts by the values of up to two fields (the fields which can be grouped by are given by each resource). A reference field gives a reference (<code>{"id", "url", "display"}</code>); an object can be counted once per value of a multivalued field (the groups or the tags of a device), with <code>null</code> for none.</li>
+<li><code>interval=hour|day|week|month</code>: counts by time bucket, on a date field (<code>on</code>, default given by each resource), over a range: <code>from</code> (included) and <code>to</code> (excluded), ISO-8601 dates or days (the start of the day in the time zone); by default, the current bucket and the previous ones: 24 hours, 7 days (today included), 12 weeks or 12 months. The buckets are aligned in <code>timeZone</code> (an IANA name, <code>UTC</code> by default: days at midnight, weeks on Monday, months on the first day), and every bucket of the range is given, with a count of 0 if empty. A request with more than 1000 buckets is refused.</li>
+<li>Only the combinations of values which have objects are given: a value without any (a task status no task has, for instance) has no row, and no series with <code>interval</code>, rather than a count of 0. Within a series, every bucket of the range is given.</li>
+</ul>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="err">GET</span><span class="w"> </span><span class="err">/api/v</span><span class="mi">1</span><span class="err">/devices/s</span><span class="kc">tats</span><span class="err">?groupBy=so</span><span class="kc">ft</span><span class="err">wareLevel&amp;group=</span><span class="mi">12</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">&quot;groupBy&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;softwareLevel&quot;</span><span class="p">],</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">&quot;interval&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;on&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;from&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;to&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;timeZone&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">&quot;results&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;softwareLevel&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;GOLD&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">},</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;softwareLevel&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SILVER&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">},</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">{</span><span class="nt">&quot;softwareLevel&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;UNKNOWN&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;count&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">}</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">]</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>count</code> is the number of matching objects. With <code>interval</code>, a row has a <code>start</code>, and the rows are by grouped value, then by time; without, by decreasing count. The paging, sort and selection parameters don't apply (400).</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>Errors are <a href="https://www.rfc-editor.org/rfc/rfc9457">problem details (RFC 9457)</a>, as <code>application/problem+json</code> (or <code>application/problem+xml</code>, or YAML, after the <code>Accept</code> header):</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;urn:netshot:error:duplicate-domain&quot;</span><span class="p">,</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Duplicate domain&quot;</span><span class="p">,</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">409</span><span class="p">,</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">&quot;detail&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A domain with this name already exists.&quot;</span><span class="p">,</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">&quot;instance&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/api/v1/domains&quot;</span><span class="p">,</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">&quot;code&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;NETSHOT_DUPLICATE_DOMAIN&quot;</span><span class="p">,</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="nt">&quot;errorCode&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">111</span><span class="p">,</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">  </span><span class="nt">&quot;errors&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><code>code</code> and <code>errorCode</code> are the Netshot error codes of the legacy API. <code>errors</code> lists the faulty parameters or properties (<code>[{"field": "name__ic", "message": "..."}]</code>). The statuses: 400 invalid request (syntax, parameter, property, validation), 401 authentication required, 403 insufficient permission, 404 unknown object, 409 conflict (duplicate, object in use, task which can't be cancelled), 412 revision mismatch (<code>If-Match</code>). Unlike the legacy API, a 412 never means anything else.</p>
+<h2 id="resources">Resources<a class="headerlink" href="#resources" title="Permanent link">&para;</a></h2>
+<h3 id="domains">Domains<a class="headerlink" href="#domains" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/domains</code>: list (read-only level), create, replace, update and delete (admin level). Filters: <code>id</code>, <code>name</code>, <code>description</code>, <code>server4Address</code> and <code>server6Address</code> (IP addresses), <code>changeDate</code>; sort: <code>id</code>, <code>name</code>, <code>changeDate</code>; <code>q</code> searches the name and description. <code>server4Address</code> and <code>server6Address</code> are the IPv4 and IPv6 addresses of Netshot as seen by the devices of the domain: each one can be null, but not both (400, <code>NETSHOT_INVALID_IP_ADDRESS</code>).</p>
+<h3 id="devices">Devices<a class="headerlink" href="#devices" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/devices</code>: list and get (read-only level); add, replace (<code>PUT</code>), update (<code>PATCH</code>) and delete (read-write level), with <code>If-Match</code>. The brief view of a device (the default of the lists, and of a device referenced by another object) has <code>name</code>, <code>mgmtAddress</code>, <code>status</code>, <code>family</code>, <code>driver</code> (a reference) and <code>networkClass</code>; <code>view=full</code> or <code>fields</code> for the other properties. These ones and <code>softwareLevel</code>, <code>compliant</code>, <code>endOfLife</code> and <code>endOfSale</code> are read with a light query: a list which selects nothing else (<code>fields=name,status,compliant,softwareLevel</code>) costs little. The collections of a device (<code>tags</code>, <code>virtualDevices</code>, <code>vrfInstances</code>, <code>attributes</code>, <code>accesses</code>, <code>ownerGroups</code>) are loaded only when selected: select only the properties you need for lists of many devices.</p>
+<p>Filters: <code>id</code>, <code>name</code>, <code>mgmtAddress</code>, <code>status</code>, <code>mgmtDomain</code> (domain ID), <code>family</code>, <code>driver</code>, <code>networkClass</code>, <code>softwareVersion</code>, <code>softwareLevel</code>, <code>serialNumber</code>, <code>location</code>, <code>contact</code>, <code>comments</code>, <code>creator</code>, <code>cachedIpAddress</code>, <code>creationDate</code>, <code>changeDate</code>, <code>eolDate</code>, <code>eosDate</code>, <code>group</code> (member of the group of this ID), <code>tag</code> (has this tag; <code>tag__empty=true</code> for the devices without tag), <code>compliant</code> (<code>true</code>: no non-conforming compliance result). <code>q</code> searches the name, management address, family, software version, serial number, location, contact and comments. <code>query</code> takes a device search query in the <a href="../../user-guide/devices/#searching-for-devices">Netshot query language</a>, combined with the other filters:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;X-Netshot-API-Token: &lt;token&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="s1">&#39;https://&lt;server:port&gt;/api/v1/devices?query=%5BFamily%5D%20is%20%22Cisco%20ISR%22&amp;location__isw=paris&amp;fields=name,mgmtAddress&#39;</span>
+</span></code></pre></div>
+<p>With a <code>query</code>, the list (<code>/devices</code>, <code>/groups/{id}/devices</code>) also gives the query as it is applied, in its canonical form, as <code>query</code> next to <code>results</code> (<code>"query": "[Family] is \"Cisco ISR\""</code>); an invalid query is a 400 (<code>NETSHOT_INVALID_SEARCH_STRING</code>, on the <code>query</code> parameter).</p>
+<p><code>GET /api/v1/devices/stats</code> counts the devices (see <a href="#statistics">Statistics</a>): <code>groupBy</code> <code>status</code>, <code>mgmtDomain</code>, <code>family</code>, <code>driver</code>, <code>networkClass</code>, <code>softwareVersion</code>, <code>softwareLevel</code>, <code>location</code>, <code>eolDate</code>, <code>eosDate</code>, <code>group</code>, <code>tag</code>, <code>compliant</code>; time buckets on <code>creationDate</code> (default), <code>changeDate</code>, <code>eolDate</code>, <code>eosDate</code> (days: in UTC only), <code>lastSnapshotSuccessDate</code> or <code>lastSnapshotFailureDate</code>. For instance the compliance of the devices of each group: <code>/api/v1/devices/stats?groupBy=group,compliant</code>.</p>
+<p><code>lastSnapshotSuccessDate</code> and <code>lastSnapshotFailureDate</code> (full view; null if never) tell when the last snapshot of the device succeeded and failed. They are maintained by the snapshot tasks (a cancelled snapshot changes neither) and read-only; at upgrade, they are initialized from the task history. They can be filtered and sorted on, for instance the devices in production without successful snapshot for a week: <code>/api/v1/devices?status=INPRODUCTION&amp;lastSnapshotSuccessDate__lt=2026-10-25T00:00:00Z&amp;sort=lastSnapshotSuccessDate</code>.</p>
+<p><strong>Excel workbook of the devices</strong>: with the Excel format, <code>include</code> gives a multi-sheet workbook instead of the single list sheet, for the devices matching the filters, <code>q</code> and <code>query</code> of the request: <code>GET /api/v1/devices?fields=name,mgmtAddress,location&amp;include=interfaces,inventory,compliance</code> with <code>Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>. It has a <code>Summary</code> sheet (with the domains and groups of the <code>mgmtDomain</code> and <code>group</code> filters, and the number of selected devices if the request has an <code>id</code> filter), a <code>Devices</code> sheet which is the list (its columns are selected with <code>view</code>, <code>fields</code> and <code>omit</code>, as for the list export), and one sheet per <code>include</code> item: <code>interfaces</code>, <code>inventory</code> (the current modules), <code>inventoryHistory</code> (the removed modules too), <code>compliance</code> (configuration compliance), <code>groups</code> (groups and memberships), <code>driverAttributes</code>. An empty <code>include=</code> gives the <code>Summary</code> and <code>Devices</code> sheets only. <code>include</code> with another format is refused (400): a CSV export is always the list alone.</p>
+<p><strong>Adding a device</strong> is asynchronous: <code>POST /api/v1/devices</code> answers <code>202 Accepted</code> with the task and its <code>Location: /api/v1/tasks/{id}</code>. Without <code>driver</code>, a discovery task finds the driver of the device (an SNMP community must exist for the domain), and the device is only created if the discovery succeeds (<code>accesses</code> and <code>options</code> are then refused). With <code>driver</code>, the device is created at once, with a snapshot task. Properties: <code>mgmtAddress</code> (IPv4 or IPv6 address, or host name; an IPv6 address is given back in its canonical form, compressed and in lower case) and <code>mgmtDomain</code> (required), <code>driver</code>, <code>comments</code>, <code>tags</code>, <code>options</code>, <code>accesses</code>. An address already used by another active (not disabled) device, in any domain and whatever its case, is a 409 (<code>NETSHOT_DUPLICATE_DEVICE</code>), for a creation as for an update (<code>PUT</code>, <code>PATCH</code>); a discovery task fails in that case.</p>
+<p><strong>Replacing a device</strong> (<code>PUT</code>) takes its editable properties: <code>mgmtAddress</code>, <code>mgmtDomain</code>, <code>status</code>, <code>comments</code>, <code>tags</code>, <code>options</code>, <code>accesses</code>. The rest (family, serial number, software...) is read-only and ignored when sent back, so a device read can be modified and sent back. As any <code>PUT</code>, it is a full replacement: absent <code>accesses</code>, <code>tags</code> or <code>options</code> are emptied. <code>PATCH</code> changes the given properties only (<code>accesses</code> is replaced as a whole).</p>
+<p><strong>Accesses</strong>: each access has <code>accessName</code> (as declared by the driver: <code>ssh</code>, <code>telnet</code>, <code>snmp</code>...), <code>address</code>, <code>port</code>, <code>sshHostKeyVerification</code> (<code>TRUST_ANY</code> by default, or <code>TRUST_KNOWN</code>), <code>sshTrustedHostKeys</code> (one key per line; <code>null</code> or empty clears them, so that the next connection learns the key again), <code>httpsCaTrustMode</code> (<code>SYSTEM_TRUSTSTORE</code> by default, <code>CUSTOM_CA</code> or <code>TRUST_ANY</code>), <code>httpsCustomCaCertificate</code>, and at most one of <code>globalCredentialSet</code> (a reference to a global credential set) and <code>specificCredentialSet</code> (credentials of this device only: a <code>type</code> and the properties of a credential set, without name nor domain; secrets write-only, as for the credential sets). An access which isn't listed anymore is removed, with its specific credentials.</p>
+<p><strong>Actions</strong> create a task and answer <code>202</code> with it (and its <code>Location</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Level</th>
+<th>Body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/v1/devices/{id}/snapshot</code></td>
+<td>operator</td>
+<td><code>runDiagnostics</code>, <code>checkCompliance</code> (<code>true</code> if absent)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/devices/{id}/check-compliance</code></td>
+<td>operator</td>
+<td></td>
+</tr>
+<tr>
+<td><code>POST /api/v1/devices/{id}/run-diagnostics</code></td>
+<td>operator</td>
+<td><code>checkCompliance</code> (<code>true</code> if absent)</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/devices/{id}/run-script</code></td>
+<td>execute-read-write</td>
+<td><code>savedScript</code> (a reference) or <code>script</code> and <code>driver</code>; <code>userInputValues</code>, <code>secretInputs</code>, <code>runSnapshot</code>, <code>runDiagnostics</code>, <code>checkCompliance</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Secret script inputs</strong>: the values of the inputs a script declares with <code>secret: true</code> are given in <code>userInputValues</code> as the others, but stored apart, encrypted, and erased when the task ends; or they are read from a Vault instance (one allowing the non-admin use, <code>nonAdminUse</code>), with <code>secretInputs</code>: by input name, a <code>vaultInstance</code> (a reference) and a <code>path</code> (the path and key of the secret), as the Vault locations of the credential sets. The <code>parameters</code> of the task never give the values: <code>userInputValues</code> leaves the secret inputs out, and <code>secretInputs</code> gives, by input name, either the Vault location (<code>vaultInstance</code>, an object with its <code>id</code>, and <code>path</code>) or <code>valueStored</code> (whether the value given at creation is still stored: until the end of the task). The next occurrence of a repeating task doesn't get the values (it fails).</p>
+<p>The body is optional (except for the scripts), and takes the scheduling properties of the tasks too: <code>comments</code>, <code>scheduleType</code> (<code>ASAP</code> by default, <code>AT</code>, <code>HOURLY</code>, <code>DAILY</code>, <code>WEEKLY</code>, <code>MONTHLY</code>), <code>scheduleReference</code>, <code>scheduleFactor</code>, <code>priority</code> (1 to 9, 5 by default), <code>debugEnabled</code>.</p>
+<p><strong>Sub-resources</strong> (read-only level; 404 for an unknown device):</p>
+<ul>
+<li><code>GET /api/v1/devices/{id}/interfaces</code>: the network interfaces (<code>name</code>, <code>description</code>, <code>enabled</code>, <code>macAddress</code>, <code>ipAddresses</code>, <code>vrf</code>, <code>virtualDevice</code>, <code>level3</code>...). Filters: <code>name</code>, <code>description</code>, <code>vrf</code>, <code>virtualDevice</code>, <code>enabled</code>, <code>level3</code>, <code>macAddress</code>, <code>ipAddress</code> (<code>ipAddress__net=10.0.0.0/24</code>); <code>q</code> searches the name and description.</li>
+<li><code>GET /api/v1/devices/{id}/modules</code>: the current modules (<code>slot</code>, <code>partNumber</code>, <code>serialNumber</code>, <code>firstSeenDate</code>, <code>lastSeenDate</code>, <code>removed</code>); with <code>includeRemoved=true</code>, the modules removed from the device (kept for the history) too. Filter on <code>removed</code> to get one kind only (<code>removed=true</code>: the removed modules).</li>
+<li><code>GET /api/v1/devices/{id}/tasks</code>, <code>/configs</code>, <code>/diagnostic-results</code>, <code>/compliance-results</code>: the tasks, configurations and results of the device (see these resources).</li>
+</ul>
+<p>The interfaces and modules have an <code>id</code> and a <code>display</code>, but no <code>url</code> (they aren't addressable on their own).</p>
+<h3 id="configurations">Configurations<a class="headerlink" href="#configurations" title="Permanent link">&para;</a></h3>
+<p><code>GET /api/v1/configs</code> (read-only level) lists the configurations of all the devices, the latest first, in their brief view by default (<code>device</code> reference, <code>changeDate</code>, <code>author</code>). Filters: <code>id</code>, <code>device</code>, <code>changeDate</code>, <code>author</code>, <code>mgmtDomain</code>, <code>group</code>; <code>q</code> searches the author. <code>GET /api/v1/devices/{id}/configs</code> is the same list for a device.</p>
+<ul>
+<li><code>GET /api/v1/configs/stats</code> counts the configurations (the configuration changes, see <a href="#statistics">Statistics</a>): <code>groupBy</code> <code>device</code> or <code>author</code>; time buckets on <code>changeDate</code>. For instance the changes of the last 7 days, by day: <code>/api/v1/configs/stats?interval=day</code>.</li>
+<li><code>GET /api/v1/configs/{id}</code> gives a configuration with its <code>attributes</code> (<code>name</code>, <code>type</code>, and the <code>value</code> of the numeric, text and binary ones; for the long texts and files, the <code>url</code> to download them: they are never inlined).</li>
+<li><code>GET /api/v1/configs/{id}/items/{item}</code> downloads a long text (<code>text/plain</code>) or a file (<code>application/octet-stream</code>) item, as an attachment.</li>
+<li><code>GET /api/v1/configs/{id}/diff?with={otherId}</code> compares the configuration (the revised one) with <code>with</code> (the original one; by default, the previous configuration of the device): <code>original</code> and <code>revised</code> references, <code>deltas</code> by compared item.</li>
+</ul>
+<h3 id="catalogs">Catalogs<a class="headerlink" href="#catalogs" title="Permanent link">&para;</a></h3>
+<p>Read-only lists of the values found in the inventory (read-only level), with filters on every property, sort and <code>q</code>; these aggregates have no <code>id</code> nor <code>url</code>:</p>
+<ul>
+<li><code>GET /api/v1/device-families</code>: <code>driver</code> (a reference), <code>family</code>, <code>deviceCount</code>.</li>
+<li><code>GET /api/v1/device-tags</code>: <code>name</code>, <code>deviceCount</code>.</li>
+<li><code>GET /api/v1/part-numbers</code>: <code>partNumber</code>, <code>moduleCount</code>.</li>
+<li><code>GET /api/v1/software-versions</code>: <code>version</code>, <code>deviceCount</code>.</li>
+<li><code>GET /api/v1/device-drivers</code>: the loaded drivers, in their brief view by default (<code>name</code>, <code>description</code>); with <code>view=full</code>, all their properties (<code>version</code>, <code>author</code>, <code>priority</code>, <code>protocols</code> (<code>SSH</code>, <code>TELNET</code>, <code>SNMP_V1</code>, <code>SNMP_V2C</code>, <code>SNMP_V3</code>, <code>HTTP</code>, <code>HTTPS</code>, as the access <code>protocol</code>), <code>cliMainModes</code>, <code>attributes</code>, <code>options</code>, <code>accesses</code>...). <code>POST /api/v1/device-drivers/reload</code> (admin level) reloads the drivers from their files, on every member of the cluster (204).</li>
+</ul>
+<h3 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/groups</code>: list and get (read-only level), create, replace, update and delete (read-write level). <code>type</code> is <code>STATIC</code> or <code>DYNAMIC</code> and can't change. The devices of a static group are given by <code>devices</code> (references, in order: their IDs, or objects with an <code>id</code>), which is write-only: it isn't part of the group representation, and when it is absent from a <code>PUT</code> or a <code>PATCH</code> the members are unchanged. The members of a dynamic group follow its <code>query</code>, which is required (400 when it is absent or <code>null</code>); an empty query selects all the devices. <code>query</code> is refused for a static group, and <code>devices</code> for a dynamic one (400).</p>
+<p><code>GET /api/v1/groups/{id}/devices</code> lists the devices of a group, with the parameters of the device list (it is the device list filtered on <code>group={id}</code>).</p>
+<p>Filters: <code>id</code>, <code>name</code>, <code>folder</code>, <code>type</code>, <code>hiddenFromReports</code>, <code>query</code>, <code>changeDate</code>, <code>device</code> (the groups a device is a member of); sort: <code>id</code>, <code>name</code>, <code>folder</code>, <code>type</code>, <code>changeDate</code>; <code>q</code> searches the name, folder and query.</p>
+<h3 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/tasks</code>: list and get (read-only level), the latest first. A task has a <code>type</code> (<code>TAKE_SNAPSHOT</code>, <code>TAKE_GROUP_SNAPSHOT</code>, <code>RUN_DIAGNOSTICS</code>, <code>RUN_GROUP_DIAGNOSTICS</code>, <code>CHECK_COMPLIANCE</code>, <code>CHECK_GROUP_COMPLIANCE</code>, <code>CHECK_GROUP_SOFTWARE</code>, <code>RUN_DEVICE_SCRIPT</code>, <code>RUN_DEVICE_GROUP_SCRIPT</code>, <code>DISCOVER_DEVICE_TYPE</code>, <code>SCAN_SUBNETS</code> or <code>PURGE_DATABASE</code>), its <code>creator</code>, a <code>status</code>, its target <code>device</code> or <code>group</code> and its <code>parentTask</code> (for the per-device tasks of a group task) as references, its schedule, its <code>log</code> and the <code>parameters</code> of its type (the options of a snapshot, the script of a script task...).</p>
+<ul>
+<li><code>POST /api/v1/tasks/{id}/cancel</code> (read-write level) cancels a scheduled task, or requests the cancellation of a running group task, or of a device task still waiting for its device (<code>cancelRequested</code>); a task in another status can't be cancelled (409).</li>
+<li><code>POST /api/v1/tasks</code> (operator level) creates a task (<code>202</code> with the task): <code>type</code> (as the <code>type</code> of the tasks; <code>DISCOVER_DEVICE_TYPE</code> can't be created), the target <code>device</code>, <code>group</code> or <code>deviceList</code> (references) depending on the type, its <code>parameters</code> (the keys the <code>parameters</code> of a task show), and the scheduling properties of the device actions, <code>scheduleMode</code> and <code>stopOnFailure</code>. Running scripts needs the execute-read-write level, scanning subnets the read-write level, purging the database the admin level.</li>
+<li><code>GET /api/v1/tasks/{id}/debug-log</code> (read-write level, <code>text/plain</code>) gives the debug log of a task run with debug enabled.</li>
+<li><code>GET /api/v1/tasks/stats</code> counts the tasks (see <a href="#statistics">Statistics</a>): <code>groupBy</code> <code>type</code>, <code>status</code>, <code>creator</code>, <code>scheduleType</code>, <code>device</code>, <code>group</code>, <code>runnerId</code>; time buckets on <code>executionDate</code> (default; the tasks which haven't run aren't counted), <code>creationDate</code>, <code>changeDate</code>, <code>scheduleReference</code> or <code>date</code>. For instance the finished tasks of the last day, by hour and status: <code>/api/v1/tasks/stats?interval=hour&amp;groupBy=status&amp;status=SUCCESS&amp;status=FAILURE&amp;status=CANCELLED</code>.</li>
+<li>The number of tasks by status is <code>GET /api/v1/tasks/stats?groupBy=status</code> (the statuses without task aren't listed), for the children of a task with <code>parentTask=&lt;id&gt;</code>. The number of task threads is a statistic of the <code>task-manager</code> service (<code>threads</code>, see <code>GET /api/v1/system/services</code>).</li>
+</ul>
+<p>Filters: <code>id</code>, <code>type</code>, <code>status</code>, <code>creator</code>, <code>target</code>, <code>comments</code>, <code>priority</code>, <code>scheduleType</code>, <code>scheduleReference</code>, <code>creationDate</code>, <code>changeDate</code>, <code>executionDate</code>, <code>date</code>, <code>activity</code>, <code>device</code>, <code>group</code>, <code>parentTask</code>, <code>childOrder</code>, <code>runnerId</code>, <code>debugEnabled</code>; <code>q</code> searches the creator, target and comments. <code>date</code> is the execution date of a task, or its change date if it hasn't run; <code>activity</code> ranks the status, the active tasks first (0 running, 1 waiting, 2 scheduled, 3 new, 4 done): <code>sort=activity,-date</code> lists the active tasks first, then the latest ones.</p>
+<h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/diagnostics</code>: list and get (read-only level); create, replace (<code>PUT</code>), update (<code>PATCH</code>) and delete (execute-read-write level). A diagnostic collects a piece of data from the devices of a group, and has a <code>type</code>: <code>SIMPLE</code> (a CLI command, with <code>driver</code>, <code>cliMode</code>, <code>command</code> and an optional <code>modifierPattern</code>/<code>modifierReplacement</code> applied to the output; it only runs on the devices with this driver), <code>JAVASCRIPT</code> or <code>PYTHON</code> (a <code>script</code>). The properties of the other types are null, and refused in a request (400), as are an unknown driver and an invalid pattern. <code>resultType</code> is <code>TEXT</code>, <code>LONGTEXT</code>, <code>NUMERIC</code> or <code>BINARY</code>. The target group is the <code>targetGroup</code> reference; in requests it is given by its ID (<code>"targetGroup": 3</code>, or an object with an <code>id</code>, such as the one read), and cleared with <code>null</code>. The type of a diagnostic can't change. Changing the target group deletes the results of the diagnostic; deleting a diagnostic deletes its results. With <code>If-Match</code>.</p>
+<p>Filters: <code>id</code>, <code>name</code>, <code>type</code>, <code>resultType</code>, <code>enabled</code>, <code>targetGroup</code>, <code>driver</code>; <code>q</code> searches the name. Sort: <code>name</code>, <code>type</code>, <code>resultType</code>, <code>enabled</code>, <code>driver</code> (default <code>id</code>).</p>
+<h3 id="diagnostic-results-of-a-device">Diagnostic results of a device<a class="headerlink" href="#diagnostic-results-of-a-device" title="Permanent link">&para;</a></h3>
+<p><code>GET /api/v1/devices/{id}/diagnostic-results</code> (read-only level): the last result of each diagnostic run on the device (404 for an unknown device), in their full view by default. A result has the <code>diagnostic</code> (reference, <code>expand=diagnostic</code> for the full diagnostic), its <code>type</code> (<code>TEXT</code>, <code>LONGTEXT</code>, <code>NUMERIC</code> or <code>BINARY</code>), its typed <code>value</code> (a string, a number or a boolean), and the <code>creationDate</code> (when the diagnostic first gave this value) and <code>lastCheckDate</code>.</p>
+<p>Filters: <code>diagnostic</code>, <code>diagnosticName</code>, <code>type</code>, <code>creationDate</code>, <code>lastCheckDate</code>; <code>q</code> searches the diagnostic name. Sort: <code>diagnosticName</code>, <code>type</code>, <code>creationDate</code>, <code>lastCheckDate</code>.</p>
+<h3 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/scripts</code>: list, get, create, replace (<code>PUT</code>), update (<code>PATCH</code>), delete and validation (execute-read-write level), with <code>If-Match</code>. A script is a JavaScript command script written for a device driver (<code>driver</code>), kept in a <code>folder</code>; its <code>creator</code> is the user who created it (a change keeps it). A new or changed script is validated (driver, name, code). The list is in its brief view by default (<code>name</code>, <code>folder</code>, <code>driver</code>, <code>creator</code>, without the code). <code>userInputDefinitions</code> (the user inputs the script asks for, extracted by evaluating it) are written when a script is read, created or validated, and in a list only when asked for.</p>
+<p><code>POST /api/v1/scripts/validate</code> checks a script definition (driver, name, code) without saving it: 200 with the script as it would be created (<code>id</code> 0, no <code>url</code>) and its user inputs, or 400 with the problem.</p>
+<p>Filters: <code>id</code>, <code>name</code>, <code>folder</code>, <code>driver</code>, <code>creator</code>; <code>q</code> searches the name, folder and creator. Sort: <code>name</code>, <code>folder</code>, <code>driver</code>, <code>creator</code> (default <code>id</code>).</p>
+<h3 id="credential-sets">Credential sets<a class="headerlink" href="#credential-sets" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/credential-sets</code>: list and get (read-only level); create, replace (<code>PUT</code>), update (<code>PATCH</code>) and delete (admin level), with <code>If-Match</code>. The global credential sets are the accounts and SNMP communities Netshot tries on the devices.</p>
+<ul>
+<li><code>type</code>: <code>SSH</code>, <code>SSH_KEY</code>, <code>TELNET</code>, <code>HTTP</code>, <code>SNMP_V1</code>, <code>SNMP_V2C</code> or <code>SNMP_V3</code>; it is chosen at creation and can't change. A property which doesn't apply to the type is refused (400).</li>
+<li>The secrets (<code>password</code>, <code>superPassword</code>, <code>privateKey</code>, <code>community</code>, <code>authKey</code>, <code>privKey</code>) are write-only; the representation has <code>hasPassword</code>, <code>hasSuperPassword</code>, <code>hasPrivateKey</code>, <code>hasCommunity</code>, <code>hasAuthKey</code>, <code>hasPrivKey</code> (<code>null</code> where they don't apply). A required secret can't be cleared.</li>
+<li>Required at creation: <code>username</code> and <code>password</code> for <code>SSH</code>, <code>TELNET</code> and <code>HTTP</code>; <code>username</code> and <code>privateKey</code> for <code>SSH_KEY</code> (<code>password</code> is then the optional key passphrase); <code>community</code> for <code>SNMP_V1</code> and <code>SNMP_V2C</code>; <code>username</code> for <code>SNMP_V3</code>, with <code>authKey</code> and <code>privKey</code> unless <code>authType</code> / <code>privType</code> is <code>NONE</code> (the default).</li>
+<li><code>mgmtDomain</code> is a reference (none for all domains).</li>
+<li>A field can be read from a Vault instance instead of being given by value: <code>usernameVault</code>, <code>passwordVault</code>, <code>superPasswordVault</code>, <code>privateKeyVault</code>, <code>communityVault</code>, <code>authKeyVault</code>, <code>privKeyVault</code>, each <code>{"vaultInstance": &lt;reference&gt;, "path": "app/creds/key"}</code>. Give the value or the location, not both. A location isn't a secret: it is returned.</li>
+<li>The device-specific credential sets (owned by the access of a device) aren't listed by default: <code>deviceSpecific=true</code> lists them. They can be read, not changed or deleted here (409).</li>
+</ul>
+<p>Deleting a credential set which is in use isn't refused: the device accesses and the tasks using it lose it.</p>
+<p>Filters: <code>id</code>, <code>name</code>, <code>type</code>, <code>mgmtDomain</code> (<code>mgmtDomain__empty=true</code> for none), <code>deviceSpecific</code>, <code>username</code>, <code>changeDate</code>; <code>q</code> searches the name and username.</p>
+<h3 id="vault-instances">Vault instances<a class="headerlink" href="#vault-instances" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/vault-instances</code>: list and get (read-only level); create, replace, update and delete (admin level), with <code>If-Match</code>. A Vault instance is an external secret store (HashiCorp Vault KV v2, <code>type</code> <code>HASHICORP_KV2</code>) the credential fields can be read from; it can't be deleted while a credential field refers to it (409).</p>
+<ul>
+<li><code>authMethod</code> <code>APPROLE</code> needs <code>appRoleId</code> and <code>appRoleSecretId</code>; <code>JWT</code> needs <code>jwtIdpTokenEndpoint</code>, <code>jwtClientId</code>, <code>jwtVaultRole</code> and <code>jwtClientSecret</code>. The secrets <code>appRoleSecretId</code> and <code>jwtClientSecret</code> are write-only (<code>hasAppRoleSecretId</code>, <code>hasJwtClientSecret</code>).</li>
+<li>Defaults: <code>httpsCaTrustMode</code> <code>SYSTEM_TRUSTSTORE</code> (<code>CUSTOM_CA</code> needs a certificate), <code>kvMountPath</code> <code>secret</code>, <code>appRoleMountPath</code> <code>approle</code>, <code>jwtMountPath</code> <code>jwt</code>.</li>
+<li><code>nonAdminUse</code> (<code>false</code> if absent, filterable) tells whether the users who are not administrators can use the instance, to declare secrets on the devices: only such an instance is accepted in the credential set specific to a device access (<code>accesses[].specificCredentialSet</code> of the devices), which refuses the other instances (400, field <code>...Vault</code>). A user who is not an administrator only lists and gets these instances (404 for the others); where a credential set refers to another instance, only the name and type of the instance are given to this user (the settings are <code>null</code>).</li>
+<li><code>POST /api/v1/vault-instances/{id}/test</code> tests a saved instance, <code>POST /api/v1/vault-instances/test</code> a complete definition (secrets included) which isn't saved. Both answer 200 with <code>{"success": true|false, "message": ...}</code>: a failed connection isn't an error status.</li>
+</ul>
+<p>Filters: <code>id</code>, <code>name</code>, <code>type</code>, <code>baseUrl</code>, <code>namespace</code>, <code>authMethod</code>, <code>changeDate</code>; <code>q</code> searches the name and base URL.</p>
+<h3 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h3>
+<p>The compliance resources are read with the read-only level, changed with the read-write level, with <code>If-Match</code>.</p>
+<p><strong>Policies</strong> (<code>/api/v1/compliance/policies</code>): list, get, create, replace, update, delete. A policy has a <code>name</code> and <code>targetGroups</code> (references to groups). Removing a group from a policy deletes the compliance results of the devices of that group. <code>GET /api/v1/compliance/policies/{id}/rules</code> lists the rules of the policy, with the parameters of the rule list. Filters: <code>id</code>, <code>name</code>, <code>targetGroup</code>; <code>q</code> searches the name.</p>
+<p><strong>Rules</strong> (<code>/api/v1/compliance/rules</code>): list, get, create, replace, update, delete. A rule has a <code>type</code>: <code>TEXT</code> (<code>field</code>, <code>context</code>, <code>text</code>, <code>regExp</code>, <code>invert</code>, <code>anyBlock</code>, <code>matchAll</code>, <code>normalize</code>, <code>driver</code>, which must exist), <code>JAVASCRIPT</code> or <code>PYTHON</code> (<code>script</code>, the template script if absent), and in every case a <code>name</code>, <code>enabled</code> (false if absent) and its <code>policy</code> (required at creation). The type and the policy of a rule can't change. Filters: <code>id</code>, <code>name</code>, <code>type</code>, <code>enabled</code>, <code>policy</code>, <code>field</code>, <code>driver</code>, <code>text</code>; <code>q</code> searches the name and text.</p>
+<ul>
+<li><code>GET /api/v1/compliance/rules/{id}/exemptions</code>: the devices exempted from the rule (<code>device</code> reference, <code>expirationDate</code>); filters <code>device</code>, <code>expirationDate</code>.</li>
+<li><code>PUT /api/v1/compliance/rules/{id}/exemptions</code> with <code>{"results": [{"device": 12, "expirationDate": "2030-01-01T00:00:00.000Z"}]}</code> replaces the whole set (an empty list removes it) and answers the whole new set. The complete list, as read, can be sent back; a page of it (with a <code>next</code>) is refused. The exemptions belong to the rule: the change increments the revision of the rule, and <code>If-Match</code> takes the revision of the rule, which the <code>ETag</code> of the answer gives.</li>
+<li><code>POST /api/v1/compliance/rules/test</code> with <code>{"rule": {&lt;rule definition&gt;}, "device": 12}</code> checks a rule definition (not stored) against a device, and answers <code>{"result": ..., "log": ..., "comment": ...}</code> (<code>CONFORMING</code>, <code>NONCONFORMING</code>, <code>NOTAPPLICABLE</code>, <code>INVALIDRULE</code>...). A device without configuration gives <code>NOTAPPLICABLE</code>; an unknown device is a 404.</li>
+</ul>
+<p><strong>Software rules</strong> (<code>/api/v1/compliance/software-rules</code>): list, get, create, replace, update, delete. Properties: <code>priority</code>, <code>level</code> (<code>GOLD</code>, <code>SILVER</code>, <code>BRONZE</code>), <code>targetGroup</code>, <code>driver</code>, <code>family</code>, <code>familyRegExp</code>, <code>softwareVersion</code>, <code>softwareVersionRegExp</code>, <code>partNumber</code>, <code>partNumberRegExp</code>. The rules are checked in order and the first match wins: <code>priority</code> is the position of the rule, from 1. A new rule is the last one unless <code>priority</code> is given; writing <code>priority</code> moves the rule to that position and shifts the others; without it, a rule keeps its position. Filters on all the properties; default order: the priority.</p>
+<p><strong>Hardware rules</strong> (<code>/api/v1/compliance/hardware-rules</code>): list, get, create, replace, update, delete. Properties: <code>partNumber</code>, <code>partNumberRegExp</code>, <code>eosDate</code> (end of sale) and <code>eolDate</code> (end of life), as days (<code>2030-01-01</code>), <code>targetGroup</code>, <code>driver</code>, <code>family</code>, <code>familyRegExp</code>; filters on all of them. For the software and hardware rules, an unknown group or driver, or an invalid regular expression, is a 400.</p>
+<p><strong>Compliance results of a device</strong>: <code>GET /api/v1/devices/{id}/compliance-results</code> lists the rules of the policies applying to the device (through its groups): <code>rule</code> and <code>policy</code> references, <code>result</code> (null if never checked), <code>comment</code>, <code>checkDate</code>, <code>exemptionExpirationDate</code>. Filters: <code>rule</code>, <code>ruleName</code>, <code>policy</code>, <code>policyName</code>, <code>result</code>, <code>checkDate</code>, <code>exemptionExpirationDate</code>; <code>q</code> searches the rule and policy names. An unknown device is a 404.</p>
+<h3 id="compliance-results">Compliance results<a class="headerlink" href="#compliance-results" title="Permanent link">&para;</a></h3>
+<p><code>GET /api/v1/compliance-results</code> (read-only level) lists the compliance results across the devices: the result of the last check of each rule on each device, one row per device and rule (paginated). A result links a device and a rule: it has no <code>id</code> nor <code>url</code> (and no <code>id</code> filter), and a list of results always ends its order with the device and the rule, so that the pages are stable. Properties: <code>device</code>, <code>rule</code>, <code>policy</code> (references), <code>result</code> (<code>CONFORMING</code>, <code>NONCONFORMING</code>, <code>EXEMPTED</code>, <code>INVALIDRULE</code>, <code>DISABLED</code>, <code>NOTAPPLICABLE</code>), <code>comment</code>, <code>checkDate</code>, <code>exemptionExpirationDate</code>; the brief view has <code>device</code>, <code>rule</code>, <code>policy</code>, <code>result</code> and <code>checkDate</code>. Filters: <code>device</code>, <code>deviceName</code>, <code>mgmtDomain</code>, <code>group</code> (the groups of the device), <code>rule</code>, <code>ruleName</code>, <code>policy</code>, <code>policyName</code>, <code>result</code>, <code>checkDate</code>, <code>exemptionExpirationDate</code>; <code>q</code> searches the device, rule and policy names. Default order: device (ID), then rule (ID).</p>
+<p><code>GET /api/v1/devices/{id}/compliance-results</code> lists the results of a device; unlike the list above, it also lists the rules which apply to the device but were never checked on it (with a null <code>result</code>).</p>
+<p><code>GET /api/v1/compliance-results/stats</code> counts the results (see <a href="#statistics">Statistics</a>): <code>groupBy</code> <code>result</code>, <code>policy</code>, <code>rule</code>, <code>device</code>, <code>group</code>, <code>mgmtDomain</code>; time buckets on <code>checkDate</code> (default) or <code>exemptionExpirationDate</code>. For instance <code>/api/v1/compliance-results/stats?groupBy=policy,result</code>.</p>
+<h3 id="reports">Reports<a class="headerlink" href="#reports" title="Permanent link">&para;</a></h3>
+<p>The v1 API has no report endpoints: the reports of the legacy API are queries on the lists and their statistics.</p>
+<table>
+<thead>
+<tr>
+<th>Legacy report</th>
+<th>v1 query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration compliance of the groups</td>
+<td><code>GET /api/v1/devices/stats?groupBy=group,compliant</code></td>
+</tr>
+<tr>
+<td>Software compliance of the groups</td>
+<td><code>GET /api/v1/devices/stats?groupBy=group,softwareLevel</code></td>
+</tr>
+<tr>
+<td>Hardware support (end of sale/life) statistics</td>
+<td><code>GET /api/v1/devices/stats?groupBy=eosDate</code> (or <code>eolDate</code>)</td>
+</tr>
+<tr>
+<td>Configuration changes of the last days</td>
+<td><code>GET /api/v1/configs/stats?interval=day</code></td>
+</tr>
+<tr>
+<td>Devices without successful snapshot</td>
+<td><code>GET /api/v1/devices?status=INPRODUCTION&amp;lastSnapshotSuccessDate__lt=&lt;date&gt;</code> (<code>lastSnapshotSuccessDate__empty=true</code>: never)</td>
+</tr>
+<tr>
+<td>Configuration compliance statuses</td>
+<td><code>GET /api/v1/compliance-results?...</code> (counts: <code>/api/v1/compliance-results/stats?groupBy=policy,result</code>)</td>
+</tr>
+<tr>
+<td>Non-compliant devices of a group</td>
+<td><code>GET /api/v1/compliance-results?group=&lt;id&gt;&amp;result=NONCONFORMING</code></td>
+</tr>
+<tr>
+<td>Devices of a group by software level</td>
+<td><code>GET /api/v1/devices?group=&lt;id&gt;&amp;softwareLevel=&lt;level&gt;</code></td>
+</tr>
+<tr>
+<td>Devices reaching end of sale/life</td>
+<td><code>GET /api/v1/devices?eosDate__lte=&lt;date&gt;</code> (or <code>eolDate__lte</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h3>
+<p><code>POST /api/v1/auth/session</code> logs in and creates a session (the <code>NetshotSessionID</code> cookie, HttpOnly): <code>{"username": "...", "password": "..."}</code>, or <code>{"authorizationCode": "...", "redirectUri": "..."}</code> for OIDC (one form only); <code>newPassword</code> changes the password while logging in (required when it has expired). Answer: <code>201</code> with <code>Location: /api/v1/auth/session</code> and the session (<code>url</code>, <code>creationDate</code>, <code>maxIdleTime</code> in seconds, <code>user</code>); the session ID is only in the cookie. Logging in drops the session the client sent, if any, and creates a new one; a 401 drops it too, the other errors leave it as it is. Errors: 401 wrong credentials (the same answer for an unknown user), 403 expired password (<code>NETSHOT_EXPIRED_PASSWORD</code>), 400 invalid body or new password refused by the password policy. The answer is not cacheable (<code>Cache-Control: no-store</code>).</p>
+<p><code>GET /api/v1/auth/session</code> describes the current session (401 without authentication, 404 for a request authenticated otherwise, by an API token for instance). <code>DELETE /api/v1/auth/session</code> logs out: always <code>204</code>, even without a session; for a user who isn't local, when OIDC is available, the <code>X-OIDC-EndSessionEndpoint</code> header gives the endpoint of the identity provider to end the session there too.</p>
+<p><code>GET /api/v1/auth/me</code> (read-only level) describes who the request is authenticated as, whatever the method: <code>kind</code> (<code>USER</code> or <code>API_TOKEN</code>), <code>authMethod</code> (<code>SESSION</code>, <code>JWT</code> or <code>API_TOKEN</code>), <code>username</code> and <code>local</code> (null for an API token), <code>level</code> and <code>role</code>. <code>POST /api/v1/auth/me/password</code> with <code>{"currentPassword": "...", "newPassword": "..."}</code> changes the password of the current user (<code>204</code>), who must be a local one (400 otherwise, for a wrong current password, or for a password refused by the policy).</p>
+<h3 id="users">Users<a class="headerlink" href="#users" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/users</code>: list, get, create, replace, update and delete (admin level). A user is local (<code>local: true</code>, authenticated by its password) or remote (RADIUS, TACACS+ or OIDC: Netshot only gives it its <code>level</code>). <code>username</code>, <code>local</code> and <code>level</code> are required; <code>password</code> is write-only (required to create a local user, absent to keep the current one, ignored for a remote user), <code>hasPassword</code> tells whether there is one. With <code>If-Match</code>. A user can't edit nor delete itself (403). Filters: <code>id</code>, <code>username</code>, <code>local</code>, <code>level</code>; <code>q</code> searches the username.</p>
+<h3 id="api-tokens">API tokens<a class="headerlink" href="#api-tokens" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/api-tokens</code>: list, get, create and delete (admin level). <code>POST</code> takes <code>{"description": "...", "level": 100}</code>, and optionally the <code>token</code> value to register (32 alphanumeric characters; a random one is generated otherwise). An optional <code>expirationDate</code> (in the future) tells when the token stops being accepted: its requests then get a <code>401</code>, and the token remains listed until it is deleted. Without it, the token never expires. It can't be changed afterwards. The <code>201</code> answer holds the value in <code>token</code>: it is the only time it is given (Netshot only keeps a hash of it), and the answer is not cacheable. Filters: <code>id</code>, <code>description</code>, <code>level</code>, <code>creationDate</code>, <code>expirationDate</code>.</p>
+<h3 id="hooks">Hooks<a class="headerlink" href="#hooks" title="Permanent link">&para;</a></h3>
+<p><code>/api/v1/hooks</code>: list, get, create, replace, update and delete (admin level). A hook has a <code>type</code> (<code>WEB</code>: posts the event to a URL), a <code>name</code>, <code>enabled</code> (true if absent), its <code>triggers</code> (<code>[{"type": "POST_TASK", "item": "TAKE_SNAPSHOT"}]</code>: the <code>item</code> of a <code>POST_TASK</code> trigger is a type of task, as the <code>type</code> of the tasks; replaced as a whole) and, for a <code>WEB</code> hook, <code>action</code> (<code>POST_JSON</code>, <code>POST_XML</code> or <code>POST_YAML</code>), <code>targetUrl</code>, <code>httpsCaTrustMode</code> and <code>httpsCustomCaCertificate</code>. The <code>targetUrl</code> is returned: it shouldn't carry credentials. The type of a hook can't change. With <code>If-Match</code>. Filters: <code>id</code>, <code>name</code>, <code>type</code>, <code>enabled</code>, <code>targetUrl</code>.</p>
+<h3 id="system">System<a class="headerlink" href="#system" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>GET /api/v1/system/info</code> (read-only level): <code>version</code>, <code>serverTime</code>, <code>sessionMaxIdleTime</code>.</li>
+<li><code>GET /api/v1/system/cluster/members</code> (admin level): the members of the cluster (empty without clustering), in a single page (selection parameters only: no paging, sort, search or filter).</li>
+<li><code>GET /api/v1/system/cluster/master</code> (no authentication): <code>clusterEnabled</code>, <code>master</code>, <code>currentMasterId</code>; <code>200</code> on the master (or without clustering), <code>503</code> on another member, so a load balancer can use it to reach the master only.</li>
+<li><code>GET /api/v1/system/services</code> (admin level): the services of the server (task manager, Syslog server, web server...) with their <code>state</code>, <code>healthy</code> and <code>stats</code>, in a single page (selection parameters only). The <code>name</code> of a service is its stable identifier (<code>database</code>, <code>device-drivers</code>, <code>oidc-discovery</code>, <code>task-lock-manager</code>, <code>cluster-manager</code>, <code>vault-token-refresher</code>, <code>ssh-client</code>, <code>task-manager</code>, <code>syslog-server</code>, <code>snmp-trap-receiver</code>, <code>ssh-server</code>, <code>rest-server</code>), <code>display</code> its label.</li>
+<li><code>GET /api/v1/health</code> (no authentication): <code>{"status": "UP"}</code> (<code>200</code>) when all the services run and are healthy, <code>{"status": "DOWN"}</code> (<code>503</code>) otherwise, including while the server starts or stops. It tells nothing else. For a Kubernetes probe: <code>httpGet: {path: /api/v1/health, port: 8443, scheme: HTTPS}</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../rest-api/" class="md-footer__link md-footer__link--prev" aria-label="Previous: REST API">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                REST API
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../webhooks/" class="md-footer__link md-footer__link--next" aria-label="Next: Webhooks">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Webhooks
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/netshot-net/Netshot" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"search":"../../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.e886cdf1.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -492,6 +492,8 @@
       
         
       
+        
+      
     
     
     
@@ -604,6 +606,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -942,6 +971,8 @@
       
         
       
+        
+      
     
     
     
@@ -1019,6 +1050,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/webhooks/" class="md-nav__link">
         
   
@@ -1056,6 +1114,8 @@
   
     
     
+      
+        
       
         
       
@@ -1272,10 +1332,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#findsectionstext-regex" class="md-nav__link">
+  <a href="#parsing-configurations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code>findSections(text, regex)</code>
+        Parsing configurations
       </span>
     </span>
   </a>
@@ -1391,6 +1451,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="config">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#uploads-to-netshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uploads to Netshot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -1460,6 +1537,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1646,10 +1750,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#findsectionstext-regex" class="md-nav__link">
+  <a href="#parsing-configurations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code>findSections(text, regex)</code>
+        Parsing configurations
       </span>
     </span>
   </a>
@@ -1765,6 +1869,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="config">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#uploads-to-netshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uploads to Netshot
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
       </ul>
@@ -1826,6 +1947,8 @@
   
     
     
+      
+        
       
         
       
@@ -2161,14 +2284,15 @@
 </span></code></pre></div>
 <p><code>$$NetshotUsername$$</code>/<code>$$NetshotPassword$$</code> (and <code>$$NetshotSuperPassword$$</code> for an enable secret, not shown here) are placeholders substituted with the resolved credential set's values.</p>
 <p>Calling <code>cli.macro("enable")</code> from <code>telnet</code>'s freshly-connected state chases: <code>username</code> (auto-sends the username, lands on <code>password</code> or <code>usernameAgain</code>) → <code>password</code> (auto-sends the password, lands on <code>usernameAgain</code> on failure — which <code>fail</code>s the whole chain — or <code>disable</code>/<code>enable</code> on success) → if landed on <code>disable</code>, the in-progress <code>enable</code> macro runs again to send <code>enable</code> and reach the <code>enable</code> mode, which is the declared <code>target</code>.</p>
-<h3 id="findsectionstext-regex"><code>findSections(text, regex)</code><a class="headerlink" href="#findsectionstext-regex" title="Permanent link">&para;</a></h3>
-<p>A utility available on every CLI client for splitting a chunk of text (typically a configuration) into indented blocks headed by lines matching <code>regex</code> — e.g. one block per <code>interface ...</code> stanza — without hand-rolling indentation-aware parsing in every driver.</p>
+<h3 id="parsing-configurations">Parsing configurations<a class="headerlink" href="#parsing-configurations" title="Permanent link">&para;</a></h3>
+<p>To parse a configuration or any indented command output (nested blocks, Junos/PAN-OS <code>{ }</code>, FortiOS <code>config</code>/<code>edit</code> or F5 tmsh syntaxes), drivers can use the global <code>Toolbox.ConfigTree</code> parser, see <a href="../../user-guide/script-toolbox/">Script toolbox</a>. The <code>cli.findSections(text, regex)</code> function is deprecated.</p>
 <h3 id="snmp-poller">SNMP poller<a class="headerlink" href="#snmp-poller" title="Permanent link">&para;</a></h3>
 <p>An SNMP client (<code>client.create("snmp")</code>) exposes:</p>
 <ul>
 <li><code>poller.get(oid, options)</code>: returns the value of a single OID, as a string.</li>
 <li><code>poller.walk(oid, reindex, options)</code>: walks the subtree under <code>oid</code> and returns an object mapping each OID to its value; with <code>reindex</code> set to <code>true</code>, the keys are the OID suffixes relative to <code>oid</code> (e.g. the <code>ifIndex</code> when walking an <code>ifTable</code> column).</li>
 </ul>
+<p>Both throw an error when the device doesn't answer, refuses the request (e.g. unknown SNMPv3 user) or returns an SNMP error; a walk also fails when the device stops answering in the middle of the subtree, rather than returning a part of it. Only an agent returning the OIDs out of order cuts a walk short without an error.</p>
 <p>By default (<code>format: "auto"</code>), an OCTET STRING value is returned as text when all its bytes are printable, and as colon-separated hex (<code>00:1a:2b:3c:4d:5e</code>) otherwise. For binary values such as MAC addresses, this means the result depends on the actual bytes; pass <code>{ format: "hex" }</code> to always get colon-separated hex:</p>
 <div class="language-js highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">ifPhysAddress</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">poller</span><span class="p">.</span><span class="nx">walk</span><span class="p">(</span><span class="s2">&quot;1.3.6.1.2.1.2.2.1.6&quot;</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">format</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;hex&quot;</span><span class="w"> </span><span class="p">});</span>
 </span></code></pre></div>
@@ -2217,7 +2341,7 @@
 <tr>
 <td><code>cookie</code></td>
 <td><code>method</code>: <code>post</code> (default) or <code>put</code>; <code>path</code> (required); <code>data</code> (optional body template); <code>contentType</code>: <code>json</code> (default) or <code>form</code></td>
-<td>Logs in by calling <code>path</code> once, then replays the session cookie the device returns on every later request. <code>$$NetshotUsername$$</code>/<code>$$NetshotPassword$$</code> placeholders in <code>data</code> are substituted with the resolved credential set.</td>
+<td>Logs in by calling <code>path</code> once, then replays the session cookie the device returns on every later request. <code>$$NetshotUsername$$</code>/<code>$$NetshotPassword$$</code> placeholders in <code>data</code> (also inside nested objects and lists) are substituted with the resolved credential set. A login refused with 401/403 counts as a refusal of the credential set, as for a request.</td>
 </tr>
 <tr>
 <td><code>oauth2</code> / <code>openIdConnect</code></td>
@@ -2353,7 +2477,11 @@
 </tr>
 <tr>
 <td><code>device.add(collection, value)</code></td>
-<td>Appends to a device collection attribute (e.g. <code>networkInterface</code>, <code>module</code>).</td>
+<td>Appends to a device collection attribute (e.g. <code>networkInterface</code>, <code>module</code>), or adds a user tag (<code>tag</code>).</td>
+</tr>
+<tr>
+<td><code>device.remove(collection, value)</code></td>
+<td>Removes an item from a device collection — only <code>tag</code> is supported. Tags are user metadata, not reset by <code>snapshot</code>; drivers normally leave them alone.</td>
 </tr>
 <tr>
 <td><code>device.get(key, id)</code></td>
@@ -2361,7 +2489,7 @@
 </tr>
 <tr>
 <td><code>device.textDownload(fileName, options)</code></td>
-<td>Pulls a text file off the device over SCP/SFTP (<code>options.method</code>, <code>options.charset</code>, <code>options.newSession</code>).</td>
+<td>Pulls a text file off the device over SCP/SFTP. The options are optional: <code>method</code> (<code>"sftp"</code>, the default, or <code>"scp"</code>), <code>charset</code> (default <code>UTF-8</code>), <code>newSession</code> (default <code>false</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -2376,7 +2504,7 @@
 <tbody>
 <tr>
 <td><code>config.set(key, value)</code></td>
-<td>Sets a config attribute (or <code>author</code>) for the configuration being captured this snapshot.</td>
+<td>Sets a config attribute (or <code>author</code>) for the configuration being captured this snapshot. A value which doesn't match the type of the attribute (e.g. a string for a <code>Numeric</code> attribute) is ignored, with an error in the task log.</td>
 </tr>
 <tr>
 <td><code>config.download(key, fileName, options)</code></td>
@@ -2392,10 +2520,52 @@
 </tr>
 <tr>
 <td><code>config.requestUpload(options)</code> / <code>awaitUpload(ticketId, timeout)</code> / <code>commitUpload(ticketId, fileId, key, options)</code></td>
-<td>For devices that push their backup to Netshot themselves (e.g. over the <a href="../../configuration-reference/#embedded-ssh-server">embedded SSH/SCP/SFTP server</a>) rather than being pulled from: request a one-time upload ticket, wait for the device to use it, then commit the uploaded file into a config attribute.</td>
+<td>For devices that push their backup to Netshot themselves (e.g. over the <a href="../../configuration-reference/#embedded-ssh-server">embedded SSH/SCP/SFTP server</a>) rather than being pulled from: request a one-time upload ticket, wait for the device to use it, then commit the uploaded file into a config attribute. See <a href="#uploads-to-netshot">Uploads to Netshot</a>.</td>
 </tr>
 </tbody>
 </table>
+<h4 id="uploads-to-netshot">Uploads to Netshot<a class="headerlink" href="#uploads-to-netshot" title="Permanent link">&para;</a></h4>
+<p><code>config.requestUpload(options)</code> registers a one-time upload ticket on the embedded SSH server and returns it. <code>options</code> (optional): <code>method</code> (<code>scp</code> or <code>sftp</code>, both allowed by default) and <code>sourceIp</code> (the only address the device may connect from: an IP address, not a host name). The device can only use the protocol(s) of the ticket: another one is refused, with an error in the task log. Note that the <code>scp</code> command of OpenSSH 9.0 and later transfers over SFTP by default: for such devices, request <code>sftp</code> (or both). A requested protocol which is disabled on the SSH server (<code>netshot.sshserver.scp.enabled</code>, <code>netshot.sshserver.sftp.enabled</code>) is left out of the ticket, with a warning in the task log. It fails when the SSH server isn't running, or when none of the requested protocols is enabled. The ticket holds:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>The ticket ID, for <code>awaitUpload</code> and <code>commitUpload</code>.</td>
+</tr>
+<tr>
+<td><code>username</code>, <code>password</code></td>
+<td>One-time credentials of the ticket.</td>
+</tr>
+<tr>
+<td><code>host</code>, <code>port</code></td>
+<td>The address of Netshot as the devices of the domain see it (the server address of the domain, or its cluster override) and the external port of the SSH server (<code>netshot.sshserver.externalport</code>). The address is the one of the same family (IPv4 or IPv6) as the address Netshot is connected to the device with, if the domain has it.</td>
+</tr>
+<tr>
+<td><code>urlHost</code></td>
+<td><code>host</code> for a URL, or to be followed by <code>:port</code>: an IPv6 address is enclosed in brackets (<code>[2001:db8::1]</code>), an IPv4 one is the same as <code>host</code>.</td>
+</tr>
+<tr>
+<td><code>hostkeys</code></td>
+<td>The public host keys of the SSH server, by key algorithm: <code>{"ssh-ed25519": "AAAAC3Nz...", "ecdsa-sha2-nistp256": "AAAAE2Vj...", "ssh-rsa": "AAAAB3Nz..."}</code>, one per key type of <code>netshot.sshserver.hostkeyalgorithms</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Over SFTP, the device can list the folder of its upload, set the permissions or the times of its file (ignored: the file stays private to Netshot) and sync it; links, copies, locks, ownership changes and downloads are refused.</p>
+<p>To let the device verify Netshot's host key rather than accept any, declare the keys on the device before it connects, in the form its platform expects. Most take a <code>known_hosts</code> line, built as:</p>
+<div class="language-javascript highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">ticket</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">config</span><span class="p">.</span><span class="nx">requestUpload</span><span class="p">({</span><span class="w"> </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;sftp&quot;</span><span class="w"> </span><span class="p">});</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">algorithm</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nb">Object</span><span class="p">.</span><span class="nx">keys</span><span class="p">(</span><span class="nx">ticket</span><span class="p">.</span><span class="nx">hostkeys</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">knownHost</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">ticket</span><span class="p">.</span><span class="nx">host</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">algorithm</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">ticket</span><span class="p">.</span><span class="nx">hostkeys</span><span class="p">[</span><span class="nx">algorithm</span><span class="p">]</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span><span class="c1">// Declare knownHost on the device (platform-specific CLI or API call)</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Then <code>awaitUpload(ticket.id, timeout)</code> waits for the device to upload (timeout in milliseconds, 60 s by default; the result has <code>completed</code>, <code>fileCount</code> and <code>files</code> with their <code>id</code>, <code>name</code> and <code>size</code>), and <code>commitUpload(ticket.id, fileId, key, options)</code> stores an uploaded file into a <code>BinaryFile</code> config attribute (<code>options.storeName</code>, <code>options.checksum</code>).</p>
+<p>The host keys are stored in <code>netshot.sshserver.hostkeypath</code>: set it to a persistent folder, otherwise they are generated again after a restart and the keys declared on the devices don't match any more. In a cluster, each node presents its own keys: share that folder between the nodes, or declare the keys at each upload.</p>
 <h2 id="debugging-a-driver">Debugging a driver<a class="headerlink" href="#debugging-a-driver" title="Permanent link">&para;</a></h2>
 <p>Every client (<code>cli</code>, <code>http</code>, and any built via <code>client.create(...)</code>) exposes <code>debug(message)</code>, which writes to the task's debug log — visible when <a href="../../troubleshooting/">running a task with debug logging enabled</a>. HTTP requests and responses are additionally written to the task's trace log (with authentication data redacted) when tracing is enabled.</p>
 

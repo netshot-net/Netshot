@@ -16,7 +16,7 @@
         <link rel="prev" href="../diagnostics/">
       
       
-        <link rel="next" href="../reports/">
+        <link rel="next" href="../script-toolbox/">
       
       
         
@@ -494,6 +494,8 @@
       
         
       
+        
+      
     
     
     
@@ -721,6 +723,33 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1052,6 +1081,8 @@
       
         
       
+        
+      
     
     
     
@@ -1129,6 +1160,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/webhooks/" class="md-nav__link">
         
   
@@ -1164,6 +1222,8 @@
   
     
     
+      
+        
       
         
       
@@ -1283,6 +1343,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1487,6 +1574,8 @@
       
         
       
+        
+      
     
     
     
@@ -1524,6 +1613,7 @@
 <li><em>Configuration policies and rules</em> check the other attributes of the devices.</li>
 </ul>
 <p>Once the rules are defined within Netshot, the status of a device is refreshed by running a <em>Check compliance</em> task. This can be done manually by scheduling such a task, and this is anyway automatic after snapshot and diagnostic tasks, to ensure that a device becoming non-compliant after a configuration change is immediately flagged.</p>
+<p>A compliance check, of a device or of a group, covers the configuration policies, the software compliance and the hardware support status (the <em>Software &amp; hardware compliance</em> group task only covers the latter two). A compliance check of a group (or of a list of devices) checks the devices one after the other, and saves the results of each device as soon as it is checked. If the check of a device fails (e.g. its changes can't be saved), only that device keeps its previous results: the other devices are still checked, and the task ends in failure, with the failed devices listed in its log.</p>
 <p>The software compliance status can be seen in the Compliance tab of the device view, or at the global level in the software compliance report.</p>
 <p>Creating, deleting or modifying policies or rules requires <em>read-write</em> permissions.</p>
 <h2 id="software-rules">Software rules<a class="headerlink" href="#software-rules" title="Permanent link">&para;</a></h2>
@@ -1538,7 +1628,7 @@
 <p>To create a software rule, go to the <em>Compliance</em> main page, select the <em>Software</em> section then click on the <em>+</em>.</p>
 <ul>
 <li>You can associate the rule with a specific device group, or with all devices.</li>
-<li>You can select a device type (i.e. driver) or apply to all types.</li>
+<li>You can select a device driver or apply to all drivers.</li>
 <li>In <em>Device family</em>, enter a string to be found in the device family. If you check the <em>RegExp</em> box, the string will be interpreted as a regular expression, for more flexibility.</li>
 <li>If you want to define your software versions based on precise hardware part numbers, you can use the <em>Part number</em> field to restrict the match to devices containing this piece of hardware. If you check the <em>RegExp</em> box, the string will be interpreted as a regular expression.</li>
 <li>In <em>Version</em>, enter a string to be found in the software version field of the device. If you check the <em>RegExp</em> box, the string will be interpreted as a regular expression, for more flexibility.</li>
@@ -1550,14 +1640,14 @@
 <p>To create a hardware rule, go to the <em>Compliance</em> page, select the <em>Hardware</em> section, and click on <em>+</em> to add the rule.</p>
 <ul>
 <li>You can select a specific group the rule will apply to, or any group.</li>
-<li>You can select a specific device type (i.e. driver) for the rule, or any type.</li>
+<li>You can select a specific device driver for the rule, or any driver.</li>
 <li>You can enter a <em>Device family</em>, a string to be looked for in the family assigned by the driver. If you check the <em>RegExp</em> box, the string will be evaluated as a regular expression.</li>
 <li>You have to enter a <em>part number</em>, to find modules (as populated by the driver during snapshots).</li>
 <li>If all the previous criteria match for any module contained in the device, the end-of-sale and end-of-life dates will be assigned to the device, unless an earlier date is already assigned. You can leave one of the two dates empty.</li>
 </ul>
 <h2 id="configuration-policies-and-rules">Configuration policies and rules<a class="headerlink" href="#configuration-policies-and-rules" title="Permanent link">&para;</a></h2>
 <p>Apart from <em>software</em> and <em>hardware</em> rules, you can create advanced rules that will check the configuration or other attributes of the devices.</p>
-<p>First you need to create a <em>policy</em>, which will contain the actual rules. A policy applies to a group of devices. If you want to assign a policy to all devices, just create a dynamic group without criteria, so it will contain all devices.</p>
+<p>First you need to create a <em>policy</em>, which will contain the actual rules. A policy applies to a group of devices. If you want to assign a policy to all devices, just create a dynamic group with an empty query, so it will contain all devices.</p>
 <p>To create a policy, click on the <em>Create policy...</em> button in the main toolbar. To edit or delete a policy, select it first, the buttons will appear.</p>
 <p>Once you have the policy, select it and click on the <em>+</em> button to add a rule. Note that a new rule is disabled by default, you have to edit it to enable it.</p>
 <p>To edit a rule, select it and click on the <em>Edit</em> (wrench icon) button. You can enable or disable it, and add exemptions. To add an exemption, enter the name of the device in the search field, select the device among the results, select the end-of-exemption date, and click on the arrow button.</p>
@@ -1582,7 +1672,7 @@
 </ul>
 <p>For example, in Cisco IOS if you want all interfaces to have a description, define a rule as follows:</p>
 <ul>
-<li>Device type: <em>Cisco IOS and IOS-XE</em></li>
+<li>Device driver: <em>Cisco IOS and IOS-XE</em></li>
 <li>Field: <em>Running configuration</em></li>
 <li>Context: <code>^interface .*</code></li>
 <li><em>All blocks</em></li>
@@ -1591,7 +1681,7 @@
 </ul>
 <p>Another example, in IOS-XR, if you want all GigabitEthernet interfaces running OSPF to be configured as point-to-point:</p>
 <ul>
-<li>Device type: <em>Cisco IOS-XR</em></li>
+<li>Device driver: <em>Cisco IOS-XR</em></li>
 <li>Field: <em>Configuration</em></li>
 <li>
 <p>Context:</p>
@@ -1615,7 +1705,7 @@
 </li>
 </ul>
 <h3 id="script-based-rules">Script-based rules<a class="headerlink" href="#script-based-rules" title="Permanent link">&para;</a></h3>
-<p>The script-based rules are JavaScript or Python code.</p>
+<p>The script-based rules are JavaScript or Python code. Both can use the <a href="../script-toolbox/">script toolbox</a>, in particular its ConfigTree configuration parser (<code>Toolbox.ConfigTree</code> in JavaScript, <code>from netshot.toolbox import ConfigTree</code> in Python), to query the device configuration.</p>
 <p>Click on <em>Edit the script...</em> to open up the code editor. While you are writing your script, you can test it on a specific device by selecting a device at the bottom of the editor and clicking on <em>Test...</em>. Click on the underlined result to see the logs.</p>
 <p>Here is a basic (and useless) JavaScript rule, which will set all devices compliant:</p>
 <div class="language-javascript highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">function</span><span class="w"> </span><span class="nx">check</span><span class="p">(</span><span class="nx">device</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -1637,13 +1727,16 @@
 <li><code>"networkClass"</code>, the class of the device (e.g. <code>ROUTER</code>, <code>SWITCH</code>, <code>FIREWALL</code>, etc.).</li>
 <li><code>"virtualDevices"</code>, an array of names of the virtual devices embedded in this device (e.g. the list of VDC names for a Cisco Nexus device).</li>
 <li><code>"vrfs"</code>, an array of names of the VRFs configured on the device.</li>
+<li><code>"comments"</code>, the comments of the device.</li>
+<li><code>"tags"</code>, an array of the <a href="../devices/#device-tags">tags</a> of the device.</li>
 <li><code>"interfaces"</code>, the list of interfaces of the device.</li>
 <li>Any other attribute name defined by the driver of the device.</li>
 </ul>
 </li>
 <li><code>device.get(attribute, otherDevice)</code>, where <code>otherDevice</code> is either the ID or the name of another device, will retrieve for you the given attribute value from the specified device instead of the current device. By using this feature, you can compare configurations between devices.</li>
+<li><code>device.add("tag", tag)</code> and <code>device.remove("tag", tag)</code> add or remove a <a href="../devices/#device-tags">tag</a> on the device, and <code>device.set("comments", text)</code> replaces the device comments (at most 4096 characters: a longer text is a script error). These are the only changes a rule can make to a device; they are saved with the results of the device by the compliance check task (not when testing the rule from the editor). For example, a rule can tag non-compliant devices, so that they can be gathered in a dynamic group (<code>[Tag] is "non-compliant"</code>).</li>
 <li><code>device.nslookup(host)</code> will return a DNS resolution (either direct or reverse) of the passed name.</li>
-<li><code>device.findSections(configuration, section)</code>, where <code>configuration</code> is a string and <code>section</code> is a JavaScript <code>RegExp</code> object, will find in <code>configuration</code> all lines matching <code>section</code>, and will return them along with their content, i.e. the following lines which are more indented.</li>
+<li><code>device.findSections(configuration, section)</code> is deprecated, use the <a href="../script-toolbox/">ConfigTree</a> parser instead.</li>
 </ul>
 </li>
 <li><code>debug(message)</code> is a function that you can call to log debug messages. These messages will appear in the logs of the <em>Check compliance</em> task.</li>
@@ -1716,13 +1809,13 @@
         
         
           
-          <a href="../reports/" class="md-footer__link md-footer__link--next" aria-label="Next: Reports">
+          <a href="../script-toolbox/" class="md-footer__link md-footer__link--next" aria-label="Next: Script toolbox">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Reports
+                Script toolbox
               </div>
             </div>
             <div class="md-footer__button md-icon">

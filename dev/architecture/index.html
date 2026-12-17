@@ -605,6 +605,8 @@
       
         
       
+        
+      
     
     
     
@@ -717,6 +719,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -1055,6 +1084,8 @@
       
         
       
+        
+      
     
     
     
@@ -1132,6 +1163,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/webhooks/" class="md-nav__link">
         
   
@@ -1167,6 +1225,8 @@
   
     
     
+      
+        
       
         
       
@@ -1286,6 +1346,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1475,22 +1562,30 @@
   Core --&gt;|optional| Vault[HashiCorp Vault\nor compatible]
   Core --&gt;|webhooks| External[External systems]</code></pre>
 <h2 id="core-server">Core server<a class="headerlink" href="#core-server" title="Permanent link">&para;</a></h2>
-<p>The core server is a Java application. It is organized into a set of packages under <code>net.netshot.netshot</code>, each responsible for one concern:</p>
+<p>The core server is a Java application. It is organized into a set of packages under <code>net.netshot.netshot</code>, each responsible for one concern. The features (<code>task</code> to <code>hook</code> below) are the sub-packages of <code>feature</code> (<code>feature.task</code>, <code>feature.inventory</code>...), named here by their short names; <code>api</code>, <code>platform</code>, <code>boot</code> and <code>tools</code> are at the top level:</p>
 <ul>
-<li><strong><code>work</code></strong> — the task engine. <code>Task</code> and its subclasses (under <code>work.tasks</code>) represent scheduled or on-demand jobs — snapshots, scans, script runs, diagnostics — with support for hierarchical (parent/child) tasks. <code>MasterJob</code> drives execution on the cluster's elected master. <code>TaskJob</code> runs a task on a runner, using <code>TaskLockManager</code> (PostgreSQL advisory locks in cluster mode) so that a task never runs twice and only one task works on a given device at a time.</li>
-<li><strong><code>device</code></strong> — the device model and connection handling: <code>Device</code>, <code>NetworkInterface</code>, <code>Module</code>, device groups (<code>StaticDeviceGroup</code>, <code>DynamicDeviceGroup</code>), and the <code>Finder</code> query engine behind device search. Sub-packages handle device network <strong><code>access</code></strong> (management addresses and per-access connection settings), <strong><code>credentials</code></strong> (CLI/HTTP/SNMP accounts, local or Vault-backed), <strong><code>attribute</code></strong> (custom device/config attributes), <strong><code>collector</code></strong> (pulling data off a live session), and <strong><code>script</code></strong> (running scripts against a device over SSH/Telnet/HTTP/SNMP).</li>
-<li><strong><code>compliance</code></strong> — the rule engine: <code>Policy</code>, <code>Rule</code> and its subclasses (<code>SoftwareRule</code>, <code>HardwareRule</code>, plus config rules), <code>CheckResult</code>, and <code>Exemption</code>.</li>
-<li><strong><code>diagnostic</code></strong> — diagnostic definitions (<code>SimpleDiagnostic</code>, <code>JavaScriptDiagnostic</code>, <code>PythonDiagnostic</code>) and their typed results (<code>DiagnosticTextResult</code>, <code>DiagnosticNumericResult</code>, <code>DiagnosticBinaryResult</code>, <code>DiagnosticLongTextResult</code>).</li>
-<li><strong><code>aaa</code></strong> — authentication and authorization: local users (<code>User</code>, <code>UiUser</code>), API tokens (<code>ApiToken</code>), and the RADIUS, TACACS+, and OIDC (<code>Oidc</code>) integrations.</li>
-<li><strong><code>cluster</code></strong> — high-availability support: <code>ClusterManager</code> and <code>ClusterMember</code> implement the master/runner election model described in <a href="../clustering-ha/">Clustering and High Availability</a>.</li>
-<li><strong><code>vault</code></strong> — the optional HashiCorp Vault (or compatible) integration for externally-stored credentials: <code>VaultInstance</code>/<code>HashicorpVaultKv2Instance</code> for configured backends, <code>VaultClient</code> for the HTTP calls, <code>VaultManager</code> and <code>VaultTokenRefreshDaemon</code> for lifecycle/token-refresh, and <code>VaultableSecret</code>/<code>VaultKeyPath</code> for the fields on a device credential that can point at a Vault path instead of a locally-stored value. See <a href="../user-guide/administration/#vault-instances">Vault instances</a>.</li>
-<li><strong><code>crypto</code></strong> — password hashing (<code>Argon2idHash</code>, <code>Sha2BasedHash</code>) and reversible encryption for stored secrets (<code>Sha2AesPasswordBasedEncryptor</code>).</li>
-<li><strong><code>database</code></strong> — the persistence layer: Hibernate configuration, naming strategies, and the encrypted-column support (<code>StringEncryptorConverter</code>) used for secrets stored in the database.</li>
-<li><strong><code>hooks</code></strong> — outbound webhooks: <code>Hook</code>, <code>WebHook</code>, and the <code>HookTrigger</code>s that fire them. See <a href="../api/webhooks/">Webhooks</a>.</li>
-<li><strong><code>rest</code></strong> — the REST API layer (<code>RestService</code> and friends), which is the only way the Web UI talks to the core server, and is also available for external integrations. See <a href="../api/rest-api/">REST API</a>.</li>
+<li><strong><code>task</code></strong> — the task engine, and the use cases which create tasks (<code>TaskService</code>, and <code>DeviceCreationService</code> which adds a device with its discovery or initial snapshot task). <code>Task</code> and its type-specific specifications (<code>TaskSpec</code>, under <code>task.type</code>) represent scheduled or on-demand jobs — snapshots, scans, script runs, diagnostics — with support for hierarchical (parent/child) tasks. The <code>task.engine</code> sub-package runs them: <code>TaskManager</code> schedules tasks, <code>MasterJob</code> drives execution on the cluster's elected master, and <code>TaskJob</code> runs a task on a runner (by calling the <code>TaskHandler</code> of the task type, found in <code>task.handler</code>; the group tasks use <code>ChildTaskOrchestrator</code> to track their child tasks), using <code>TaskLockManager</code> (PostgreSQL advisory locks in cluster mode) so that a task never runs twice and only one task works on a given device at a time.</li>
+<li><strong><code>inventory</code></strong> — the device inventory model. <code>inventory.device</code> holds <code>Device</code>, its per-access connection settings (<code>DeviceAccess</code>), <code>NetworkInterface</code> and <code>Module</code>, with the custom device attributes in <code>inventory.device.attribute</code>; <code>inventory.group</code> the device groups (<code>StaticDeviceGroup</code>, <code>DynamicDeviceGroup</code>); <code>inventory.config</code> the collected <code>Config</code>s and their attributes (<code>inventory.config.attribute</code>); <code>inventory.diagnostic</code> and <code>inventory.compliance</code> the last results of the diagnostics and of the compliance checks on the devices (with the software <code>ConformanceLevel</code> of a device); and <code>inventory.search</code> the <code>Finder</code> query engine behind device search.</li>
+<li><strong><code>domain</code></strong> — the management <code>Domain</code>s, which partition the devices and scope the credential sets, with their repository and use cases.</li>
+<li><strong><code>driver</code></strong> — the device driver model: <code>DeviceDriver</code> (the driver descriptor and its JavaScript runtime) with its attribute and option definitions, the <code>DriverRegistry</code> (the loaded drivers, looked up by name or description), the <code>DriverLoader</code> (reads the drivers from the user folder and the bundled ones) and the <code>DriverConfigParser</code>, which reads the SSH, Telnet and HTTP settings of the driver accesses (<code>driver.protocol</code>).</li>
+<li><strong><code>access</code></strong> — network access to the devices (SSH, Telnet, HTTP, SNMP clients, the shared SSH client service <code>SshClientService</code>, and <code>AccessManager</code>, which picks the access and the credentials to use). Its <code>access.collector</code> sub-package contains the servers used to pull data off a live session or receive it (SNMP traps, syslog, SSH/SCP).</li>
+<li><strong><code>credentials</code></strong> — the CLI/HTTP/SNMP/SSH account and community types (<code>DeviceCredentialSet</code> and its records), whose fields are local or Vault-backed (<code>platform.secret.Secret</code>).</li>
+<li><strong><code>devicescript</code></strong> — running scripts against a device (snapshot, diagnostic, user scripts) over SSH/Telnet/HTTP/SNMP, with the helpers exposed to the scripts under <code>devicescript.helper</code>. <code>userscript</code> contains <code>DeviceJsScript</code>, the stored user-defined device script.</li>
+<li><strong><code>compliance</code></strong> — the rule engine: <code>Policy</code>, <code>Rule</code> and its kinds (<code>SoftwareRule</code>, <code>HardwareRule</code>, plus config rules), and <code>Exemption</code>; the results of the rules (<code>CheckResult</code>) are in <code>inventory.compliance</code>. The rule definitions are records; the way a config rule is evaluated lives in <code>compliance.check</code> (<code>ComplianceChecker</code>, one <code>RuleEvaluator</code> per rule type behind the <code>RuleEvaluators</code> registry, and the JavaScript/Python runtimes of the script rules).</li>
+<li><strong><code>diagnostic</code></strong> — diagnostic definitions (<code>SimpleDiagnostic</code>, <code>JavaScriptDiagnostic</code>, <code>PythonDiagnostic</code>). Their typed results (<code>DiagnosticTextResult</code>, <code>DiagnosticNumericResult</code>, <code>DiagnosticBinaryResult</code>, <code>DiagnosticLongTextResult</code>) are part of the device data, in <code>inventory.diagnostic</code>. How a diagnostic is handed to a device script and how its value becomes a result is in <code>diagnostic.run</code> (one <code>DiagnosticAdapter</code> per diagnostic type behind the <code>DiagnosticAdapters</code> registry).</li>
+<li><strong><code>aaa</code></strong> — authentication and authorization: local users (<code>User</code>, <code>UiUser</code>), API tokens (<code>ApiToken</code>) and the password policy in <code>aaa.user</code>, the user, API token and login use cases (<code>UserService</code>, <code>ApiTokenService</code>, <code>LoginService</code>), and the RADIUS, TACACS+, and OIDC (<code>Oidc</code>) integrations in <code>aaa.auth</code>.</li>
+<li><strong><code>cluster</code></strong> — high-availability support: <code>ClusterManager</code> and <code>ClusterMember</code> implement the master/runner election model described in <a href="../clustering-ha/">Clustering and High Availability</a>; <code>ClusterService</code> gives the REST layer the members and the mastership status.</li>
+<li><strong><code>system</code></strong> — general information about the running server (<code>ServerInfoService</code>: version and session idle timeout; <code>ServiceHealthService</code>: the state, health and statistics of the services).</li>
+<li><strong><code>vault</code></strong> — the optional HashiCorp Vault (or compatible) integration for externally-stored credentials: <code>VaultInstance</code>/<code>HashicorpVaultKv2Instance</code> for configured backends, <code>VaultClient</code> for the HTTP calls, <code>VaultManager</code> and <code>VaultTokenRefresher</code> for lifecycle/token-refresh, <code>SecretResolver</code> to resolve the fields of a device credential (a locally-stored value, or a Vault path) and <code>VaultKeyPath</code> for the Vault paths. See <a href="../user-guide/administration/#vault-instances">Vault instances</a>.</li>
+<li><strong><code>hook</code></strong> — outbound webhooks: <code>Hook</code>, <code>WebHook</code>, and the <code>HookTrigger</code>s that fire them, plus the <code>HookService</code> use cases. The hooks are executed by the webhook channel in <code>api.webhook</code>, which reacts to the <code>TaskFinished</code> event of the task engine. See <a href="../api/webhooks/">Webhooks</a>.</li>
+<li><strong><code>api</code></strong> — the API layer: <code>api.webhook</code> (the webhook channel: <code>HookDispatcher</code>, <code>WebHookSender</code> and the payload DTOs in <code>api.webhook.payload</code>), <code>api.rest</code> (the web server <code>RestServer</code>, the Jersey application, security and logging filters, exception mapper) and <code>api.rest.v0</code> (the current REST API: one package of resources, DTOs and mappers per feature), which is the only way the Web UI talks to the core server, and is also available for external integrations. See <a href="../api/rest-api/">REST API</a>.</li>
+<li><strong><code>platform</code></strong> — technical building blocks that do not depend on the features above: <code>platform.database</code> (the connection pools, the transactions, the jOOQ set-up with the classes generated from the schema in <code>platform.database.schema</code>, the encrypted-column support <code>LocalSecretConverter</code> used for secrets stored in the database, and the Liquibase data migrators in <code>platform.database.migrator</code>), <code>platform.secret</code> (the value of a credential field, <code>Secret</code>: a <code>LocalSecret</code>, decrypted only when it is used, or a <code>VaultSecret</code> reference), <code>platform.crypto</code> (password hashing such as <code>Argon2idHash</code> and <code>Sha2BasedHash</code>, reversible encryption for stored secrets such as <code>Sha2AesPasswordBasedEncryptor</code>, password generation), <code>platform.tls</code> (HTTPS trust policies and the Bouncy Castle loader), <code>platform.rest</code> (the serialization views of the cluster wire format), <code>platform.event</code> (<code>DomainEvents</code>, a synchronous in-process publish/subscribe), <code>platform.config</code> (the configuration snapshots and the declared settings, reloaded on <code>HUP</code>), <code>platform.lifecycle</code> (the services and the <code>ServiceManager</code> which starts and stops them), <code>platform.concurrent</code> (the named thread factory of the executors), <code>platform.runtime</code> (the version of the build, the local hostname, the instrumentation the JVM gives to the agent entry point, and the <code>ClassScanner</code> which finds classes from their bytecode: the classes declaring settings, the <code>@V1Component</code> helpers of the v1 API), <code>platform.net</code> (the IPv4, IPv6 and MAC address types) and <code>platform.script</code> (the script toolbox loaded into the JavaScript and Python contexts, and the JavaScript value helpers).</li>
+<li><strong><code>boot</code></strong> — the composition root, used by the entry points (<code>Netshot.main</code>, which runs the server or a tool, the tests): <code>Bootstrap</code> initializes the process, once per JVM (loads the configuration store, sets up the logging, the crypto libraries, the truststore), <code>Wiring</code> builds the long-lived objects without side effect, as module records (<code>CoreModule</code> with the <code>Repositories</code>, <code>TaskModule</code>, <code>InventoryModule</code>..., one per feature), with the <code>ServiceManager</code> of the services of the server in start order, and <code>Application</code> runs it (migrate the database schema, start the services, reload, close); <code>Signals</code> stops the services on shutdown and reloads the configuration on <code>HUP</code>. <code>Bootstrap.settingCatalog()</code> builds the catalog of the configuration settings, <code>LoggingSetup</code> sets the logging up from the configuration. See <a href="../extending/backend-architecture/#configuration-and-services">Configuration and services</a>.</li>
+<li><strong><code>tools</code></strong> — the code of the commands of the command line other than <code>start</code> (run by <code>Netshot.main</code>, see <a href="../configuration-reference/#command-line">Command line</a>): the demo data creator (<code>demo generate</code>).</li>
 </ul>
+<p>The layering rules, the conventions and the way the REST layer is being restructured are described in <a href="../extending/backend-architecture/">Backend architecture</a>.</p>
 <h2 id="persistence">Persistence<a class="headerlink" href="#persistence" title="Permanent link">&para;</a></h2>
-<p>Netshot stores its inventory, configurations, compliance results, and settings in <strong>PostgreSQL</strong>, accessed through the <code>database</code> package. Device credential secrets are encrypted at rest by default, or can be delegated to an external Vault instance (see above).</p>
+<p>Netshot stores its inventory, configurations, compliance results, and settings in <strong>PostgreSQL</strong>, accessed with <a href="https://www.jooq.org">jOOQ</a> through the <code>platform.database</code> package; the schema is created and upgraded by Liquibase at startup. Device credential secrets are encrypted at rest by default, or can be delegated to an external Vault instance (see above).</p>
 <h2 id="device-drivers">Device drivers<a class="headerlink" href="#device-drivers" title="Permanent link">&para;</a></h2>
 <p>Support for a given device platform is implemented as a <strong>JavaScript driver</strong> — a single script file under <code>src/main/resources/drivers</code>, loaded (and reloadable at runtime) by the core server. Drivers declare how to connect to a device, what to collect (running/startup configuration, hardware/software versions, modules, interfaces...), and expose diagnostics and script hooks. See <a href="../user-guide/device-drivers/">Device drivers</a> for the concept and <a href="../extending/writing-a-driver/">Writing a new driver</a> to add support for a new platform.</p>
 <h2 id="web-ui">Web UI<a class="headerlink" href="#web-ui" title="Permanent link">&para;</a></h2>

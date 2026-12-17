@@ -494,6 +494,8 @@
       
         
       
+        
+      
     
     
     
@@ -606,6 +608,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -750,6 +779,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#changing-or-deleting-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing or deleting a user
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#permission-levels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -821,10 +861,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#device-types" class="md-nav__link">
+  <a href="#device-drivers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Device types
+        Device drivers
       </span>
     </span>
   </a>
@@ -1107,6 +1147,8 @@
       
         
       
+        
+      
     
     
     
@@ -1184,6 +1226,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/webhooks/" class="md-nav__link">
         
   
@@ -1219,6 +1288,8 @@
   
     
     
+      
+        
       
         
       
@@ -1350,6 +1421,33 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1436,6 +1534,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#changing-or-deleting-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Changing or deleting a user
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#permission-levels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1507,10 +1616,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#device-types" class="md-nav__link">
+  <a href="#device-drivers" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Device types
+        Device drivers
       </span>
     </span>
   </a>
@@ -1597,6 +1706,8 @@
       
         
       
+        
+      
     
     
     
@@ -1632,12 +1743,12 @@
 <p>Netshot supports both local and remote accounts. Local accounts are stored and authenticated in the Netshot database. Remote authentication delegates to a RADIUS server, a TACACS+ server, or an OIDC Identity Provider.</p>
 <p>On login, Netshot first checks for a local account with that username. If found, the password is checked directly against it. If no local account exists and at least one RADIUS or TACACS+ server is configured, Netshot tries a challenge against it:</p>
 <ul>
-<li><strong>RADIUS</strong>: on success, the user is allowed as Visitor by default. A <code>Service-Type</code> attribute of <code>Administrative-User</code> grants Admin, <code>Outbound-User</code> grants Execute-scripts, and <code>NAS-Prompt-User</code> grants Read-write. If the user already exists locally as a <em>remote</em> user, their locally-assigned permission level overrides the RADIUS-provided one.</li>
+<li><strong>RADIUS</strong>: on success, the user is allowed as Read-only by default. A <code>Service-Type</code> attribute of <code>Administrative-User</code> grants Admin, <code>Outbound-User</code> grants Execute-scripts, and <code>NAS-Prompt-User</code> grants Read-write. If the user already exists locally as a <em>remote</em> user, their locally-assigned permission level overrides the RADIUS-provided one.</li>
 <li><strong>TACACS+</strong>: the <code>role</code> attribute returned by the server is checked against known values (<code>admin</code>, <code>execute-read-write</code>, <code>read-write</code> by default — customizable in <code>netshot.conf</code>).</li>
 </ul>
 <p>See <a href="#single-sign-on-oidc">Single Sign-On (OIDC)</a> below for the third option.</p>
 <p>To enable local authentication, just create local accounts in the Admin page.</p>
-<p>To enable RADIUS, declare up to 3 servers in <code>netshot.conf</code>:</p>
+<p>To enable RADIUS, declare one or more servers in <code>netshot.conf</code> (they're first tried in the order of their numbers):</p>
 <div class="language-ini highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">netshot.aaa.radius1.ip</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1.2.3.4</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">netshot.aaa.radius1.authport</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1812</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">netshot.aaa.radius1.secret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">MyKey</span><span class="c1">#1</span>
@@ -1651,6 +1762,9 @@
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="na">netshot.aaa.tacacs1.secret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">MyKey</span><span class="c1">#1</span>
 </span></code></pre></div>
 <p>See the <a href="../../configuration-reference/#user-authentication">configuration reference</a> for every available authentication setting.</p>
+<h3 id="changing-or-deleting-a-user">Changing or deleting a user<a class="headerlink" href="#changing-or-deleting-a-user" title="Permanent link">&para;</a></h3>
+<p>Saving or deleting a user in the Admin page logs that user out: their open sessions end on all the cluster members, and they must log in again, with their new permission level or password. Creating a user also logs out a remote (RADIUS, TACACS+ or OIDC) user of that name, so that the permission level set in Netshot applies (e.g. set it to 0 to block that user). A user who changes their own password stays logged in, but their other sessions end.</p>
+<p>The permission level of a remote user who isn't defined in Netshot comes from the RADIUS/TACACS+ server or the IdP at login: a change on that side applies at the next login only. API tokens are not affected.</p>
 <h3 id="permission-levels">Permission levels<a class="headerlink" href="#permission-levels" title="Permanent link">&para;</a></h3>
 <p>Netshot has five permission levels, from least to most privileged:</p>
 <table>
@@ -1662,12 +1776,12 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>Visitor</strong> (read-only)</td>
+<td><strong>Read-only</strong></td>
 <td>Browse everything; make no changes.</td>
 </tr>
 <tr>
 <td><strong>Operator</strong></td>
-<td>Visitor, plus trigger standard tasks: run snapshots, diagnostics, compliance checks.</td>
+<td>Read-only, plus trigger standard tasks: run snapshots, diagnostics, compliance checks.</td>
 </tr>
 <tr>
 <td><strong>Read-write</strong></td>
@@ -1706,11 +1820,12 @@
 <p>Role mapping and IdP metadata refresh behavior are also configurable — see the <a href="../../configuration-reference/#user-authentication">OIDC settings</a> in the configuration reference for <code>netshot.aaa.oidc.role.*</code>, <code>netshot.aaa.oidc.usernameclaimname</code>, and the metadata <code>refreshinterval</code>/<code>retryinterval</code> settings.</p>
 <h2 id="api-tokens">API tokens<a class="headerlink" href="#api-tokens" title="Permanent link">&para;</a></h2>
 <p>API tokens let scripts and external tools call the REST API without a session cookie. Click <strong>Add</strong>, choose a permission level (same levels as user accounts), and give it a description to identify it in the list later. <strong>Copy the token immediately</strong> — it can't be retrieved again once created.</p>
+<p>A token can expire: in 30 or 90 days, in 1 year (the default choice), on a given date, or never. The expiration can't be changed afterwards. From its expiration date, the token is refused as an unknown one (the AAA log tells why), and it stays in the list, marked <em>Expired</em>, until it is removed: create a new token and switch the scripts to it before the expiration. The tokens created before this feature, or by the legacy API, never expire.</p>
 <p>See <a href="../../api/rest-api/">REST API</a> for how to use a token.</p>
 <h2 id="device-domains">Device domains<a class="headerlink" href="#device-domains" title="Permanent link">&para;</a></h2>
 <p>Every device belongs to a management domain, which defines settings that apply to its devices:</p>
 <ul>
-<li>The domain's configured IP address is how devices in it see the Netshot server — relevant for drivers that upload data to Netshot via FTP/TFTP.</li>
+<li>The domain's server IP addresses are how devices in it see the Netshot server — relevant for drivers that upload data to Netshot via SCP/SFTP. A domain has an IPv4 address, an IPv6 address, or both (at least one is required). A device is given the address of the same family as the one Netshot is connected to it with; if the domain doesn't have it, the address of the other family.</li>
 <li>Credential sets can be scoped to a domain, in which case only that domain's devices try them.</li>
 </ul>
 <p>Domains are created in the Admin page and can't be deleted while they still contain a device or have a credential set scoped to them.</p>
@@ -1727,15 +1842,17 @@
 <li><strong>Namespace</strong> <em>(optional)</em> — a Vault Enterprise namespace.</li>
 <li><strong>KV mount path</strong> — where the KV v2 secrets engine is mounted (defaults to <code>secret</code>).</li>
 <li><strong>Certificate trust</strong> — Trust any / System truststore / Custom CA, same model as <a href="../devices/#connection-security">device HTTPS access</a>.</li>
+<li><strong>Non-admin use</strong> — whether the users who are not administrators can use the instance, to declare secrets on the devices: the credentials specific to a device (set in the device dialog), and the secret inputs of the scripts (see <a href="../devices/#running-scripts-on-devices">running scripts</a>). Otherwise, only the global credential sets, which only an administrator defines, can use it. Off by default. An instance without it isn't offered in the device dialog (even to an administrator), is refused in the specific credentials of a device and in the secret inputs of the scripts, and isn't visible to the users who are not administrators (in the web UI and the REST API v1); a specific credential which still refers to it (the setting was turned off afterwards) fails to resolve, so the connection to the device fails (and a script task reading a secret input from it fails).</li>
 <li><strong>Authentication method</strong> — one of:<ul>
 <li><strong>AppRole</strong> — a static <code>role_id</code>/<code>secret_id</code> pair, optionally against a non-default AppRole mount path.</li>
 <li><strong>JWT</strong> — Netshot obtains a JWT from an external OAuth2 IdP (client-credentials grant, with client ID/secret and optional scope), then exchanges it with Vault's JWT auth method against a configured Vault role and mount path.</li>
 </ul>
 </li>
 </ul>
+<p>Anyone who can edit a device can make Netshot read any secret which the Vault policy of an instance allowing the non-admin use grants (a specific credential set refers to any path of the instance, and its value is sent to the device): give such an instance a Vault role whose policy only grants the secrets meant for the device-specific credentials, and keep the broader one (used by the global credential sets) without the non-admin use. Two Netshot instances can point to the same Vault server with different roles.</p>
 <p>Use <strong>Test connection</strong> after configuring an instance to confirm it can authenticate and reach the KV mount. Instances configured over plain HTTP (rather than HTTPS) are flagged with a warning.</p>
-<p>Once an instance exists, individual credential fields on a device credential set can be switched from Local to Vault-backed, pointing at a path within that instance's KV mount (e.g. <code>app/creds/username</code>). Vault-issued auth tokens are refreshed automatically in the background before they expire, and resolved secrets are cached briefly to limit load on Vault — both behaviors are tunable via the <code>netshot.vault.*</code> settings in the <a href="../../configuration-reference/#vault-integration">configuration reference</a>.</p>
-<h2 id="device-types">Device types<a class="headerlink" href="#device-types" title="Permanent link">&para;</a></h2>
+<p>Once an instance exists, individual credential fields on a device credential set can be switched from Local to Vault-backed, pointing at a path within that instance's KV mount (e.g. <code>app/creds/username</code>: the secret path, then the key, which can go down into nested JSON objects with <code>.</code>). A path can't have empty, <code>.</code> or <code>..</code> segments, nor <code>%</code>, <code>?</code>, <code>#</code> or control characters, and Netshot doesn't follow the HTTP redirections of the Vault server: a path only reads the secret it names, within the KV mount of the instance. Vault-issued auth tokens are refreshed automatically in the background before they expire (a token which Vault refuses before then, e.g. revoked or out of uses, is replaced by a new login), and resolved secrets are cached briefly to limit load on Vault — both behaviors are tunable via the <code>netshot.vault.*</code> settings in the <a href="../../configuration-reference/#vault-integration">configuration reference</a>.</p>
+<h2 id="device-drivers">Device drivers<a class="headerlink" href="#device-drivers" title="Permanent link">&para;</a></h2>
 <p>The Admin page lets an administrator reload <a href="../device-drivers/">device driver</a> files at runtime: click <strong>Reload the drivers</strong> to re-scan and pick up any change made to them. This action requires the Admin permission level.</p>
 <h2 id="web-hooks">Web hooks<a class="headerlink" href="#web-hooks" title="Permanent link">&para;</a></h2>
 <p>Netshot can trigger HTTP POST calls on specific events, such as a snapshot task finishing. See <a href="../../api/webhooks/">Webhooks</a>.</p>

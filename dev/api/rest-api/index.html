@@ -16,7 +16,7 @@
         <link rel="prev" href="../../configuration-reference/">
       
       
-        <link rel="next" href="../webhooks/">
+        <link rel="next" href="../rest-api-v1/">
       
       
         
@@ -492,6 +492,8 @@
       
         
       
+        
+      
     
     
     
@@ -604,6 +606,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -944,6 +973,8 @@
       
         
       
+        
+      
     
     
     
@@ -1087,10 +1118,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#jwt-access-tokens-oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JWT access tokens (OIDC)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cookie-based-legacy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Cookie-based (legacy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Precedence
       </span>
     </span>
   </a>
@@ -1107,6 +1160,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Pagination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-comments-and-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device comments and tags
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xml-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        XML requests
       </span>
     </span>
   </a>
@@ -1162,6 +1237,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../webhooks/" class="md-nav__link">
         
   
@@ -1197,6 +1299,8 @@
   
     
     
+      
+        
       
         
       
@@ -1328,6 +1432,33 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1436,10 +1567,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#jwt-access-tokens-oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JWT access tokens (OIDC)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cookie-based-legacy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Cookie-based (legacy)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Precedence
       </span>
     </span>
   </a>
@@ -1456,6 +1609,28 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Pagination
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-comments-and-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device comments and tags
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xml-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        XML requests
       </span>
     </span>
   </a>
@@ -1543,6 +1718,8 @@
       
         
       
+        
+      
     
     
     
@@ -1573,45 +1750,82 @@
 
 
 <h1 id="rest-api">REST API<a class="headerlink" href="#rest-api" title="Permanent link">&para;</a></h1>
-<p>Netshot exposes most of its functionality through a REST API. The Web UI itself is built entirely on top of it — any feature available in the Web UI has a corresponding API endpoint. The API supports both JSON and XML encoding.</p>
+<p>This page describes the legacy REST API of Netshot, served on <code>/api</code>. It is kept unchanged for the existing integrations, and is <strong>disabled by default</strong>: set <code>netshot.http.api.v0.enabled</code> to <code>true</code> to serve it (see the <a href="../../configuration-reference/#embedded-http-server">configuration reference</a>). The API supports both JSON and XML encoding.</p>
+<div class="admonition tip">
+<p class="admonition-title">REST API v1</p>
+<p>The current API, which the Web UI is built on, is the <a href="../rest-api-v1/">REST API v1</a> (<code>/api/v1</code>): paginated lists, NetBox-style filters, field selection, statistics, exports and standard HTTP semantics. New integrations should use it.</p>
+</div>
 <h2 id="exploring-the-api">Exploring the API<a class="headerlink" href="#exploring-the-api" title="Permanent link">&para;</a></h2>
 <p>The OpenAPI definition is available on any Netshot deployment at:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>https://&lt;server:port&gt;/api/openapi.json
 </span></code></pre></div>
+<p>(or <code>openapi.yaml</code>, or <code>openapi</code> in the format of the <code>Accept</code> header).</p>
 <p>An interactive API browser is built into the Web UI — open it from the <strong>Help</strong> menu — for exploring and testing endpoints without leaving the application.</p>
 <h2 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h2>
 <h3 id="api-tokens">API tokens<a class="headerlink" href="#api-tokens" title="Permanent link">&para;</a></h3>
-<p>Generate a token from the Admin page's <a href="../../user-guide/administration/#api-tokens">API Tokens</a> section. Copy it immediately; it can't be retrieved again once created.</p>
-<p>Pass it as the <code>X-Netshot-API-Token</code> header on every request — this is the recommended method for scripts and integrations, and doesn't require session/cookie handling.</p>
+<p>Generate a token from the Admin page's <a href="../../user-guide/administration/#api-tokens">API Tokens</a> section. Copy it immediately; it can't be retrieved again once created. A token with an expiration date gets <code>401</code> answers from this date on.</p>
+<p>Pass it as the <code>X-Netshot-API-Token</code> header on every request — this is the recommended method for scripts and integrations, and doesn't require session/cookie handling. The standard <code>Authorization: Bearer &lt;token&gt;</code> header is accepted too.</p>
+<h3 id="jwt-access-tokens-oidc">JWT access tokens (OIDC)<a class="headerlink" href="#jwt-access-tokens-oidc" title="Permanent link">&para;</a></h3>
+<p>When <code>netshot.aaa.oidc.idp.url</code> and <code>netshot.aaa.oidc.jwt.enabled</code> are set (see the <a href="../../configuration-reference/#user-authentication">configuration reference</a>), the API also accepts the JWT access tokens issued by the Identity Provider, for instance obtained by a script or a CI job with the client credentials grant:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Authorization: Bearer &lt;JWT&gt;&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span>https://&lt;server:port&gt;/api/v1/domains
+</span></code></pre></div>
+<p>The token signature is checked against the keys published by the IdP, as well as its issuer, its audience (<code>netshot.aaa.oidc.jwt.audience</code>, the OIDC client ID by default) and its expiration. The user name and the permission level come from the same claims as for an OIDC login of the Web UI (the user name falls back to the <code>sub</code> claim, a token without known role gets <code>netshot.aaa.oidc.role.defaultlevel</code>). As for an OIDC login, a token can't authenticate a user defined as local in Netshot, and the level of a remote user defined in Netshot is the one defined there. Each request is authenticated on its own: no session is created.</p>
+<p>The JWT access tokens don't need the OIDC login of the Web UI: without <code>netshot.aaa.oidc.clientid</code> and <code>netshot.aaa.oidc.clientsecret</code>, the IdP is only used to validate the tokens (<code>netshot.aaa.oidc.jwt.audience</code> is then required), and the Web UI keeps its other login methods.</p>
 <h3 id="cookie-based-legacy">Cookie-based (legacy)<a class="headerlink" href="#cookie-based-legacy" title="Permanent link">&para;</a></h3>
 <p><code>POST /api/user</code> with a username and password to obtain a <code>NetshotSessionID</code> session cookie, which can then be passed on subsequent calls. <code>DELETE /api/user</code> logs out.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{ &quot;username&quot;: &quot;script&quot;, &quot;password&quot;: &quot;automation&quot; }&#39;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/user
+<h3 id="precedence">Precedence<a class="headerlink" href="#precedence" title="Permanent link">&para;</a></h3>
+<p>A request is authenticated by the first kind of credentials it carries, in this order: API token (<code>X-Netshot-API-Token</code>, or a non-JWT <code>Authorization: Bearer</code>), JWT access token (<code>Authorization: Bearer</code> with a JWT), session cookie. Invalid credentials make the request anonymous (401 on a protected endpoint) even if a valid session cookie is also present: there is no fallback to another method. Every authentication by an API token or a JWT is recorded in the AAA log with the client address.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{ &quot;username&quot;: &quot;script&quot;, &quot;password&quot;: &quot;automation&quot; }&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/user
 </span></code></pre></div>
 <p>Note the returned cookie value, then reuse it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Cookie: NetshotSessionID=&lt;the ID&gt;&quot;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;...&#39;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Cookie: NetshotSessionID=&lt;the ID&gt;&quot;</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">&#39;...&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/...
 </span></code></pre></div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Cookie: NetshotSessionID=&lt;the ID&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/user/0
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;Cookie: NetshotSessionID=&lt;the ID&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span>https://&lt;server:port&gt;/api/user/0
 </span></code></pre></div>
 <h2 id="pagination">Pagination<a class="headerlink" href="#pagination" title="Permanent link">&para;</a></h2>
 <p>List-returning endpoints that can grow large — such as device search — accept <code>offset</code> and <code>limit</code> query parameters to page through results, e.g.:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>POST /api/devices/search?offset=0&amp;limit=100
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>POST /api/devices/search?offset=0&amp;limit=100
 </span></code></pre></div>
 <p>Omitting them returns the full result set.</p>
+<h2 id="device-comments-and-tags">Device comments and tags<a class="headerlink" href="#device-comments-and-tags" title="Permanent link">&para;</a></h2>
+<p>Devices carry free-form <code>comments</code> and <code>tags</code> (an array of strings, see <a href="../../user-guide/devices/#device-tags">Device tags</a>):</p>
+<ul>
+<li><code>POST /api/devices</code> (add a device) accepts optional <code>comments</code> and <code>tags</code> fields; in autodiscovery mode, they are applied to the device once discovered.</li>
+<li><code>PUT /api/devices/{id}</code> accepts <code>comments</code> and <code>tags</code>; a <code>tags</code> array replaces all the tags of the device, while omitting the field (or passing <code>null</code>) leaves them unchanged.</li>
+<li><code>GET /api/devicetags</code> lists the distinct tags currently in use, with the number of devices having each one (<code>[{"name": "core", "deviceCount": 12}, ...]</code>).</li>
+<li>Devices can be searched by tag with <code>POST /api/devices/search</code> and a <code>[Tag] is "core"</code> query.</li>
+</ul>
+<p>A tag can't be blank and is limited to 255 characters (surrounding whitespace is trimmed); an invalid tag is rejected with a 400 error.</p>
+<h2 id="xml-requests">XML requests<a class="headerlink" href="#xml-requests" title="Permanent link">&para;</a></h2>
+<p>Request bodies can be sent as XML (<code>Content-Type: application/xml</code>) as well as JSON, on every <code>POST</code> and <code>PUT</code> endpoint. The XML shape mirrors the XML responses of the API, which are the JSON properties as child elements:</p>
+<ul>
+<li>The name of the root element is not significant: <code>&lt;device&gt;</code>, <code>&lt;domain&gt;</code> or anything else is accepted.</li>
+<li>A list is a wrapper element holding one child element of the same name per item, e.g. <code>&lt;tags&gt;&lt;tags&gt;core&lt;/tags&gt;&lt;tags&gt;edge&lt;/tags&gt;&lt;/tags&gt;</code>.</li>
+<li>The <code>type</code> discriminator of the polymorphic bodies (credential sets...) is an attribute of the root element, e.g. <code>&lt;credentialSet type="SSH"&gt;</code>.</li>
+<li>Absent elements take the same default values as absent JSON properties.</li>
+<li>The values of free-form maps (such as the driver <code>options</code> of a device) are read as text in XML: a boolean driver option is given as <code>true</code> or <code>false</code>, and stored as a boolean.</li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/xml&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/xml&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-Netshot-API-Token: &lt;token&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;&lt;domain&gt;&lt;name&gt;Paris DC&lt;/name&gt;&lt;description&gt;Paris data center&lt;/description&gt;&lt;ipAddress&gt;10.255.0.1&lt;/ipAddress&gt;&lt;/domain&gt;&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span>https://&lt;server:port&gt;/api/domains
+</span></code></pre></div>
+<p>A request body which can't be read (malformed JSON or XML, or a value of the wrong type, such as a list sent without its wrapper element in XML) is refused with a 400 error, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code> (code 10), whose message tells what could not be read.</p>
 <h2 id="diagnostic-results">Diagnostic results<a class="headerlink" href="#diagnostic-results" title="Permanent link">&para;</a></h2>
 <p>Per-device diagnostic results include a <code>diagnosticId</code> field alongside the diagnostic's name and value, so a client can reliably associate a result with its diagnostic definition without matching on name.</p>
 <h2 id="example-scheduling-a-scan-task">Example: scheduling a scan task<a class="headerlink" href="#example-scheduling-a-scan-task" title="Permanent link">&para;</a></h2>
 <p>This mirrors the <strong>Scan subnet(s) for devices</strong> option in the Web UI's <strong>Add device...</strong> menu — scanning <code>10.16.16.0/24</code> for devices using known SNMP credentials.</p>
 <p>First, <a href="../../user-guide/administration/#api-tokens">generate an API token</a>. Then:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-Netshot-API-Token: &lt;token&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{ &quot;type&quot;: &quot;ScanSubnetsTask&quot;, &quot;domain&quot;: &quot;1&quot;, &quot;subnets&quot;: &quot;10.16.16.0/24&quot; }&#39;</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>https://&lt;server:port&gt;/api/tasks
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>curl<span class="w"> </span>-v<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Content-Type: application/json&quot;</span><span class="w"> </span>-H<span class="w"> </span><span class="s2">&quot;Accept: application/json&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-H<span class="w"> </span><span class="s2">&quot;X-Netshot-API-Token: &lt;token&gt;&quot;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{ &quot;type&quot;: &quot;ScanSubnetsTask&quot;, &quot;domain&quot;: &quot;1&quot;, &quot;subnets&quot;: &quot;10.16.16.0/24&quot; }&#39;</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>https://&lt;server:port&gt;/api/tasks
 </span></code></pre></div>
 <p>Netshot scans the subnet with its known SNMP credentials; any newly-found device is added and goes through the usual discovery flow (snapshot, compliance check, etc.).</p>
 <h2 id="tracking-calls-made-by-the-web-ui">Tracking calls made by the Web UI<a class="headerlink" href="#tracking-calls-made-by-the-web-ui" title="Permanent link">&para;</a></h2>
@@ -1672,13 +1886,13 @@
         
         
           
-          <a href="../webhooks/" class="md-footer__link md-footer__link--next" aria-label="Next: Webhooks">
+          <a href="../rest-api-v1/" class="md-footer__link md-footer__link--next" aria-label="Next: REST API v1">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Webhooks
+                REST API v1
               </div>
             </div>
             <div class="md-footer__button md-icon">

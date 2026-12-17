@@ -494,6 +494,8 @@
       
         
       
+        
+      
     
     
     
@@ -625,6 +627,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exporting-the-device-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exporting the device list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#device-groups" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -662,6 +675,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Device properties
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device tags
       </span>
     </span>
   </a>
@@ -752,6 +776,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -1090,6 +1141,8 @@
       
         
       
+        
+      
     
     
     
@@ -1167,6 +1220,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/webhooks/" class="md-nav__link">
         
   
@@ -1202,6 +1282,8 @@
   
     
     
+      
+        
       
         
       
@@ -1333,6 +1415,33 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1429,6 +1538,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#exporting-the-device-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exporting the device list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#device-groups" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1466,6 +1586,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Device properties
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device tags
       </span>
     </span>
   </a>
@@ -1563,6 +1694,8 @@
       
         
       
+        
+      
     
     
     
@@ -1602,19 +1735,32 @@
 <li>On the Devices page, click <strong>Add device...</strong>.</li>
 <li>Select the <a href="../administration/#device-domains">domain</a> for the device.</li>
 <li>Enter the device's management IP address, or a hostname the Netshot server can resolve.</li>
-<li>Check <strong>Autodiscover device type</strong> to have Netshot identify the device via SNMP (requires a valid SNMP credential set); otherwise select the device type manually.</li>
-<li>Once the device type is known, the matching driver is assigned and Netshot starts a snapshot task to capture the device's data, including its current configuration.</li>
+<li>Check <strong>Autodiscover</strong> to have Netshot identify the device driver via SNMP (requires a valid SNMP credential set); otherwise select the device driver manually.</li>
+<li>Optionally enter <strong>Comments</strong> and <a href="#device-tags"><strong>Tags</strong></a> for the device — they are applied as soon as the device is created (after a successful discovery, in autodiscovery mode).</li>
+<li>Once the driver is known, it is assigned to the device and Netshot starts a snapshot task to capture the device's data, including its current configuration.</li>
 </ul>
 <p>To add many devices at once:</p>
 <ul>
 <li><strong>Add device...</strong> dropdown → <strong>Scan subnet(s) for devices...</strong></li>
 <li>Select the domain for the discovered devices.</li>
-<li>Enter one IP address (e.g. <code>1.2.3.4</code>) or subnet (e.g. <code>1.2.3.0/24</code>) per line, then click <strong>Scan</strong>.</li>
+<li>Enter one IP address (e.g. <code>1.2.3.4</code>, <code>2001:db8::1</code>) or subnet (e.g. <code>1.2.3.0/24</code>, <code>2001:db8::/120</code>) per entry, then click <strong>Run</strong>. The biggest subnets which can be scanned are <code>/22</code> in IPv4 and <code>/118</code> in IPv6 (1024 addresses). Only unicast addresses can be scanned.</li>
 <li>Netshot polls each address with the SNMP credential sets known for the domain and creates devices from the responses.</li>
 </ul>
 <h2 id="searching-for-devices">Searching for devices<a class="headerlink" href="#searching-for-devices" title="Permanent link">&para;</a></h2>
 <p>Type a device's name (or virtual name, e.g. a VDC) or IP address in the <strong>Search...</strong> box and press Enter. Click the clear (✕) button to remove the filter.</p>
-<p>For more complex queries, open <strong>Advanced search</strong> and build a logical search expression with the provided buttons. Selecting a device type lets you filter on fields specific to that type.</p>
+<p>For more complex queries, open <strong>Advanced search</strong> and build a logical search expression with the provided buttons. Selecting a device driver lets you filter on fields specific to that driver.</p>
+<p>An expression (typed in the box, starting with <code>[</code>, <code>(</code> or <code>not</code>, or built with the advanced search) is shown, once the search ran, as Netshot applies it: the same expression in its standard form (e.g. <code>[family]   IS "Cisco ISR"</code> becomes <code>[Family] is "Cisco ISR"</code>), which the page link keeps. If the expression is invalid, the reason (e.g. the position of a syntax error) is shown under the box.</p>
+<p>To find devices by tag, use the <strong>Tags</strong> attribute in the advanced search (it suggests the existing tags), or type an expression such as <code>[Tag] is "core"</code> directly. All the text operators are supported (<code>is</code>, <code>contains</code>, <code>containsnocase</code>, <code>startswith</code>, <code>endswith</code>, <code>matches</code>); a device matches as soon as one of its tags matches. Clicking a tag badge on a device runs this search for you.</p>
+<p>To find devices by IP address, use the <code>[IP]</code> attribute, which compares the management address and the interface addresses (IPv4 or IPv6) of the devices:</p>
+<ul>
+<li><code>[IP] is 10.0.0.1</code>: the management address or an interface address is <code>10.0.0.1</code>.</li>
+<li><code>[IP] is 10.0.0.1/24</code>: an interface has the address <code>10.0.0.1</code> with a <code>/24</code> mask.</li>
+<li><code>[IP] in 10.0.0.0/16</code>: the management address or an interface address is in <code>10.0.0.0/16</code>.</li>
+<li><code>[IP] contains 10.0.0.5</code>: the subnet of an interface contains <code>10.0.0.5</code> (for example an interface <code>10.0.0.1/24</code>).</li>
+</ul>
+<p>In the text comparisons (<code>is</code>, <code>contains</code>, <code>startswith</code>...), the <code>%</code> and <code>_</code> characters match literally.</p>
+<h2 id="exporting-the-device-list">Exporting the device list<a class="headerlink" href="#exporting-the-device-list" title="Permanent link">&para;</a></h2>
+<p>The download button above the device list opens the <strong>Export data</strong> dialog of the <a href="../reports/#data-export">reports</a>, for the devices of the list: all the devices matching the current search or group, or only the selected devices (up to 500; select all to export the whole list). The format and the additional sheets are the same as in the reports. When only the selected devices are exported to Excel, the <em>Summary</em> sheet gives their number (<em>Selected Devices</em>).</p>
 <h2 id="device-groups">Device groups<a class="headerlink" href="#device-groups" title="Permanent link">&para;</a></h2>
 <p>Groups let you organize devices for filtering, for running tasks over many devices at once, as the target of <a href="../compliance/">compliance policies</a>, and to break down <a href="../reports/">reports</a>. Managing groups requires a read-write role.</p>
 <p>To create a group: <strong>Add devices...</strong> dropdown → <strong>Add a group...</strong>, then choose its type — <strong>static</strong> (devices selected manually) or <strong>dynamic</strong> (devices matched by a saved search expression, automatically re-evaluated whenever the group definition or a device changes). The type can't be changed after creation.</p>
@@ -1655,7 +1801,7 @@
 <td>ROUTER, SWITCH, FIREWALL, LOAD-BALANCER, etc., set by the driver</td>
 </tr>
 <tr>
-<td>Device type</td>
+<td>Device driver</td>
 <td>The driver used to talk to the device — cannot be changed without deleting the device</td>
 </tr>
 <tr>
@@ -1668,7 +1814,11 @@
 </tr>
 <tr>
 <td>Comments</td>
-<td>Free text, set manually or by a device script</td>
+<td>Free text, set manually or by a script (run script, diagnostic, compliance rule)</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Free-form labels, set manually or by a script — see <a href="#device-tags">Device tags</a></td>
 </tr>
 <tr>
 <td>Member of</td>
@@ -1690,27 +1840,41 @@
 <li><strong>Credential sets</strong> — which set(s) to try, in order, when connecting.</li>
 <li><strong>In case of failure, also try all known credentials</strong> — falls back to every credential set associated with the device's domain (or with no domain) if the selected set(s) fail.</li>
 <li><strong>Comments</strong> — free text.</li>
+<li><strong>Tags</strong> — free-form labels; type a new tag and press Enter (or a comma), or pick one of the tags already used on other devices from the suggestions.</li>
 </ul>
 <p>Depending on the device's driver, extra <strong>driver-defined options</strong> may also be editable here — admin-configurable settings the driver reads back at runtime (for example, a "take full backup archive" toggle). Which options exist, and their type, is defined by the driver — see <a href="../device-drivers/">Device drivers</a>.</p>
 <p>A device can have several <strong>network accesses</strong> (management addresses), each independently configurable — see <a href="#connection-security">Connection security</a> below for the per-access settings. Disabling a device (toolbar button) stops all snapshot tasks against it until re-enabled.</p>
+<h2 id="device-tags">Device tags<a class="headerlink" href="#device-tags" title="Permanent link">&para;</a></h2>
+<p>Tags are free-form, user-defined labels (e.g. <code>core</code>, <code>paris-dc1</code>, <code>to-be-replaced</code>) attached to a device, to classify devices along dimensions the drivers can't know about. A device can carry any number of tags; each tag is up to 255 characters long, surrounding whitespace is trimmed, and tags are case-sensitive.</p>
+<ul>
+<li>Tags are shown on the device's <strong>General</strong> tab; clicking one lists all devices having that tag.</li>
+<li>Tags are set when adding a device or in the device properties, or through the REST API.</li>
+<li>They are never overwritten by snapshots, but scripts can read and change them: <a href="#running-scripts-on-devices">run scripts</a>, <a href="../diagnostics/#javascript-based-diagnostics">JavaScript/Python diagnostics</a> and <a href="../compliance/#script-based-rules">script-based compliance rules</a> can call <code>device.get("tags")</code>, <code>device.add("tag", "name")</code> and <code>device.remove("tag", "name")</code>.</li>
+<li>Tags can be used in device searches (<code>[Tag] is "core"</code>), and therefore as the definition of dynamic groups — e.g. a compliance rule can tag non-compliant devices, and a dynamic group gathers them.</li>
+</ul>
 <h2 id="connection-security">Connection security<a class="headerlink" href="#connection-security" title="Permanent link">&para;</a></h2>
 <p>Each network access on a device — not just the primary one — carries its own connection-security settings, independent of the credential set used.</p>
 <p><strong>SSH host key verification</strong>, for SSH-based access:</p>
 <ul>
-<li><strong>Trust any</strong> — accept any host key presented by the device (legacy/default behavior; offers no protection against interception).</li>
-<li><strong>Trust known keys</strong> — trust-on-first-use: the first key seen for a given algorithm is learned and pinned automatically; afterwards, only a matching key is accepted, and a key for a new algorithm is rejected rather than silently trusted. Known keys can also be pasted in manually (one per line, <code>&lt;algorithm&gt; &lt;base64-key&gt;</code> format, <code>known_hosts</code>-style without a hostname prefix).</li>
+<li><strong>Trust any</strong> (the default) — accept any host key presented by the device (offers no protection against interception). No key is learned nor saved.</li>
+<li><strong>Trust known keys</strong> — to choose in the access settings (web UI or REST API) to verify the host key. Trust on first use: while no key is known, the first host key presented is learned and saved on the access once the connection succeeds; afterwards, only a matching key is accepted, a different one fails the connection (the task log tells why), and a key of another algorithm is rejected rather than silently trusted. Known keys can also be pasted in manually (one per line, <code>&lt;algorithm&gt; &lt;base64-key&gt;</code>; a <code>known_hosts</code> line is accepted, its host names and comment are dropped). After an expected change of the key (device reinstalled), clear the known keys: the next connection learns the new key. The verification also applies to the additional SSH sessions opened by a driver to download files (SCP/SFTP).</li>
 </ul>
 <p><strong>HTTPS certificate trust</strong>, for HTTP(S)-based access:</p>
 <ul>
-<li><strong>Trust any</strong> — accept any server certificate, no hostname check. Historical/default behavior.</li>
-<li><strong>System truststore</strong> — validate against the JVM's default trust store; the connection hostname is verified against the certificate.</li>
-<li><strong>Custom CA</strong> — validate against a CA certificate you paste in (PEM); the connection hostname is verified against the certificate.</li>
+<li><strong>System truststore</strong> (the default) — validate against the JVM's default trust store; the connection hostname is verified against the certificate.</li>
+<li><strong>Custom CA</strong> — validate against a CA certificate you paste in (PEM, one certificate or a bundle); the connection hostname is verified against the certificate.</li>
+<li><strong>Trust any</strong> — accept any server certificate, no hostname check (offers no protection against interception).</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Hostname verification isn't offered as an independent toggle: outside of <strong>Trust any</strong>, it's always enabled together with certificate validation — checking the hostname alone, without validating the certificate chain, wouldn't add real protection.</p>
 </div>
-<p>A device's management address can be an IP address or a resolvable hostname.</p>
+<p>A device's management address can be an IPv4 address, an IPv6 address or a resolvable hostname.</p>
+<ul>
+<li>An IPv6 address is stored and shown in its canonical form (<code>2001:DB8:0:0::1</code> becomes <code>2001:db8::1</code>).</li>
+<li>A link-local IPv6 address (<code>fe80::/10</code>) is refused: it can only be reached through a given network interface.</li>
+<li>When a hostname resolves to both IPv4 and IPv6 addresses, the first one given by Java is used: IPv4 by default. Start Netshot with <code>-Djava.net.preferIPv6Addresses=true</code> (or <code>system</code>, to follow the order of the system) to change this. The other addresses aren't tried if the first one doesn't answer.</li>
+</ul>
 <h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
 <p>Scheduling snapshots requires a read-write role.</p>
 <p>During a snapshot, Netshot connects to the device — over SSH or Telnet, depending on the credentials available and what the <a href="../device-drivers/">driver</a> supports — then delegates the actual data collection to the driver.</p>
@@ -1725,7 +1889,7 @@
 <p>A script must define a <code>run</code> function, its entry point, receiving two arguments:</p>
 <ul>
 <li><code>cli</code> — runs commands on the device and collects output. <code>cli.macro("name")</code> runs a macro defined by the device driver (typically used to switch CLI mode); <code>cli.command("command")</code> runs a single command.</li>
-<li><code>device</code> — represents the device, and can be used to read data collected by the last snapshot.</li>
+<li><code>device</code> — represents the device, and can be used to read data collected by the last snapshot (<code>device.get(...)</code>). It can also update the device <a href="#device-tags">tags</a> and comments: <code>device.add("tag", "name")</code>, <code>device.remove("tag", "name")</code>, <code>device.set("comments", "text")</code> (at most 4096 characters: a longer text is a script error).</li>
 </ul>
 <p>Scripts can declare custom input parameters, requested from the user at run time:</p>
 <div class="language-js highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">Input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
@@ -1756,6 +1920,18 @@
 </span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>When the script runs, Netshot shows a form for the declared inputs (here <code>snmpLocation</code> and <code>snmpContact</code>), and the values become available in <code>cli.userInputs</code>.</p>
+<p>The fields of an input definition: <code>label</code> (the input name, capitalized, by default), <code>description</code>, <code>type</code> (<code>text</code> by default, or <code>boolean</code>), <code>optional</code> (<code>false</code> by default), <code>choices</code> (the allowed values of a text input), <code>regExp</code> (a regular expression the value of a text input must match), <code>default</code> and <code>secret</code>.</p>
+<p><strong>Secret inputs.</strong> A text input declared with <code>secret: true</code> takes a secret, such as a password (it can't have <code>choices</code> or a <code>default</code> value):</p>
+<div class="language-js highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">Input</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="nx">adminPassword</span><span class="o">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="nx">label</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;New admin password&quot;</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="nx">secret</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">};</span>
+</span></code></pre></div>
+<p>Its value is typed in a password field, or read from a Vault instance instead (the key button of the field picks the source, then type the path and key of the secret, as for the device credentials). Only the Vault instances allowing the <a href="../administration/#vault-instances">non-admin use</a> are offered. Netshot stores the typed value encrypted, apart from the other inputs, and erases it as soon as the task ends, whatever its result. It is never shown back: the task shows <em>Secret (hidden)</em>, <em>Secret (erased when the task ended)</em> or the Vault instance and path. A Vault secret is read when the script runs.</p>
+<p>The script gets the value in clear text in <code>cli.userInputs</code>, as any other input: Netshot doesn't hide it from the script, and doesn't mask it in the logs. So don't log it, and don't enable the full trace of the CLI session when running such a script (the dialog warns about it): the trace records whatever the script sends to the device, and the debug log is kept with the task.</p>
+<p>A typed secret value is only given to one run: the next occurrences of a repeating task fail at start, saying the values aren't available anymore, and the task isn't repeated after them. To repeat a script with a secret input, read the secret from Vault.</p>
 <p>Scripts can be organized into folders for easier management, and saved/reloaded with the <strong>Load</strong>/<strong>Save</strong> buttons. When running a script against a device, you can also ask Netshot to automatically take a snapshot afterwards, and/or chain a diagnostics run and a compliance check once the script completes.</p>
 
 

@@ -532,6 +532,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#any-version-to-0260" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.26.0+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#any-version-to-0252" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -607,6 +618,8 @@
   
     
     
+      
+        
       
         
       
@@ -734,6 +747,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -1072,6 +1112,8 @@
       
         
       
+        
+      
     
     
     
@@ -1149,6 +1191,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/webhooks/" class="md-nav__link">
         
   
@@ -1184,6 +1253,8 @@
   
     
     
+      
+        
       
         
       
@@ -1315,6 +1386,33 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1410,6 +1508,17 @@
   
     <nav class="md-nav" aria-label="Specific update steps">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0260" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.26.0+
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#any-version-to-0252" class="md-nav__link">
@@ -1542,8 +1651,122 @@
 </ol>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>netshot
 </span></code></pre></div>
+<p>At startup, Netshot updates the database schema if needed, which can take a while on large databases. A stop
+   requested during this update (<code>SIGTERM</code>: <code>systemctl stop</code>, <code>docker stop</code>, Kubernetes) waits for the update to end,
+   then Netshot stops without starting its services: give Netshot enough time to stop (stop timeout, Kubernetes
+   <code>terminationGracePeriodSeconds</code>) during an upgrade.</p>
+<div class="admonition note">
+<p class="admonition-title">Database schema update interrupted</p>
+<p>If Netshot is killed (<code>SIGKILL</code>, crash, host failure) while it updates the schema, the lock of the update stays set
+in the database (table <code>databasechangeloglock</code>), and the next start waits for it (about 5 minutes) then fails with
+<code>Could not acquire change log lock</code>. Once you have checked that no Netshot instance is running against the database
+(all the cluster members included), release the lock, then start Netshot again:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">databasechangeloglock</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">lockgranted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">lockedby</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span></code></pre></div>
+</div>
 <h2 id="specific-update-steps">Specific update steps<a class="headerlink" href="#specific-update-steps" title="Permanent link">&para;</a></h2>
+<h3 id="any-version-to-0260">Any version to 0.26.0+<a class="headerlink" href="#any-version-to-0260" title="Permanent link">&para;</a></h3>
+<p><strong>Container image</strong>: the image no longer has built-in secrets (previous images had <code>netshot</code> as DB password and encryption password, and <code>Netsh01</code> as SNMP trap community). If you run the image without setting them yourself (the provided <code>compose.yaml</code> sets the passwords):</p>
+<ul>
+<li>Set the encryption password to <code>netshot</code> (<code>NETSHOT_DB_ENCRYPTIONPASSWORD</code>, or better <code>NETSHOT_DB_ENCRYPTIONPASSWORD_FILE</code>): the image now refuses to start without it, and a different value would make the stored device credentials unreadable.</li>
+<li>Set <code>NETSHOT_SNMPTRAP_COMMUNITY</code> to <code>Netsh01</code> if your devices send SNMP v1/v2c traps with this community: no community is accepted by default anymore. The provided <code>compose.yaml</code> now sets it.</li>
+<li>The DB password still defaults to <code>netshot</code>.</li>
+</ul>
+<p><strong>Kubernetes</strong>: the sample manifest now requires a <code>dbencryption</code> secret. If you deployed Netshot without it, set it to <code>netshot</code>.</p>
+<p><strong>Compression</strong>: Netshot doesn't compress its HTTP answers. The provided <code>compose.yaml</code> now lets Traefik do it, with two labels on the <code>netshot</code> service (<code>traefik.http.routers.netshot-https.middlewares</code> and <code>traefik.http.middlewares.netshot-compress.compress</code>): add them to your own copy of the file to benefit from it.</p>
+<p><strong>Secrets</strong>: secret parameters (DB password, encryption password, AAA secrets...) can now be read from files, see <a href="../configuration-reference/#secrets-in-files">Secrets in files</a>. This is recommended over environment variables, which are visible to anyone who can inspect the process or the container (and were visible to user-written Python scripts in previous versions). See <a href="../installation/docker/#using-secret-files-recommended">Running Netshot in Docker</a> to switch an existing Compose deployment.</p>
+<p><strong>Java/GraalVM</strong>: Netshot now runs on GraalVM for JDK 25 (25.0 LTS line), with the 25.0 GraalVM polyglot libraries (GraalJS, GraalPy). Upgrade the Java environment as described in the <a href="../installation/linux/#2-install-the-graalvm-jre">install guide</a> (the container image already ships it). Oracle GraalVM for JDK 21 updates are no longer provided under the free GraalVM license from October 2026. Use GraalVM 25.0.5.1 or newer, which fixes <a href="https://www.cve.org/CVERecord?id=CVE-2026-114938">CVE-2026-114938</a> (heap overflow in the JIT-compiled Base64 decoding, on x86-64 CPUs with AVX-512 VBMI); the container image ships it. Oracle now publishes the GraalVM downloads on <code>gds.oracle.com</code> (the 25.0.5 updates are not on <code>download.oracle.com</code>).</p>
+<p><strong>Python</strong>: the embedded Python version moves from 3.11 to 3.12. If you use a <a href="../extending/python-virtualenv/">Python virtualenv</a>, recreate it with the matching GraalPy version (see <a href="../installation/linux/#10-optional-graalpy">GraalPy</a>) and reinstall your packages. Python scripts can no longer see the environment variables of the Netshot process, and Python compliance rules can now import the modules of the Python standard library (such as <code>json</code>) with the default file system filter. With that filter, a Python script can no longer check whether a file exists outside the GraalPy libraries and the virtualenv, nor read its size, dates or link target.</p>
+<p><strong>Logging</strong>: the Java classes were moved to a new package layout, so <code>netshot.log.class.&lt;ClassName&gt;</code> settings referring to Netshot classes (<code>net.netshot.netshot.*</code>) must be updated to the new package names: the features are now under <code>net.netshot.netshot.feature</code> (for example <code>netshot.log.class.net.netshot.netshot.feature.access = DEBUG</code> for the device accesses), the REST API under <code>net.netshot.netshot.api.rest</code>.</p>
+<p><strong>Clustering</strong>: when <code>netshot.cluster.id</code> is not set, the member ID generated from the MAC address now ends with the HTTP port (it previously always ended with <code>0000</code>). Each such member therefore joins the cluster under a new ID after the upgrade; the tasks assigned to its former ID are handled like those of a lost member. Set <code>netshot.cluster.id</code> to keep a stable ID.</p>
+<p><strong>Webhooks</strong>: the YAML payload of a webhook now has the same content as the JSON one (it used to be the REST API representation of the task, without the embedded device and some other fields), including the <code>type</code> properties, which used to be written as YAML tags (<code>!&lt;TakeSnapshotTask&gt;</code>; the type ids with a space, such as <code>!&lt;SNMP v1&gt;</code>, were invalid YAML). Update the receivers which parse YAML payloads.</p>
+<p>Other changes:</p>
+<ul>
+<li><strong>REST API</strong>: the Web UI now uses the new <a href="../api/rest-api-v1/">REST API v1</a> (<code>/api/v1</code>). The legacy API (<code>/api</code>) is kept (with the fixes listed below) but <strong>disabled by default</strong>: if scripts or integrations use it, set <code>netshot.http.api.v0.enabled=true</code> (<code>NETSHOT_HTTP_API_V0_ENABLED=true</code>) to keep serving it, and plan their migration to the v1 API. A JWT access token of the OIDC identity provider can now authenticate API calls (<code>netshot.aaa.oidc.jwt.*</code>). Liveness/readiness probes can use the unauthenticated <code>GET /api/v1/health</code>.</li>
+<li><strong>Webhooks</strong>: the type of task is now named as in the REST API v1, in upper case: <code>TAKE_SNAPSHOT</code>, <code>RUN_DIAGNOSTICS</code>, <code>CHECK_COMPLIANCE</code>, <code>RUN_DEVICE_SCRIPT</code>... (see <a href="../api/webhooks/#content">Web hooks</a>). In the payload of a post-task hook, the <code>type</code> property (and the root element of the XML payload) is <code>TAKE_SNAPSHOT</code> where it was <code>TakeSnapshotTask</code>: update the receivers which read it. The upgrade converts the triggers of the existing hooks. The legacy API (<code>/api</code>) still names the types of task (and the hook triggers) by their former names.</li>
+<li>Stopping Netshot (<code>SIGTERM</code>: <code>systemctl stop</code>, <code>docker stop</code>, Kubernetes) is now graceful: the services are stopped in the reverse order of their start, and the running tasks get <code>netshot.shutdown.timeout</code> seconds (default <code>20</code>) to end; the tasks still running then are marked as failed, with "Netshot was stopped while the task was running." in their log. They were killed, and at the next start re-run or skipped as too late. With Docker, allow Netshot more time than its default 10 seconds to stop (<code>stop_grace_period: 30s</code> in the provided <code>compose.yaml</code>, or <code>docker stop -t 30</code>). A stop requested while Netshot updates the database schema at startup now waits for the update to end (Netshot stopped in the middle of it, leaving the lock of the update set in the database: the next start then failed until the lock was released by hand, see <a href="#common-instructions">above</a>).</li>
+<li>Configuration reload (<code>HUP</code> signal, <code>systemctl reload netshot</code>): the <a href="../configuration-reference/">configuration reference</a> now tells which parameters a reload applies (<strong>Reload</strong> column). If the configuration can't be read (missing or empty file, unreadable secret file), the current configuration is kept; it was replaced by an empty one, which disabled RADIUS, TACACS+ and OIDC and reset the password policy. A reload now also: removes the TACACS+ servers removed from the configuration, disables OIDC when <code>netshot.aaa.oidc.idp.url</code> is removed (and fetches the IdP metadata again when the IdP or the client changes), applies <code>netshot.aaa.maxidletime</code> to the new sessions (it was only applied at the next start), and reads the secret files again. A <code>HUP</code> signal received while Netshot starts now reloads the configuration (it stopped Netshot), and Netshot logs a warning at startup if it can't receive the signal (started with <code>nohup</code>). If the configuration can't be read at startup, the error printed on the console now tells which files were tried. If the log file (<code>netshot.log.file</code>) can't be written, Netshot now fails to start with the reason (it went on without any log); on a reload, it keeps logging as before and logs the error. A fatal startup error found once the logging is set up (invalid configuration, a missing required DB encryption password, a service which can't start) is now also written to the log, not only to the console, and a configuration error is printed without stack trace.</li>
+<li>Configuration: a warning is logged at startup and on each reload for every <code>netshot.*</code> parameter (or <code>NETSHOT_*</code> environment variable) which doesn't match any known parameter, typically a typo, and for every changed parameter which is only applied at the next start.</li>
+<li>Configuration: the numbered parameters (<code>netshot.aaa.radiusN.*</code>, <code>netshot.aaa.tacacsN.*</code>, <code>netshot.log.syslogN.*</code>) are no longer limited to 3 RADIUS or TACACS+ servers, and a gap in the numbers no longer ends the list of Syslog destinations (<code>syslog3</code> was ignored without <code>syslog2</code>), nor does an empty host (an empty <code>netshot.log.syslog1.host</code> disabled all the destinations, it now disables <code>syslog1</code> only): check that no forgotten item is now used. A number with a leading zero (<code>radius01</code>) is reported as an unknown parameter, and the parameters of an item without its main parameter (e.g. <code>netshot.aaa.radius2.secret</code> without <code>netshot.aaa.radius2.ip</code>) are reported as ignored. An empty RADIUS or TACACS+ server address now disables the server (it was read as the local host).</li>
+<li>Configuration: <code>netshot.syslog.disabled</code> and <code>netshot.snmptrap.disabled</code> are renamed <code>netshot.syslog.enabled</code> and <code>netshot.snmptrap.enabled</code> (inverted: <code>netshot.syslog.disabled = true</code> becomes <code>netshot.syslog.enabled = false</code>), like the other parameters which turn a feature on or off. The former names are still read, with a warning telling the new name; such a warning is now also logged for <code>netshot.db.driver_class</code> and <code>netshot.db.encryptionPassword</code>, renamed <code>netshot.db.driverclass</code> (0.21) and <code>netshot.db.encryptionpassword</code> (0.10). Update the configuration file (or the environment variables) to remove the warnings.</li>
+<li>Device SSH connections: the default key exchange algorithms (<code>netshot.cli.ssh.kexalgorithms</code>) now start with <code>curve25519-sha256</code>, <code>curve25519-sha256@libssh.org</code>, <code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code> and <code>ecdh-sha2-nistp521</code>, followed by the Diffie-Hellman algorithms of the former default. The former default offered the finite-field Diffie-Hellman algorithms only, which OpenSSH 10 (and later) servers refuse by default, so Netshot couldn't connect to them. A device offering both now negotiates an elliptic-curve key exchange. A <code>netshot.cli.ssh.kexalgorithms</code> set in the configuration, or a driver's own SSH configuration, still applies as is.</li>
+<li>SCP downloads from the devices (drivers): a download from a device which stops sending data (e.g. a device which doesn't answer the <code>scp</code> command) now fails after <code>netshot.cli.ssh.receivetimeout</code> (60 seconds by default); it could wait forever, keeping the task running and the device locked.</li>
+<li>SNMP requests to devices (device type discovery, drivers): an SNMP request without response is now sent again after 1.5 seconds, twice (<code>netshot.snmp.timeout</code>, <code>netshot.snmp.retries</code>); it was sent once, with a timeout of 1 second (SNMPv1/v2c) or 5 seconds (SNMPv3). A request to a device which doesn't answer now fails after 4.5 seconds.</li>
+<li>The embedded TFTP server is removed: it could not be started any more (the <code>netshot.tftpserver.disabled</code> parameter had no effect). Remove the <code>netshot.tftpserver.*</code> parameters from the configuration (they are now reported as unknown). The drivers upload files with SCP or SFTP, to the embedded SSH server.</li>
+<li>Startup: the Syslog server, the SNMP trap receiver and the SSH server are started after the task manager, so that a message received during the startup can trigger an automatic snapshot. The Syslog server no longer stops for good after an error on its socket: it keeps trying to open its port again. Like the SNMP trap receiver, the Syslog server now applies a configuration reload (<code>netshot.syslog.port</code>, <code>netshot.syslog.enabled</code>), and it can listen on a given address (<code>netshot.syslog.listenaddress</code>, all the addresses by default). The service status (<code>GET /api/v1/system/services</code>) gives each service by a stable identifier (<code>name</code>: <code>task-manager</code>, <code>syslog-server</code>...) and its label (<code>display</code>). If the embedded SSH server can't start (e.g. its port, <code>netshot.sshserver.port</code>, is used by another process), Netshot now fails to start with the reason, as for the Web/REST server (it started without SSH server, which broke the SCP/SFTP uploads of the drivers); set <code>netshot.sshserver.enabled = false</code> if the SSH server isn't needed.</li>
+<li>REST API: <code>GET /hooks</code>, <code>GET /users</code>, <code>GET /apitokens</code>, <code>GET /groups</code>, <code>GET /rules</code>, <code>GET /policies/{id}/rules</code>, <code>GET /hardwarerules</code>, <code>GET /scripts</code>, <code>GET /vaultinstances</code> and <code>GET /diagnostics</code> list the items by ID, <code>GET /rules/{id}/exempteddevices</code> by device ID, <code>GET /devices/{id}/complianceresults</code> by policy and rule ID, the target groups of a policy are listed by ID, and the compliance reports (<code>GET /reports/configcompliancedevicestatuses</code>, <code>GET /reports/groupconfignoncompliantdevices/{id}</code>) list the results by device, policy and rule ID (the order was the one the database chose).</li>
+<li>REST API: <code>PUT /tasks/{id}</code> with <code>"cancelled": true</code> now returns the task as stored once the cancellation is done (<code>CANCELLED</code> with the cancellation logged for a scheduled task, <code>cancelRequested</code> set for a running one), instead of the task as it was before. <code>GET /devices/{id}/tasks</code> lists the tasks with the same status and date by descending ID (the order was the one the database chose).</li>
+<li>REST API: <code>GET /devices</code>, <code>POST /devices/search</code> and <code>GET /devicefamilies</code> list the devices by ID (the order was the one the database chose, so a page given by <code>offset</code>/<code>limit</code> may now hold other devices), and <code>GET /devices/{id}/configs</code> lists the configurations with the same date by descending ID.</li>
+<li>Devices: a snapshot, a script or diagnostics no longer keep a database transaction open while they talk to the device; the device is saved at the end, only if it was not changed meanwhile. If the device was edited (for example through the web UI or the API) while the task ran, the task now fails instead of silently overwriting that edit: run it again.</li>
+<li>Database: Netshot now opens its PostgreSQL sessions without JIT compilation (<code>options=-c jit=off</code> connection parameter, see <a href="../configuration-reference/#database">Database</a>). Behind a connection pooler such as PgBouncer, make sure it accepts or ignores the <code>options</code> startup parameter (PgBouncer: <code>ignore_startup_parameters = options</code>), or Netshot can't connect.</li>
+<li>Compliance: a compliance check of a group or of several devices now also checks their software compliance and hardware support status, as the compliance check of a single device does (selecting several devices to check their compliance left their software and hardware status as is). The <em>Software &amp; hardware compliance</em> group task now also checks each device in its own transaction: an error on a device no longer undoes the check of the others.</li>
+<li>Devices: the SSH host key verification of a new access is <strong>Trust any</strong> by default, in the web UI and the REST API (v1 and v0); 0.25 preselected <strong>Trust known keys</strong> in the web UI, and applied it to an access given with a null mode. The accesses stored before the upgrade keep their mode. When an access has <strong>Trust known keys</strong>, the SSH sessions which drivers open to download files (SCP/SFTP) now verify the host key too (they accepted any key).</li>
+<li>Device comments: they can now be 4096 characters long (255 before). A script (compliance rule, diagnostic, device script or driver) setting longer comments now fails with a clear script error; before, comments over 255 characters set by a script made the save of the device fail with a database error. The REST API (v0 and v1) answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>) to longer comments in a device creation or update (it answered 500, with a database error).</li>
+<li>Interrupted tasks: a task found running when Netshot starts (Netshot crashed or was killed during its run), or running on a cluster member which is lost, is now marked as failed instead of being run again from the start (a script could be applied twice); the next occurrence of a repeating task is scheduled, and a group task still resumes. When Netshot stops, a repeating task interrupted now gets its next occurrence too (it was no longer scheduled), a group task interrupted now resumes at the next start (it was marked as failed), and a running task interrupted at a past fixed date is now failed instead of cancelled as "too late to run".</li>
+<li>Compliance: a compliance check of a group or of a list of devices now checks and saves each device in its own database transaction, instead of one transaction for the whole group (which locked the devices until the end, held back the other tasks on the same devices, and could exceed the connection timeout of large groups). When the check of a device fails, the other devices are still checked and keep their new results, and the task ends in failure with the failed devices listed in its log; before, the whole check was undone.</li>
+<li>Search: <code>[IP] contains &lt;address&gt;</code> (devices with an interface subnet containing the address) is now accepted; it was always refused.</li>
+<li>Search: the <code>%</code> and <code>_</code> characters of a value compared with <code>is</code>, <code>contains</code>, <code>containsnocase</code>, <code>startswith</code> or <code>endswith</code> now match literally; they were used as SQL wildcards, so <code>[Name] contains "a_b"</code> also found <code>axb</code>. Check the dynamic groups (and other saved searches) which relied on them as wildcards, and use <code>matches</code> with a regular expression instead.</li>
+<li>Purge: the configuration size filter of the database purge now also takes the size of the binary files of the configurations into account; only the long texts (such as the running configuration) were compared to it, so a configuration with only big binary files was never purged by size.</li>
+<li>Diagnostics: deleting a diagnostic, or changing its target group, deleted its results but left their long texts in the database (<code>long_text_configuration</code> table). They are now deleted with the results, and the upgrade deletes those left by earlier versions, which may take a while on a large database.</li>
+<li>PostgreSQL 15 or later is required, and PostgreSQL 18, the only version Netshot is now tested with, is recommended. Upgrade older database servers before upgrading Netshot.</li>
+<li>
+<p><strong>Docker Compose and Kubernetes</strong>: the provided <code>compose.yaml</code> and <code>kubernetes/postgres.yaml</code> now use PostgreSQL 18 (<code>postgres:18</code>; the Kubernetes example used PostgreSQL 10). Since PostgreSQL 18, the <code>postgres</code> image keeps its data in a subfolder per major version (<code>/var/lib/postgresql/18/docker</code>), so the database volume is now mounted on <code>/var/lib/postgresql</code> (it was <code>/var/lib/postgresql/data</code>). The new image refuses to start on the data of an earlier version: to keep a PostgreSQL 15 to 17 database, move it with a dump. With Compose, using the former <code>compose.yaml</code> (<code>docker compose</code> commands run in its folder):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>netshot
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>database<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>netshot<span class="w"> </span>-Fc<span class="w"> </span>netshot01<span class="w"> </span>&gt;<span class="w"> </span>netshot01.dump
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>down
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Keep netshot01.dump until the upgrade is checked: the next command deletes the former database</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>volume<span class="w"> </span>rm<span class="w"> </span>&lt;project&gt;_dbdata<span class="w">   </span><span class="c1"># see docker volume ls</span>
+</span></code></pre></div>
+<p>Then replace <code>compose.yaml</code> with the new one (keeping your passwords and other changes), and restore the dump before starting Netshot:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>database
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>database<span class="w"> </span>pg_restore<span class="w"> </span>-U<span class="w"> </span>netshot<span class="w"> </span>-d<span class="w"> </span>netshot01<span class="w"> </span>--no-owner<span class="w"> </span>&lt;<span class="w"> </span>netshot01.dump
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</span></code></pre></div>
+<p>To keep PostgreSQL 17 instead, leave the <code>image</code> and the volume mount of the <code>database</code> service as they were.
+* Database: the foreign keys, unique constraints and indexes of foreign keys are renamed after their table and columns (<code>fk_device_mgmt_domain</code>, <code>uk_domain_name</code>, <code>ix_module_device</code>...) instead of generated names (<code>FK_6w0sgusprwk0sum7kho1yl9n7</code>); update any external script or tool referring to them by name. Deleting the last configuration of a device now clears the reference to it, instead of deleting the device.
+* Database: the rules, diagnostics and device groups are each stored in one table, with a <code>type</code> column (<code>TEXT</code>, <code>JAVASCRIPT</code>, <code>PYTHON</code>; <code>SIMPLE</code>, <code>JAVASCRIPT</code>, <code>PYTHON</code>; <code>STATIC</code>, <code>DYNAMIC</code>): the <code>text_rule</code>, <code>java_script_rule</code>, <code>python_rule</code>, <code>simple_diagnostic</code>, <code>java_script_diagnostic</code>, <code>python_diagnostic</code>, <code>static_device_group</code> and <code>dynamic_device_group</code> tables are merged into <code>rule</code>, <code>diagnostic</code> and <code>device_group</code>, and dropped. A row of these tables without a matching subtable row (which Netshot couldn't load) is deleted. The enumerations stored as numbers are stored as names (for example <code>device.status</code> holds <code>INPRODUCTION</code> instead of <code>1</code>; also the network class and software level of the devices, the task status, schedule type and schedule mode, the compliance results, the software rule levels, the diagnostic result types and the IP address usages). Update any external SQL query or report on these tables.
+* Database: the <code>version</code> column of <code>software_rule</code> (the software version the rule matches) is renamed <code>software_version</code>; the diagnostics, policies, rules, software and hardware rules, hooks, users and scripts get a <code>version</code> and a <code>change_date</code> column, the API tokens a <code>change_date</code> column. Update any external SQL query or report on the software rules.
+* Database: the <code>changeDateIndex_config</code>, <code>changeDateIndex_task</code>, <code>creationDateIndex</code> and <code>executionDateIndex</code> indexes are replaced by <code>ix_config_change_date</code>, <code>ix_task_change_date</code>, <code>ix_task_creation_date</code> and <code>ix_task_execution_date</code>, in the descending order (empty values last) the lists sort these dates in.
+* Database: the <code>ipv4_pfxlen</code>, <code>ipv4_usage</code>, <code>ipv6_pfxlen</code> and <code>ipv6_usage</code> columns of the <code>domain</code> table are dropped (a domain server address is a host address). The prefix length of the domains created before 0.24 (0 instead of 32) made <code>netshot.cluster.domainipoverride</code> ignore them: their override now applies.
+* Configuration and drivers: <code>netshot.cluster.domainipoverride</code>, the <code>sourceIp</code> option of <code>config.requestUpload</code> and the interface addresses given by the drivers must be IP addresses: a host name is no longer resolved, and is refused (with a warning or an error in the log). An empty interface address is no longer read as <code>127.0.0.1</code>. An invalid IPv4 mask given by a driver (such as <code>255.0.255.0</code>) is refused instead of rounded.
+* Addresses: the IP addresses which can't be the one of a host on the network (loopback, multicast, broadcast, <code>0.0.0.0/8</code>, <code>240.0.0.0/4</code>, <code>::/96</code>) are refused as management address, domain server address, subnet to scan and in <code>netshot.cluster.domainipoverride</code>. A host name whose last part is a number (such as <code>10.1</code>, which would be read as <code>10.0.0.1</code>) and <code>localhost</code> are refused as management address. The existing devices are kept, but no connection is opened to a name which resolves to a multicast, broadcast or reserved address. The connect address of an access may still be a loopback one.
+* REST API: a request body which can't be read (malformed JSON or XML, value of the wrong type, unknown property) now answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>, with the reason in the message) instead of an empty 500 response.
+* REST API: <code>GET /reports/hardwaresupportdevices/{type}/{date}</code> with a type other than <code>eos</code> or <code>eol</code> now answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>) instead of a database access error (500).
+* REST API: webhooks: a relative target URL is now refused with a 400 error (<code>NETSHOT_INVALID_HOOK_WEB_URL</code>) instead of 500, and <code>"triggers": null</code> in <code>PUT /hooks/{id}</code> now removes all the triggers (as on creation) instead of failing with a 500 error.
+* REST API: an <code>id</code> posted with a new credential set (<code>POST /credentialsets</code>) is now ignored, as for the other resources; it used to make the request fail with a 500 error.
+* REST API: <code>POST /domains</code> and <code>PUT /domains/{id}</code> with a malformed <code>ipAddress</code> now answer 400 (<code>NETSHOT_MALFORMED_IP_ADDRESS</code>), and without <code>ipAddress</code> 400 (<code>NETSHOT_INVALID_IP_ADDRESS</code>), instead of 500.
+* REST API: an unknown ID now answers 404 on <code>GET /tasks/{id}</code> (<code>NETSHOT_TASK_NOT_FOUND</code>) and <code>GET /scripts/{id}</code> (<code>NETSHOT_SCRIPT_NOT_FOUND</code>), which used to answer 204 with an empty body, and on <code>PUT /tasks/{id}</code> (<code>NETSHOT_TASK_NOT_FOUND</code>), which used to answer 400 (<code>NETSHOT_INVALID_TASK</code>).
+* REST API: the <code>userInputDefinitions</code> posted with a script (<code>POST /scripts</code>) are now ignored, and the script is always evaluated to extract them. Posting them used to skip the evaluation, so a script with a syntax error could be saved; object entries (as returned by <code>GET /scripts</code>) were refused.
+* REST API: a target group which doesn't exist is now refused (400, <code>NETSHOT_INVALID_GROUP</code>) when creating or updating a policy, a software rule, a hardware rule or a diagnostic. It used to be silently dropped: the policy had one group less, and the rule or diagnostic applied to all the devices.
+* REST API: <code>POST /apitokens</code> now refuses a token value which is already registered (409, <code>NETSHOT_DUPLICATE_API_TOKEN</code>). A token value registered several times never authenticated anyone; if you have such duplicates, delete them and register the token again.
+* Password policy: the <code>netshot.aaa.passwordpolicy.*</code> rules now also apply when an administrator creates a local user (<code>POST /users</code>, or the user dialog of the web UI); they used to apply only when a password was changed.
+* Users: changing or deleting a user now logs that user out. A user who was already logged in used to keep the permission level they had at login until they logged out or their session expired, even once their account was deleted, disabled (level 0), downgraded, renamed or had its password reset. Saving or deleting a user (web UI, <code>PUT</code>/<code>PATCH</code>/<code>DELETE /users/{id}</code> in both REST APIs) now ends that user's open sessions, on all the cluster members; creating a user ends the sessions of a remote (RADIUS, TACACS+, OIDC) user of that name, so that the level set in Netshot applies; changing one's password (own password change, or expired password renewed at login) ends one's other sessions. API tokens are not affected.
+* REST API: <code>PUT /credentialsets/{id}</code> with an unknown <code>mgmtDomain</code> is now refused (<code>NETSHOT_INVALID_DOMAIN</code>, as <code>POST /credentialsets</code> does), instead of silently removing the domain restriction of the credential set.
+* REST API: credential sets and Vault instances are now checked by the legacy API as by the v1 API (the web UI always sent valid ones). Their name is trimmed. <code>POST</code>/<code>PUT /credentialsets</code> refuse a credential set without the properties its type requires (username and password, private key, community, SNMPv3 keys of the protocols used) and SNMPv3 privacy without authentication (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), and <code>PUT /credentialsets/{id}</code> refuses to change a credential set specific to a device access (<code>NETSHOT_CREDENTIALS_IN_USE</code>: it is changed with its device). <code>POST</code>/<code>PUT /vaultinstances</code> and <code>POST /vaultinstances/test</code> refuse an invalid base URL, a missing authentication method and the missing properties of the authentication method (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), which the legacy API stored as they were (or reported as a database error).
+* REST API: the legacy API checks the credential set specific to a device access (<code>accesses[].specificCredentialSet</code> of <code>POST /devices</code> and <code>PUT /devices/{id}</code>) as the v1 API does: it refuses one without the properties its type requires (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), which it stored as it was. As before, a secret left out or given as <code>=</code> keeps its current value. <code>PUT /devices/{id}</code> no longer resolves the management address again when it is unchanged. <code>POST /softwarerules/{id}/sort</code> refuses to move a rule whose driver is no longer loaded (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), as the v1 API does to change its position.
+* REST API: <code>PUT /groups/{id}</code> of the legacy API keeps the query of a dynamic group when the request has no <code>query</code>; it failed with an internal error (500).
+* REST API: <code>GET /devices/{id}/complianceresults</code> of the legacy API lists each rule once; a rule was listed once per target group of its policy containing the device (which also shifted the pages).
+* REST API: <code>GET /devices?group={id}</code> of the legacy API lists the devices of a static group by ID, as the v1 API does (it followed the order of the group). <code>GET /devicefamilies</code>, <code>GET /partnumbers</code> and <code>GET /softwareversions</code> list each value once, in alphabetical order; they listed one item per device (or module), duplicates included, in the order of the devices.
+* REST API: the reports of the legacy API are computed as the reports of the web UI: <code>GET /reports/accessfailuredevices</code> reads the dates of the last successful and failed snapshots of the devices (kept by the snapshot tasks, so they survive the purge of the old tasks) instead of the task history; <code>GET /reports/hardwaresupportstats</code> lists the dates in order (the devices without date last); <code>GET /reports/hardwaresupportdevices/{type}/{date}</code> takes the day of <code>date</code> in UTC (it used the time zone of the database).
+* <strong>End-of-sale and end-of-life dates</strong>: these dates (hardware rules, devices) are now days, the same for every user, whatever the time zone. The Web UI used to store the midnight of the time zone of the user, so that a user in another time zone could see the day before. The upgrade moves the stored dates to the nearest midnight UTC. The day itself isn't counted as past anymore: a device is end of sale (or life) from the day after. The legacy API and the web hooks still give them as date and time.
+* <strong>Duplicate devices</strong>: two active (not disabled) devices can no longer have the same management address (whatever its case). Netshot already refused it, but two concurrent creations or edits could get round the check, and a device type discovery didn't check it at all (two discoveries of one address, or a device added by hand during a discovery, gave two devices). The database now enforces it. <strong>The upgrade disables the duplicates already stored</strong>: for each address, the oldest device (lowest ID) stays active, and the others become <em>disabled</em>, with "Disabled by the upgrade to Netshot 0.26: the active device <em>ID</em> has the same management address." at the start of their comments. To find them after the upgrade, search the devices whose comments contain <code>Disabled by the upgrade</code>; delete those you don't need, or change their address before enabling them again. A discovery which finds an address already used by an active device now fails, without creating the device (a discovery whose device couldn't be stored was reported as successful).
+* <strong>IPv6 device management</strong>: devices can be fully managed over IPv6 (see <a href="../user-guide/devices/#adding-devices">Adding devices</a>): HTTP accesses, uploads to Netshot, automatic snapshots triggered by Syslog messages and SNMP traps, subnet scans. What changes for an existing installation:
+* The IPv6 management addresses of the devices, and the specific addresses of their accesses, are stored in their canonical form (compressed, lower case): the upgrade rewrites them. <code>2001:db8:0:0:0:0:0:1</code> and <code>2001:db8::1</code> used to be two different addresses: if two active devices turn out to have the same one, the oldest one stays active and the others are disabled, with the comment described above.
+* The loopback (<code>::1</code>) and unspecified (<code>::</code>) addresses are now refused as management addresses, as their IPv4 counterparts already were, as well as an address in brackets (the upgrade removes the brackets).
+* A domain has an IPv4 server address, an IPv6 one or both: one of them can be missing (null), so a client of the REST API v1 must not expect <code>server4Address</code> to be always there. <code>server6Address</code> can now be written, and is null instead of <code>0:0:0:0:0:0:0:0</code> when there is none (in the webhook payloads too; the legacy API still gives the latter). <strong>A <code>PUT /api/v1/domains/{id}</code> without <code>server6Address</code> removes the IPv6 address</strong>; the legacy API only edits the IPv4 address, and keeps the IPv6 one. The server addresses must be literal IP addresses: a host name is no longer resolved.
+* The REST API v1 and the search queries give the IPv6 addresses in their canonical form. The legacy API still gives the addresses of the interfaces in the long form.
+* The Syslog server, the SNMP trap receiver and the embedded SSH server already listened on the IPv6 addresses of the host with the default listen address (<code>0.0.0.0</code>), but the Syslog messages and the traps received in IPv6 were ignored. They now trigger automatic snapshots: check that your firewall filters these ports in IPv6 as in IPv4.
+* When a Syslog message or a trap comes from an address several devices in production share (one added by IP address, another one by name), a snapshot is now scheduled for each of them; the message failed with an error before.
+* Docker: the containers need IPv6 to reach devices over it, see <a href="../installation/docker/#managing-devices-over-ipv6">Managing devices over IPv6</a>.
+* Vault: the Vault paths are now checked: a secret path (credential set fields) or a mount path (KV, AppRole and JWT mounts of a Vault instance) with an empty, <code>.</code> or <code>..</code> segment, or with a <code>%</code>, <code>?</code>, <code>#</code> or control character, is refused (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), as is a secret path without a key (<code>&lt;secret path&gt;/&lt;key&gt;</code>, which never resolved), and a stored one fails to resolve (the connection to the device fails, with the reason in the task log). Netshot also no longer follows the HTTP redirections of the Vault server. Vault redirected such paths to their clean form (<code>app/../admin/creds</code> to <code>admin/creds</code>, even out of the KV mount), so a Vault path could read another secret than the one it named, within the limits of the Vault policy of Netshot. The other special characters of a path (spaces, accents...) are now URL-encoded. If a credential set uses such a path, give it the clean path of the secret.
+* API tokens: a token can now have an expiration date, chosen at its creation (1 year by default in the Web UI). The existing tokens, and the ones created by the legacy API, never expire.
+* Vault: a Vault instance now has a <strong>Non-admin use</strong> setting (<code>nonAdminUse</code> in the REST API v1), off by default: only the instances allowing it are visible to the users who are not administrators (web UI and REST API v1; the legacy API is unchanged and lists all the instances), can be used in the credentials specific to a device, and are offered in the device dialog (to the administrators too) (the global credential sets can use any instance). The upgrade turns it on for the instances which the specific credentials of a device access already use, so that they keep working. Check these instances: their Vault policy now bounds what a user who can edit a device can read (see <a href="../user-guide/administration/#vault-instances">Vault instances</a>).
+* XML request bodies (<code>Content-Type: application/xml</code>) used to be rejected with a 500 error on all <code>POST</code> and <code>PUT</code> endpoints, and are now accepted, with the same properties as the JSON bodies (the name of the root element is ignored). Clients which sent JSON are not affected. See <a href="../api/rest-api/#xml-requests">XML requests</a>.
+* Command line: <code>netshot.jar</code> now takes a command as first argument, <code>start</code> (the server) by default, so the existing command lines (<code>java -jar netshot.jar -c /etc/netshot.conf</code>) are unchanged; see <a href="../configuration-reference/#command-line">Command line</a>. The demo data are now loaded with the <code>demo generate</code> command (<code>java -jar netshot.jar demo generate</code>): the <code>net.netshot.netshot.tools.DemoDataCreator</code> class can no longer be run on its own. The device list extractor (<code>net.netshot.netshot.tools.DeviceListExtractor</code>, which printed the devices with their credentials in clear, in the CSV format of the Cisco Prime device import) is removed. The version is now printed by the <code>version</code> command (<code>java -jar netshot.jar version</code>): the <code>-v</code> (<code>--version</code>) option is removed. The configuration file option <code>-c</code> is a global option, given before the command (<code>java -jar netshot.jar -c /etc/netshot.conf start</code>). An invalid command line (unknown option...) now exits with code <code>2</code> (it was <code>1</code>), with the usage of the command.</p>
+</li>
+</ul>
 <h3 id="any-version-to-0252">Any version to 0.25.2+<a class="headerlink" href="#any-version-to-0252" title="Permanent link">&para;</a></h3>
+<p>The two notes below only apply to 0.25.2: Netshot 0.26.0 and newer require GraalVM for JDK 25 (see above), which includes the fix.</p>
 <p><strong>Java/GraalVM</strong>: the container image now ships Oracle GraalVM for JDK 21.0.12, for the latest Java security fixes. On a Linux installation, upgrade the Java environment to GraalVM 21.0.12 as described in the <a href="../installation/linux/#2-install-the-graalvm-jre">install guide</a>.</p>
 <p><strong>CVE-2026-114938</strong>: this Java vulnerability (heap overflow in the JIT-compiled Base64 decoding, on x86-64 CPUs with AVX-512 VBMI) also affects GraalVM 21.0.12. It is fixed in Oracle GraalVM for JDK 21.0.13.1, but that build is released under the GraalVM OTN license (no longer the GraalVM Free Terms and Conditions), so it can't be shipped in the container image; you may install it on your Linux server if your Oracle license allows. Netshot is now started with <code>-XX:-UseBASE64Intrinsics</code>, which disables the vulnerable code: the container image, <code>systemd-netshot</code> and <code>initd-netshot</code> include it. If you start Netshot with your own service file or command line, add <code>-XX:-UseBASE64Intrinsics</code> to the <code>java</code> options.</p>
 <h3 id="any-version-to-0251">Any version to 0.25.1+<a class="headerlink" href="#any-version-to-0251" title="Permanent link">&para;</a></h3>

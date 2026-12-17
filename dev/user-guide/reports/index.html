@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://docs.netshot.net/dev/user-guide/reports/">
       
       
-        <link rel="prev" href="../compliance/">
+        <link rel="prev" href="../script-toolbox/">
       
       
         <link rel="next" href="../tasks/">
@@ -494,6 +494,8 @@
       
         
       
+        
+      
     
     
     
@@ -606,6 +608,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -1057,6 +1086,8 @@
       
         
       
+        
+      
     
     
     
@@ -1134,6 +1165,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/webhooks/" class="md-nav__link">
         
   
@@ -1169,6 +1227,8 @@
   
     
     
+      
+        
       
         
       
@@ -1288,6 +1348,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1497,6 +1584,8 @@
       
         
       
+        
+      
     
     
     
@@ -1545,8 +1634,13 @@
 <h2 id="hardware-support-status">Hardware support status<a class="headerlink" href="#hardware-support-status" title="Permanent link">&para;</a></h2>
 <p>This report gives the trend of hardware support over time. This is based on end-of-sale and end-of-life dates that you have defined for part numbers in the Compliance section. When a hardware module becomes end-of-sale (or end-of-life), any device with such a module becomes itself end-of-sale (or end-of-life). The graph in the <em>Hardware support</em> report gives the number of end-of-sale and end-of-life devices, increasing over time. The milestones (dates when batches of devices become end-of-sale or end-of-life) are listed below the table. If you click on the number of devices, you'll get the actual corresponding devices.</p>
 <h2 id="data-export">Data export<a class="headerlink" href="#data-export" title="Permanent link">&para;</a></h2>
-<p>You can export data collected by Netshot into an Excel file.</p>
-<p>The options are self-explanatory. Click on <em>Download the result</em> to generate and get the file. The generation of the file could take a few minutes if there are many devices in the database.</p>
+<p>You can export the data collected by Netshot about the devices into an Excel or CSV file, with <strong>Export data</strong>. The same dialog opens from the device list (see <a href="../devices/#exporting-the-device-list">Devices</a>): only the choice of the devices differs.</p>
+<ul>
+<li><strong>Devices</strong>: here, all the devices, or those of a domain and/or of some groups.</li>
+<li><strong>Output format</strong>: <em>Microsoft Excel</em> or <em>CSV</em>. The devices are listed with the same columns in both formats (name, management address, domain, status, family, software, compliance, end of sale and end of life, location, contact, tags, comments...).</li>
+<li><strong>Additional sheets</strong> (Excel only): the device groups and memberships, the driver-specific attributes, the interfaces (with their MAC and IP addresses), the inventory (modules, with their part and serial numbers) and its history (the removed modules too), and the configuration compliance results. A CSV file only holds the device list.</li>
+</ul>
+<p>Click <em>Download</em> to generate and get the file. The generation of the file could take a few minutes if there are many devices in the database.</p>
 
 
 
@@ -1586,7 +1680,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../compliance/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Compliance">
+          <a href="../script-toolbox/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Script toolbox">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1596,7 +1690,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Compliance
+                Script toolbox
               </div>
             </div>
           </a>

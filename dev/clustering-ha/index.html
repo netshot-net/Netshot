@@ -492,6 +492,8 @@
       
         
       
+        
+      
     
     
     
@@ -604,6 +606,33 @@
     
   
   Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
 
     
   </span>
@@ -1155,6 +1184,8 @@
       
         
       
+        
+      
     
     
     
@@ -1232,6 +1263,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api/webhooks/" class="md-nav__link">
         
   
@@ -1267,6 +1325,8 @@
   
     
     
+      
+        
       
         
       
@@ -1386,6 +1446,33 @@
     
   
   Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
 
     
   </span>
@@ -1720,7 +1807,7 @@
 <p>Each instance joining the cluster requires a unique identifier. This should be set up in the <a href="../configuration-reference/">configuration reference</a>. If the configuration is missing, an ID will be automatically generated, but this is not recommended as the ID could change after a restart.</p>
 <h3 id="communication-between-members">Communication between members<a class="headerlink" href="#communication-between-members" title="Permanent link">&para;</a></h3>
 <p>Cluster members exchange HA messages using the PostgreSQL notification system as message bus. Thus, there is no need to open an additional protocol/port on firewalls, or to install anything else. Only access to the PostgreSQL server/cluster from each Netshot cluster member is required.</p>
-<p>Each member sends a hello message every 6 seconds; a member not heard from for 30 seconds is considered gone. Hello messages are handled by a dedicated thread with its own database connection, while the actions triggered by cluster messages (loading or assigning tasks, refreshing drivers...) run on a separate worker thread using a small dedicated connection pool (see <code>netshot.db.pooler.system.*</code> in the <a href="../configuration-reference/">configuration reference</a>): a busy instance (e.g. with all its task threads running long device sessions) keeps announcing itself to the cluster.</p>
+<p>Each member sends a hello message every 6 seconds; a member not heard from for 30 seconds is considered gone, and runs tasks again as soon as it is heard from again. Hello messages are handled by a dedicated thread with its own database connection, while the actions triggered by cluster messages (loading or assigning tasks, refreshing drivers, ending the sessions of a changed user...) run on a separate worker thread using a small dedicated connection pool (see <code>netshot.db.pooler.system.*</code> in the <a href="../configuration-reference/">configuration reference</a>): a busy instance (e.g. with all its task threads running long device sessions) keeps announcing itself to the cluster.</p>
 <h3 id="task-and-device-locking">Task and device locking<a class="headerlink" href="#task-and-device-locking" title="Permanent link">&para;</a></h3>
 <p>Running tasks hold PostgreSQL advisory locks (on one dedicated database connection per member), which guarantee across the cluster that:</p>
 <ul>
@@ -1728,6 +1815,7 @@
 <li>only one task works on a given device at a time (see <a href="../user-guide/tasks/#tasks-on-the-same-device">Tasks on the same device</a>).</li>
 </ul>
 <p>When a member is considered gone, the master reassigns its tasks to the other runners, except the tasks still holding their lock: a member which only stopped sending hello messages for a while (but is still connected to the database and running its tasks) is left to complete them. If the member really died, PostgreSQL releases its locks once its connection is detected as dead (TCP keepalives, about one minute), and the master then reassigns these tasks within the next minute. A task the member had already started is not run again (a script, for instance, must not be applied twice): it is marked as failed, and the next occurrence of a repeating task is scheduled; a group task (snapshot, diagnostics or script on a group) resumes on another member, with the device tasks it had already created.</p>
+<p>If a member loses its lock connection (database restart, network outage), it checks it periodically and reconnects as soon as the database answers again, taking back the locks of its running tasks; a lock another member took meanwhile can't be taken back, which is logged as an error. Until it reconnects, the task lock manager is reported unhealthy.</p>
 <p>Advisory locks (as well as the notification system) require session-level database connections: when using a connection pooler such as PgBouncer in front of PostgreSQL, it must be in <em>session</em> pooling mode.</p>
 <h3 id="user-interface">User interface<a class="headerlink" href="#user-interface" title="Permanent link">&para;</a></h3>
 <p>The northbound interface (Web GUI, REST API) remains available on all cluster members, whatever their actual role.</p>
