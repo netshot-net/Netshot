@@ -1,5 +1,6 @@
 import type {
   Device,
+  DeviceBrief,
   DeviceDriver,
 } from "@/types"
 import { TaskType } from "@/types"
@@ -41,8 +42,9 @@ async function getOne<R>(path: string, params?: ListParams) {
   return result as R
 }
 
+/** A page of the devices matching a query, in their brief view. */
 async function search(payload: { query: string; limit?: number } & ListParams) {
-  return list<Device>("/devices", { sort: "name", ...payload })
+  return list<DeviceBrief>("/devices", { sort: "name", ...payload })
 }
 
 async function getById(id: number) {

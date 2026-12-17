@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.Map;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.api.rest.v1.credentials.VaultSecretRequest;
@@ -53,8 +54,8 @@ public record ScriptRunRequest(
 	RefId savedScript,
 	@Schema(description = "The text of the script to run")
 	String script,
-	@Schema(description = "The name of the driver the script is written for", maxLength = TextLimits.TEXT)
-	String driver,
+	@Schema(description = "The name of the driver the script is written for")
+	DriverRef driver,
 	@Schema(description = "The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends)")
 	Map<String, String> userInputValues,
 	@Schema(description = "Where to read the values of secret inputs from (Vault references), by input name")

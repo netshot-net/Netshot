@@ -61,7 +61,7 @@ public record PythonRuleDto(
 	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
 	@Schema(description = "The policy of the rule")
-	@Brief @Ref @Nonnull PolicyDto policy,
+	@Ref @Nonnull PolicyDto policy,
 	@Schema(description = "The script")
 	String script) implements RuleDto {
 }

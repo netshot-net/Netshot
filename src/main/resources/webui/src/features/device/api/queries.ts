@@ -52,7 +52,7 @@ export function useVaultInstanceChoices(enabled = true) {
   return useQuery({
     queryKey: ["vault-instance-choices"],
     enabled,
-    queryFn: async () => listAll<Schemas["VaultInstance"]>("/vault-instances", {
+    queryFn: async () => listAll<Pick<Schemas["VaultInstance"], "id" | "name">>("/vault-instances", {
       fields: "name",
       sort: "name",
       nonAdminUse: true,
@@ -69,7 +69,24 @@ export function useDeviceConfigs(deviceId: number | undefined) {
   })
 }
 
-/** The parameters of the list of devices of the sidebar. */
+/** The properties of the devices of the sidebar list (served by the light summary of the devices). */
+const DEVICE_ROW_FIELDS = [
+  "name",
+  "mgmtAddress",
+  "status",
+  "family",
+  "networkClass",
+  "driver",
+  "softwareLevel",
+  "compliant",
+  "endOfLife",
+  "endOfSale",
+] as const satisfies readonly (keyof Device)[]
+
+/** A device of the sidebar list. */
+export type DeviceRow = Pick<Device, "id" | (typeof DEVICE_ROW_FIELDS)[number]>
+
+/** The parameters of the list of devices of the sidebar (which devices: the export of the list takes them too). */
 export function deviceListParams(groupId: number, query = ""): ListParams {
   return {
     sort: "name",
@@ -90,9 +107,10 @@ export function deviceListKey(params: ListParams) {
  */
 export function useDevices(groupId: number, query = "", enabled = true) {
   const params = deviceListParams(groupId, query)
-  const result = useQuery<ListResponse<Device>, NetshotError>({
+  const result = useQuery<ListResponse<DeviceRow>, NetshotError>({
     queryKey: deviceListKey(params),
-    queryFn: async ({ signal }) => list<Device>("/devices", { ...params, cursor: undefined, limit: 0 }, signal),
+    queryFn: async ({ signal }) => 
+      list<DeviceRow>("/devices", { ...params, fields: DEVICE_ROW_FIELDS.join(","), cursor: undefined, limit: 0 }, signal),
     enabled,
   })
   return {

@@ -81,6 +81,21 @@ class ExportTableTest {
 	}
 
 	@Test
+	@DisplayName("Columns: an object null in some rows has the columns of its properties only, together")
+	void nullableObject() throws Exception {
+		for (String rows : List.of(
+			"[{\"a\": 1, \"driver\": null, \"z\": 2}, {\"a\": 3, \"driver\": {\"name\": \"D\", \"description\": \"Dd\"}, \"z\": 4}]",
+			"[{\"a\": 3, \"driver\": {\"name\": \"D\", \"description\": \"Dd\"}, \"z\": 4}, {\"a\": 1, \"driver\": null, \"z\": 2}]")) {
+			ExportTable table = ExportTable.of(json(rows));
+			Assertions.assertEquals(List.of("a", "driver.name", "driver.description", "z"), table.columns());
+			Assertions.assertTrue(csv(table).contains("1,,,2\r\n"), csv(table));
+			Assertions.assertTrue(csv(table).contains("3,D,Dd,4\r\n"), csv(table));
+		}
+		// Null in all the rows: its properties are unknown
+		Assertions.assertEquals(List.of("a", "driver"), ExportTable.of(json("[{\"a\": 1, \"driver\": null}]")).columns());
+	}
+
+	@Test
 	@DisplayName("A row which looks like a reference is not collapsed")
 	void rowIsNotCollapsed() throws Exception {
 		ExportTable table = ExportTable.of(json("[{\"id\": 1, \"url\": \"/a\", \"display\": \"A\"}]"));

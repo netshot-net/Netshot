@@ -26,7 +26,7 @@ export default function EditSoftwareRuleTrigger({ rule, children, ...rest }: Edi
 
   const defaultValues = useMemo(() => {
     return {
-      driver: rule.driver ?? null,
+      driver: rule.driver?.name ?? null,
       family: rule?.family ?? "",
       familyRegExp: rule?.familyRegExp ?? false,
       targetGroup: rule.targetGroup?.id ?? null,

@@ -22,6 +22,7 @@ import java.time.LocalDate;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.TextLimits;
@@ -50,8 +51,8 @@ public record HardwareRuleRequest(
 	LocalDate eolDate,
 	@Schema(description = "The ID of the group the rule applies to (null: all the devices)")
 	RefId targetGroup,
-	@Schema(description = "The name of the driver of the devices (null: any)", maxLength = TextLimits.TEXT)
-	String driver,
+	@Schema(description = "The name of the driver of the devices (null: any)")
+	DriverRef driver,
 	@Schema(description = "The family of the devices (null: any)", maxLength = TextLimits.TEXT)
 	String family,
 	@Schema(description = "Whether the family is a regular expression", defaultValue = "false")

@@ -12,6 +12,9 @@ export type Rule = Omit<Schemas["TextRule"], "type"> & Pick<Schemas["JavaScriptR
   enabled: boolean
 }
 
+/** A rule in its brief view. */
+export type RuleBrief = Pick<Rule, "id" | "name" | "type" | "enabled">
+
 /** The definition of a rule, to create or replace one (the type and the policy can't change afterwards). */
 export type RuleRequest = Omit<Schemas["TextRuleRequest"], "type"> & Pick<Schemas["JavaScriptRuleRequest"], "script"> & {
   type: RuleTypeValue
@@ -23,14 +26,14 @@ async function getById(id: number) {
   return (await client.get<Rule>(`/compliance/rules/${id}`)) as Rule
 }
 
-/** The rules of a policy, with their brief properties. */
+/** The rules of a policy, in their brief view. */
 async function getAll(policyId: number) {
-  return listAll<Rule>(`/compliance/policies/${policyId}/rules`, { fields: "name,type,enabled", sort: "name" })
+  return listAll<RuleBrief>(`/compliance/policies/${policyId}/rules`, { fields: "name,type,enabled", sort: "name" })
 }
 
-/** All the rules, with their brief properties (name, type, enabled and policy). */
+/** All the rules, with the properties of their brief view and their policy. */
 async function getAllLight() {
-  return listAll<Rule>("/compliance/rules", { fields: "name,type,enabled,policy", sort: "name" })
+  return listAll<RuleBrief & Pick<Rule, "policy">>("/compliance/rules", { fields: "name,type,enabled,policy", sort: "name" })
 }
 
 async function create(payload: RuleRequest) {

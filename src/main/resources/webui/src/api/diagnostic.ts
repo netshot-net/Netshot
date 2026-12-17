@@ -14,8 +14,15 @@ export type DiagnosticBrief = Schemas["DiagnosticBrief"] & Pick<Diagnostic, "nam
 /** The definition of a diagnostic, to create or replace one (its type can't change afterwards). */
 export type DiagnosticRequest = Schemas["DiagnosticRequest"]
 
+/** A diagnostic of the lists: its brief view, and the group it applies to. */
+export type DiagnosticRow = DiagnosticBrief & Pick<Diagnostic, "targetGroup">
+
 async function getAll(params: ListParams = {}) {
-  return listAll<DiagnosticBrief>("/diagnostics", { sort: "name", ...params })
+  return listAll<DiagnosticRow>("/diagnostics", {
+    sort: "name",
+    fields: "display,url,name,type,resultType,enabled,targetGroup",
+    ...params,
+  })
 }
 
 async function getById(id: number) {

@@ -26,6 +26,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
+import net.netshot.netshot.api.rest.v1.device.DeviceDriverDto;
 
 /**
  * A rule matching a text in a field of the devices (configuration or device attribute).
@@ -47,7 +48,7 @@ import net.netshot.netshot.api.rest.v1.Ref;
  * @param anyBlock whether one block of the context matching is enough
  * @param matchAll whether the text must match all the content (instead of a part)
  * @param normalize whether the white spaces of the field are normalized first
- * @param driver the name of the driver the rule applies to (null for any)
+ * @param driver the driver the rule applies to (null for any)
  */
 @Schema(name = "TextRule", description = "Compliance rule matching a text")
 @JsonTypeName("TEXT")
@@ -69,7 +70,7 @@ public record TextRuleDto(
 	@Schema(description = "Whether the rule is checked")
 	@Brief boolean enabled,
 	@Schema(description = "The policy of the rule")
-	@Brief @Ref @Nonnull PolicyDto policy,
+	@Ref @Nonnull PolicyDto policy,
 	@Schema(description = "The field to match the text in")
 	String field,
 	@Schema(description = "The context (the blocks of the field to look in, as a regular expression)")
@@ -86,6 +87,6 @@ public record TextRuleDto(
 	boolean matchAll,
 	@Schema(description = "Whether the white spaces of the field are normalized first")
 	boolean normalize,
-	@Schema(description = "The name of the driver the rule applies to (null for any)")
-	String driver) implements RuleDto {
+	@Schema(description = "The driver the rule applies to (null for any)")
+	@Ref DeviceDriverDto driver) implements RuleDto {
 }

@@ -184,7 +184,7 @@ class V1HookResourceTest {
 		JsonNode page = all.json();
 		Assertions.assertEquals(3, page.get("results").size());
 		Assertions.assertEquals("Zulu", textOf(page.get("results").get(0).get("name")), "without sort: by ID");
-		Assertions.assertEquals(Set.of("id", "url", "display", "type", "name", "enabled", "targetUrl", "httpsCaTrustMode"), names(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "type", "name", "enabled", "targetUrl"), names(page.get("results").get(0)));
 
 		Assertions.assertEquals(1, this.admin.get("/hooks?enabled=false").json().get("results").size());
 		Assertions.assertEquals(3, this.admin.get("/hooks?type=WEB").json().get("results").size());

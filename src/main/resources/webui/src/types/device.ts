@@ -124,7 +124,7 @@ export type DeviceOptionDefinition = {
   defaultValue?: string | boolean
 }
 
-/** A device as the API gives it (a list gives the summary properties only, unless more are asked for). */
+/** A device in its full view. */
 export type Device = Omit<Schemas["Device"], "status" | "networkClass" | "softwareLevel"> & {
   id: number
   name: string
@@ -134,6 +134,12 @@ export type Device = Omit<Schemas["Device"], "status" | "networkClass" | "softwa
   networkClass: DeviceNetworkClass
   softwareLevel: DeviceSoftwareLevel
 }
+
+/** A device in its brief view: what a list gives by default, and a reference to a device. */
+export type DeviceBrief = Pick<Device, keyof Schemas["DeviceBrief"]>
+
+/** What the lists of devices to act on (bulk actions, pickers) show and need: any view of a device has it. */
+export type DeviceItem = Pick<Device, "id" | "name" | "mgmtAddress" | "status" | "family" | "networkClass" | "driver">
 
 export type DeviceModule = Schemas["DeviceModule"] & { id: number }
 export type DeviceInterface = Schemas["DeviceInterface"] & { id: number }

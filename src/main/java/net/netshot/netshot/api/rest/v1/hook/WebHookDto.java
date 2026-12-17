@@ -72,7 +72,7 @@ public record WebHookDto(
 	@Schema(description = "The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials")
 	@Brief String targetUrl,
 	@Schema(description = "How the certificate of the target is trusted")
-	@Brief HttpsCaTrustMode httpsCaTrustMode,
+	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM trust anchors, for the CUSTOM_CA trust mode")
 	String httpsCustomCaCertificate) implements HookDto {
 }

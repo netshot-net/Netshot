@@ -29,7 +29,7 @@ export default function EditRuleTrigger({ policyId, rule, children, ...rest }: E
       text: rule?.text ?? "",
       regExp: rule?.regExp ?? false,
       context: rule?.context ?? "",
-      driver: rule?.driver,
+      driver: rule?.driver?.name,
       field: rule?.field,
       matchAll: rule?.matchAll ?? false,
       anyBlock: booleanToString(rule?.anyBlock),

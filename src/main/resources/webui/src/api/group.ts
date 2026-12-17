@@ -1,5 +1,5 @@
 import { Group, GroupBrief } from "@/types"
-import type { Device } from "@/types"
+import type { DeviceBrief } from "@/types"
 import { client, listAll, ListParams, patch, replace, Schemas } from "./client"
 import { etagOf } from "./device"
 
@@ -35,9 +35,9 @@ async function getById(id: number) {
   return (await client.get<Group>(`/groups/${id}`)) as Group
 }
 
-/** Every device of a group. */
+/** Every device of a group, in their brief view. */
 async function getAllDevices(id: number, params: ListParams = {}) {
-  return listAll<Device>(`/groups/${id}/devices`, { sort: "name", ...params })
+  return listAll<DeviceBrief>(`/groups/${id}/devices`, { sort: "name", ...params })
 }
 
 async function create(payload: CreateGroupPayload) {

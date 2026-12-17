@@ -147,7 +147,7 @@ class V1DiagnosticResourceTest {
 		JsonNode page = this.reader.get("/diagnostics").json();
 		Assertions.assertEquals(3, page.get("results").size());
 		Assertions.assertEquals(List.of("Version", "Counter", "Flag"), values(page, "name"), "without sort: by ID");
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "resultType", "enabled", "targetGroup"), keys(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "resultType", "enabled"), keys(page.get("results").get(0)));
 		Assertions.assertEquals(List.of("Version", "Flag", "Counter"), values(this.reader.get("/diagnostics?sort=-name").json(), "name"));
 		Assertions.assertEquals(List.of("Counter"), values(this.reader.get("/diagnostics?type=JAVASCRIPT").json(), "name"));
 		Assertions.assertEquals(List.of("Counter"), values(this.reader.get("/diagnostics?resultType=NUMERIC").json(), "name"));
@@ -186,7 +186,7 @@ class V1DiagnosticResourceTest {
 		Assertions.assertEquals("/api/v1/diagnostics/" + id, created.header("Location"));
 		Assertions.assertEquals("SIMPLE", textOf(diagnostic.get("type")));
 		Assertions.assertFalse(boolOf(diagnostic.get("enabled")));
-		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(diagnostic.get("driverDescription")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(diagnostic.get("driver").get("description")));
 		Assertions.assertEquals("", textOf(diagnostic.get("modifierReplacement")));
 		Assertions.assertEquals(this.core.id(), longOf(diagnostic.get("targetGroup").get("id")));
 
@@ -197,6 +197,7 @@ class V1DiagnosticResourceTest {
 		Answer replaced = this.admin.put("/diagnostics/" + id, read);
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertEquals("show clock", textOf(replaced.json().get("command")));
+		Assertions.assertEquals("CiscoIOS12", textOf(replaced.json().get("driver").get("name")));
 		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("targetGroup").get("id")));
 
 		// PUT: absent optional properties go back to their default (here, no target group)

@@ -1,4 +1,4 @@
-import { Device } from "@/types"
+import { DeviceBrief } from "@/types"
 
 export enum FormStep {
   Type,
@@ -12,6 +12,6 @@ export type GroupForm = {
   name: string
   folder: string
   visibleInReports: boolean
-  staticDevices: Device[]
+  staticDevices: DeviceBrief[]
   query: string
 }

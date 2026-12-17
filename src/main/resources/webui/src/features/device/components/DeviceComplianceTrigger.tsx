@@ -5,7 +5,7 @@ import { TaskDialog } from "@/features/task/components"
 import { MUTATIONS } from "@/constants"
 import { useCustomDialog, useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import { Box, Flex, Stack, Text } from "@chakra-ui/react"
 import { useMutation } from "@tanstack/react-query"
 import { useRef } from "react"
@@ -15,7 +15,7 @@ import React from "react"
 import Slot from "@/components/Slot"
 import DeviceNamesPreview from "./DeviceNamesPreview"
 
-export type DeviceComplianceTriggerProps = { devices: Device[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type DeviceComplianceTriggerProps = { devices: DeviceItem[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function DeviceComplianceTrigger({ devices, children, ...rest }: DeviceComplianceTriggerProps) {
   const { t } = useTranslation()
@@ -32,7 +32,7 @@ export default function DeviceComplianceTrigger({ devices, children, ...rest }: 
     onError(err: NetshotError) { toast.error(err) },
   })
 
-  const orderedDevicesRef = useRef<Device[]>(devices)
+  const orderedDevicesRef = useRef<DeviceItem[]>(devices)
 
   const open = () => {
     orderedDevicesRef.current = devices

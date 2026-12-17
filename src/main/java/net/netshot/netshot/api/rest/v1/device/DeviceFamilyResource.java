@@ -51,6 +51,7 @@ public class DeviceFamilyResource {
 	private final DeviceCatalogService catalogService;
 	private final ListParams lists;
 	private final DeviceInventoryMapper deviceInventoryMapper;
+	private final DriverRefs driverRefs;
 
 	@Context
 	private HttpServletRequest request;
@@ -64,12 +65,15 @@ public class DeviceFamilyResource {
 	 * @param catalogService the device reference list use cases
 	 * @param lists the reader of the list parameters
 	 * @param deviceInventoryMapper maps the device inventory objects
+	 * @param driverRefs gives the drivers of the families
 	 */
 	@Inject
-	public DeviceFamilyResource(DeviceCatalogService catalogService, ListParams lists, DeviceInventoryMapper deviceInventoryMapper) {
+	public DeviceFamilyResource(DeviceCatalogService catalogService, ListParams lists, DeviceInventoryMapper deviceInventoryMapper,
+		DriverRefs driverRefs) {
 		this.catalogService = catalogService;
 		this.lists = lists;
 		this.deviceInventoryMapper = deviceInventoryMapper;
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -88,6 +92,7 @@ public class DeviceFamilyResource {
 		ListQuery query = this.lists.parse(this.uriInfo, ListSchema.DEVICE_FAMILIES.schema());
 		Selection selection = Selection.of(params, DeviceFamilyDto.class, Selection.View.BRIEF);
 		V1Response.select(this.request, selection, DeviceFamilyDto.class);
-		return ListResponse.of(this.uriInfo, query, this.catalogService.listFamilies(query), this.deviceInventoryMapper::toDto);
+		return ListResponse.of(this.uriInfo, query, this.catalogService.listFamilies(query),
+			f -> this.deviceInventoryMapper.toDto(f, this.driverRefs.byName(f.driver())));
 	}
 }

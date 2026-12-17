@@ -9,7 +9,6 @@ import { useAuth } from "@/contexts"
 import { useConfirmDialogWithMutation } from "@/dialog"
 import { useSearchQuery, useSoftwareLevels, useToast } from "@/hooks"
 import { useListAll } from "@/hooks/useListAll"
-import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { DeviceSoftwareLevel, Level } from "@/types"
 import { Badge, Button, Heading, Icon, IconButton, Skeleton, Spacer, Stack, Text } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -36,7 +35,6 @@ export default function SoftwareComplianceScreen() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const { getColor } = useSoftwareLevels()
-  const { getOptionByDriver } = useDeviceDriverOptions()
 
   const {
     rows: rules,
@@ -88,7 +86,7 @@ export default function SoftwareComplianceScreen() {
             </Badge>
           )
         }
-        return <Text>{getOptionByDriver(value)?.value.description ?? value}</Text>
+        return <Text>{value.description ?? value.name}</Text>
       },
       header: t("device.driver"),
       size: 10000,

@@ -112,11 +112,11 @@ public record TaskDto(
 	@Schema(description = "Whether the sequential child tasks stop on the first failure")
 	@Nonnull Boolean stopOnFailure,
 	@Schema(description = "The creation date")
-	Instant creationDate,
+	@Brief Instant creationDate,
 	@Schema(description = "The date of the last change")
 	Instant changeDate,
 	@Schema(description = "The date of the (last) execution")
-	Instant executionDate,
+	@Brief Instant executionDate,
 	@Schema(description = "The cluster member running the task")
 	String runnerId,
 	@Schema(description = "Whether the debug log is kept")

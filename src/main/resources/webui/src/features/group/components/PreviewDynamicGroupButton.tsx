@@ -1,6 +1,6 @@
 import api from "@/api"
 import { ListResponse } from "@/api/client"
-import { Device } from "@/types"
+import { DeviceBrief } from "@/types"
 import { NetshotError } from "@/api/httpClient"
 import { DeviceListItem } from "@/components/entity"
 import { Button, Popover, Separator, Stack, Stat, Text } from "@chakra-ui/react"
@@ -41,7 +41,7 @@ export default function PreviewDynamicGroupButton(props: PreviewDynamicGroupButt
   const { query } = props
   const { t } = useTranslation()
 
-  const mutation = useMutation<ListResponse<Device>, NetshotError>({
+  const mutation = useMutation<ListResponse<DeviceBrief>, NetshotError>({
     mutationFn: async () => api.device.search({ query, limit: PREVIEW_LIMIT, count: true }),
   })
 

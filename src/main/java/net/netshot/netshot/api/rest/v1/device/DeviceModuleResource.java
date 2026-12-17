@@ -98,7 +98,7 @@ public class DeviceModuleResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the modules of a device", description = "Lists the hardware modules of a device, "
-		+ "in their brief view by default (slot, part number, serial number): the current ones only. "
+		+ "in their brief view by default (slot, part number, serial number, removed): the current ones only. "
 		+ "With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; "
 		+ "with removed=true, the removed ones only.")
 	@ListFilters(ListSchema.DEVICE_MODULES)

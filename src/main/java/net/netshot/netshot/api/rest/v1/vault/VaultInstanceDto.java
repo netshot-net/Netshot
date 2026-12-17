@@ -70,17 +70,17 @@ public record VaultInstanceDto(
 	@Brief @Nonnull String name,
 	@Brief @Schema(description = "The type of Vault instance (HASHICORP_KV2)", allowableValues = {"HASHICORP_KV2"}) @Nonnull String type,
 	@Schema(description = "The base URL of the server (null, as the other settings, in a reference to an instance the user can't see)")
-	@Brief String baseUrl,
+	String baseUrl,
 	@Schema(description = "The namespace (Vault Enterprise)")
 	String namespace,
 	@Schema(description = "How the HTTPS certificate of the server is trusted")
-	@Brief HttpsCaTrustMode httpsCaTrustMode,
+	HttpsCaTrustMode httpsCaTrustMode,
 	@Schema(description = "The PEM CA certificate trusted in CUSTOM_CA mode")
 	String httpsCustomCaCertificate,
 	@Schema(description = "The mount path of the KV v2 secrets engine")
 	String kvMountPath,
 	@Schema(description = "The authentication method (APPROLE or JWT)")
-	@Brief AuthMethod authMethod,
+	AuthMethod authMethod,
 	@Schema(description = "The mount path of the AppRole authentication")
 	String appRoleMountPath,
 	@Schema(description = "The AppRole role ID")
@@ -100,5 +100,5 @@ public record VaultInstanceDto(
 	@Schema(description = "The scope to request")
 	String jwtScope,
 	@Schema(description = "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances")
-	@Brief boolean nonAdminUse) {
+	boolean nonAdminUse) {
 }

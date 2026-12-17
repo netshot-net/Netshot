@@ -14,16 +14,19 @@ import RemoveDomainTrigger from "../components/RemoveDomainTrigger"
 import { QUERIES } from "../constants"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Schemas["DomainBrief"]>()
+/** The properties of the domains the table shows. */
+type DomainRow = Schemas["DomainBrief"] & Pick<Schemas["Domain"], "server4Address" | "server6Address">
+
+const columnHelper = createColumnHelper<DomainRow>()
 
 export default function AdministrationDomainScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
 
-  const { rows: data, isPending } = useListAll<Schemas["DomainBrief"]>(
+  const { rows: data, isPending } = useListAll<DomainRow>(
     [QUERIES.ADMIN_DEVICE_DOMAINS],
     "/domains",
-    { q: searchBox.query, sort: "name" }
+    { q: searchBox.query, sort: "name", fields: "display,url,name,description,server4Address,server6Address" }
   )
 
   const isSearching = Boolean(searchBox.query?.trim())

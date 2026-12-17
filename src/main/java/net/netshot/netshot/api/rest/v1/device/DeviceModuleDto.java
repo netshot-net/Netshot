@@ -54,5 +54,5 @@ public record DeviceModuleDto(
 	@Schema(description = "When the module was last seen")
 	Instant lastSeenDate,
 	@Schema(description = "Whether the module isn't in the device anymore (kept for the history)")
-	boolean removed) {
+	@Brief boolean removed) {
 }

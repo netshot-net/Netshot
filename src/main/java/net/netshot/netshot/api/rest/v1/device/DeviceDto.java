@@ -49,8 +49,7 @@ import net.netshot.netshot.feature.inventory.device.Device;
  * @param status the status
  * @param mgmtDomain the management domain
  * @param family the family (model range)
- * @param driver the name of the driver
- * @param driverDescription the description of the driver
+ * @param driver the driver
  * @param networkClass the network class
  * @param softwareVersion the software version
  * @param softwareLevel the software compliance level
@@ -102,16 +101,14 @@ public record DeviceDto(
 	@Ref @Nonnull DomainDto mgmtDomain,
 	@Schema(description = "The family (model range)")
 	@Brief String family,
-	@Schema(description = "The name of the driver")
-	@Brief String driver,
-	@Schema(description = "The description of the driver")
-	@Brief @Nonnull String driverDescription,
+	@Schema(description = "The driver (with its name only if it isn't loaded)")
+	@Brief @Ref DeviceDriverDto driver,
 	@Schema(description = "The network class")
 	@Brief Device.NetworkClass networkClass,
 	@Schema(description = "The software version")
 	String softwareVersion,
 	@Schema(description = "The software compliance level")
-	@Brief ConformanceLevel softwareLevel,
+	ConformanceLevel softwareLevel,
 	@Schema(description = "The serial number")
 	String serialNumber,
 	@Schema(description = "The location")
@@ -123,11 +120,11 @@ public record DeviceDto(
 	@Schema(description = "The IP address the management address last resolved to")
 	String cachedIpAddress,
 	@Schema(description = "Whether the device has no non-conforming configuration compliance result")
-	@Brief Boolean compliant,
+	Boolean compliant,
 	@Schema(description = "Whether the device is past its end of life date")
-	@Brief @Nonnull Boolean endOfLife,
+	@Nonnull Boolean endOfLife,
 	@Schema(description = "Whether the device is past its end of sale date")
-	@Brief @Nonnull Boolean endOfSale,
+	@Nonnull Boolean endOfSale,
 	@Schema(description = "The end of life date")
 	LocalDate eolDate,
 	@Schema(description = "The module responsible for the end of life")
@@ -157,5 +154,5 @@ public record DeviceDto(
 
 	/** The properties a device summary (the light list query) can fill. */
 	public static final Set<String> SUMMARY_PROPERTIES = Set.of("id", "url", "display", "name", "mgmtAddress", "status",
-		"family", "driver", "driverDescription", "networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale");
+		"family", "driver", "networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale");
 }

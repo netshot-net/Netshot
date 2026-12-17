@@ -12394,7 +12394,7 @@
       "get" : {
         "tags" : [ "Device drivers" ],
         "summary" : "List the device drivers",
-        "description" : "Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to. Required permission level: read-only (10).",
+        "description" : "Lists the device drivers loaded by the server, in their brief view by default (name, description). View full adds the version, attributes, options, accesses... Items have no id nor url: the name is what the other objects refer to. Required permission level: read-only (10).",
         "operationId" : "listDeviceDrivers",
         "parameters" : [ {
           "$ref" : "#/components/parameters/Cursor"
@@ -13133,6 +13133,19 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeviceFamilyExpand"
+            }
+          }
         }, {
           "name" : "driver",
           "in" : "query",
@@ -14435,7 +14448,7 @@
       "get" : {
         "tags" : [ "Devices" ],
         "summary" : "List the modules of a device",
-        "description" : "Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).",
+        "description" : "Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number, removed): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).",
         "operationId" : "listDeviceModules",
         "parameters" : [ {
           "name" : "id",
@@ -29399,6 +29412,19 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
+        }, {
           "name" : "id",
           "in" : "query",
           "description" : "Filter: id equal to",
@@ -30185,6 +30211,19 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -30271,6 +30310,19 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
         } ],
         "responses" : {
           "200" : {
@@ -30332,6 +30384,19 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
         }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
@@ -30463,6 +30528,19 @@
         }, {
           "$ref" : "#/components/parameters/Omit"
         }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
+        }, {
           "$ref" : "#/components/parameters/IfMatch"
         } ],
         "requestBody" : {
@@ -30550,6 +30628,19 @@
           "$ref" : "#/components/parameters/Fields"
         }, {
           "$ref" : "#/components/parameters/Omit"
+        }, {
+          "name" : "expand",
+          "in" : "query",
+          "description" : "References to write in their full view (written even when the view or the fields don't include them), comma-separated",
+          "required" : false,
+          "style" : "form",
+          "explode" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScriptExpand"
+            }
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -38727,7 +38818,7 @@
       "ConfigDiffExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "original", "original.device", "original.device.mgmtDomain", "original.device.accesses.globalCredentialSet", "original.device.accesses.globalCredentialSet.mgmtDomain", "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.communityVault.vaultInstance", "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.mgmtDomain", "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.communityVault.vaultInstance", "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "original.device.ownerGroups", "revised", "revised.device", "revised.device.mgmtDomain", "revised.device.accesses.globalCredentialSet", "revised.device.accesses.globalCredentialSet.mgmtDomain", "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance", "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.mgmtDomain", "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance", "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "revised.device.ownerGroups" ]
+        "enum" : [ "original", "original.device", "original.device.mgmtDomain", "original.device.driver", "original.device.accesses.globalCredentialSet", "original.device.accesses.globalCredentialSet.mgmtDomain", "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.communityVault.vaultInstance", "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.mgmtDomain", "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.communityVault.vaultInstance", "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "original.device.ownerGroups", "revised", "revised.device", "revised.device.mgmtDomain", "revised.device.driver", "revised.device.accesses.globalCredentialSet", "revised.device.accesses.globalCredentialSet.mgmtDomain", "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance", "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.mgmtDomain", "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance", "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance", "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "revised.device.ownerGroups" ]
       },
       "ConfigDiffLine" : {
         "required" : [ "line", "position" ],
@@ -38748,7 +38839,7 @@
       "ConfigExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
+        "enum" : [ "device", "device.mgmtDomain", "device.driver", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
       },
       "ConfigLongTextAttribute" : {
         "required" : [ "name", "type", "url" ],
@@ -38973,7 +39064,7 @@
         }
       },
       "CredentialSetBrief" : {
-        "required" : [ "display", "id", "mgmtDomain", "name", "type", "url" ],
+        "required" : [ "display", "id", "name", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -38998,13 +39089,6 @@
             "description" : "The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3)",
             "allOf" : [ {
               "$ref" : "#/components/schemas/CredentialSetType"
-            } ]
-          },
-          "mgmtDomain" : {
-            "description" : "The domain the set is restricted to (null for all)",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/DomainBrief"
             } ]
           }
         },
@@ -39348,7 +39432,7 @@
         }
       },
       "Device" : {
-        "required" : [ "accesses", "attributes", "cachedIpAddress", "changeDate", "comments", "compliant", "contact", "creationDate", "creator", "display", "driver", "driverDescription", "endOfLife", "endOfSale", "eolDate", "eolModule", "eosDate", "eosModule", "family", "id", "lastSnapshotFailureDate", "lastSnapshotSuccessDate", "location", "mgmtAddress", "mgmtDomain", "name", "networkClass", "options", "ownerGroups", "revision", "serialNumber", "softwareLevel", "softwareVersion", "status", "tags", "url", "virtualDevices", "vrfInstances" ],
+        "required" : [ "accesses", "attributes", "cachedIpAddress", "changeDate", "comments", "compliant", "contact", "creationDate", "creator", "display", "driver", "endOfLife", "endOfSale", "eolDate", "eolModule", "eosDate", "eosModule", "family", "id", "lastSnapshotFailureDate", "lastSnapshotSuccessDate", "location", "mgmtAddress", "mgmtDomain", "name", "networkClass", "options", "ownerGroups", "revision", "serialNumber", "softwareLevel", "softwareVersion", "status", "tags", "url", "virtualDevices", "vrfInstances" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -39412,13 +39496,11 @@
             "nullable" : true
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver",
-            "nullable" : true
-          },
-          "driverDescription" : {
-            "type" : "string",
-            "description" : "The description of the driver"
+            "description" : "The driver (with its name only if it isn't loaded)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "networkClass" : {
             "description" : "The network class",
@@ -39736,7 +39818,7 @@
         "enum" : [ "TEXT", "LONGTEXT", "NUMERIC", "BINARY" ]
       },
       "DeviceBrief" : {
-        "required" : [ "compliant", "display", "driver", "driverDescription", "endOfLife", "endOfSale", "family", "id", "mgmtAddress", "name", "networkClass", "softwareLevel", "status", "url" ],
+        "required" : [ "display", "driver", "family", "id", "mgmtAddress", "name", "networkClass", "status", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -39772,13 +39854,11 @@
             "nullable" : true
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver",
-            "nullable" : true
-          },
-          "driverDescription" : {
-            "type" : "string",
-            "description" : "The description of the driver"
+            "description" : "The driver (with its name only if it isn't loaded)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "networkClass" : {
             "description" : "The network class",
@@ -39786,26 +39866,6 @@
             "allOf" : [ {
               "$ref" : "#/components/schemas/DeviceNetworkClass"
             } ]
-          },
-          "softwareLevel" : {
-            "description" : "The software compliance level",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/ConformanceLevel"
-            } ]
-          },
-          "compliant" : {
-            "type" : "boolean",
-            "description" : "Whether the device has no non-conforming configuration compliance result",
-            "nullable" : true
-          },
-          "endOfLife" : {
-            "type" : "boolean",
-            "description" : "Whether the device is past its end of life date"
-          },
-          "endOfSale" : {
-            "type" : "boolean",
-            "description" : "Whether the device is past its end of sale date"
           }
         },
         "description" : "Brief view of Device (the default view of the lists, and the form of a reference)"
@@ -39904,7 +39964,7 @@
       "DeviceComplianceResultExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "rule", "rule.policy", "rule.policy.targetGroups", "policy", "policy.targetGroups" ]
+        "enum" : [ "device", "device.mgmtDomain", "device.driver", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "rule", "rule.policy", "rule.policy.targetGroups", "rule.driver", "policy", "policy.targetGroups" ]
       },
       "DeviceCreationRequest" : {
         "required" : [ "mgmtAddress", "mgmtDomain" ],
@@ -39922,10 +39982,11 @@
             } ]
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "Name of the device driver; if absent, the driver is auto discovered",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "comments" : {
             "maxLength" : 4096,
@@ -40135,7 +40196,8 @@
             "nullable" : true
           },
           "location" : {
-            "description" : "Where the driver comes from",
+            "description" : "Where the driver comes from (null for a driver which isn't loaded)",
+            "nullable" : true,
             "allOf" : [ {
               "$ref" : "#/components/schemas/DriverLocation"
             } ]
@@ -40165,7 +40227,7 @@
         "description" : "Device driver loaded by the server"
       },
       "DeviceDriverBrief" : {
-        "required" : [ "description", "name", "version" ],
+        "required" : [ "description", "name" ],
         "type" : "object",
         "properties" : {
           "name" : {
@@ -40176,11 +40238,6 @@
             "type" : "string",
             "description" : "The description of the driver",
             "nullable" : true
-          },
-          "version" : {
-            "type" : "string",
-            "description" : "The version of the driver",
-            "nullable" : true
           }
         },
         "description" : "Brief view of DeviceDriver (the default view of the lists, and the form of a reference)"
@@ -40188,16 +40245,18 @@
       "DeviceExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "mgmtDomain", "accesses.globalCredentialSet", "accesses.globalCredentialSet.mgmtDomain", "accesses.globalCredentialSet.usernameVault.vaultInstance", "accesses.globalCredentialSet.passwordVault.vaultInstance", "accesses.globalCredentialSet.superPasswordVault.vaultInstance", "accesses.globalCredentialSet.privateKeyVault.vaultInstance", "accesses.globalCredentialSet.communityVault.vaultInstance", "accesses.globalCredentialSet.authKeyVault.vaultInstance", "accesses.globalCredentialSet.privKeyVault.vaultInstance", "accesses.specificCredentialSet.mgmtDomain", "accesses.specificCredentialSet.usernameVault.vaultInstance", "accesses.specificCredentialSet.passwordVault.vaultInstance", "accesses.specificCredentialSet.superPasswordVault.vaultInstance", "accesses.specificCredentialSet.privateKeyVault.vaultInstance", "accesses.specificCredentialSet.communityVault.vaultInstance", "accesses.specificCredentialSet.authKeyVault.vaultInstance", "accesses.specificCredentialSet.privKeyVault.vaultInstance", "ownerGroups" ]
+        "enum" : [ "mgmtDomain", "driver", "accesses.globalCredentialSet", "accesses.globalCredentialSet.mgmtDomain", "accesses.globalCredentialSet.usernameVault.vaultInstance", "accesses.globalCredentialSet.passwordVault.vaultInstance", "accesses.globalCredentialSet.superPasswordVault.vaultInstance", "accesses.globalCredentialSet.privateKeyVault.vaultInstance", "accesses.globalCredentialSet.communityVault.vaultInstance", "accesses.globalCredentialSet.authKeyVault.vaultInstance", "accesses.globalCredentialSet.privKeyVault.vaultInstance", "accesses.specificCredentialSet.mgmtDomain", "accesses.specificCredentialSet.usernameVault.vaultInstance", "accesses.specificCredentialSet.passwordVault.vaultInstance", "accesses.specificCredentialSet.superPasswordVault.vaultInstance", "accesses.specificCredentialSet.privateKeyVault.vaultInstance", "accesses.specificCredentialSet.communityVault.vaultInstance", "accesses.specificCredentialSet.authKeyVault.vaultInstance", "accesses.specificCredentialSet.privKeyVault.vaultInstance", "ownerGroups" ]
       },
       "DeviceFamily" : {
         "required" : [ "deviceCount", "driver", "family" ],
         "type" : "object",
         "properties" : {
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the device driver",
-            "nullable" : true
+            "description" : "The device driver (with its name only if it isn't loaded)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "family" : {
             "type" : "string",
@@ -40211,6 +40270,11 @@
           }
         },
         "description" : "Device family (driver and family) with its number of devices"
+      },
+      "DeviceFamilyExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "driver" ]
       },
       "DeviceInterface" : {
         "required" : [ "description", "display", "enabled", "id", "ipAddresses", "level3", "macAddress", "name", "virtualDevice", "vrf" ],
@@ -40343,7 +40407,7 @@
         "description" : "Hardware module of a device"
       },
       "DeviceModuleBrief" : {
-        "required" : [ "display", "id", "partNumber", "serialNumber", "slot" ],
+        "required" : [ "display", "id", "partNumber", "removed", "serialNumber", "slot" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40368,6 +40432,10 @@
             "type" : "string",
             "description" : "The serial number",
             "nullable" : true
+          },
+          "removed" : {
+            "type" : "boolean",
+            "description" : "Whether the module isn't in the device anymore (kept for the history)"
           }
         },
         "description" : "Brief view of DeviceModule (the default view of the lists, and the form of a reference)"
@@ -40509,7 +40577,7 @@
         "description" : "Device tag with its number of devices"
       },
       "Diagnostic" : {
-        "required" : [ "changeDate", "cliMode", "command", "display", "driver", "driverDescription", "enabled", "id", "modifierPattern", "modifierReplacement", "name", "resultType", "revision", "script", "targetGroup", "type", "url" ],
+        "required" : [ "changeDate", "cliMode", "command", "display", "driver", "enabled", "id", "modifierPattern", "modifierReplacement", "name", "resultType", "revision", "script", "targetGroup", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40570,14 +40638,11 @@
             "nullable" : true
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)",
-            "nullable" : true
-          },
-          "driverDescription" : {
-            "type" : "string",
-            "description" : "The description of the driver (SIMPLE)",
-            "nullable" : true
+            "description" : "The driver the command is for, with its name only if it isn't loaded (SIMPLE; null if it has none: it doesn't run)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "cliMode" : {
             "type" : "string",
@@ -40606,7 +40671,7 @@
         }
       },
       "DiagnosticBrief" : {
-        "required" : [ "display", "enabled", "id", "name", "resultType", "targetGroup", "type", "url" ],
+        "required" : [ "display", "enabled", "id", "name", "resultType", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40642,13 +40707,6 @@
           "enabled" : {
             "type" : "boolean",
             "description" : "Whether the diagnostic is run"
-          },
-          "targetGroup" : {
-            "description" : "The group of devices the diagnostic is run on (null for none)",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/GroupBrief"
-            } ]
           }
         },
         "description" : "Brief view of Diagnostic (the default view of the lists, and the form of a reference)"
@@ -40656,7 +40714,7 @@
       "DiagnosticExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "targetGroup" ]
+        "enum" : [ "targetGroup", "driver" ]
       },
       "DiagnosticPatch" : {
         "type" : "object",
@@ -40696,10 +40754,11 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "cliMode" : {
             "maxLength" : 255,
@@ -40768,10 +40827,11 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "cliMode" : {
             "maxLength" : 255,
@@ -40849,7 +40909,7 @@
       "DiagnosticResultExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "diagnostic", "diagnostic.targetGroup" ]
+        "enum" : [ "diagnostic", "diagnostic.targetGroup", "diagnostic.driver" ]
       },
       "DiagnosticResultType" : {
         "type" : "string",
@@ -40970,7 +41030,7 @@
         }
       },
       "DomainBrief" : {
-        "required" : [ "description", "display", "id", "name", "server4Address", "server6Address", "url" ],
+        "required" : [ "description", "display", "id", "name", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -40993,16 +41053,6 @@
           "description" : {
             "type" : "string",
             "description" : "The description",
-            "nullable" : true
-          },
-          "server4Address" : {
-            "type" : "string",
-            "description" : "The IPv4 address of Netshot as seen by the devices of the domain",
-            "nullable" : true
-          },
-          "server6Address" : {
-            "type" : "string",
-            "description" : "The IPv6 address of Netshot as seen by the devices of the domain",
             "nullable" : true
           }
         },
@@ -41210,6 +41260,25 @@
         "description" : "Protocol of an access to a device:\n- `SSH`: SSH\n- `TELNET`: Telnet\n- `SNMP_V1`: SNMP v1\n- `SNMP_V2C`: SNMP v2c\n- `SNMP_V3`: SNMP v3\n- `HTTP`: HTTP\n- `HTTPS`: HTTPS",
         "enum" : [ "TELNET", "SSH", "SNMP_V1", "SNMP_V2C", "SNMP_V3", "HTTP", "HTTPS" ]
       },
+      "DriverRef" : {
+        "description" : "Reference to a device driver: its name, or an object with its name (such as the one read)",
+        "oneOf" : [ {
+          "type" : "string"
+        }, {
+          "$ref" : "#/components/schemas/DriverRefObject"
+        } ]
+      },
+      "DriverRefObject" : {
+        "required" : [ "name" ],
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "description" : "The name of the driver"
+          }
+        },
+        "description" : "A reference to a device driver by its name"
+      },
       "DriverValueType" : {
         "type" : "string",
         "description" : "Type of an option of a driver, or of an input of a script:\n- `TEXT`: text\n- `BOOLEAN`: true or false",
@@ -41237,7 +41306,7 @@
       "ExemptionExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
+        "enum" : [ "device", "device.mgmtDomain", "device.driver", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups" ]
       },
       "ExemptionRequest" : {
         "required" : [ "device", "expirationDate" ],
@@ -41530,9 +41599,11 @@
             } ]
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver of the devices (null for any)",
-            "nullable" : true
+            "description" : "The driver of the devices (null for any)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "family" : {
             "type" : "string",
@@ -41595,9 +41666,11 @@
             } ]
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver of the devices (null for any)",
-            "nullable" : true
+            "description" : "The driver of the devices (null for any)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "family" : {
             "type" : "string",
@@ -41618,7 +41691,7 @@
       "HardwareRuleExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "targetGroup" ]
+        "enum" : [ "targetGroup", "driver" ]
       },
       "HardwareRulePatch" : {
         "type" : "object",
@@ -41649,10 +41722,11 @@
             } ]
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "family" : {
             "maxLength" : 255,
@@ -41702,10 +41776,11 @@
             } ]
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "family" : {
             "maxLength" : 255,
@@ -41921,7 +41996,7 @@
         }
       },
       "JavaScriptRuleBrief" : {
-        "required" : [ "display", "enabled", "id", "name", "policy", "type", "url" ],
+        "required" : [ "display", "enabled", "id", "name", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -41949,12 +42024,6 @@
           "enabled" : {
             "type" : "boolean",
             "description" : "Whether the rule is checked"
-          },
-          "policy" : {
-            "description" : "The policy of the rule",
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/PolicyBrief"
-            } ]
           }
         },
         "description" : "Brief view of JavaScriptRule (the default view of the lists, and the form of a reference)"
@@ -43156,7 +43225,7 @@
         }
       },
       "PythonRuleBrief" : {
-        "required" : [ "display", "enabled", "id", "name", "policy", "type", "url" ],
+        "required" : [ "display", "enabled", "id", "name", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43184,12 +43253,6 @@
           "enabled" : {
             "type" : "boolean",
             "description" : "Whether the rule is checked"
-          },
-          "policy" : {
-            "description" : "The policy of the rule",
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/PolicyBrief"
-            } ]
           }
         },
         "description" : "Brief view of PythonRule (the default view of the lists, and the form of a reference)"
@@ -43330,7 +43393,7 @@
       "RuleExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "policy", "policy.targetGroups" ]
+        "enum" : [ "policy", "policy.targetGroups", "driver" ]
       },
       "RulePatch" : {
         "description" : "JSON merge patch (RFC 7396) of RuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole",
@@ -43414,7 +43477,7 @@
         }
       },
       "Script" : {
-        "required" : [ "changeDate", "creator", "display", "driver", "driverDescription", "folder", "id", "name", "revision", "script", "url", "userInputDefinitions" ],
+        "required" : [ "changeDate", "creator", "display", "driver", "folder", "id", "name", "revision", "script", "url", "userInputDefinitions" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43452,14 +43515,11 @@
             "nullable" : true
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the device driver the script is written for",
-            "nullable" : true
-          },
-          "driverDescription" : {
-            "type" : "string",
-            "description" : "The description of the driver",
-            "nullable" : true
+            "description" : "The device driver the script is written for (with its name only if it isn't loaded)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "creator" : {
             "type" : "string",
@@ -43486,7 +43546,7 @@
         }
       },
       "ScriptBrief" : {
-        "required" : [ "creator", "display", "driver", "driverDescription", "folder", "id", "name", "url" ],
+        "required" : [ "creator", "display", "driver", "folder", "id", "name", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -43513,14 +43573,11 @@
             "nullable" : true
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the device driver the script is written for",
-            "nullable" : true
-          },
-          "driverDescription" : {
-            "type" : "string",
-            "description" : "The description of the driver",
-            "nullable" : true
+            "description" : "The device driver the script is written for (with its name only if it isn't loaded)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "creator" : {
             "type" : "string",
@@ -43529,6 +43586,11 @@
           }
         },
         "description" : "Brief view of Script (the default view of the lists, and the form of a reference)"
+      },
+      "ScriptExpand" : {
+        "type" : "string",
+        "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
+        "enum" : [ "driver" ]
       },
       "ScriptPatch" : {
         "type" : "object",
@@ -43545,9 +43607,10 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
-            "description" : "The name of the device driver the script is written for"
+            "description" : "The name of the device driver the script is written for",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "script" : {
             "type" : "string",
@@ -43572,9 +43635,10 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
-            "description" : "The name of the device driver the script is written for"
+            "description" : "The name of the device driver the script is written for",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "script" : {
             "type" : "string",
@@ -43599,10 +43663,11 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver the script is written for",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "userInputValues" : {
             "type" : "object",
@@ -43908,9 +43973,11 @@
             } ]
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver of the devices (null for any)",
-            "nullable" : true
+            "description" : "The driver of the devices (null for any)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "family" : {
             "type" : "string",
@@ -43982,9 +44049,11 @@
             } ]
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver of the devices (null for any)",
-            "nullable" : true
+            "description" : "The driver of the devices (null for any)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           },
           "family" : {
             "type" : "string",
@@ -44019,7 +44088,7 @@
       "SoftwareRuleExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "targetGroup" ]
+        "enum" : [ "targetGroup", "driver" ]
       },
       "SoftwareRulePatch" : {
         "type" : "object",
@@ -44045,10 +44114,11 @@
             } ]
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "family" : {
             "maxLength" : 255,
@@ -44111,10 +44181,11 @@
             } ]
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver of the devices (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           },
           "family" : {
             "maxLength" : 255,
@@ -44449,7 +44520,7 @@
         }
       },
       "TaskBrief" : {
-        "required" : [ "display", "id", "status", "type", "url" ],
+        "required" : [ "creationDate", "display", "executionDate", "id", "status", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -44476,6 +44547,18 @@
             "allOf" : [ {
               "$ref" : "#/components/schemas/TaskStatus"
             } ]
+          },
+          "creationDate" : {
+            "type" : "string",
+            "description" : "The creation date",
+            "format" : "date-time",
+            "nullable" : true
+          },
+          "executionDate" : {
+            "type" : "string",
+            "description" : "The date of the (last) execution",
+            "format" : "date-time",
+            "nullable" : true
           }
         },
         "description" : "Brief view of Task (the default view of the lists, and the form of a reference)"
@@ -44483,7 +44566,7 @@
       "TaskExpand" : {
         "type" : "string",
         "description" : "The references of a representation which can be expanded (dotted paths for the nested ones)",
-        "enum" : [ "device", "device.mgmtDomain", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "group", "parentTask" ]
+        "enum" : [ "device", "device.mgmtDomain", "device.driver", "device.accesses.globalCredentialSet", "device.accesses.globalCredentialSet.mgmtDomain", "device.accesses.globalCredentialSet.usernameVault.vaultInstance", "device.accesses.globalCredentialSet.passwordVault.vaultInstance", "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance", "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance", "device.accesses.globalCredentialSet.communityVault.vaultInstance", "device.accesses.globalCredentialSet.authKeyVault.vaultInstance", "device.accesses.globalCredentialSet.privKeyVault.vaultInstance", "device.accesses.specificCredentialSet.mgmtDomain", "device.accesses.specificCredentialSet.usernameVault.vaultInstance", "device.accesses.specificCredentialSet.passwordVault.vaultInstance", "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance", "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance", "device.accesses.specificCredentialSet.communityVault.vaultInstance", "device.accesses.specificCredentialSet.authKeyVault.vaultInstance", "device.accesses.specificCredentialSet.privKeyVault.vaultInstance", "device.ownerGroups", "group", "parentTask" ]
       },
       "TaskRequest" : {
         "required" : [ "type" ],
@@ -44686,9 +44769,11 @@
             "description" : "Whether the white spaces of the field are normalized first"
           },
           "driver" : {
-            "type" : "string",
-            "description" : "The name of the driver the rule applies to (null for any)",
-            "nullable" : true
+            "description" : "The driver the rule applies to (null for any)",
+            "nullable" : true,
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/DeviceDriverBrief"
+            } ]
           }
         },
         "description" : "Compliance rule matching a text",
@@ -44697,7 +44782,7 @@
         }
       },
       "TextRuleBrief" : {
-        "required" : [ "display", "enabled", "id", "name", "policy", "type", "url" ],
+        "required" : [ "display", "enabled", "id", "name", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -44725,12 +44810,6 @@
           "enabled" : {
             "type" : "boolean",
             "description" : "Whether the rule is checked"
-          },
-          "policy" : {
-            "description" : "The policy of the rule",
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/PolicyBrief"
-            } ]
           }
         },
         "description" : "Brief view of TextRule (the default view of the lists, and the form of a reference)"
@@ -44803,10 +44882,11 @@
             "nullable" : true
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver the rule applies to (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           }
         },
         "description" : "JSON merge patch (RFC 7396) of TextRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole"
@@ -44886,10 +44966,11 @@
             "default" : false
           },
           "driver" : {
-            "maxLength" : 255,
-            "type" : "string",
             "description" : "The name of the driver the rule applies to (null: any)",
-            "nullable" : true
+            "nullable" : true,
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DriverRef"
+            } ]
           }
         },
         "description" : "Definition of a text compliance rule"
@@ -45240,7 +45321,7 @@
         }
       },
       "VaultInstanceBrief" : {
-        "required" : [ "authMethod", "baseUrl", "display", "httpsCaTrustMode", "id", "name", "nonAdminUse", "type", "url" ],
+        "required" : [ "display", "id", "name", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -45264,29 +45345,6 @@
             "type" : "string",
             "description" : "The type of Vault instance (HASHICORP_KV2)",
             "enum" : [ "HASHICORP_KV2" ]
-          },
-          "baseUrl" : {
-            "type" : "string",
-            "description" : "The base URL of the server (null, as the other settings, in a reference to an instance the user can't see)",
-            "nullable" : true
-          },
-          "httpsCaTrustMode" : {
-            "description" : "How the HTTPS certificate of the server is trusted",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/HttpsCaTrustMode"
-            } ]
-          },
-          "authMethod" : {
-            "description" : "The authentication method (APPROLE or JWT)",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/VaultAuthMethod"
-            } ]
-          },
-          "nonAdminUse" : {
-            "type" : "boolean",
-            "description" : "Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances"
           }
         },
         "description" : "Brief view of VaultInstance (the default view of the lists, and the form of a reference)"
@@ -45640,7 +45698,7 @@
         "enum" : [ "POST_XML", "POST_JSON", "POST_YAML" ]
       },
       "WebHookBrief" : {
-        "required" : [ "display", "enabled", "httpsCaTrustMode", "id", "name", "targetUrl", "type", "url" ],
+        "required" : [ "display", "enabled", "id", "name", "targetUrl", "type", "url" ],
         "type" : "object",
         "properties" : {
           "id" : {
@@ -45673,13 +45731,6 @@
             "type" : "string",
             "description" : "The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials",
             "nullable" : true
-          },
-          "httpsCaTrustMode" : {
-            "description" : "How the certificate of the target is trusted",
-            "nullable" : true,
-            "allOf" : [ {
-              "$ref" : "#/components/schemas/HttpsCaTrustMode"
-            } ]
           }
         },
         "description" : "Brief view of WebHook (the default view of the lists, and the form of a reference)"

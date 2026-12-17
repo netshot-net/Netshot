@@ -208,7 +208,7 @@ class V1DeviceWriteResourceTest {
 		Answer answer = this.admin.post("/devices", object(
 			"mgmtAddress", "10.99.0.2",
 			"mgmtDomain", this.paris.id(),
-			"driver", "CheckpointGaia",
+			"driver", object("name", "CheckpointGaia"),
 			"options", object("fullBackup", false),
 			"accesses", array(object("accessName", "ssh", "globalCredentialSet", global.id()))));
 		Assertions.assertEquals(202, answer.status(), answer.toString());

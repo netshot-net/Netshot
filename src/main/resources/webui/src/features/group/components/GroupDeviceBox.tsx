@@ -1,9 +1,9 @@
-import { Device } from "@/types"
+import { DeviceBrief } from "@/types"
 import { Stack, StackProps, Tag, Text } from "@chakra-ui/react"
 import { PropsWithChildren, Ref } from "react"
 
 export type GroupDeviceBoxProps = PropsWithChildren<{
-  device: Device
+  device: DeviceBrief
   ref?: Ref<HTMLDivElement>
 }> &
   StackProps

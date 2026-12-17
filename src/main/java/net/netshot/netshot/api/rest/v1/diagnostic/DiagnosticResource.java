@@ -67,7 +67,6 @@ import net.netshot.netshot.feature.diagnostic.Diagnostic;
 import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
 import net.netshot.netshot.feature.diagnostic.DiagnosticService;
 import net.netshot.netshot.feature.diagnostic.SimpleDiagnostic;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.group.GroupService;
 import net.netshot.netshot.platform.error.NetshotException;
 import net.netshot.netshot.platform.query.ListQuery;
@@ -82,7 +81,6 @@ public class DiagnosticResource {
 
 	private final DiagnosticService diagnosticService;
 	private final GroupService groupService;
-	private final DriverRegistry driverRegistry;
 	private final ListParams lists;
 	private final V1Links links;
 	private final DiagnosticMapper diagnosticMapper;
@@ -103,7 +101,6 @@ public class DiagnosticResource {
 	 *
 	 * @param diagnosticService the diagnostic use cases
 	 * @param groupService the group use cases
-	 * @param driverRegistry the loaded device drivers
 	 * @param lists the reader of the list parameters
 	 * @param links the paths of the v1 objects
 	 * @param diagnosticMapper maps the diagnostic objects
@@ -111,12 +108,11 @@ public class DiagnosticResource {
 	 * @param requestChecks the checks of the requests
 	 */
 	@Inject
-	public DiagnosticResource(DiagnosticService diagnosticService, GroupService groupService, DriverRegistry driverRegistry,
+	public DiagnosticResource(DiagnosticService diagnosticService, GroupService groupService,
 		ListParams lists, V1Links links, DiagnosticMapper diagnosticMapper, GroupMapper groupMapper,
 		RequestChecks requestChecks) {
 		this.diagnosticService = diagnosticService;
 		this.groupService = groupService;
-		this.driverRegistry = driverRegistry;
 		this.lists = lists;
 		this.links = links;
 		this.diagnosticMapper = diagnosticMapper;
@@ -160,7 +156,7 @@ public class DiagnosticResource {
 		V1Response.select(this.request, selection, DiagnosticDto.class);
 		ListResult<Diagnostic> result = this.diagnosticService.list(query);
 		LongFunction<GroupDto> groups = groups(this.groupService, this.groupMapper, this.diagnosticMapper, selection.includes("targetGroup"), result.items());
-		return ListResponse.of(this.uriInfo, query, result, d -> this.diagnosticMapper.toDto(this.driverRegistry, d, groups));
+		return ListResponse.of(this.uriInfo, query, result, d -> this.diagnosticMapper.toDto(d, groups));
 	}
 
 	/**
@@ -283,7 +279,7 @@ public class DiagnosticResource {
 		Selection selection = Selection.of(this.uriInfo.getQueryParameters(), DiagnosticDto.class, Selection.View.FULL);
 		V1Response.select(this.request, selection, DiagnosticDto.class);
 		V1Response.etag(this.request, diagnostic.version());
-		return this.diagnosticMapper.toDto(this.driverRegistry, diagnostic,
+		return this.diagnosticMapper.toDto(diagnostic,
 			groups(this.groupService, this.groupMapper, this.diagnosticMapper, selection.includes("targetGroup"), List.of(diagnostic)));
 	}
 }

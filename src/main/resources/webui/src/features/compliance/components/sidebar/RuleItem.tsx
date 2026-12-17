@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { useNavigate, useParams } from "react-router"
 
 import type { PolicyWithRules } from "@/api/policy"
-import type { Rule } from "@/api/rule"
+import type { RuleBrief } from "@/api/rule"
 import { RuleType } from "@/types"
 
 import { LuAlignLeft } from "react-icons/lu"
@@ -11,7 +11,7 @@ import { SiJavascript, SiPython } from "react-icons/si"
 
 export type RuleItemProps = {
   policy: PolicyWithRules
-  rule: Rule
+  rule: RuleBrief
 }
 
 export default function RuleItem(props: RuleItemProps) {

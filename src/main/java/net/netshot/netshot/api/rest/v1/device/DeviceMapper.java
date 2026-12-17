@@ -39,8 +39,6 @@ import net.netshot.netshot.api.rest.v1.domain.DomainMapper;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 import net.netshot.netshot.feature.credentials.DeviceSshAccount;
-import net.netshot.netshot.feature.driver.DeviceDriver;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.device.AccessSpecificCredential;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceAccess;
@@ -81,6 +79,7 @@ public class DeviceMapper {
 	private final GroupMapper groupMapper;
 
 	private final DeviceInventoryMapper deviceInventoryMapper;
+	private final DriverRefs driverRefs;
 
 	/**
 	 * Instantiates the mapper.
@@ -90,20 +89,17 @@ public class DeviceMapper {
 	 * @param domainMapper maps the domain objects
 	 * @param groupMapper maps the group objects
 	 * @param deviceInventoryMapper maps the inventory objects of the devices (modules)
+	 * @param driverRefs gives the device drivers the devices refer to
 	 */
 	@Inject
 	public DeviceMapper(V1Links links, CredentialSetMapper credentialSetMapper, DomainMapper domainMapper, GroupMapper groupMapper,
-		DeviceInventoryMapper deviceInventoryMapper) {
+		DeviceInventoryMapper deviceInventoryMapper, DriverRefs driverRefs) {
 		this.links = links;
 		this.credentialSetMapper = credentialSetMapper;
 		this.domainMapper = domainMapper;
 		this.groupMapper = groupMapper;
 		this.deviceInventoryMapper = deviceInventoryMapper;
-	}
-
-	private String driverDescription(DriverRegistry driverRegistry, String driverName) {
-		DeviceDriver driver = driverName == null ? null : driverRegistry.getDriverByName(driverName);
-		return driver == null ? "Unknown driver" : driver.getDescription();
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -116,7 +112,7 @@ public class DeviceMapper {
 	public DeviceDto byId(long id) {
 		return new DeviceDto(id, this.links.of(PATH, id), null, null, null, null, null, null, null, null, null, null, null,
 			null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-			null, null, null, null, null, null);
+			null, null, null, null, null);
 	}
 
 	/**
@@ -141,16 +137,15 @@ public class DeviceMapper {
 	/**
 	 * Maps a device.
 	 *
-	 * @param driverRegistry the loaded drivers (for the description of the driver)
 	 * @param device the device
 	 * @param vaults gives the representation of a Vault instance the credentials of the accesses read from, by ID
 	 * @return the representation
 	 */
-	public DeviceDto toDto(DriverRegistry driverRegistry, Device device, LongFunction<VaultInstanceDto> vaults) {
+	public DeviceDto toDto(Device device, LongFunction<VaultInstanceDto> vaults) {
 		return new DeviceDto(device.id(), this.links.of(PATH, device.id()), device.name(), (long) device.version(),
 			device.changeDate(), device.createdDate(), device.creator(), device.name(), device.mgmtAddress(), device.status(),
-			this.domainMapper.toDto(device.mgmtDomain()), device.family(), device.driver(),
-			driverDescription(driverRegistry, device.driver()), device.networkClass(), device.softwareVersion(),
+			this.domainMapper.toDto(device.mgmtDomain()), device.family(),
+			this.driverRefs.byName(device.driver()), device.networkClass(), device.softwareVersion(),
 			device.softwareLevel(), device.serialNumber(), device.location(), device.contact(), device.comments(),
 			InetAddresses.format(device.cachedIpAddress()),
 			device.compliant(), device.isEndOfLife(), device.isEndOfSale(),
@@ -166,14 +161,13 @@ public class DeviceMapper {
 	 * Maps a device summary: the properties the summary doesn't hold are null (the resource only uses a summary
 	 * when the selection writes none of them, see {@link DeviceDto#SUMMARY_PROPERTIES}).
 	 *
-	 * @param driverRegistry the loaded drivers (for the description of the driver)
 	 * @param device the device summary
 	 * @return the representation
 	 */
-	public DeviceDto toDto(DriverRegistry driverRegistry, DeviceSummary device) {
+	public DeviceDto toDto(DeviceSummary device) {
 		return new DeviceDto(device.id(), this.links.of(PATH, device.id()), device.name(), null, null, null, null,
-			device.name(), device.mgmtAddress(), device.status(), null, device.family(), device.driver(),
-			driverDescription(driverRegistry, device.driver()), device.networkClass(), null, device.softwareLevel(), null,
+			device.name(), device.mgmtAddress(), device.status(), null, device.family(),
+			this.driverRefs.byName(device.driver()), device.networkClass(), null, device.softwareLevel(), null,
 			null, null, null, null, device.configCompliant(), device.eol(), device.eos(), null, null, null, null,
 			null, null, null, null, null, null, null, null, null);
 	}
@@ -264,7 +258,7 @@ public class DeviceMapper {
 	 * @throws NetshotException if the request is incoherent (accesses or options without a driver, bad specific credentials...)
 	 */
 	public DeviceCreation toCreation(DeviceCreationRequest request, String author) {
-		boolean autoDiscover = request.driver() == null || request.driver().isBlank();
+		boolean autoDiscover = request.driver() == null || request.driver().name().isBlank();
 		if (autoDiscover && request.accesses() != null && !request.accesses().isEmpty()) {
 			throw NetshotException.invalidParameter("accesses", "The accesses can only be given with a driver (no auto discovery).");
 		}
@@ -273,7 +267,7 @@ public class DeviceMapper {
 		}
 		Accesses accesses = toAccesses(request.accesses());
 		return new DeviceCreation(autoDiscover, request.mgmtAddress() == null ? "" : request.mgmtAddress(), domainId(request.mgmtDomain()),
-			autoDiscover ? "" : request.driver(), accesses.accesses(), request.options(), request.comments(),
+			autoDiscover ? "" : request.driver().name(), accesses.accesses(), request.options(), request.comments(),
 			request.tags() == null ? null : List.copyOf(request.tags()), author, accesses.specificCredentials());
 	}
 

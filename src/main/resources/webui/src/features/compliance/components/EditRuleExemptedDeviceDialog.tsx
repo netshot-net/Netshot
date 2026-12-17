@@ -71,7 +71,10 @@ function ListboxRender<T extends CollectionItem>(props: ListboxRenderProps<T>) {
   )
 }
 
-type SearchedDevice = Schemas["Device"]
+type SearchedDevice = Pick<Schemas["Device"], "id" | "name" | "family" | "status" | "networkClass">
+
+/** An exemption of the dialog, whose device is an exempted one or one found by the search. */
+type EditedExemption = Omit<Exemption, "device"> & { device: SearchedDevice }
 
 function DeviceItem({ device }: { device: SearchedDevice }) {
   return (
@@ -115,13 +118,13 @@ export default function EditRuleExemptedDeviceDialog(props: EditRuleExemptedDevi
   const leftCollection = useListCollection<SearchedDevice>({
     initialItems: [],
     itemToValue: (d) => String(d.id),
-    itemToString: (d) => d.name ?? d.display ?? "",
+    itemToString: (d) => d.name,
   })
 
-  const rightCollection = useListCollection<Exemption>({
+  const rightCollection = useListCollection<EditedExemption>({
     initialItems: [],
     itemToValue: (d) => String(d.device?.id),
-    itemToString: (d) => d.device?.name ?? d.device?.display ?? "",
+    itemToString: (d) => d.device.name,
   })
 
   const { data: exemptedDevices } = useQuery({
@@ -174,7 +177,7 @@ export default function EditRuleExemptedDeviceDialog(props: EditRuleExemptedDevi
       leftValues.includes(leftCollection.collection.getItemValue(item) ?? "")
     )
     rightCollection.append(
-      ...selected.map((device): Exemption => ({ device, expirationDate: new Date(newExpirationDate) }))
+      ...selected.map((device): EditedExemption => ({ device, expirationDate: new Date(newExpirationDate) }))
     )
     setExemptedIds((prev) => {
       const next = new Set(prev)

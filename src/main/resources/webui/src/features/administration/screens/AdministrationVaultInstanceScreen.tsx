@@ -26,10 +26,13 @@ import { QUERIES } from "../constants"
 import { useVaultAuthMethodOptions, useVaultInstanceTypeOptions } from "../hooks"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Schemas["VaultInstanceBrief"]>()
+/** The properties of the Vault instances the table shows. */
+type VaultInstanceRow = Schemas["VaultInstanceBrief"] & Pick<Schemas["VaultInstance"], "baseUrl" | "httpsCaTrustMode" | "authMethod" | "nonAdminUse">
+
+const columnHelper = createColumnHelper<VaultInstanceRow>()
 
 /** HTTPS with the certificate (and hostname) actually verified - anything else (plain HTTP, or TRUST_ANY) is "not secured". */
-function isConnectionSecured(vaultInstance: Schemas["VaultInstanceBrief"]): boolean {
+function isConnectionSecured(vaultInstance: VaultInstanceRow): boolean {
   return (
     vaultInstance.baseUrl?.toLowerCase().startsWith("https://") === true &&
     vaultInstance.httpsCaTrustMode !== HttpsCaTrustMode.TrustAny
@@ -42,10 +45,10 @@ export default function AdministrationVaultInstanceScreen() {
   const vaultAuthMethodOptions = useVaultAuthMethodOptions()
   const vaultInstanceTypeOptions = useVaultInstanceTypeOptions()
 
-  const { rows: data, isPending } = useListAll<Schemas["VaultInstanceBrief"]>(
+  const { rows: data, isPending } = useListAll<VaultInstanceRow>(
     [QUERIES.ADMIN_VAULT_INSTANCES],
     "/vault-instances",
-    { q: searchBox.query, sort: "name" }
+    { q: searchBox.query, sort: "name", fields: "display,url,name,type,baseUrl,httpsCaTrustMode,authMethod,nonAdminUse" }
   )
 
   const isSearching = Boolean(searchBox.query?.trim())

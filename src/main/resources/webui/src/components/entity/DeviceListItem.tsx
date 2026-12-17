@@ -1,9 +1,9 @@
-import { Device, DeviceStatus } from "@/types"
+import { DeviceItem, DeviceStatus } from "@/types"
 import { Stack, Text } from "@chakra-ui/react"
 import DeviceNetworkClassIcon from "@/components/entity/DeviceNetworkClassIcon"
 
 type DeviceListItemProps = {
-  device: Device
+  device: Pick<DeviceItem, "name" | "status" | "family" | "networkClass">
 }
 
 export default function DeviceListItem({ device }: DeviceListItemProps) {

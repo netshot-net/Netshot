@@ -25,10 +25,13 @@ import RemoveWebhookTrigger from "../components/RemoveWebhookTrigger"
 import { QUERIES } from "../constants"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Schemas["WebHookBrief"]>()
+/** The properties of the webhooks the table shows. */
+type WebhookRow = Schemas["WebHookBrief"] & Pick<Schemas["WebHook"], "httpsCaTrustMode">
+
+const columnHelper = createColumnHelper<WebhookRow>()
 
 /** HTTPS with the certificate (and hostname) actually verified - anything else (plain HTTP, or TRUST_ANY) is "not secured". */
-function isConnectionSecured(webhook: Schemas["WebHookBrief"]): boolean {
+function isConnectionSecured(webhook: WebhookRow): boolean {
   return (
     webhook.targetUrl?.toLowerCase().startsWith("https://") === true &&
     webhook.httpsCaTrustMode !== HttpsCaTrustMode.TrustAny
@@ -39,10 +42,10 @@ export default function AdministrationApiTokenScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
 
-  const { rows: data, isPending } = useListAll<Schemas["WebHookBrief"]>(
+  const { rows: data, isPending } = useListAll<WebhookRow>(
     [QUERIES.ADMIN_WEBHOOKS],
     "/hooks",
-    { q: searchBox.query, sort: "name" }
+    { q: searchBox.query, sort: "name", fields: "display,url,type,name,enabled,targetUrl,httpsCaTrustMode" }
   )
 
   const isSearching = Boolean(searchBox.query?.trim())

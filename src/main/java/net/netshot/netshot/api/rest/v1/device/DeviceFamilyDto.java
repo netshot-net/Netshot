@@ -20,18 +20,19 @@ package net.netshot.netshot.api.rest.v1.device;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import net.netshot.netshot.api.rest.v1.Brief;
+import net.netshot.netshot.api.rest.v1.Ref;
 
 /**
  * A device family, with the number of devices having it. An aggregate: it has no {@code id} nor {@code url}.
  *
- * @param driver the name of the device driver
+ * @param driver the device driver
  * @param family the family (null for the devices which have none)
  * @param deviceCount the number of devices of the driver and family
  */
 @Schema(name = "DeviceFamily", description = "Device family (driver and family) with its number of devices")
 public record DeviceFamilyDto(
-	@Schema(description = "The name of the device driver")
-	@Brief String driver,
+	@Schema(description = "The device driver (with its name only if it isn't loaded)")
+	@Brief @Ref DeviceDriverDto driver,
 	@Schema(description = "The family (null for the devices which have none)")
 	@Brief String family,
 	@Schema(description = "The number of devices of the driver and family")

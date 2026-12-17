@@ -42,7 +42,7 @@ export default function SoftwareRuleForm(props: SoftwareRuleFormProps) {
       return
     }
 
-    form.setValue("driver", rule.driver)
+    form.setValue("driver", rule.driver.name)
   }, [isPending, rule, form])
 
   const familyRegExp = useWatch({

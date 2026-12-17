@@ -76,7 +76,7 @@ public record CredentialSetDto(
 	@Brief @Nonnull String name,
 	@Brief @Schema(description = "The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3)", implementation = CredentialSetDefinition.Kind.class) @Nonnull String type,
 	@Schema(description = "The domain the set is restricted to (null for all)")
-	@Brief @Ref DomainDto mgmtDomain,
+	@Ref DomainDto mgmtDomain,
 	@Schema(description = "Whether the set is specific to a device access")
 	boolean deviceSpecific,
 	@Schema(description = "The local user name (CLI, HTTP and SNMPv3 sets; null if read from a Vault instance)")

@@ -1,6 +1,6 @@
 import api from "@/api"
 import { useDebounce } from "@/hooks"
-import { Device } from "@/types"
+import { DeviceBrief } from "@/types"
 import { DeviceListItem } from "@/components/entity"
 import {
   Box,
@@ -74,13 +74,13 @@ export default function StaticGroupForm() {
 
   const formDevices = useWatch({ control: form.control, name: "staticDevices" })
 
-  const leftCollection = useListCollection<Device>({
+  const leftCollection = useListCollection<DeviceBrief>({
     initialItems: [],
     itemToValue: (d) => d.id.toString(),
     itemToString: (d) => d.name,
   })
 
-  const rightCollection = useListCollection<Device>({
+  const rightCollection = useListCollection<DeviceBrief>({
     initialItems: [],
     itemToValue: (d) => d.id.toString(),
     itemToString: (d) => d.name,

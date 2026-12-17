@@ -116,7 +116,7 @@ class V1SoftwareRuleResourceTest {
 			"level", "BRONZE",
 			"softwareVersion", "3",
 			"targetGroup", this.core.id(),
-			"driver", "CiscoIOS12",
+			"driver", object("name", "CiscoIOS12"),
 			"familyRegExp", true));
 		Assertions.assertEquals(201, withGroup.status(), withGroup.toString());
 
@@ -128,6 +128,8 @@ class V1SoftwareRuleResourceTest {
 		Assertions.assertEquals(1, intOf(first.get("priority")));
 		Assertions.assertEquals(3, intOf(page.get("results").get(2).get("priority")));
 		Assertions.assertEquals(this.core.id(), longOf(page.get("results").get(2).get("targetGroup").get("id")));
+		Assertions.assertEquals("CiscoIOS12", textOf(page.get("results").get(2).get("driver").get("name")));
+		Assertions.assertTrue(first.get("driver").isNull(), "any driver");
 		Assertions.assertEquals(List.of("1:1", "2:2", "3:3"), this.versions());
 
 		Assertions.assertEquals(1, this.reader.get("/compliance/software-rules?level=SILVER").json().get("results").size());

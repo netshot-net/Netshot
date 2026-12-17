@@ -11,12 +11,12 @@ import { TaskDialog } from "@/features/task/components"
 import { MUTATIONS } from "@/constants"
 import { useCustomDialog, useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import React from "react"
 import Slot from "@/components/Slot"
 import DeviceNamesPreview from "./DeviceNamesPreview"
 
-export type DeviceSnapshotTriggerProps = { devices: Device[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type DeviceSnapshotTriggerProps = { devices: DeviceItem[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 type SnapshotForm = {
   runDiagnostic: boolean
@@ -54,7 +54,7 @@ export default function DeviceSnapshotTrigger({ devices, children, ...rest }: De
     onError(err: NetshotError) { toast.error(err) },
   })
 
-  const orderedDevicesRef = useRef<Device[]>(devices)
+  const orderedDevicesRef = useRef<DeviceItem[]>(devices)
 
   const open = () => {
     form.reset()

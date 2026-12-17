@@ -111,6 +111,8 @@ class V1DeviceCatalogResourceTest {
 		JsonNode page = answer.json();
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(Set.of("driver", "family", "deviceCount"), keys(page.get("results").get(0)));
+		Assertions.assertEquals("CiscoIOS12", textOf(page.get("results").get(0).get("driver").get("name")));
+		Assertions.assertEquals(Set.of("name", "description"), keys(page.get("results").get(0).get("driver")));
 		Assertions.assertEquals(List.of("Cisco ISR=2", "Unknown IOS device=1"), this.list("/device-families", "family", "deviceCount"));
 		Assertions.assertEquals(List.of("Unknown IOS device=1"), this.list("/device-families?deviceCount__lt=2", "family", "deviceCount"));
 		Assertions.assertEquals(List.of("Unknown IOS device=1"), this.list("/device-families?q=unknown", "family", "deviceCount"));
@@ -165,7 +167,7 @@ class V1DeviceCatalogResourceTest {
 		JsonNode page = answer.json();
 		Assertions.assertEquals(1, page.get("results").size());
 		JsonNode brief = page.get("results").get(0);
-		Assertions.assertEquals(Set.of("name", "description", "version"), keys(brief));
+		Assertions.assertEquals(Set.of("name", "description"), keys(brief));
 		Assertions.assertEquals("CiscoIOS12", textOf(brief.get("name")));
 
 		JsonNode driver = this.reader.get("/device-drivers?name=CiscoIOS12&view=full").json().get("results").get(0);

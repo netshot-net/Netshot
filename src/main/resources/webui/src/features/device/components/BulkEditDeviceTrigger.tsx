@@ -10,7 +10,7 @@ import DeviceNamesPreview from "./DeviceNamesPreview"
 import { MUTATIONS } from "@/constants"
 import { useFormDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
-import { DeviceAccessDefinition, Device } from "@/types"
+import { DeviceAccessDefinition, DeviceItem } from "@/types"
 import { Alert, Box, Flex, Separator, Stack, Text } from "@chakra-ui/react"
 import { useMutation } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef } from "react"
@@ -21,7 +21,7 @@ import Slot from "@/components/Slot"
 import { useCredentialSets } from "../api"
 import { useDeviceDriverOptions } from "../hooks"
 
-export type BulkEditDeviceTriggerProps = { devices: Device[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type BulkEditDeviceTriggerProps = { devices: DeviceItem[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 type Form = {
   mgmtDomain: string | null
@@ -136,8 +136,8 @@ export default function BulkEditDeviceTrigger({ devices, children, ...rest }: Bu
   const dialog = useFormDialogWithMutation()
 
   const commonDriver = useMemo(() => {
-    const drivers = new Set(devices.map((device) => device.driver))
-    return drivers.size === 1 ? devices[0]?.driver : undefined
+    const drivers = new Set(devices.map((device) => device.driver?.name))
+    return drivers.size === 1 ? devices[0]?.driver?.name : undefined
   }, [devices])
   const isMixedDrivers = !commonDriver
   const accessDefinitions = commonDriver ? getOptionByDriver(commonDriver)?.value?.accesses : undefined
@@ -147,7 +147,7 @@ export default function BulkEditDeviceTrigger({ devices, children, ...rest }: Bu
     defaultValues: { mgmtDomain: null, mgmtDomainLocked: true, comments: PASSWORD_UNCHANGED, accesses: [], hasChanges: false },
   })
 
-  const orderedDevicesRef = useRef<Device[]>(devices)
+  const orderedDevicesRef = useRef<DeviceItem[]>(devices)
 
   const edit = useMutation({
     mutationKey: MUTATIONS.DEVICE_UPDATE,
@@ -170,7 +170,7 @@ export default function BulkEditDeviceTrigger({ devices, children, ...rest }: Bu
               <Box w="140px"><Text color="grey.400">{t("device.devices")}</Text></Box>
               <DeviceNamesPreview
                 devices={devices}
-                onReorder={(next) => { orderedDevicesRef.current = next as Device[] }}
+                onReorder={(next) => { orderedDevicesRef.current = next as DeviceItem[] }}
               />
             </Flex>
           </Stack>

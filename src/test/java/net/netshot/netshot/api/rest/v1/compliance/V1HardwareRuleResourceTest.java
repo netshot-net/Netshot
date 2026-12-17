@@ -118,6 +118,8 @@ class V1HardwareRuleResourceTest {
 		Assertions.assertEquals(List.of("N9K-.*"), values(this.reader.get("/compliance/hardware-rules?driver=CiscoIOS12").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"),
 			values(this.reader.get("/compliance/hardware-rules?targetGroup=" + this.core.id()).json(), "partNumber"));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(page.get("results").get(0).get("driver").get("description")));
+		Assertions.assertTrue(page.get("results").get(1).get("driver").isNull(), "any driver");
 		Assertions.assertEquals(List.of("WS-C3750"),
 			values(this.reader.get("/compliance/hardware-rules?eosDate__gt=2029-01-01").json(), "partNumber"));
 		Assertions.assertEquals(List.of("N9K-.*"), values(this.reader.get("/compliance/hardware-rules?partNumberRegExp=true").json(), "partNumber"));
@@ -171,11 +173,16 @@ class V1HardwareRuleResourceTest {
 		Assertions.assertEquals("2036-01-01", textOf(replaced.json().get("eolDate")));
 		Assertions.assertEquals(this.core.id(), longOf(replaced.json().get("targetGroup").get("id")));
 
-		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("targetGroup", null, "family", "Catalyst", "eosDate", null));
+		Answer patched = this.admin.patch("/compliance/hardware-rules/" + id, object("targetGroup", null, "family", "Catalyst", "eosDate", null,
+			"driver", object("name", "CiscoIOS12")));
 		Assertions.assertEquals(200, patched.status(), patched.toString());
 		Assertions.assertTrue(patched.json().get("targetGroup").isNull());
 		Assertions.assertTrue(patched.json().get("eosDate").isNull());
 		Assertions.assertEquals("Catalyst", textOf(patched.json().get("family")));
+		Assertions.assertEquals("CiscoIOS12", textOf(patched.json().get("driver").get("name")));
+		Answer back = this.admin.put("/compliance/hardware-rules/" + id, patched.json());
+		Assertions.assertEquals(200, back.status(), back.toString());
+		Assertions.assertEquals("CiscoIOS12", textOf(back.json().get("driver").get("name")));
 
 		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("targetGroup", TestServer.UNKNOWN_ID)).status());
 		Assertions.assertEquals(400, this.admin.post("/compliance/hardware-rules", object("driver", "NoSuchDriver")).status());

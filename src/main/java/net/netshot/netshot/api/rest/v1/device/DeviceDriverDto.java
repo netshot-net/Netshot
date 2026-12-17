@@ -30,7 +30,8 @@ import net.netshot.netshot.feature.driver.DriverValueType;
 
 /**
  * A device driver loaded by the server. It has no {@code id} nor {@code url}: the name of the
- * driver is what devices refer to ({@code driver} property of a device).
+ * driver is what the other objects refer to ({@code driver} property of a device, a script...). A driver which is
+ * referred to but not loaded has its name only.
  *
  * @param name the name of the driver
  * @param description the description of the driver
@@ -52,7 +53,7 @@ public record DeviceDriverDto(
 	@Schema(description = "The description of the driver")
 	@Brief String description,
 	@Schema(description = "The version of the driver")
-	@Brief String version,
+	String version,
 	@Schema(description = "The author of the driver")
 	String author,
 	@Schema(description = "The priority of the driver for autodiscovery")
@@ -63,8 +64,8 @@ public record DeviceDriverDto(
 	@Nonnull List<String> cliMainModes,
 	@Schema(description = "The hash of the source of the driver")
 	String sourceHash,
-	@Schema(description = "Where the driver comes from")
-	@Nonnull Location location,
+	@Schema(description = "Where the driver comes from (null for a driver which isn't loaded)")
+	Location location,
 	@Schema(description = "The attributes the driver collects")
 	@Nonnull List<Attribute> attributes,
 	@Schema(description = "The options the driver declares")

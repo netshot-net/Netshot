@@ -5,10 +5,9 @@ import { useTranslation } from "react-i18next"
 import { useMatch, useNavigate, useParams } from "react-router"
 
 import { useArrowKeyNavigation } from "@/hooks"
-import { Device } from "@/types"
 import { useShallow } from "zustand/react/shallow"
 import { useDevices } from "../../api"
-import { deviceListParams } from "../../api/queries"
+import { deviceListParams, type DeviceRow } from "../../api/queries"
 import { useDeviceSidebarStore } from "../../stores"
 import DeviceBox from "./DeviceBox"
 
@@ -62,7 +61,7 @@ export default function DeviceSidebarList({ query = "" }: DeviceSidebarListProps
   const activeIndex = data?.findIndex((device) => device.id === +(params?.id ?? 0)) ?? -1
 
   const onNavigate = useCallback(
-    (device: Device, index: number) => {
+    (device: DeviceRow, index: number) => {
       navigate(`./${device.id}/${currentSection}`)
       select([device])
       virtualizer.scrollToIndex(index, { align: "auto" })

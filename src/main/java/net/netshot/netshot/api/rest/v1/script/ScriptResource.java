@@ -121,7 +121,7 @@ public class ScriptResource {
 		V1Response.select(this.request, selection, ScriptDto.class);
 		boolean inputs = selection.includes("userInputDefinitions");
 		return ListResponse.of(this.uriInfo, query, this.scriptService.list(query),
-			s -> this.scriptMapper.toDto(this.driverRegistry, inputs ? this.withInputs(s) : s));
+			s -> this.scriptMapper.toDto(inputs ? this.withInputs(s) : s));
 	}
 
 	/**
@@ -256,6 +256,6 @@ public class ScriptResource {
 		if (script.id() != 0) {
 			V1Response.etag(this.request, script.version());
 		}
-		return this.scriptMapper.toDto(this.driverRegistry, script);
+		return this.scriptMapper.toDto(script);
 	}
 }

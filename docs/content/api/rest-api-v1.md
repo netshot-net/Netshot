@@ -19,6 +19,8 @@ Every object has an `id`, a `url` (the path of the object, e.g. `/api/v1/domains
 
 A reference to another object (the domain of a device, its groups...) is always an object, never a bare ID: by default its brief view (`id`, `url`, `display` and a few identifying properties), its full view with `expand`. In requests, a reference is given by its ID (`"mgmtDomain": 3`) or by an object with its ID (`"mgmtDomain": {"id": 3}`, so the object read can be sent back).
 
+A device driver is a reference too, identified by its name instead of an ID: `"driver": {"name": "CiscoIOS12", "description": "Cisco IOS and IOS-XE"}` by default, the whole driver with `expand=driver`. When the driver isn't loaded anymore, only its `name` is known (`description` is `null`). In requests, it is given by its name (`"driver": "CiscoIOS12"`) or by an object with its name; the filters, `sort` and `groupBy` on `driver` use the name.
+
 Secrets (passwords, keys, communities...) are write-only: they are never returned, not even masked; `hasPassword`-like properties tell whether they are set. In a `PUT` or a `PATCH`, an absent secret is unchanged and a `null` one is cleared (where it is optional).
 
 ## Methods and statuses
@@ -84,9 +86,28 @@ The OpenAPI document declares the filters of each list (one parameter per proper
 ### Views and fields
 
 - `view=brief` or `view=full`: a list answers the brief view of its items by default, a single object its full view.
-- `fields=name,mgmtDomain.description`: only these properties (and `id`); a dotted path selects in a nested object.
+- `fields=name,mgmtDomain.description`: only these properties (and `id`); a dotted path selects in a nested object (`mgmtDomain.id`: only the ID of the domain).
 - `omit=attributes,accesses`: every property but these.
 - `expand=mgmtDomain,ownerGroups`: the full view of these referenced objects instead of their brief view (the OpenAPI document lists the references of each representation, `DeviceExpand`...). An expanded reference is written even when the view or `fields` doesn't include it (`GET /api/v1/devices?expand=mgmtDomain` gives the brief view of the devices with their full domain); expanding an omitted property is refused (400), and so is `expand` on an object which refers to no other one.
+
+The brief view of an object is meant to name it and tell what it is, in a list as in the objects which refer to it. Besides `id`, `url` and `display`, it has:
+
+| Object | Properties of the brief view |
+|---|---|
+| Device | `name`, `mgmtAddress`, `status`, `family`, `driver`, `networkClass` |
+| Device driver | `name`, `description` |
+| Domain | `name`, `description` |
+| Group | `name`, `folder`, `type` |
+| Configuration | `device`, `changeDate`, `author` |
+| Task | `type`, `status`, `creationDate`, `executionDate` |
+| Diagnostic | `name`, `type`, `resultType`, `enabled` |
+| Policy | `name` |
+| Rule | `type`, `name`, `enabled` |
+| Script | `name`, `folder`, `driver`, `creator` |
+| Credential set, Vault instance | `name`, `type` |
+| Hook | `type`, `name`, `enabled`, `targetUrl` |
+
+Use `fields` to get other properties in a list, such as the compliance of the devices (`fields=name,compliant`) or the policy of the rules (`fields=name,policy`). The OpenAPI document gives the brief view of every object (`DeviceBrief`...).
 
 These parameters also apply to the answer of a change (`POST`, `PUT`, `PATCH`): an invalid one is refused (400) before anything is changed. An operation without an object to answer (a deletion, a download, the statistics) doesn't take them.
 
@@ -103,7 +124,7 @@ curl -H "X-Netshot-API-Token: <token>" -H "Accept: text/csv" -o devices.csv \
 
 The export is the same list as in JSON: same filters, `q`, `sort` and selection (`view`, `fields`, `omit`). The answer is an attachment (`Content-Disposition: attachment; filename="devices-20261101-120000.csv"`), without the list envelope; the number of matching items is in the `X-Total-Count` header (with `count=true`). A client which prefers JSON, or accepts `*/*`, gets JSON; only the lists can be exported (406 otherwise).
 
-- Columns: the properties of the items (the brief view by default: `view=full` or `fields` for more). A nested object gives dotted columns (`mgmtDomain.description`, selected with `fields`), a reference gives its `display`, a list gives one cell (`;`-separated), an empty value an empty cell. Dates are ISO-8601 (UTC); in Excel, numbers, booleans and dates (UTC) are typed cells. In CSV, a text starting with `=`, `+`, `-` or `@` gets a leading `'`, so spreadsheet applications don't run it as a formula.
+- Columns: the properties of the items (the brief view by default: `view=full` or `fields` for more). A nested object gives dotted columns (`mgmtDomain.description`, selected with `fields`), a reference gives its `display`, a driver the columns `driver.name` and `driver.description`, a list gives one cell (`;`-separated), an empty value an empty cell. Dates are ISO-8601 (UTC); in Excel, numbers, booleans and dates (UTC) are typed cells. In CSV, a text starting with `=`, `+`, `-` or `@` gets a leading `'`, so spreadsheet applications don't run it as a formula.
 - An export isn't paginated: it has all the matching items, unless `limit` is given; the next rows are then given by the `Link` header (`<...cursor=...>; rel="next"`, absent on the last rows), and the `cursor` of a list page can be exported too. It can't have more than `netshot.http.api.export.maxrows` rows (100000 by default, see the [configuration reference](../configuration-reference.md#embedded-http-server)): beyond, the request is refused (400), asking for filters or `limit`.
 
 ## Statistics
@@ -157,7 +178,7 @@ Errors are [problem details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457),
 
 ### Devices
 
-`/api/v1/devices`: list and get (read-only level); add, replace (`PUT`), update (`PATCH`) and delete (read-write level), with `If-Match`. The brief view of a device (the default of the lists, and of a device referenced by another object) is its summary: `name`, `mgmtAddress`, `status`, `family`, `driver`, `driverDescription`, `networkClass`, `softwareLevel`, `compliant`, `endOfLife` and `endOfSale`, read with a light query; `view=full` or `fields` for the other properties. The collections of a device (`tags`, `virtualDevices`, `vrfInstances`, `attributes`, `accesses`, `ownerGroups`) are loaded only when selected: select only the properties you need for lists of many devices.
+`/api/v1/devices`: list and get (read-only level); add, replace (`PUT`), update (`PATCH`) and delete (read-write level), with `If-Match`. The brief view of a device (the default of the lists, and of a device referenced by another object) has `name`, `mgmtAddress`, `status`, `family`, `driver` (a reference) and `networkClass`; `view=full` or `fields` for the other properties. These ones and `softwareLevel`, `compliant`, `endOfLife` and `endOfSale` are read with a light query: a list which selects nothing else (`fields=name,status,compliant,softwareLevel`) costs little. The collections of a device (`tags`, `virtualDevices`, `vrfInstances`, `attributes`, `accesses`, `ownerGroups`) are loaded only when selected: select only the properties you need for lists of many devices.
 
 Filters: `id`, `name`, `mgmtAddress`, `status`, `mgmtDomain` (domain ID), `family`, `driver`, `networkClass`, `softwareVersion`, `softwareLevel`, `serialNumber`, `location`, `contact`, `comments`, `creator`, `cachedIpAddress`, `creationDate`, `changeDate`, `eolDate`, `eosDate`, `group` (member of the group of this ID), `tag` (has this tag; `tag__empty=true` for the devices without tag), `compliant` (`true`: no non-conforming compliance result). `q` searches the name, management address, family, software version, serial number, location, contact and comments. `query` takes a device search query in the [Netshot query language](../user-guide/devices.md#searching-for-devices), combined with the other filters:
 
@@ -214,11 +235,11 @@ The interfaces and modules have an `id` and a `display`, but no `url` (they aren
 
 Read-only lists of the values found in the inventory (read-only level), with filters on every property, sort and `q`; these aggregates have no `id` nor `url`:
 
-- `GET /api/v1/device-families`: `driver`, `family`, `deviceCount`.
+- `GET /api/v1/device-families`: `driver` (a reference), `family`, `deviceCount`.
 - `GET /api/v1/device-tags`: `name`, `deviceCount`.
 - `GET /api/v1/part-numbers`: `partNumber`, `moduleCount`.
 - `GET /api/v1/software-versions`: `version`, `deviceCount`.
-- `GET /api/v1/device-drivers`: the loaded drivers (`name`, `description`, `version`, `author`, `priority`, `protocols` (`SSH`, `TELNET`, `SNMP_V1`, `SNMP_V2C`, `SNMP_V3`, `HTTP`, `HTTPS`, as the access `protocol`), `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-drivers/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
+- `GET /api/v1/device-drivers`: the loaded drivers, in their brief view by default (`name`, `description`); with `view=full`, all their properties (`version`, `author`, `priority`, `protocols` (`SSH`, `TELNET`, `SNMP_V1`, `SNMP_V2C`, `SNMP_V3`, `HTTP`, `HTTPS`, as the access `protocol`), `cliMainModes`, `attributes`, `options`, `accesses`...). `POST /api/v1/device-drivers/reload` (admin level) reloads the drivers from their files, on every member of the cluster (204).
 
 ### Groups
 
@@ -254,7 +275,7 @@ Filters: `diagnostic`, `diagnosticName`, `type`, `creationDate`, `lastCheckDate`
 
 ### Scripts
 
-`/api/v1/scripts`: list, get, create, replace (`PUT`), update (`PATCH`), delete and validation (execute-read-write level), with `If-Match`. A script is a JavaScript command script written for a device driver (`driver`), kept in a `folder`; its `creator` is the user who created it (a change keeps it). A new or changed script is validated (driver, name, code). The list is in its brief view by default (`name`, `folder`, `driver`, `driverDescription`, `creator`, without the code). `userInputDefinitions` (the user inputs the script asks for, extracted by evaluating it) are written when a script is read, created or validated, and in a list only when asked for.
+`/api/v1/scripts`: list, get, create, replace (`PUT`), update (`PATCH`), delete and validation (execute-read-write level), with `If-Match`. A script is a JavaScript command script written for a device driver (`driver`), kept in a `folder`; its `creator` is the user who created it (a change keeps it). A new or changed script is validated (driver, name, code). The list is in its brief view by default (`name`, `folder`, `driver`, `creator`, without the code). `userInputDefinitions` (the user inputs the script asks for, extracted by evaluating it) are written when a script is read, created or validated, and in a list only when asked for.
 
 `POST /api/v1/scripts/validate` checks a script definition (driver, name, code) without saving it: 200 with the script as it would be created (`id` 0, no `url`) and its user inputs, or 400 with the problem.
 

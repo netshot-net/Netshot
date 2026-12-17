@@ -34,7 +34,6 @@ import net.netshot.netshot.api.rest.v1.Selection;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceDto;
 import net.netshot.netshot.api.rest.v1.vault.VaultInstanceMapper;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.device.Device;
 import net.netshot.netshot.feature.inventory.device.DeviceSummary;
 import net.netshot.netshot.feature.inventory.search.SearchService;
@@ -50,7 +49,6 @@ import net.netshot.netshot.platform.query.ListQuery;
 public class DeviceRefs {
 
 	private final SearchService searchService;
-	private final DriverRegistry driverRegistry;
 	private final VaultInstanceService vaultInstanceService;
 	private final DeviceMapper deviceMapper;
 	private final VaultInstanceMapper vaultInstanceMapper;
@@ -59,16 +57,14 @@ public class DeviceRefs {
 	 * Instantiates the device writer.
 	 *
 	 * @param searchService the device search use cases
-	 * @param driverRegistry the loaded device drivers
 	 * @param vaultInstanceService the Vault instance use cases (to name the instances credentials refer to)
 	 * @param deviceMapper maps the device objects
 	 * @param vaultInstanceMapper maps the vault instance objects
 	 */
 	@Inject
-	public DeviceRefs(SearchService searchService, DriverRegistry driverRegistry, VaultInstanceService vaultInstanceService,
+	public DeviceRefs(SearchService searchService, VaultInstanceService vaultInstanceService,
 		DeviceMapper deviceMapper, VaultInstanceMapper vaultInstanceMapper) {
 		this.searchService = searchService;
-		this.driverRegistry = driverRegistry;
 		this.vaultInstanceService = vaultInstanceService;
 		this.deviceMapper = deviceMapper;
 		this.vaultInstanceMapper = vaultInstanceMapper;
@@ -84,7 +80,7 @@ public class DeviceRefs {
 		List<Long> vaultIds = new ArrayList<>();
 		devices.forEach(d -> vaultIds.addAll(this.deviceMapper.vaultInstanceIds(d)));
 		LongFunction<VaultInstanceDto> vaults = this.vaultInstanceMapper.resolver(this.vaultInstanceService, vaultIds);
-		return d -> this.deviceMapper.toDto(this.driverRegistry, d, vaults);
+		return d -> this.deviceMapper.toDto(d, vaults);
 	}
 
 	/**
@@ -104,7 +100,7 @@ public class DeviceRefs {
 	 * @return the representation (the properties a summary doesn't hold are null)
 	 */
 	public DeviceDto toDto(DeviceSummary device) {
-		return this.deviceMapper.toDto(this.driverRegistry, device);
+		return this.deviceMapper.toDto(device);
 	}
 
 	/**

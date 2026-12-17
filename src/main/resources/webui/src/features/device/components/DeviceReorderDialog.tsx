@@ -1,5 +1,5 @@
 import { useDialogConfig } from "@/dialog"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import {
   Box,
   Button,
@@ -18,8 +18,8 @@ import { useTranslation } from "react-i18next"
 import DeviceListItem from "@/components/entity/DeviceListItem"
 
 export type DeviceReorderDialogProps = {
-  devices: Device[]
-  onSave(devices: Device[]): void
+  devices: DeviceItem[]
+  onSave(devices: DeviceItem[]): void
 }
 
 export default function DeviceReorderDialog(props: DeviceReorderDialogProps) {

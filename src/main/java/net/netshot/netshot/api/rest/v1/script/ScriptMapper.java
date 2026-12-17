@@ -23,11 +23,11 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.api.rest.v1.device.DriverRefs;
 import net.netshot.netshot.feature.devicescript.UserDeviceScript.UserInputDefinition;
-import net.netshot.netshot.feature.driver.DeviceDriver;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.userscript.DeviceJsScript;
 import net.netshot.netshot.feature.userscript.ScriptDefinition;
 
@@ -43,29 +43,28 @@ public class ScriptMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** Gives the device drivers the objects refer to. */
+	private final DriverRefs driverRefs;
+
 	/**
 	 * Instantiates the mapper.
 	 *
 	 * @param links the paths of the v1 objects
+	 * @param driverRefs gives the device drivers the objects refer to
 	 */
 	@Inject
-	public ScriptMapper(V1Links links) {
+	public ScriptMapper(V1Links links, DriverRefs driverRefs) {
 		this.links = links;
-	}
-
-	private String driverDescription(DriverRegistry driverRegistry, String driverName) {
-		DeviceDriver driver = driverRegistry.getDriverByName(driverName);
-		return driver == null ? "Unknown driver" : driver.getDescription();
+		this.driverRefs = driverRefs;
 	}
 
 	/**
 	 * Maps a script.
 	 *
-	 * @param driverRegistry the loaded device drivers
 	 * @param script the script (its user input definitions are written if it has them)
 	 * @return the representation (without url for a script not stored)
 	 */
-	public ScriptDto toDto(DriverRegistry driverRegistry, DeviceJsScript script) {
+	public ScriptDto toDto(DeviceJsScript script) {
 		Map<String, UserInputDefinitionDto> definitions = null;
 		if (script.userInputDefinitions() != null) {
 			definitions = new LinkedHashMap<>();
@@ -77,7 +76,7 @@ public class ScriptMapper {
 		}
 		return new ScriptDto(script.id(), script.id() == 0 ? null : this.links.of(PATH, script.id()), script.name(),
 			script.version(), script.changeDate(), script.name(),
-			script.folder(), script.deviceDriver(), driverDescription(driverRegistry, script.deviceDriver()), script.author(),
+			script.folder(), this.driverRefs.byName(script.deviceDriver()), script.author(),
 			script.script(), definitions);
 	}
 
@@ -88,7 +87,7 @@ public class ScriptMapper {
 	 * @return the request
 	 */
 	public ScriptRequest toRequest(DeviceJsScript script) {
-		return new ScriptRequest(script.name(), script.folder(), script.deviceDriver(), script.script());
+		return new ScriptRequest(script.name(), script.folder(), DriverRef.of(script.deviceDriver()), script.script());
 	}
 
 	/**
@@ -99,7 +98,7 @@ public class ScriptMapper {
 	 * @return the command
 	 */
 	public ScriptDefinition toDefinition(ScriptRequest request, String author) {
-		return new ScriptDefinition(request.name(), request.driver(), request.script(), author,
+		return new ScriptDefinition(request.name(), DriverRef.nameOf(request.driver()), request.script(), author,
 			request.folder() == null ? "" : request.folder());
 	}
 }

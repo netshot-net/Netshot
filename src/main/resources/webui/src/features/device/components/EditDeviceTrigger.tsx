@@ -94,7 +94,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
     // `AccessManager` - correctly defaults to "none" instead of being
     // silently re-enabled as "global"/auto-try just because the edit form
     // was reopened.
-    const accessDefinitions = getOptionByDriver(device?.driver ?? null)?.value?.accesses ?? []
+    const accessDefinitions = getOptionByDriver(device?.driver?.name ?? null)?.value?.accesses ?? []
     const existingByName = new Map((device?.accesses ?? []).map((access) => [access.accessName, access]))
     const accesses = accessDefinitions.map((def) => {
       const accessName = def.name
@@ -148,7 +148,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
     // falling back to the option's declared default when the device has no
     // stored value - both are already correctly typed (real booleans for
     // BOOLEAN options, see `DriverValueField`/`Switch`), no string parsing needed.
-    const optionDefinitions = getOptionByDriver(device?.driver ?? null)?.value?.options ?? []
+    const optionDefinitions = getOptionByDriver(device?.driver?.name ?? null)?.value?.options ?? []
     const storedOptions = (device?.options ?? {}) as unknown as Record<string, DeviceOptionFormValue>
     const options: Record<string, DeviceOptionFormValue> = {}
     optionDefinitions.forEach((def) => {
@@ -158,7 +158,7 @@ export default function EditDeviceTrigger({ device, children, ...rest }: EditDev
 
     return {
       name: device?.name,
-      driver: device?.driver,
+      driver: device?.driver?.name,
       ipAddress: device?.mgmtAddress,
       mgmtDomain: device?.mgmtDomain?.id?.toString(),
       accesses,
