@@ -160,7 +160,7 @@ public final class Database {
 			if (config.get(ENCRYPTION_PASSWORD_REQUIRED)) {
 				throw new IllegalStateException("The DB encryption password (netshot.db.encryptionpassword) must be configured, "
 					+ "e.g. via the NETSHOT_DB_ENCRYPTIONPASSWORD_FILE environment variable. Note that the Netshot container "
-					+ "image up to version 0.25.0 had 'netshot' as built-in value.");
+					+ "image up to version 0.25.x had 'netshot' as built-in value.");
 			}
 			password = "NETSHOT";
 		}

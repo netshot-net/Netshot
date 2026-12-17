@@ -17,7 +17,7 @@ netshot.db.username = netshot
 # Secrets (DB password, encryption password, SNMP trap community...) are not built into the image:
 # pass them via secret files (e.g. NETSHOT_DB_PASSWORD_FILE) or environment variables.
 # The encryption password is used to encrypt the device credentials in the database. It is required,
-# changing it makes all stored device credentials unreadable (images up to 0.25.0 had 'netshot' as built-in value).
+# changing it makes all stored device credentials unreadable (images up to 0.25.x had 'netshot' as built-in value).
 netshot.db.encryptionpassword.required = true
 
 # REST
