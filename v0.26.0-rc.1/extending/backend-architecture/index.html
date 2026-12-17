@@ -1,0 +1,3076 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Configuration and Compliance Management Software for network devices">
+      
+      
+      
+        <link rel="canonical" href="https://docs.netshot.net/v0.26.0-rc.1/extending/backend-architecture/">
+      
+      
+        <link rel="prev" href="../python-virtualenv/">
+      
+      
+        <link rel="next" href="../../troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.ico">
+      <meta name="generator" content="zensical-0.0.55">
+    
+    
+      
+        <title>Backend architecture - Netshot</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.20815dad.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#backend-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Netshot" class="md-header__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="Netshot">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Netshot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Backend architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Netshot" class="md-nav__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../../assets/logo.svg" alt="Netshot">
+
+    </a>
+    Netshot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Installation
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/building-from-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building from source
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Upgrading
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Devices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/device-drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device drivers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Examples
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/compliance-rule-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: text-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/compliance-rule-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: script-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostic example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clustering-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clustering and High Availability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API and integrations
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  API and integrations
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rest-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Webhooks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending Netshot
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Extending Netshot
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../writing-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a new driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../loading-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading an alternative driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-virtualenv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#layers-and-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Layers and packages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependency-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dependency rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transactions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-access-with-jooq" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Database access with jOOQ
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repositories-and-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repositories and services
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dto-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DTO conventions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DTO conventions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-handlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Task handlers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Domain events
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safety-nets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Safety nets
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Safety nets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Test layout
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kinds-of-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kinds of tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Helpers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bodies-of-the-v1-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bodies of the v1 tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wiring
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-and-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration and services
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration and services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Settings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Services
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-v1-rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The v1 REST API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-or-moving-a-v0-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adding or moving a v0 endpoint
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Adding or moving a v0 endpoint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-check-the-safety-nets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Check the safety nets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-read-the-legacy-code-like-a-specification" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Read the legacy code like a specification
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-commands-and-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Commands and service
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Wiring
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-service-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Service tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-dtos-and-mapper" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. DTOs and mapper
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-resource" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Resource
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-remove-the-legacy-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. Remove the legacy code
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-domain-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Domain records
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-run-the-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        11. Run the checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        12. Document
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-device-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the device slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-pitfalls-met-on-the-compliance-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        More pitfalls, met on the compliance slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-task-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the task slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-pitfalls-met-on-the-reports-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        More pitfalls, met on the reports slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-diagnostic-and-script-slices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the diagnostic and script slices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-when-moving-the-execution-logic-out-of-the-entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met when moving the execution logic out of the entities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-inventory-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the inventory slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-credential-set-vault-instance-and-hook-slices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the credential set, Vault instance and hook slices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-first-jooq-slices-hooks-users-and-api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the first jOOQ slices (hooks, users and API tokens)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#layers-and-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Layers and packages
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dependency-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dependency rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transactions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transactions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-access-with-jooq" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Database access with jOOQ
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repositories-and-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Repositories and services
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dto-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DTO conventions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DTO conventions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#task-handlers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Task handlers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Domain events
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safety-nets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Safety nets
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Safety nets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Test layout
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#kinds-of-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Kinds of tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#helpers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Helpers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bodies-of-the-v1-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bodies of the v1 tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Wiring
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuration-and-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuration and services
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuration and services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Settings
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Services
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-v1-rest-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The v1 REST API
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-or-moving-a-v0-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adding or moving a v0 endpoint
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Adding or moving a v0 endpoint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-check-the-safety-nets" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Check the safety nets
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-read-the-legacy-code-like-a-specification" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Read the legacy code like a specification
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Repository
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-commands-and-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Commands and service
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-wiring" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Wiring
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-service-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Service tests
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-dtos-and-mapper" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. DTOs and mapper
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-resource" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Resource
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-remove-the-legacy-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. Remove the legacy code
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-domain-records" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Domain records
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-run-the-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        11. Run the checks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        12. Document
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-device-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the device slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-pitfalls-met-on-the-compliance-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        More pitfalls, met on the compliance slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-task-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the task slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#more-pitfalls-met-on-the-reports-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        More pitfalls, met on the reports slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-diagnostic-and-script-slices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the diagnostic and script slices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-when-moving-the-execution-logic-out-of-the-entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met when moving the execution logic out of the entities
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-inventory-slice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the inventory slice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-credential-set-vault-instance-and-hook-slices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the credential set, Vault instance and hook slices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pitfalls-met-on-the-first-jooq-slices-hooks-users-and-api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pitfalls met on the first jOOQ slices (hooks, users and API tokens)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../writing-a-driver/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Extending Netshot
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="backend-architecture">Backend architecture<a class="headerlink" href="#backend-architecture" title="Permanent link">&para;</a></h1>
+<p>This page is for developers working on the Netshot core server (Java). It describes the layering of the code base, the rules that protect it, and the conventions to follow when adding or moving code. For the map of the components, see <a href="../../architecture/">Architecture</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">History</p>
+<p>The REST API used to be one monolithic class, <code>RestService</code>. It has been moved, one feature at a time, to the layered structure described here, and the class is gone: <code>api.rest.RestServer</code> only starts the web server, and every endpoint is a resource of <code>api.rest.v0.&lt;feature&gt;</code>. The last section is the step-by-step guide that was followed, with the device endpoints (<code>/devices</code>) as the worked example: use it when you add or change an endpoint, and for the same kind of work on another API.</p>
+</div>
+<h2 id="layers-and-packages">Layers and packages<a class="headerlink" href="#layers-and-packages" title="Permanent link">&para;</a></h2>
+<p>Everything lives under <code>net.netshot.netshot</code>. The top level only holds the layers: the entry point, <code>boot</code>, <code>platform</code>, <code>api</code>, <code>tools</code>, and <code>feature</code>, whose sub-packages are the features. This documentation names a feature package by its short name: <code>inventory</code> is <code>feature.inventory</code>, <code>access.DeviceReads</code> is <code>feature.access.DeviceReads</code>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Netshot            entry point only (main)
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>boot/              composition root (Wiring)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>platform/          technical building blocks; depends on no feature
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>├── database/      connection pools, jOOQ set-up, Database, Transactions, Liquibase migrators
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   └── schema/    jOOQ classes generated from the schema (committed under src/main/jooq)
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── error/         ErrorCode, NetshotException
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>├── query/         neutral list queries (filters, sort, window) and their schema
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>├── event/         DomainEvents: synchronous in-process publish/subscribe
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>├── crypto/ tls/ rest/ config/ lifecycle/ concurrent/ log/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>├── net/           IPv4, IPv6 and MAC address value types
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>├── script/        script toolbox and JavaScript value helpers
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>api/               API channels: how the outside world talks to the core
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>├── rest/          web server (RestServer) and what both API versions share: AuthenticationFilter with one
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│                  RequestAuthenticator per method (ApiTokenAuthenticator, JwtAuthenticator, SessionAuthenticator), LoggerFilter
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│   ├── v0/        the legacy (unversioned) REST API, served on /api, off by default (V0Application, its exception mapper, filters and pagination; netshot.http.api.v0.enabled)
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   └── v1/        the v1 REST API, served on /api/v1 (its own Jersey application), used by the web UI
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>├── webhook/       webhook channel: HookDispatcher (reacts to domain events), WebHookSender (HTTP), payload/ (payload DTOs and mapper)
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>└── grpc/          (later)
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>feature/           the features: domain records, repositories, services, engines
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>├── domain/ credentials/ driver/ inventory/ access/ vault/ diagnostic/ devicescript/
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>└── compliance/ userscript/ task/ report/ hook/ aaa/ cluster/ system/
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>tools/             the commands of the command line other than start (demo data)
+</span></code></pre></div>
+<ul>
+<li><strong>Feature packages</strong> (<code>feature.inventory</code>, <code>feature.task</code>, <code>feature.compliance</code>...) hold the domain model of the feature, its repositories and its services. The domain model is made of plain immutable records (with a Lombok <code>@Builder(toBuilder = true)</code> when they have many components), a sealed interface for a family of types (<code>Hook</code> and <code>WebHook</code>; <code>User</code> with <code>UiUser</code> and <code>ApiToken</code>; <code>Rule</code>, <code>DeviceCredentialSet</code>, <code>DeviceAttribute</code>, <code>TaskSpec</code>...), with no mapping annotation (see <a href="#database-access-with-jooq">Database access with jOOQ</a>).</li>
+<li><strong>Domain records</strong> carry the invariants on their own state only. No database access, no I/O, no static registry lookup, and no Jackson/JAXB serialization annotation (no API channel serializes a domain record: the DTOs and the webhook payloads are written by the mappers). Where some code must change an object step by step (the device scripts and drivers on a device or a configuration, a running task), a separate mutable class holds the working state: <code>DeviceDraft</code>, <code>ConfigDraft</code>, <code>TaskRun</code>.</li>
+<li><strong>Repositories</strong> contain queries only; the <code>DSLContext</code> is passed explicitly as first parameter. They hold no state: <code>boot.Wiring</code> builds one of each (the <code>boot.Repositories</code> record, in the <code>CoreModule</code>) and hands it by constructor to the classes using it (services, task handlers, the task engine...); no other class creates a repository (<code>ArchitectureTest.REPOSITORIES_ARE_BUILT_BY_THE_COMPOSITION_ROOT</code>: the command line tools and the tests take them from the wiring too). A repository using another one (<code>DeviceRepository</code> saves the configuration and the diagnostic results of a snapshot) receives it by constructor too. The device accesses and the device scripts read the database through <code>access.DeviceReads</code> (in <code>Connectors</code>), the credential sets are built by <code>credentials.CredentialSetAssembler</code>: both are built by the wiring as well, with <code>BinaryFileStorage</code>, as components of the <code>CoreModule</code> (not of <code>Repositories</code>, which holds the repositories only).</li>
+<li><strong>Services</strong> implement the use cases and own the transaction boundaries (see <a href="#transactions">Transactions</a>). They throw neutral exceptions (see <a href="#errors">Errors</a>), and know nothing of HTTP.</li>
+<li><strong><code>api.*</code></strong> are the API channels. Each channel owns its DTOs, even when two channels have similar ones (the REST task representation is not the webhook task payload). A channel translates between the wire format and the services. <code>api.rest</code> and <code>api.webhook</code> do not depend on each other; they share services and domain records, not DTOs.</li>
+<li><strong><code>platform</code></strong> knows nothing about the features.</li>
+<li><strong><code>boot</code></strong> is the only place where everything is assembled.</li>
+</ul>
+<p>The REST API must stay byte-for-byte equivalent (JSON, XML, YAML) while it is restructured.</p>
+<h2 id="dependency-rules">Dependency rules<a class="headerlink" href="#dependency-rules" title="Permanent link">&para;</a></h2>
+<p>The rules are enforced by <code>ArchitectureTest</code> (ArchUnit): <code>platform</code> depends only on itself (on no feature, channel or composition root); the feature packages follow the layers below; only <code>boot</code> (and <code>Netshot</code>) depend on <code>api</code>, and <code>api</code> does not depend on <code>boot</code>; only the entry points (<code>Netshot</code>, <code>tools</code>) use <code>boot</code>, and nothing depends on <code>Netshot</code>; the repositories (and the other data access components: <code>DeviceReads</code>, <code>CredentialSetAssembler</code>, <code>BinaryFileStorage</code>), the use cases (the <code>*Service</code> classes) and the background services (<code>platform.lifecycle.Service</code>) are built by <code>boot</code> only, no static field holds the configuration, the object graph, a service or a repository, and HK2 stays in <code>api.rest</code>; <code>api.rest</code> and <code>api.webhook</code> do not depend on each other; <code>api</code> does not reach the database (neither jOOQ nor <code>platform.database</code>, except the <code>Page</code> window); JAX-RS server classes are used only by the REST layer, and the JAX-RS client and <code>core</code> types only by the packages making outgoing calls; <code>@JsonView</code> and the JAXB annotations are only used by the API channels and the cluster wire format; the top level only holds <code>boot</code>, <code>platform</code>, <code>api</code>, <code>tools</code> and <code>feature</code>; and there is no cycle between the top-level packages and the features (each feature is a slice of its own).</p>
+<p>The feature packages around the devices are layered, each one only depending on the ones before it (not on the other packages of its own step):</p>
+<ol>
+<li><code>domain</code> (the management domains) and <code>vault</code> (the Vault instances and the resolution of the Vault-backed secrets), then <code>credentials</code> (the credential sets, scoped by domain, with their Vault-backed secrets);</li>
+<li><code>driver</code>: the drivers, with the settings of their accesses (<code>driver.protocol</code>: SSH, Telnet and HTTP), looked up for a device through the <code>DrivenDevice</code> port;</li>
+<li><code>inventory</code>: the devices and what is known about them, including their per-access settings (<code>DeviceAccess</code>) and the last results of the diagnostics (<code>inventory.diagnostic</code>) and of the compliance checks (<code>inventory.compliance</code>). The device search refers to the policies, rules and diagnostics by name and ID only;</li>
+<li><code>access</code>: the device accesses and the receivers. They log into the log of the running task through <code>platform.log.TaskContext</code>, and the receivers report the configuration changes through the <code>access.collector.SnapshotRequester</code> port (implemented by the automatic snapshot scheduler);</li>
+<li><code>diagnostic</code>, then <code>devicescript</code> (which runs the diagnostics), then <code>compliance</code> and <code>userscript</code> (which run device scripts): the definitions and the scripts run on the devices;</li>
+<li><code>task</code>: the task engine, the handlers, and the use cases which create tasks (<code>TaskService</code>, <code>DeviceCreationService</code> which adds a device).</li>
+</ol>
+<p>Above them: <code>report</code> (the reports, which read the inventory) and <code>cluster</code> (which depends on <code>task</code>, and on <code>aaa</code> to revoke the user sessions), then the API channels (<code>api</code>) and the composition root (<code>boot</code>). The side packages <code>aaa</code>, <code>hook</code> and <code>system</code> only depend on <code>platform</code> (and <code>system</code> on <code>aaa</code>), and only <code>cluster</code> and <code>system</code> use <code>aaa</code>.</p>
+<p><code>ArchitectureTest.FEATURES_FOLLOW_THEIR_LAYERS</code> checks these layers (<code>FEATURE_LAYERS</code> and <code>SIDE_PACKAGE_USERS</code> in the test): the rule against the cycles alone would accept a new dependency which closes no cycle. A new feature goes in <code>feature.&lt;name&gt;</code> and must be added there.</p>
+<p>When a lower package needs something of an upper one, the type belongs lower (a value type or a result, as the address types moved to <code>platform.net</code>), or the lower package declares a port that the upper one implements (<code>DrivenDevice</code>, <code>SnapshotRequester</code>, <code>ClusterCoordinator</code>), or the use case belongs to the upper package (<code>DeviceCreationService</code>).</p>
+<p>All the rules are <em>strict</em>: any violation fails the build, including the rule against the cycles between the top-level packages and the features (it reports each class dependency which belongs to a cycle) and the one against the mutable static fields. Should a new rule have violations which can't be removed at once, it can be <em>frozen</em> (ArchUnit's <code>FreezingArchRule</code>): its existing violations are then recorded in <code>src/test/resources/archunit_store/</code> and tolerated, only new ones fail, and that store must only shrink (<code>./mvnw test -Dtest=ArchitectureTest -DargLine=-Darchunit.freeze.refreeze=true</code> after a cleanup, then review the diff).</p>
+<h2 id="transactions">Transactions<a class="headerlink" href="#transactions" title="Permanent link">&para;</a></h2>
+<p>Services open their transactions through <code>platform.database.Transactions</code>, never by taking a connection themselves. The wiring builds one <code>Transactions</code> on the <code>DatabaseService</code> (which owns the connection pools while it runs) and gives it to the services, the task engine and handlers, and the device scripts (as part of <code>access.Connectors</code> for the scripts); nothing builds its own. Each method takes a connection from a pool, gives the work a jOOQ <code>DSLContext</code> on it and gives the connection back:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Pool</th>
+<th>Transaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;T&gt; T read(Function&lt;DSLContext, T&gt;)</code></td>
+<td>read-only</td>
+<td>none committed: rolled back at the end</td>
+</tr>
+<tr>
+<td><code>&lt;T&gt; T readPrimary(Function&lt;DSLContext, T&gt;)</code></td>
+<td>read-write</td>
+<td>none committed: rolled back at the end; for a read which must see a change just committed</td>
+</tr>
+<tr>
+<td><code>&lt;T&gt; T write(Function&lt;DSLContext, T&gt;)</code></td>
+<td>read-write</td>
+<td>committed on success</td>
+</tr>
+<tr>
+<td><code>void run(Consumer&lt;DSLContext&gt;)</code></td>
+<td>read-write</td>
+<td>same as <code>write</code>, without result</td>
+</tr>
+<tr>
+<td><code>&lt;T&gt; T system(Function&lt;DSLContext, T&gt;)</code></td>
+<td>system (small)</td>
+<td>committed on success; for the task dispatch and the cluster bookkeeping only</td>
+</tr>
+</tbody>
+</table>
+<p>On any exception (including a failing commit) the transaction is rolled back and the exception is rethrown unchanged. Note that the read-only pool only points to a different database when <code>netshot.db.readurl</code> is set: otherwise it is the read-write database, and what a <code>read</code> writes is rolled back. That database may be a replica lagging behind: a use case which reads back what it has just changed (to return it, or to decide on the current state) reads with <code>readPrimary</code>, never with <code>read</code>.</p>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kd">public</span><span class="w"> </span><span class="n">Domain</span><span class="w"> </span><span class="nf">rename</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">transactions</span><span class="p">.</span><span class="na">write</span><span class="p">(</span><span class="n">dsl</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">        </span><span class="n">Domain</span><span class="w"> </span><span class="n">domain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">repository</span><span class="p">.</span><span class="na">find</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">domain</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NetshotException</span><span class="p">(</span><span class="n">ErrorCode</span><span class="p">.</span><span class="na">NETSHOT_INVALID_DOMAIN</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Unable to find the domain.&quot;</span><span class="p">);</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">        </span><span class="p">}</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">repository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">domain</span><span class="p">.</span><span class="na">toBuilder</span><span class="p">().</span><span class="na">name</span><span class="p">(</span><span class="n">name</span><span class="p">).</span><span class="na">build</span><span class="p">());</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="p">});</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
+</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Do not hold a transaction across device I/O, name resolutions (<code>Device.resolveIpAddress</code>), hooks or other long operations. A snapshot, a script or diagnostics load the device in one transaction, talk to the device without any, then save it in another one; the save checks the version of the device (<code>DataChangedException</code> when it was changed meanwhile).</p>
+</div>
+<h2 id="database-access-with-jooq">Database access with jOOQ<a class="headerlink" href="#database-access-with-jooq" title="Permanent link">&para;</a></h2>
+<p>The persistence uses <a href="https://www.jooq.org">jOOQ</a> (it replaced Hibernate, one feature at a time; the history and the pitfalls of that move are kept below). A repository maps the generated records to the domain records itself: there is no mapping layer, no session cache and no lazy loading, so a repository method loads exactly what its domain record holds (a device with its attributes, accesses, modules and interfaces, in one query with nested <code>multiset</code>s), and the related aggregates (configurations, diagnostic results, groups) are loaded by their own repositories.</p>
+<ul>
+<li><strong>Generated classes</strong>: the tables, records and keys are generated from the schema into <code>net.netshot.netshot.platform.database.schema</code>, committed under <code>src/main/jooq</code> (a source folder of the build, not checked by checkstyle). After a change of the Liquibase changelog, regenerate them with <code>./mvnw -Pjooq-codegen process-test-classes</code> (<code>JooqCodegen</code>: a PostgreSQL container, migrated by <code>Database.migrate()</code>, then the jOOQ generator) and commit the result: <code>JooqSchemaTest</code> fails when they don't match the changelog. The classes are not bound to a schema (the tables are found through the search path).</li>
+<li><strong>Types</strong>: the <code>inet</code> columns are <code>InetAddress</code> (<code>InetBinding</code>), the <code>timestamp</code> columns are <code>Instant</code> (<code>UtcInstantConverter</code>: the dates are stored in UTC), the encrypted columns are text in the generated classes, and their repositories (<code>CredentialSetRepository</code>, <code>VaultInstanceRepository</code>) convert them to and from <code>LocalSecret</code> with the <code>LocalSecretConverter</code> the wiring builds with the database encryption password. A secret is read without being decrypted: the <code>LocalSecret</code> keeps the stored text, and decrypts it only when it is revealed, where it is used (<code>SecretResolver</code> when connecting to a device, <code>VaultClient</code> when logging into Vault), so that reading and listing the credential sets and the devices decrypt nothing; a value which was read is written back as it was stored. A credential field is a <code>platform.secret.Secret</code>: a <code>LocalSecret</code> or a <code>VaultSecret</code> (a Vault instance and path), null when it is not set; the repository maps it to and from its three columns (value, Vault instance, Vault path). The enumerations are stored by name: they are strings in the generated classes, since the generated package depends on no feature, and the repository converts them (<code>valueOf</code>, <code>name()</code>).</li>
+<li><strong>Names</strong>: the foreign keys, unique constraints and indexes of foreign keys are named <code>fk_</code>, <code>uk_</code> and <code>ix_&lt;table&gt;_&lt;columns&gt;</code>; the generated keys and join paths are named after them. Name the new ones the same way.</li>
+<li><strong>Versions and dates</strong>: every object which can be changed has a <code>version</code> and a <code>change_date</code>; any change of the object (its row or the lists it holds) increments its <code>version</code> and sets <code>change_date</code> to the time of the change, to the second (<code>Versions.now()</code>). A change locks the row of the object first (<code>repository.lock(dsl, id)</code>, built on <code>Versions.lock</code>: <code>SELECT ... FOR UPDATE</code>, which answers the current version, or null when there is no such object), checks the version the caller expects (<code>Versions.check</code>, the <code>If-Match</code> of the v1 API), then reads, changes and saves the object: nothing can change it in between, so a change without <code>If-Match</code> never fails because of a concurrent one, and doesn't lose it. The save of a device also checks the version it was loaded with (<code>DataChangedException</code> when the device was changed meanwhile), since it ends the long device sessions, which don't lock it.</li>
+<li><strong>Errors</strong>: a failing statement throws a <code>org.jooq.exception.DataAccessException</code>: catch it in the services. <code>DatabaseErrors.isUniqueViolation</code> and <code>isForeignKeyViolation</code> tell the cause from its SQL state, and from the name of the constraint (or unique index) the server reports when given one.</li>
+<li><strong>Business rules backed by the schema</strong>: a check made by a query (an unlocked <code>SELECT</code>) can be got round by a concurrent change. When a rule must hold, the schema enforces it too, and the service keeps its query for the friendly error: for example the partial unique index <code>uk_device_active_mgmt_address</code> (<code>lower(mgmt_address)</code> of the devices which aren't disabled) behind the duplicate address check of the devices. jOOQ doesn't generate the expression indexes: name them in the repository.</li>
+<li><strong>PostgreSQL versions</strong>: the open source edition of jOOQ only officially supports the latest PostgreSQL version (18 for jOOQ 3.21), while Netshot accepts PostgreSQL 15 and later. The tests (and the CI) run on PostgreSQL 18, the recommended version; another one can be checked by hand with <code>-Dnetshot.test.postgres=postgres:15</code>. The warning jOOQ logs about the version is silenced. Don't use the jOOQ API of features which are more recent than PostgreSQL 15.</li>
+</ul>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p><code>platform.error.ErrorCode</code> lists the errors reported to API clients: each code has a stable numeric value and the HTTP status the REST API answers with. Services signal them with <code>platform.error.NetshotException(ErrorCode, message)</code>, a runtime exception that knows nothing of the transport. The REST exception mapper of v0 (<code>api.rest.v0.NetshotExceptionMapper</code>) renders it exactly like the legacy <code>NetshotBadRequestException</code>: HTTP status of the code, body <code>{ "errorMsg": ..., "errorCode": ... }</code> (<code>RsErrorBean</code>). Other API channels translate it to their own error format (problem details for v1).</p>
+<p>The former REST code threw <code>NetshotBadRequestException(message, ErrorCode)</code>, a JAX-RS <code>WebApplicationException</code> (it only survives in the tests, as the reference the rendering of the errors is compared with): services must not use JAX-RS types. To detect a duplicate key, use <code>DatabaseErrors.isUniqueViolation()</code> on the <code>DataAccessException</code>, and give it the name of the constraint (<code>isUniqueViolation(e, name)</code>, <code>isForeignKeyViolation(e, key)</code>) whenever the statements of the transaction can violate more than one constraint: the generic check would report the violation of any of them as the one the error names. A repository exposes the check of its own constraints (<code>DeviceRepository.isDuplicateMgmtAddress</code>, <code>isUnknownDomain</code>).</p>
+<p>A helper shared by several services (for example <code>credentials.CredentialSets</code>) throws <code>NetshotException</code> too.</p>
+<p>A service has one implementation of each use case, the one of the v1 API (a missing object is a <code>*_NOT_FOUND</code>, a faulty property an <code>invalidParameter</code> naming it). The v0 API, frozen, adapts to it in its own package: its mapper builds the input of the service with the v0 semantics (a partial update computed from the current object in the change function, the defaults and the leniencies v0 always had), and its resource runs the call through <code>api.rest.v0.V0Errors.translate</code>, which reports the errors with the codes and messages v0 always used (<code>V0Errors.code(NETSHOT_RULE_NOT_FOUND, NETSHOT_INVALID_RULE, "Unable to find this rule.")</code>, <code>V0Errors.target("policy", ...)</code>). When v0 checked things in another order, the resource keeps that order (for example by checking the policy before the type of a rule). The v0 contract goldens pin the result.</p>
+<p>Inside a service, a failing query is a <code>DataAccessException</code>: catch it around the <code>Transactions</code> call and report it as <code>NETSHOT_DATABASE_ACCESS_ERROR</code> (or a more specific code when the cause is known, like a duplicate key), keeping the message the clients know. Check the failure of the business rules <em>inside</em> the transaction (the exception rolls it back) and keep the order of the checks, as it decides which error a client gets when several apply.</p>
+<p>When adding an error: add the <code>ErrorCode</code> (never change an existing numeric value or status; the web UI and the API clients depend on them).</p>
+<h2 id="repositories-and-services">Repositories and services<a class="headerlink" href="#repositories-and-services" title="Permanent link">&para;</a></h2>
+<p>The device use cases (<code>inventory.device</code>) show how the layers fit together.</p>
+<ul>
+<li><strong><code>DeviceRepository</code></strong> only holds queries. Every method takes the <code>DSLContext</code> first, none opens a transaction or catches an exception. <code>find</code> loads the whole <code>Device</code> record; the other aggregates the use case needs (domain, credential sets, configurations, groups) are read by their own repositories.</li>
+<li><strong><code>DeviceService</code></strong> has one public method per use case, named after it (<code>list</code>, <code>get</code>, <code>create</code>, <code>update</code>, <code>delete</code>). It is constructed with its collaborators (<code>Transactions</code>, repository, ports): no static lookup, no <code>Wiring.get()</code>. Inputs are <em>command records</em> (<code>DeviceCreation</code>, <code>DeviceChange</code>): plain data, no <code>api</code> type. A change replaces every editable property (a <code>null</code> component takes its default); <code>update</code> computes it from the locked device, which is how a client applies a partial change (the v1 merge patch, the v0 <code>PUT</code>).</li>
+<li><strong>The same shape in every service.</strong> The use cases of the other features follow the device ones:<ul>
+<li><code>create(input)</code> returns the created object;</li>
+<li><code>get(id)</code> returns the object, or throws the <code>NETSHOT_&lt;OBJECT&gt;_NOT_FOUND</code> error of the feature (never <code>null</code>);</li>
+<li><code>update(id, change, expectedVersion)</code> is the only edit: <code>change</code> gives the new input from the object as it is once locked (a <code>PUT</code> passes <code>_ -&gt; definition</code>, a <code>PATCH</code> the merge patch), <code>expectedVersion</code> is the <code>If-Match</code> version or <code>null</code>;</li>
+<li><code>delete(id, expectedVersion)</code> returns nothing and throws the not-found error for an unknown object;</li>
+<li>the other use cases are named after what they do (<code>test</code>, <code>cancel</code>, <code>validate</code>...).</li>
+</ul>
+</li>
+<li><strong>Inputs.</strong> The input of <code>create</code> and <code>update</code> is a <code>&lt;Object&gt;Definition</code> record (<code>DomainDefinition</code>, <code>UserDefinition</code>, <code>ScriptDefinition</code>...) when the caller can't give every field of the domain record (secrets as changes, members, computed state). Otherwise it is the domain record itself, whose server-managed fields (ID, version, dates) are ignored: the rules (<code>Rule</code>, <code>HardwareRule</code>, <code>SoftwareRule</code>, which are sealed hierarchies) and the hooks. <code>DeviceCreation</code> and <code>TaskCreation</code> are not definitions: creating a device or a task starts a task. A use case which needs more than the input takes a small record of the service (<code>RuleService.Replacement</code>: the rule and its exemptions).</li>
+<li><strong>The legacy API adapts.</strong> The v0 resources call the same methods: they build the input from their request (filling what the v0 request leaves out from the current object, in the change function) and translate the errors to the v0 ones (<code>api.rest.v0.V0Errors</code>). Don't add a service method for the v0 API only: <code>ArchitectureTest</code> fails when a public method of a service is used only by <code>api.rest.v0</code>. The v0 reads are built on the list and statistics use cases (<code>api.rest.v0.V0Lists</code> turns a v0 page into a <code>ListQuery</code>), and the projections only v0 needs live in <code>api.rest.v0</code>.</li>
+<li><strong>What a service returns</strong> is a domain record (complete: there is nothing left to load), a service-level record (<code>DeviceSummary</code>, a projection), or nothing (<code>delete</code>). A missing object is an error (<code>NETSHOT_DEVICE_NOT_FOUND</code>), never a <code>null</code> or <code>false</code> result. Never a DTO, never a <code>Response</code>.</li>
+<li><strong>Side effects</strong> which must not happen if the transaction fails (refresh of the dynamic groups, scheduling of tasks, removal of files) are explicit statements <em>after</em> the <code>Transactions</code> call. A service reaches the task engine only through a port, here <code>task.TaskSubmitter</code>, which <code>Wiring</code> implements with <code>TaskManager::addTask</code> and the tests with a recording lambda.</li>
+<li><strong>Pagination</strong>: a list use case takes a <code>platform.query.ListQuery</code>, whose window is a <code>platform.database.Page</code> (offset and limit, validated by its constructor) and, for keyset pages, a position (<code>after</code>: the values of the complete order of the last item of the previous page, which <code>ListResult.next()</code> gives). The v1 API pages by position only (<code>cursor</code>, see <code>api.rest.v1.ListCursor</code>); the v0 API by offset (<code>PaginationParams.toPage()</code>).</li>
+<li><strong>Input objects which are domain records</strong>: some inputs are too rich to duplicate as service records (the accesses of a device and their credential sets). The API mapper builds the domain records from the request (<code>DeviceAccess</code>, <code>DeviceSshAccount</code>, a <code>Domain.reference(id)</code>...), the command carries them, and the service validates them and resolves them against the stored ones (global credential set by ID, Vault instance by ID...). They are never stored as they are.</li>
+<li><strong>Validation</strong> (<code>DeviceValidation</code>) is made of static, side-effect free functions which throw <code>NetshotException</code>. Other services which need the same checks call them.</li>
+</ul>
+<div class="language-java highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// DeviceService.update, abridged</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">Device</span><span class="w"> </span><span class="n">device</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">transactions</span><span class="p">.</span><span class="na">write</span><span class="p">(</span><span class="n">dsl</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="n">Integer</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">repository</span><span class="p">.</span><span class="na">lock</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">);</span><span class="w">          </span><span class="c1">// SELECT ... FOR UPDATE</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">version</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">NetshotException</span><span class="p">(</span><span class="n">ErrorCode</span><span class="p">.</span><span class="na">NETSHOT_DEVICE_NOT_FOUND</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;The device doesn&#39;t exist.&quot;</span><span class="p">);</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="n">Versions</span><span class="p">.</span><span class="na">check</span><span class="p">(</span><span class="s">&quot;device&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">version</span><span class="p">,</span><span class="w"> </span><span class="n">expectedVersion</span><span class="p">);</span><span class="w">  </span><span class="c1">// If-Match, if any</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="n">Device</span><span class="w"> </span><span class="n">existing</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">repository</span><span class="p">.</span><span class="na">find</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">);</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="n">Device</span><span class="w"> </span><span class="n">edited</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">applyChange</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">existing</span><span class="p">,</span><span class="w"> </span><span class="n">change</span><span class="p">.</span><span class="na">apply</span><span class="p">(</span><span class="n">existing</span><span class="p">));</span><span class="w">  </span><span class="c1">// the change is computed from the locked device</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="c1">// ... duplicate address check ...</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="n">repository</span><span class="p">.</span><span class="na">save</span><span class="p">(</span><span class="n">dsl</span><span class="p">,</span><span class="w"> </span><span class="n">existing</span><span class="p">,</span><span class="w"> </span><span class="n">edited</span><span class="p">);</span><span class="w">              </span><span class="c1">// version-checked update</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Edit</span><span class="p">(</span><span class="n">existing</span><span class="p">,</span><span class="w"> </span><span class="n">edited</span><span class="p">);</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">});</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1">// after the commit</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">addressChanged</span><span class="p">)</span><span class="w"> </span><span class="n">refreshCachedIpAddress</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">address</span><span class="p">);</span><span class="w">  </span><span class="c1">// name resolution, out of any transaction</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">dynamicGroups</span><span class="p">.</span><span class="na">refreshAllGroupsOfOneDevice</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="k">return</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span><span class="w">                                     </span><span class="c1">// readPrimary: the replica may lag behind</span>
+</span></code></pre></div>
+<h2 id="dto-conventions">DTO conventions<a class="headerlink" href="#dto-conventions" title="Permanent link">&para;</a></h2>
+<p>DTOs are the types written to and read from the wire by an API channel: Java records, mapped from the domain records (or projections) by mappers in the same channel package. These facts hold today (Jackson 2.22 and swagger-core 2.2; the DTO tests and the contract goldens pin the representation):</p>
+<ul>
+<li>There are no Jackson views: the providers of the REST API (<code>V0Application</code>, <code>V1EntityProvider</code> for v1) and of the webhook sender (<code>WebHookSender</code>) are plain <code>JsonMapper</code>/<code>XmlMapper</code>/<code>YAMLMapper</code> ones, and a record serializes all its components. What must not be written is left out of the record (or marked <code>@JsonIgnore</code>). <code>RestViews</code> only holds the views of the cluster wire format (<code>ClusterMessage</code>, <code>ClusterMember</code>), which is not an API channel.</li>
+<li><code>@XmlRootElement</code>, <code>@XmlElement</code> and <code>@XmlAccessorType</code> are no-ops with the real providers (the custom mapper has no XML-bind introspector). The XML root element is the simple class name: a DTO whose name differs from today's class or entity needs <code>@JacksonXmlRootElement(localName = "&lt;old name&gt;")</code> (e.g. <code>DeviceDto</code> is published as <code>Device</code>).</li>
+<li>A "light" type that used to be a subclass of the full type is a separate record composing the common part with <code>@JsonUnwrapped</code> (JSON and YAML are byte-identical, XML identical given the root element name).</li>
+<li>Polymorphic DTOs use <code>@JsonTypeInfo(use = Id.NAME, property = "type")</code> with explicit <code>@JsonSubTypes.Type(name = "&lt;old simple name&gt;")</code>, never <code>SIMPLE_NAME</code>. List endpoints must declare the concrete generic type (<code>List&lt;TaskDto&gt;</code>, not <code>List&lt;Object&gt;</code>), otherwise the type id is lost.</li>
+<li>Dates are serialized as epoch milliseconds, as the former entities were.</li>
+<li>OpenAPI: the document is built from the resources of the application by <code>V0OpenApiResource</code> (<code>V1OpenApiResource</code> for v1); the v0 one has no component schemas for the DTOs (<code>/openapi.json</code> is pinned by the API goldens); declaring them is a backlog item.</li>
+<li><strong>Nested polymorphic types</strong> (device attributes, credential sets, groups) are a <code>sealed interface</code> with the <code>@JsonTypeInfo</code>/<code>@JsonSubTypes</code> annotations and its subtypes as nested records (<code>DeviceAttributeDto.Text</code>, <code>CredentialSetDto.Ssh</code>...). The <code>type</code> property (an attribute in XML) keeps today's values, written explicitly in <code>@JsonSubTypes.Type(name = ...)</code>.</li>
+<li><strong>Request records</strong> (<code>NewDeviceRequest</code>, <code>UpdateDeviceRequest</code>, <code>DeviceAccessDto</code>) read exactly the JSON the former request classes read: same property names, and an unknown property is refused (a record is strict like the beans were). <code>@JsonUnwrapped</code> doesn't work on the properties which are <em>read</em>, so a shape which is both read and written (<code>CredentialSetDto</code>) repeats the common components in each subtype. The default a bean field had when the property was absent is applied in a compact constructor. When an absent property and an explicit <code>null</code> must differ (as they did for a primitive or for a field with an initial value), use a <code>JsonDeserializer</code> overriding <code>getAbsentValue()</code> and <code>getNullValue()</code> (see <code>DeviceAccessDto.SshHostKeyVerificationDeserializer</code>); <code>DeviceDtoTest</code> pins these defaults.</li>
+<li><strong>A record read from XML is read by Jackson, provided it is not annotated with <code>@XmlRootElement</code>.</strong> A class annotated with it is read by Jersey's JAXB provider instead, which fails with a 500 since there is no JAXB runtime (that was the behavior of the former request classes). Request classes (and any class read as a request body) must therefore not carry it: the XML root element name of a request is ignored. The XML shape of a request is the one of the responses (wrapped lists, <code>type</code> attribute of the polymorphic bodies); the values of <code>Map&lt;String, Object&gt;</code> properties are strings in XML.</li>
+<li>A DTO is mapped from a domain record or a projection by a mapper in the same package. The v1 mappers (<code>api.rest.v1.device.DeviceMapper</code>...), like the other helpers of the resources (<code>ListParams</code>, the loaders of the referenced objects <code>DeviceRefs</code> and <code>ComplianceRefs</code>, <code>TaskResponses</code>), are marked <code>@V1Component</code>: <code>V1Application</code> finds them (<code>platform.runtime.ClassScanner</code>, on their bytecode) and binds them as singletons, injected into the resources (<code>ArchitectureTest</code> checks that every v1 class injected by its constructor, other than the resources and the JAX-RS providers, is marked): each receives by constructor the <code>V1Links</code> (the paths written in the <code>url</code> properties, built by <code>V1Application</code> from the <code>api.rest.ApiEndpoint</code> the REST server gives it: the API path, <code>netshot.http.apipath</code>, and the name of the session cookie, which the OpenAPI documents describe) and the other mappers it uses. The v0 mappers, frozen, are final classes of static functions (<code>api.rest.v0.device.DeviceMapper</code>, <code>DeviceAccessMapper</code>). What the DTO shows beside the record (the owner groups of a device, the description of a driver) is given to the mapper by the service or the resource; a mapper never reads the database.</li>
+<li>The simple class names of the former entities are part of the contract (the discriminators stored in the <code>type</code> columns, the <code>type</code> values and the XML root names the DTOs reproduce): do not rename the domain records which kept them (the task specifications of <code>task.type</code>, the rules, the credential sets...).</li>
+</ul>
+<p>Webhook payloads are the DTOs of <code>api.webhook.payload</code> (a sealed <code>TaskPayload</code> family, one record per task type, with the device, groups and credential sets it embeds), written by the plain providers of <code>WebHookSender</code>. They hold the same properties as the <code>Task</code> entity did when it was serialized; <code>HookPayloadTest</code> compares them with stored files. The payload never holds a secret: the CLI/HTTP credential sets only carry their common properties, and the other secrets are written as <code>=</code>.</p>
+<h3 id="task-handlers">Task handlers<a class="headerlink" href="#task-handlers" title="Permanent link">&para;</a></h3>
+<p>A <code>Task</code> record holds a task as stored: its header (target, schedule, status, log...) and the <code>TaskSpec</code> of its type, a sealed interface whose records in <code>task.type</code> keep the names of the former task classes (<code>TakeSnapshotTask</code>, <code>RunDeviceScriptTask</code>...); it does not run itself. While a task runs, its mutable state (status, logs, debug log, result attributes) is a <code>TaskRun</code>, saved by the engine at the end. Each task specification has one <code>task.TaskHandler&lt;S&gt;</code> in <code>task.handler</code> (<code>taskType()</code> and <code>run(Task task, S spec, TaskRun run)</code>). A handler sets the status, the log and the result on the run exactly as the engine expects, and takes its collaborators by constructor (<code>DriverRegistry</code>, <code>ComplianceChecker</code>, <code>DiagnosticAdapters</code>, <code>TaskSubmitter</code>, <code>ChildTaskOrchestrator</code>). <code>task.TaskHandlers</code> is the registry: it refuses to be built when a permitted subtype of <code>TaskSpec</code> has no handler (or has two), and <code>TaskHandlers.run(task, run)</code> dispatches on the type of the specification.</p>
+<p><code>TaskJob</code> is built by Quartz through <code>TaskJobFactory</code> (built by the <code>TaskModule</code>, which sets it on the <code>TaskManager</code>), which gives it the handlers, <code>DomainEvents</code>, the transactions, the lock manager and the device lock poll interval (a binding of the configuration); a test runs a task with <code>TestWiring.get().task().taskJobFactory().newTaskJob().runTask(id)</code> (<code>testing.TestWiring</code> holds the wiring built for the database tests). The handler tests (<code>task.handler.*HandlerTest</code>) use <code>TaskRunner</code> instead: the same task engine and handlers, with the follow-up tasks recorded rather than scheduled, and the child tasks of the group tasks given a terminal status rather than run; the handlers which connect to a device run against the device simulator. The group tasks (<code>TakeGroupSnapshotTask</code>, <code>RunGroupDiagnosticsTask</code>, <code>RunDeviceGroupScriptTask</code>, <code>ScanSubnetsTask</code>) delegate the pre-creation, promotion and polling of their child tasks to <code>task.engine.ChildTaskOrchestrator</code>; the pure decision functions stay in <code>Task.SequentialScheduling</code>. To add a task type: the specification record in <code>task.type</code> (a permitted subtype of <code>TaskSpec</code>), its handler, its DTO and payload (with their <code>@JsonSubTypes</code> entries), and its line in <code>Wiring</code>.</p>
+<h3 id="domain-events">Domain events<a class="headerlink" href="#domain-events" title="Permanent link">&para;</a></h3>
+<p><code>platform.event.DomainEvents</code> is a synchronous, in-process publish/subscribe: <code>publish(event)</code> calls the listeners of the event type, in subscription order, in the publisher's thread; an exception thrown by a listener is logged and does not stop the others nor reach the publisher. A feature publishes an event of its own package (<code>task.event.TaskFinished(taskId, taskType)</code>, published by <code>TaskJob</code> once the result is saved, before the next occurrence is scheduled); a channel subscribes to it in <code>Wiring</code> (<code>HookDispatcher</code> runs the enabled <code>POST_TASK</code> hooks of the task type). <code>TaskJob</code> receives the publisher from the <code>TaskJobFactory</code>. A listener loads what it needs itself, through services: <code>TaskService.mapTask(id, mapper)</code> loads and prepares the task in a read transaction and applies the mapper inside it, so an <code>api</code> class maps the task without reaching the database.</p>
+<h2 id="safety-nets">Safety nets<a class="headerlink" href="#safety-nets" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>V0ContractTest</code>: golden files of every endpoint of the legacy v0 API (<code>src/test/resources/v0-contract/</code>), with <code>V0ContractCoverageTest</code> failing when a resource method has no case (so it also fails if a v0 endpoint is added: the v0 API is frozen). A diff means the change broke the v0 API. Regenerate with <code>-Dnetshot.contract.update=true</code> only for a deliberate change. The dataset (<code>testing.contract.ContractSeed</code>) is created through the services and the repositories, not through an API.</li>
+<li><code>WebHookContractTest</code>: golden files of the webhook payloads (<code>src/test/resources/hook-contract/</code>), on the dataset of <code>ContractSeed</code>, regenerated with <code>-Dnetshot.hook.contract.update=true</code>. It goes through the whole path: <code>TaskFinished</code> published, <code>HookDispatcher</code>, the payload mapper and the HTTP sender, against a local receiver.</li>
+<li><code>HookPayloadTest</code>: for each task type (and the credential set kinds the goldens don't reach), the payload DTO is written in JSON, XML and YAML and compared with the stored files of <code>src/test/resources/dto-contract/</code>.</li>
+<li>The v0 <code>*DtoTest</code> classes (<code>DeviceDtoTest</code>, <code>ComplianceDtoTest</code>...): the representation of objects made of every kind of attribute, credential set, group, rule... (JSON and XML), and the way the requests are read (values, defaults, refused bodies), are compared with stored files under <code>src/test/resources/dto-contract/&lt;test&gt;/</code>. They are regenerated with <code>-Dnetshot.dto.contract.update=true</code>, only for a deliberate change. The contract goldens only cover the kinds of objects the seed data holds: add a case here for the types they don't reach.</li>
+<li><code>DeviceServiceTest</code>: the use cases against a real database (error codes, update semantics, side effects), with a recording <code>TaskSubmitter</code>.</li>
+<li><code>DatabaseMigrationTest</code>: schema upgrades.</li>
+<li><code>JooqSchemaTest</code>: the committed jOOQ classes match the schema built by the changelog.</li>
+<li><code>ArchitectureTest</code>: the dependency rules.</li>
+</ul>
+<h3 id="test-layout">Test layout<a class="headerlink" href="#test-layout" title="Permanent link">&para;</a></h3>
+<p>A test lives in the package of the code it tests: <code>inventory.device.DeviceServiceTest</code>, <code>compliance.JsRuleTest</code>, <code>api.rest.v1.device.V1DeviceResourceTest</code> (the REST resource over HTTP), <code>driver.CiscoIOS12DriverTest</code>... Write one class per subject; keep <code>@Nested</code> classes only for facets of the same subject sharing a fixture. The root package <code>net.netshot.netshot</code> holds the tests of the whole application (<code>ArchitectureTest</code>, <code>ConfigReloadTest</code>, <code>NetshotConfigTest</code>, <code>NetshotStartupTest</code>: the server run in its own JVM, as in production, <code>TestLayoutTest</code>); the shared helpers are in <code>net.netshot.netshot.testing</code>.</p>
+<p>The versions of the REST API are tested independently, so that a version can be removed (or added) with its packages only:</p>
+<ul>
+<li>the tests of version N are in <code>api.rest.vN</code> (and its feature packages), its helpers in <code>testing.api.vN</code>, its stored files in <code>src/test/resources/vN-*</code> (<code>v0-contract</code>, <code>v0-report-export</code>) (or in the <code>dto-contract</code> folder of its test classes); nothing else uses them, nor the main classes of <code>api.rest.vN</code>. The v1 test classes start with <code>V1</code> (the test classes must have unique simple names); the v0 ones are named after their subject, like the v0 classes; the helpers start with their version (<code>V0Client</code>, <code>V1Client</code>);</li>
+<li><code>api.rest</code> only holds the tests needing no API version (<code>RestServerTest</code>): a behavior shared by the versions (authentication, XML request bodies...) is tested through each version (<code>V1AuthenticationTest</code> and v0 <code>AuthenticationTest</code>);</li>
+<li>the shared helpers (<code>TestServer</code>, the kind extensions, <code>ContractSeed</code>, <code>Golden</code>, <code>DtoContract</code>) know no version; the v0 API being off by default, a v0 test class carries <code>@V0Enabled</code> (it enables it and gives the test methods an admin <code>V0Client</code>);</li>
+<li>the business rules are tested in the service tests, the API tests check what the API adds (status codes, representations, conventions);</li>
+<li>the v0 API is deprecated and frozen: it is checked by its golden files (<code>V0ContractTest</code>), its DTO tests and a few HTTP tests (<code>AuthenticationTest</code>, <code>XmlRequestTest</code>, <code>V0ApplicationTest</code>). Don't add v0 tests: test the new behaviors in the service tests and the v1 tests.</li>
+</ul>
+<h4 id="kinds-of-tests">Kinds of tests<a class="headerlink" href="#kinds-of-tests" title="Permanent link">&para;</a></h4>
+<p>Each test class carries an annotation of <code>net.netshot.netshot.testing</code> giving its kind. The annotation is a JUnit tag (to select the tests to run) and the extensions setting up what the kind needs, so a test class extends nothing:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Tag</th>
+<th>Uses</th>
+<th>Set up before the class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@UnitTest</code></td>
+<td><code>unit</code></td>
+<td>the JVM only (the architecture and layout tests too)</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>@ScriptEngineTest</code></td>
+<td><code>component</code></td>
+<td>the script engines, the drivers, servers on the loopback interface</td>
+<td>empty configuration (plus the <code>@TestProperty</code> values), module configurations, drivers</td>
+</tr>
+<tr>
+<td><code>@DatabaseTest</code></td>
+<td><code>db</code></td>
+<td>PostgreSQL (18, the recommended version, unless <code>-Dnetshot.test.postgres=postgres:15</code>)</td>
+<td>a database named after the class in a container shared by the run, copied from a template database migrated once per run (<code>Database.migrate()</code>), the configuration pointing at it with a temporary binary snapshot folder, then <code>Wiring.init(...)</code> (see <code>boot</code>: <code>MIGRATED</code> stops before the wiring, <code>MANUAL</code> sets up nothing, for the tests driving the schema themselves in schemas of the main database)</td>
+</tr>
+<tr>
+<td><code>@ApiTest</code></td>
+<td><code>api</code></td>
+<td>the REST API over HTTP</td>
+<td>as <code>@DatabaseTest</code>, plus the task manager and the REST server on a free port; the tasks are stored but never run (schedulers in standby); the API tokens of <code>TestServer.API_TOKENS</code> replace the users around each test</td>
+</tr>
+<tr>
+<td><code>@ContractTest</code></td>
+<td><code>contract</code></td>
+<td>golden files (<code>src/test/resources</code>)</td>
+<td>as <code>@ApiTest</code>, but the time zone is UTC and no token is managed</td>
+</tr>
+<tr>
+<td><code>@SimulatorTest</code></td>
+<td><code>simulator</code></td>
+<td>the device simulator containers (<code>dev/device-simulator</code>), and the remote authentication servers (<code>dev/radius-server</code>: FreeRADIUS, <code>dev/tacacs-server</code>: tac_plus-ng built from a pinned commit)</td>
+<td>as <code>@ScriptEngineTest</code>; the containers are static <code>@Container</code> fields built by <code>DeviceSimulators</code> (by <code>aaa.auth.AaaServers</code> for the authentication servers, whose images are kept after the run so that the next runs don't build tac_plus-ng again)</td>
+</tr>
+</tbody>
+</table>
+<p>Add configuration properties with <code>@TestProperty(name = ..., value = ...)</code> (repeatable). The test methods, including <code>@BeforeAll</code> and <code>@BeforeEach</code>, receive what the kind provides as parameters: <code>TestDatabase</code> (database name, binary folder, a copy of the configuration of the class, configurations of schemas of the main database) and <code>TestServer</code> (API URL, <code>API_TOKENS</code> by permission level, <code>UNKNOWN_ID</code>), from which a test builds the client of the API version it tests (<code>new V1Client(server, UiUser.LEVEL_ADMIN)</code>). The kinds needing Docker can be combined: a task handler test running against a device simulator is <code>@DatabaseTest</code> and <code>@SimulatorTest</code>. Only the class carrying the annotation is set up: a <code>@Nested</code> class needing its own database carries <code>@DatabaseTest</code> too (see <code>vault.VaultTest</code>).</p>
+<p>The kinds decide where a test can run: the unit and script engine tests need no Docker, <code>./mvnw test -Pfast</code> runs them only (<code>-Pdocker</code> runs the others, <code>-Dgroups=db</code> a single kind).
+<code>-Pcoverage</code> measures the code coverage of the tests that run with JaCoCo (e.g. <code>./mvnw test -Pcoverage</code>, or <code>./mvnw test -Pfast,coverage</code>), the report is written in <code>target/site/jacoco/</code> (<code>index.html</code>, plus <code>jacoco.xml</code> and <code>jacoco.csv</code>); the generated jOOQ classes are left out of it.</p>
+<h4 id="helpers">Helpers<a class="headerlink" href="#helpers" title="Permanent link">&para;</a></h4>
+<ul>
+<li><code>testing</code>: the kind annotations and their extensions, <code>TestDrivers</code> (the drivers of the resource folder, loaded once), <code>TestNetwork</code> (free ports), <code>DeviceSimulators</code>, <code>TestTls</code> (certificate authorities and server certificates made with BouncyCastle when the tests run, and an HTTPS server on the loopback);</li>
+<li><code>testing.fake</code>: the test doubles (<code>FakeDeviceFactory</code>, <code>FakeTaskContext</code>, <code>FakeOidcIdpServer</code>);</li>
+<li><code>testing.api.v1</code>: <code>V1Client</code> (HTTP client of the v1 API), <code>@V1Endpoints</code> and its extension, <code>V1Resources</code> (the v1 endpoints, scanned from the resources), <code>V1Json</code>, <code>V1Xml</code> and <code>V1Yaml</code> (the request and reply bodies, see below);</li>
+<li><code>testing.api.v0</code>: <code>V0Client</code> (HTTP client of the v0 API), <code>@V0Enabled</code>, the v0 contract (<code>V0ContractCases</code>, <code>V0ContractCase</code>, <code>V0ContractGolden</code>: the folder of its golden files and the projections of its responses) and <code>V0BadRequestException</code> (the former exception, as a reference);</li>
+<li><code>testing.contract</code>: the golden file helpers shared by all the contracts (<code>Golden</code>: canonical rendering and file store, <code>DtoContract</code>) and the dataset of the contract tests (<code>ContractSeed</code>);</li>
+<li><code>testing.TestConfig</code> holds the configuration store of the tests (<code>TestConfig.store()</code>; <code>TestConfig.init</code> replaces the configuration): the main code has no static configuration. Unlike the server, which only warns, <code>TestConfig.init</code> refuses an unknown <code>netshot.*</code> item (a typo would silently test the default value; the tests of the generic <code>Config</code> API use <code>test.*</code> keys), and it ignores the <code>NETSHOT_*</code> environment variables, so the shell of the developer or of the CI can't change the results.</li>
+</ul>
+<p>The helpers used by the tests of a single package stay in that package: <code>cluster.ClusterPeer</code> (a fake cluster member, which sends and receives the cluster messages as raw JSON on the PostgreSQL channel) and <code>cluster.RecordingNode</code> (records what <code>ClusterManager</code> asks the local node), with which <code>ClusterManagerTest</code> runs a real cluster manager with short timers (<code>ClusterManager.Timers</code>).</p>
+<p><code>TestLayoutTest</code> fails when a test class (other than the ones covering the whole application) or a helper is left in the root package, when a test class or a test method is <code>public</code> (JUnit doesn't need it), when a test class has no <code>@DisplayName</code> (except the ArchUnit ones, whose engine ignores it), when two test classes share a simple name (the expected files of <code>DtoContract</code> are stored under the simple name of the class), when a test class has no kind, or a unit or script engine kind with another one, when a unit or script engine test uses the database, the REST server, the wiring or a container (it would fail without Docker), when a class outside <code>api.rest.vN</code> and <code>testing.api.vN</code> uses one of their classes or a main class of <code>api.rest.vN</code>, and when a helper of <code>testing.api</code> is not in the package of a version or isn't named after it. <code>ArchitectureTest</code> checks that the <code>api.rest.vN</code> packages of the main code don't depend on each other.</p>
+<h4 id="bodies-of-the-v1-tests">Bodies of the v1 tests<a class="headerlink" href="#bodies-of-the-v1-tests" title="Permanent link">&para;</a></h4>
+<p>The v1 tests build the request bodies and read the replies as Jackson trees, never as hand-written JSON text:</p>
+<ul>
+<li>a request body is built with <code>V1Json.object("name", "Lab", "enabled", true, ...)</code> and <code>V1Json.array(...)</code> (a duplicate key, an odd count or a value of an unsupported type fails), and sent with <code>V1Client.post</code>/<code>put</code>/<code>patch</code>/<code>send</code>, which take a <code>JsonNode</code>; a variant of a body is a <code>deepCopy()</code> changed with <code>put</code>/<code>set</code>/<code>remove</code>;</li>
+<li>a reply is read with <code>Answer.json()</code> (the client rejects duplicate keys) and its values with the strict readers of <code>V1Json</code> (<code>textOf</code>, <code>longOf</code>, <code>intOf</code>, <code>doubleOf</code>, <code>boolOf</code>), which fail on a missing value or a value of another type, where Jackson's <code>asText</code>/<code>asLong</code> would silently convert it (a number turned into a string would go unnoticed);</li>
+<li>a raw text body (<code>V1Client.send</code> with a <code>String</code>) is kept for what a tree can't express: malformed JSON, and the tests of the text parsing itself;</li>
+<li>XML and YAML are checked against the JSON reply, with parsers independent of the Jackson of the server, so that a defect of its XML or YAML mapping is not hidden by the same defect on the test side: <code>V1Xml</code> writes the XML requests (<code>V1Client.sendXml</code>) and compares an XML reply with the JSON one (<code>V1Xml.assertMatches</code>) with the DOM parser of the JDK, following the conventions of the server (lists as repeated elements without wrapper, null as <code>xsi:nil</code>); <code>V1Yaml</code> reads a YAML reply with SnakeYAML into the same tree as the JSON one (<code>V1Yaml.assertMatches</code>).</li>
+</ul>
+<h2 id="wiring">Wiring<a class="headerlink" href="#wiring" title="Permanent link">&para;</a></h2>
+<p><code>boot.Wiring</code> is the composition root: it builds the long-lived objects without side effect, as module records of <code>boot</code>, each one built by its <code>create</code> from the modules before it: <code>CoreModule</code> (configuration, database access, transactions, the <code>Repositories</code>, one of each, the data access components built on them: <code>CredentialSetAssembler</code>, <code>BinaryFileStorage</code>, <code>DeviceReads</code>, the secret converter, the domain events, the drivers, the dynamic groups, the Vault manager), <code>AccessModule</code> (SSH client, connectors, SSH server), <code>ComplianceModule</code>, <code>TaskModule</code> (task engine, cluster and its use cases, handlers, the use cases submitting tasks, the Syslog and SNMP receivers which schedule snapshots), <code>InventoryModule</code>, <code>DiagnosticModule</code>, <code>UserScriptModule</code>, <code>ReportModule</code>, <code>CredentialsModule</code>, <code>AaaModule</code>, <code>SystemModule</code> (server information, health of the services) and <code>ApiModule</code> (hooks, REST server). An object lives in the module of its feature package (a new feature package gets its own module; for now, the use cases of the domains and of the drivers are in the <code>InventoryModule</code>, and the hook use cases in the <code>ApiModule</code>, with their dispatcher), unless it needs a later module: the cluster is built with the task engine (<code>TaskModule</code>), and the modules whose use cases notify it (inventory: driver reloads, credentials: Vault instances, AAA: user sessions) receive its <code>ClusterLink</code>, not the whole <code>TaskModule</code>. A service disabled by the configuration with a restart is an <code>Optional</code> component of its module (the cluster manager, the SSH server, the REST server); the objects using it get a null object instead: <code>ClusterLink.NONE</code> without clustering, <code>FileUploadReceiver.NONE</code> (the snapshots can't request an upload ticket) without SSH server. The wiring lists the <a href="#configuration-and-services">services</a> of the server in start order, in the <code>ServiceManager</code> it builds (<code>Wiring.services()</code>; <code>WiringTest</code> checks that every service of the modules is in it). The server, the tools and the tests run it through <code>boot.Application</code>: <code>Application.create(config)</code> builds the wiring and the <code>ServiceManager</code> of its services without side effect (<code>Application.create(config, driverRegistry)</code> for the tests, with their registry of drivers), then <code>migrate()</code> updates the database schema, <code>start()</code> starts the services (or <code>start("database")</code> the ones a tool or a test needs), and <code>close()</code> stops them. Before, once per JVM, <code>boot.Bootstrap.initialize(config)</code> loads the configuration store from its source and initializes the process (logging, crypto libraries, settings catalog and check of the configuration, truststore).</p>
+<ul>
+<li><strong>Adding a service</strong> (a use case class): add it as a component of the module of its feature (built in its <code>create</code>), and, if the REST resources use it, to <code>api.rest.RestDependencies</code> (a component and a line of its binder; <code>V1ApplicationTest</code> checks that every v1 resource gets its dependencies). A background service (a <code>platform.lifecycle.Service</code>) is also added to the start list of the wiring.</li>
+<li><strong>REST resources</strong> get their dependencies by injection. The dependency goes from <code>boot</code> to <code>api</code>, never the other way: the <code>ApiModule</code> builds the <code>api.rest.RestDependencies</code> record (what the resources may inject) and gives it to the <code>RestServer</code> service, which registers its HK2 binder (<code>RestDependencies.binder()</code>) into <code>V0Application</code> and <code>V1Application</code>. HK2 stays in <code>api.rest</code> (<code>HK2_ONLY_IN_THE_REST_LAYER</code>). A resource declares its services in an <code>@Inject</code> constructor (<code>DeviceResource(DeviceService)</code>). A rule of <code>ArchitectureTest</code> forbids <code>api</code> to depend on <code>boot</code>.</li>
+<li><strong>Code outside Jersey</strong> receives its dependencies explicitly from the wiring, which builds the services with them: <code>new SyslogServer(driverRegistry, snapshotRequester, config)</code>, <code>new SnmpTrapReceiver(...)</code>, <code>new ClusterManager(...)</code>, <code>new TaskManager(config, autoSnapshots, lockManager)</code>. No static facade is left: the device drivers are looked up in the injected <code>DriverRegistry</code> (<code>forDevice(device)</code>, <code>getDriverByName(name)</code>), which the handlers pass to the device scripts and helpers they create, and the automatic snapshots are scheduled through <code>AutoSnapshotScheduler</code>.</li>
+<li><strong>Descriptions of the drivers belong to the mappers.</strong> The description of the driver of a rule, a diagnostic, a script, a discovered type or a device is computed by the mapper (<code>api/rest/v0</code>, and <code>TaskPayloads</code> for the webhooks) from the <code>DriverRegistry</code> it receives as first argument; the resources get the registry by injection and the hook dispatcher by constructor. Domain records have no accessor that looks a driver up.</li>
+</ul>
+<p>Resources are discovered by Jersey package scanning of <code>net.netshot.netshot.api.rest.v0</code> (sub-packages included; <code>api.rest.v1</code> for v1): a new <code>@Path</code> class is picked up with no registration. Filters, providers and the exception mapper carry no <code>@Provider</code> annotation and are registered explicitly in <code>V0Application</code> (<code>V1Application</code> for v1).</p>
+<h2 id="configuration-and-services">Configuration and services<a class="headerlink" href="#configuration-and-services" title="Permanent link">&para;</a></h2>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<p>The configuration is an immutable snapshot (<code>platform.config.Config</code>: the configuration file overridden by the environment variables, the secrets read from their files once per snapshot), held by the <code>ConfigStore</code>, which replaces it as a whole on a reload (<code>HUP</code> signal). The store owns the source of the configuration (<code>ConfigStore.Loader</code>, e.g. the configuration files), which it reads at startup (<code>load()</code>, which throws on failure) and on each reload (<code>reload()</code>, which keeps the current snapshot on failure); a store built from a fixed <code>Config</code> (the tests) is its own source. There is no global store: the entry point creates it with its source (<code>ConfigStore.ofFiles(...)</code> for the commands of the command line, parsed by picocli in <code>Netshot</code>: the files of the global <code>-c</code> option, or the default files; the tests use <code>testing.TestConfig</code>) and gives it to <code>boot.Bootstrap.initialize(config)</code>, which loads it, then sets the settings catalog (<code>ConfigStore.setCatalog</code>, which checks the loaded configuration against it: secret files, unknown, incomplete and deprecated items), and the wiring gives it to the components by constructor (as the last parameter, after the other dependencies; no static field holds the configuration, the object graph, a service or a repository: the <code>NO_STATIC_ACCESS_TO_THE_APPLICATION</code> rule of <code>ArchitectureTest</code>, and nothing depends on the entry point <code>Netshot</code>: <code>NOTHING_DEPENDS_ON_THE_ENTRY_POINT</code>); the REST layer gets it injected (<code>RestDependencies</code>), and the bootstrap code which runs before the wiring takes a <code>Config</code> argument (<code>BouncyCastleLoader.register(config)</code>). The database is reached through the <code>DatabaseService</code> of the wiring: the connection pools while it runs, the schema migration (<code>migrate()</code>, run by <code>Application.migrate()</code>), the raw connections of the task locks and the cluster notifications (<code>openUnpooledConnection()</code>), the encryption password of the secrets; its settings are a <code>Database.Settings</code> record, and the static <code>Database.migrate(config)</code> and <code>Database.openUnpooledConnection(config)</code> are for the code which runs without the wiring (the Java migrations, the tests). The Java database migrations, built by Liquibase, read it from the Liquibase scope (<code>Database.migrationConfig()</code>). The load of a configuration is all or nothing: if the configuration file or a secret file can't be read, the current snapshot is kept. Applying it is done component by component: a binding or a listener which fails logs the error, and the others still apply the new configuration (there is nothing to roll back: a listener has acted already). A binding maps each snapshot once, even when several threads read it at once.</p>
+<ul>
+<li><strong>A setting is declared once</strong>, as a <code>static final Setting&lt;T&gt;</code> field of the class which uses it, with its key, type, default value, range, whether it's a secret, and whether a reload applies it: <code>Setting.integer("netshot.syslog.port").defaultValue(514).range(1, 65535).live()</code>. Settings read together go in a nested <code>Settings</code> record of the component, built by a <code>from(Config)</code> method (which logs the invalid values). Template keys have a placeholder: <code>netshot.aaa.radiusN.ip</code> (<code>SECRET.at(2)</code> is <code>netshot.aaa.radius2.secret</code>), <code>netshot.log.class.&lt;ClassName&gt;</code>; <code>placeholderValues(config)</code> gives the values set in a configuration (from the file only for a <code>&lt;Name&gt;</code> placeholder). The items of a numbered list are a <code>static final SettingGroup</code>, with a root path and the name of the attribute defining an item (the anchor, without default value), declared before the settings of its attributes, which are relative to it and belong to it (<code>Setting.group()</code>, from which the catalog gets the groups): <code>SERVER = SettingGroup.of("netshot.aaa.radius", "ip")</code>, then <code>IP = SERVER.text("ip").live()</code> (key <code>netshot.aaa.radiusN.ip</code>); <code>for (int id : SERVER.indices(config))</code> iterates the items set (anchor set and not blank), in ascending order, with gaps and without limit; never loop on a fixed range of numbers.</li>
+<li><strong>Reading</strong>: <code>config.get(SETTING)</code>, never by key (an <code>ArchitectureTest</code> rule forbids <code>Config.get(String)</code> outside <code>platform.config</code>, except in the database migrations).</li>
+<li>A <strong>live</strong> setting is read through a binding, <code>config.bind(Settings::from)</code>: a supplier of the settings mapped from the current snapshot, mapped again once after each change. A binding is held by a long-lived object, built once (a binding lives as long as the store): the services (the password policy of <code>UserService</code>, the max idle time of the sessions of <code>LoginService</code>, read by the login resources, the REST server and the server information), <code>access.AccessSettings</code> (the SSH, Telnet, HTTP and collector settings, carried by <code>Connectors</code> to the device script helpers, which give them to the protocol classes), <code>inventory.config.attribute.BinaryFileStorage</code>, <code>api.rest.v1.ListParams</code> (a singleton of the v1 application). A short-lived object (a request resource) maps the current snapshot itself (<code>UiUser.Settings.from(config.current())</code>).</li>
+<li>A <strong>restart</strong> setting is read once, when the component starts (<code>SshServer</code>, <code>RestServer</code>, the database pools...); a reload which changes it logs a warning.</li>
+<li>A component which must act on a change (rebuild a client, restart a listener) is a service which adds a listener to the store (<code>ConfigStore.addListener</code>) when it starts, before it reads the current configuration (a reload while it starts is then applied, at worst twice), and removes it when it stops, then ignores a reload already calling it (the listener returns once a <code>running</code> flag, set by <code>start()</code> and cleared by <code>stop()</code>, is false): the Syslog server, the SNMP trap receiver, the OIDC discovery, the shared SSH client; besides them, only the bootstrap listens (the logging, first). The <code>CONFIGURATION_LISTENERS_ARE_SERVICES</code> rule of <code>ArchitectureTest</code> keeps it so. The listeners are called after the bindings are refreshed, in registration order, while the store is locked: a listener must return in a bounded time (the next reload waits for it), must not reload the store, and should handle its own errors. The reloads are run one at a time (the store is locked while it loads and applies a configuration), in their own thread: <code>boot.Signals</code> hands the <code>HUP</code> signal to a reload thread, out of the signal dispatcher of the JVM (<code>Application.reload()</code>, from the source of the store). The server registers it with the shutdown hook (<code>Signals.register(application)</code>), before the services start (the default action of the JVM on <code>HUP</code> is to shut down), and a warning is logged if the process ignores <code>HUP</code> (<code>nohup</code>): the JVM installs no handler then.</li>
+<li><strong>Catalog</strong>: <code>boot.Bootstrap.settingCatalog()</code> collects the <code>static final Setting</code> fields of the Netshot classes: <code>SettingCatalog.scan</code> finds the classes declaring them from their bytecode (JDK class-file API, in the JAR or class directory of the core only), then loads these classes only. A new setting needs no registration. Building the catalog initializes these classes, the SSH ones included: <code>boot.Bootstrap</code> registers the crypto libraries (Bouncy Castle) before, from the loaded configuration (the catalog isn't set yet), because the SSH library checks the available crypto providers (EdDSA...) only once. The configuration is checked against it: the secret files of the secret settings are read when the configuration is loaded, and a warning is logged for each unknown <code>netshot.*</code> item (or <code>NETSHOT_*</code> variable), and for each incomplete item of a <code>SettingGroup</code> (settings set without the anchor, <code>SettingCatalog.incompleteItems</code>). <code>SettingCatalogScanTest</code> checks that the settings are <code>static final</code> fields, that the scan finds all of them and that each key is declared once, <code>ConfigurationReferenceTest</code> that the <a href="../../configuration-reference/">configuration reference</a> documents exactly the declared settings, with the right <strong>Reload</strong> value.</li>
+<li><strong>Tests</strong> replace the configuration with <code>TestConfig.init(properties)</code> (the bindings and listeners follow), and read a copy of it with <code>TestConfig.properties()</code>.</li>
+</ul>
+<h3 id="services">Services<a class="headerlink" href="#services" title="Permanent link">&para;</a></h3>
+<p>The long-running components (listeners, schedulers, background refreshers, connection pools) implement <code>platform.lifecycle.Service</code>: <code>id()</code> is its stable identifier (kebab case, the <code>name</code> of the v1 status), <code>name()</code> its label (sentence case, for the logs and the display), <code>start()</code> returns once the service runs, <code>stop()</code> once its threads are stopped and its resources released (it's also called after a failed start, to release what the start built: it must accept a partial start), <code>isHealthy()</code> (required of every service: a listener with its socket, a scheduler started and not shut down, drivers loaded...) and <code>stats()</code> give its status. Each service is built once by the wiring. <code>Wiring.services()</code> lists them in start order, leaving out the ones disabled by a restart setting (cluster manager, SSH server, REST server; the Syslog server and the SNMP trap receiver apply their settings live and idle while disabled): database, SSH server (which receives the files of the snapshot tasks), device drivers, OIDC IdP discovery, task lock manager, cluster manager, Vault token refresher, SSH client of the device accesses, task manager (<code>TaskManager</code> itself), then the receivers which submit tasks (Syslog server, SNMP trap receiver), and the Web/REST server last. A listener whose settings need a restart (SSH server, Web/REST server) fails its start if it can't listen, which stops Netshot: running would hide a failure only a restart can fix. One which applies its settings live (Syslog server, SNMP trap receiver) logs the error and runs unhealthy: a reload can fix it.</p>
+<ul>
+<li><strong><code>ServiceManager</code></strong> (built by the wiring, run by <code>boot.Application</code>) starts them in order; if one fails to start, it is stopped (to release what it built), then the started ones in the reverse order, and Netshot exits. A JVM shutdown hook (<code>SIGTERM</code>, <code>SIGINT</code>), registered by <code>boot.Signals</code>, stops them in the reverse order (<code>Application.close()</code>; during the start, it waits for the service being started, and the next ones aren't started); a stop failure doesn't prevent the next services from being stopped. <code>ServiceManager.status()</code> gives the state (<code>NEW</code>, <code>STARTING</code>, <code>RUNNING</code>, <code>STOPPING</code>, <code>STOPPED</code>, <code>FAILED</code>, with the error), the health and the statistics of each service, served by <code>GET /api/v1/system/services</code> (and summed up by <code>GET /api/v1/health</code>).</li>
+<li><strong>Statistics</strong> (<code>Service.stats()</code>, counters since the start): connections of each database pool (total, busy, idle, waiting threads), loads of the device drivers, held task locks, IdP metadata fetches, Vault logins, reads and cache, tasks started, finished (by status) and failed by a stop, cluster messages and masterships, SSH client sessions, messages and traps received and matched by the receivers, SSH logins and upload tickets, HTTP requests by status class and sessions. The names of the statistics (nested maps included) start with a letter (<code>status2xx</code>, not <code>2xx</code>): the v1 API writes them as XML elements (<code>V1SystemResourceTest</code> checks them).</li>
+<li><strong>Stopping the task manager</strong> (<code>TaskManager.stop()</code>): the schedulers stop starting tasks, the running tasks get <code>netshot.shutdown.timeout</code> seconds to end, then the ones still running are marked as failed.</li>
+<li><strong>Threads</strong> are created by executors, with <code>platform.concurrent.NamedThreadFactory</code> (named, daemon, logging the uncaught exceptions). <code>ArchitectureTest</code> forbids <code>extends Thread</code>, <code>new Thread(...)</code> outside <code>platform.concurrent</code>/<code>platform.lifecycle</code>, and the <code>Executors</code> factories without thread factory. A receive loop (Syslog server) keeps trying to open its socket with an increasing delay instead of dying, and reports itself unhealthy meanwhile.</li>
+<li><strong>No static state for the services</strong>: the task manager, the task lock manager, the cluster manager, the SSH server, the SSH client and the RADIUS, TACACS+ and OIDC authentications are instances, built by the wiring and given to what uses them (constructor parameters, the job factory or the scheduler context for the Quartz jobs, HK2 injection for the REST layer). The task engine only knows the clustering through <code>ClusterCoordinator</code> (implemented by <code>ClusterManager</code>, <code>ClusterCoordinator.NONE</code> without clustering), so the <code>cluster</code> slice depends on <code>task</code>, not the other way round.</li>
+<li><strong>Queries</strong>: <code>Finder</code> parses a query against the drivers given to its constructor (bound to a <code>ScopedValue</code> while the static parsing methods run), and <code>DynamicGroups</code> (built by the wiring with the drivers) refreshes the members of the dynamic groups.</li>
+<li><strong>Secrets and SSH client</strong>: the device accesses get what they need from the server as <code>access.Connectors</code>: the <code>vault.SecretResolver</code> which resolves the Vault-backed credential fields (the <code>VaultManager</code> instance built by the wiring, with its token and secret caches) and the SSH client (<code>access.SshClientService</code>, a service of the wiring). The wiring gives them to the task handlers, which pass them to the device scripts and their <code>AccessManager</code> (<code>AccessManager.secrets()</code> and <code>sshClient()</code> for the script helpers). <code>Connectors.OFFLINE</code> resolves the local values only and has no SSH client (input definitions of the user scripts); the tests use <code>testing.TestConnectors</code>.</li>
+<li><strong>No mutable static field</strong> (the <code>STATIC_FIELDS_ARE_FINAL</code> rule of <code>ArchitectureTest</code>), except the <code>Instrumentation</code> given by the JVM to the static agent entry point. The values read once (the hostname) are held by lazily initialized holder classes, and the wiring built for the tests by <code>testing.TestWiring</code>. The protocol classes and the entities (<code>Ssh</code>, <code>Telnet</code>, <code>UiUser</code>, <code>PasswordPolicy</code>, <code>ConfigBinaryFileAttribute</code>...) hold no binding: their settings are given to them.</li>
+</ul>
+<h2 id="the-v1-rest-api">The v1 REST API<a class="headerlink" href="#the-v1-rest-api" title="Permanent link">&para;</a></h2>
+<p>The v1 API (<code>api.rest.v1</code>, served on <code>/api/v1</code>, see <a href="../../api/rest-api-v1/">REST API v1</a>) is a second Jersey application (<code>V1Application</code>), mounted by <code>RestServer</code> as a second servlet of the same deployment: it shares the authentication (<code>api.rest.AuthenticationFilter</code>), the session and the injected services with v0, and has its own body provider, error rendering and OpenAPI document. The v0 application only scans <code>api.rest.v0</code>. v1 shares the services with v0, never the DTOs.</p>
+<ul>
+<li><strong>Body provider</strong> (<code>V1EntityProvider</code>): the only reader and writer of the bodies, with the <code>V1Mappers</code> (JSON, XML, YAML; ISO-8601 dates; strict reading). A response is written in the negotiated format with the <code>Selection</code> attached to the request applied while writing (<code>Selection.write</code>: only the selected properties are read and written, no intermediate tree): the three formats have the same shape.</li>
+<li><strong>Errors</strong> (<code>V1ExceptionMapper</code>): problem details, the status of an <code>ErrorCode</code> in v1 being <code>V1Status.of(code)</code> (v0 keeps <code>ErrorCode.getHttpStatus()</code>); a <code>NetshotException</code> built with a <code>target</code> (<code>NetshotException.invalidParameter</code>) names the faulty parameter in <code>errors</code>.</li>
+<li><strong>Lists</strong>: the repository declares a <code>platform.database.QueryMapping</code> (field names of the representation → columns or custom conditions, types, sortable and searchable fields, default order; <code>builder(idColumn)</code> gives the <code>id</code> field, <code>keyedBy(columns...)</code> maps items without ID, such as the compliance results, with no <code>id</code> field; the order always ends with the ID or the key, in the direction of the last sorted field: <code>QuerySchema.ordering(sort)</code>, so that the pages are defined), and reads a list with <code>QueryMapping.fetch(query, select, mapper)</code>, the select statement having its <code>positionFields(query)</code>, its <code>condition(query)</code> and <code>after(query)</code> (the keyset condition: the items after the position of the query) and its <code>orderBy(query)</code>; <code>fetch</code> reads one more item than the limit, to give the position of the last item (<code>ListResult.next()</code>) only when more items follow. The count query uses <code>condition(query)</code> only; the service publishes <code>QueryMapping.schema()</code> in a static method (a neutral <code>platform.query.QuerySchema</code>, which the API reads the filters with, since <code>api</code> can't use jOOQ) and takes a <code>platform.query.ListQuery</code>, answering a <code>ListResult</code> (items, and the count when asked) in one read transaction (<code>DatabaseErrors.listFailure</code> turns an invalid regular expression into a 400). The schema gets an entry in <code>api.rest.v1.ListSchema</code>; the resource method of the list (and of its statistics) names it with <code>@ListFilters(ListSchema.X)</code>, reads the query with <code>ListParams.parse(uriInfo, ListSchema.X.schema())</code> (the <code>cursor</code> included) and answers a <code>ListResponse</code> (<code>ListResponse.of</code>). <code>V1OpenApiEnhancer</code> declares the filters (a parameter per field and lookup) and the sort, search and grouping fields from that schema.</li>
+<li><strong>Statistics</strong>: the fields of a <code>QueryMapping</code> marked <code>Option.GROUPABLE</code> (or a custom filter given a <code>grouping(name, expression, join)</code>) can be counted by; <code>QueryMapping.stats(dsl, table, query, statsQuery, extra)</code> builds one grouped query (time buckets cut in the time zone in SQL, empty buckets filled in Java). The resource reads the request with <code>StatsParams.parse(params, schema, defaultDateField)</code> and answers <code>StatsResponse.of(stats, rows, count, resolvers)</code>, the resolvers turning the IDs of reference fields into <code>RefDto</code>s (<code>DomainMapper.resolver</code>, <code>GroupMapper.resolver</code>, <code>DeviceMapper.resolver</code>).</li>
+<li><strong>Days</strong>: a date without time (the end-of-sale date) is a <code>LocalDate</code> in the DTOs, stored as its midnight UTC (<code>Days</code>), and a <code>day</code> field of the <code>QueryMapping</code> (<code>FieldType.DAY</code>): filtered, grouped and written as <code>2030-01-01</code>, whatever the time zone.</li>
+<li><strong>Selection</strong>: the DTO records mark the components of the brief view with <code>@Brief</code> and the references to other objects with <code>@Ref</code>; <code>Selection.of(params, Dto.class, defaultView)</code> reads and checks <code>view</code>, <code>fields</code>, <code>omit</code> and <code>expand</code>, <code>V1Response.select</code> attaches it. <code>SelectionFilter</code> already did both with the return type of the method, before it runs: an invalid selection is refused before any change, and a resource only reads it again to load what is written. <code>Selection.nested(property)</code> gives the selection of the referenced objects, to load what they refer to in turn (an expanded reference must be complete: the test client validates it against the document). <code>Selection.onlyIncludes</code> lets a resource choose a lighter query (the device summaries) when the selection doesn't need more, and <code>Selection.includes</code> lets it skip loading what won't be written (the device lists load only the selected collections, <code>Device.Part</code>). The objects other objects refer to are loaded in one query per kind and per response, never one by one; a reference to an object which isn't found is given by ID only. The devices are always written through <code>DeviceRefs</code> (bound in <code>V1Application</code>): it loads the Vault instances their credentials read from, and the devices other objects refer to (tasks, configurations, compliance results). A list whose items are in their full view by default is marked <code>@FullItems</code> (the OpenAPI document types the items with the brief schema otherwise).</li>
+<li><strong>Statuses and response hints</strong>: a method answers 200, or 204 if <code>void</code>; another success status is declared with <code>@V1Success</code> (201 for a creation, 202 for an action creating a task), which <code>V1Response</code> applies and the OpenAPI document declares. The other statuses an operation can answer are derived (400; 401 unless <code>@PermitAll</code>; 403 unless read-only; 404 with a path parameter; 409 for a change; 412 with <code>If-Match</code> on a versioned object), the exceptions declared with <code>@V1OtherStatuses</code> (<code>V1OpenApiResponses</code>), and so are the headers (<code>@V1Headers</code> for the others) and the permission level added to the description. <code>V1Response.location</code> sets the <code>Location</code> of a new object (its path built with the injected <code>V1Links</code>), <code>status</code> an alternate status (503), <code>etag</code> the <code>ETag</code> (from the <code>revision</code>, for <code>If-Match</code> only: every answer is <code>no-store</code> and there is no 304, as the representations also hold computed values and properties of other objects, which the revision doesn't cover), and <code>ifMatch</code> reads the revision a change is conditioned on, which the service checks (<code>NETSHOT_VERSION_MISMATCH</code>) once it has locked the object (see Versions and dates).</li>
+<li><strong>What the OpenAPI document needs from a DTO</strong>: a description per component (<code>@Schema(description = ...)</code>); <code>@Nonnull</code> on the components of an answer which are never null (the others are declared nullable: check the mapper and the column before adding it, an upgraded database can have empty columns); <code>@JsonProperty(required = true)</code> on what a request needs, and <code>defaultValue</code> (not "x if absent" in the description) for a default value, which the <code>PATCH</code> schema drops. A new enumeration gets its description, value by value, in <code>V1OpenApiEnums</code>.</li>
+<li><strong>Requests</strong>: a request record (<code>DomainRequest</code>) holds the writable properties only, required ones marked <code>@JsonProperty(required = true)</code>, and is annotated <code>@ReadOnlyFrom(DomainDto.class)</code>: the other properties of that representation (<code>id</code>, <code>url</code>, <code>revision</code>, dates...) are skipped in a request body (<code>ReadOnlyProperties</code>, a handler of the <code>V1Mappers</code>), so that a read object can be sent back, and any other unknown property is refused. No list of ignored properties to maintain. A creation or action whose body isn't the object it answers (<code>DeviceCreationRequest</code>, <code>SnapshotRequest</code>, <code>ScriptRunRequest</code>...) has no <code>@ReadOnlyFrom</code>: every property it doesn't take is refused. A text property declares its maximum length (<code>@Schema(maxLength = TextLimits.TEXT)</code>, the size of its column), which the mappers check (<code>TextLimits</code>) and <code>V1OpenApiLintTest</code> requires. A null is refused by the mappers where the document doesn't allow it: for a required property, as an item of a list or as an object of a map (<code>RequestNulls</code>), so a resource doesn't check it again. <code>RequestChecks</code> has the other common checks: the driver exists (or is unchanged), the syntax of a regular expression, a property which doesn't apply to the type.</li>
+<li><strong>References and secrets in requests</strong>: a reference is a <code>RefId</code> (reads <code>3</code> or <code>{"id": 3, ...}</code>), a reference to a device driver a <code>DriverRef</code> (reads <code>"CiscoIOS12"</code> or <code>{"name": "CiscoIOS12", ...}</code>; the answers get it from <code>DriverRefs.byName</code>), a write-only secret a <code>Secret</code> (absent: Java <code>null</code>, unchanged; explicit <code>null</code>: <code>Secret.CLEARED</code>), never returned (the DTO has <code>hasXxx</code> booleans instead).</li>
+<li><strong>PATCH</strong>: <code>MergePatch.of(patch, mediaType, Request.class, Mapper::toRequest, Mapper::toDefinition)</code> gives the change of the object: it merges the patch into the request representation of the current object, then reads it as the <code>PUT</code> request. The resource passes it to the same use case as the <code>PUT</code> (<code>service.update(id, change, ifMatch)</code>, the <code>PUT</code> passing <code>_ -&gt; definition</code>), which applies it to the object once locked: the patch applies to the latest version, conditioned only on the <code>If-Match</code> one.</li>
+<li><strong>Tests</strong>: the v1 resources are tested over HTTP (<code>V1DomainResourceTest</code>, the reference of the conventions, then <code>V1GroupResourceTest</code>, <code>V1TaskResourceTest</code>..., with <code>testing.api.v1.V1Client</code>); <code>V0ContractCoverageTest</code> ignores them. <code>V1ConventionSweepTest</code> checks the conventions on every endpoint it finds by scanning the resources (nothing to declare): 401 without authentication (the public endpoints are an explicit list), 403 with the level just below the role, 404 for an unknown object, and on every list and statistics endpoint the envelope, the strict parameters (400 with the parameter) and the formats (XML, YAML, CSV). It also checks the OpenAPI document against the server: on every GET endpoint, each common parameter (selection, paging, sort, <code>q</code>, count, statistics) is documented if and only if the endpoint accepts it (<code>V1OpenApiEnhancer</code> adds them by the return type of the method: <code>ListResponse</code>, <code>StatsResponse</code> or a representation); every list and statistics endpoint names its schema (<code>@ListFilters</code>), and each filter it documents is accepted. <code>V1VersioningSweepTest</code> checks the versions on every object with a <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code> on <code>/{id}</code> (a new one needs a sample there): the <code>revision</code> is the <code>ETag</code>, a stale <code>If-Match</code> is refused (412) by <code>PATCH</code> and <code>DELETE</code>, a <code>PATCH</code> without <code>If-Match</code> succeeds, and a change locks the object (a concurrent change waits for it). Every v1 endpoint must be covered: a test class declares the endpoints it calls with <code>@V1Endpoints({"GET /domains/{id}", ...})</code>, its extension fails the class if one of them was not called through a <code>V1Client</code>, and <code>V1EndpointCoverageTest</code> fails if a resource method of <code>api.rest.v1</code> is declared by no test class (or a declared endpoint doesn't exist). The OpenAPI document is checked by <code>V1OpenApiLintTest</code> (explicit statuses, unique operation IDs, a schema per content, described properties, no generic schema name such as <code>Module</code> or <code>Attribute</code>, and the pinned list of public operations), and <code>V1Client</code> fails a test which receives an answer its operation doesn't declare: the status, and the JSON body (missing, unknown or unexpectedly null properties, types, enumerations; <code>V1Spec</code>, read from the snapshot of the web UI, so regenerate it first after a change).</li>
+</ul>
+<h2 id="adding-or-moving-a-v0-endpoint">Adding or moving a v0 endpoint<a class="headerlink" href="#adding-or-moving-a-v0-endpoint" title="Permanent link">&para;</a></h2>
+<p>This is the procedure that was followed to move every group of endpoints out of the former <code>RestService</code> (while the model was still made of Hibernate entities: read <em>domain record</em> for <em>entity</em> and <code>DSLContext</code> for <code>Session</code>), starting with <code>GET /devices</code>, <code>GET /devices/{id}</code>, <code>POST /devices</code>, <code>PUT /devices/{id}</code> and <code>DELETE /devices/{id}</code>. It also tells how to add an endpoint (skip what only concerns the removal of legacy code). Follow the steps in this order, and keep the API contract tests green at each step: <strong>a golden file must never change</strong> (never run the tests with the update flags to make them pass).</p>
+<p>The files of the worked example:</p>
+<table>
+<thead>
+<tr>
+<th>File (under <code>net.netshot.netshot</code>)</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventory/device/DeviceRepository</code></td>
+<td>queries and fetch plan</td>
+</tr>
+<tr>
+<td><code>inventory/device/DeviceService</code></td>
+<td>use cases, transactions, side effects</td>
+</tr>
+<tr>
+<td><code>task/DeviceCreationService</code></td>
+<td>the use case which adds a device (it creates the discovery or initial snapshot task)</td>
+</tr>
+<tr>
+<td><code>inventory/device/DeviceCreation</code>, <code>DeviceChange</code>, <code>AccessSpecificCredential</code></td>
+<td>commands (inputs of the use cases)</td>
+</tr>
+<tr>
+<td><code>inventory/device/DeviceSummary</code></td>
+<td>projection of the list query</td>
+</tr>
+<tr>
+<td><code>inventory/device/DeviceValidation</code></td>
+<td>validation helpers (they used to be in <code>RestService</code>)</td>
+</tr>
+<tr>
+<td><code>credentials/CredentialSets</code>, <code>platform/tls/CaCertificates</code>, <code>platform/database/Page</code></td>
+<td>helpers shared by the service and other code</td>
+</tr>
+<tr>
+<td><code>task/TaskSubmitter</code></td>
+<td>port to the task engine</td>
+</tr>
+<tr>
+<td><code>boot/Wiring</code> and its modules, <code>api/rest/RestDependencies</code></td>
+<td>construction and injection</td>
+</tr>
+<tr>
+<td><code>api/rest/v0/device/DeviceResource</code></td>
+<td>the JAX-RS resource</td>
+</tr>
+<tr>
+<td><code>api/rest/v0/device/DeviceDto</code>, <code>DeviceSummaryDto</code>, <code>NewDeviceRequest</code>, <code>UpdateDeviceRequest</code></td>
+<td>the DTOs of the endpoints</td>
+</tr>
+<tr>
+<td><code>api/rest/v0/device/DeviceAccessDto</code>, <code>CredentialSetDto</code>, <code>DeviceAttributeDto</code>, <code>DeviceGroupDto</code>, <code>DomainDto</code>, <code>ModuleDto</code></td>
+<td>the DTOs of the nested types</td>
+</tr>
+<tr>
+<td><code>api/rest/v0/device/DeviceMapper</code>, <code>DeviceAccessMapper</code></td>
+<td>entity/projection to DTO, request to command</td>
+</tr>
+<tr>
+<td><code>DeviceServiceTest</code>, <code>DeviceCreationServiceTest</code>, <code>DeviceDtoTest</code> (tests)</td>
+<td>service tests, entity/DTO differential test</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1-check-the-safety-nets">1. Check the safety nets<a class="headerlink" href="#1-check-the-safety-nets" title="Permanent link">&para;</a></h3>
+<p>The endpoints must be covered by <code>V0ContractTest</code> (JSON and XML, the error cases, the status codes: look at <code>_status.properties</code>), and <code>V0ContractCoverageTest</code> must pass. Add the missing cases <em>first</em>, on the unchanged code, to create their goldens. Read the goldens: they tell what the representation holds (this is the list of DTOs to write) and which quirks you must preserve (a 500 recorded for a XML request is a quirk, see <a href="#dto-conventions">DTO conventions</a>). Also list which other code serializes the entities you are about to replace by DTOs (other endpoints, <code>WebHookContractTest</code> for the webhook payloads): nothing else must write them any more (step 10).</p>
+<h3 id="2-read-the-legacy-code-like-a-specification">2. Read the legacy code like a specification<a class="headerlink" href="#2-read-the-legacy-code-like-a-specification" title="Permanent link">&para;</a></h3>
+<p>For each endpoint note the status codes and the way they are chosen (<code>suggestReturnCode</code>), the error codes and the order in which the checks happen, the transaction boundaries (what is read in which session), the side effects after the commit, the audit log lines (<code>AAA</code> logger), the quirks (swallowed exceptions, fallbacks). The migrated code must do the same, in the same order. Mark the helpers that other endpoints use too.</p>
+<h3 id="3-repository">3. Repository<a class="headerlink" href="#3-repository" title="Permanent link">&para;</a></h3>
+<p><code>&lt;feature&gt;/&lt;Entity&gt;Repository</code>: one method per query, <code>DSLContext</code> first, no transaction, no exception handling. For a query building a light object, project into a record of the feature package (<code>DeviceSummary</code>), <em>never</em> an <code>api</code> type. Give each list query an <code>order by</code> (a unique one: end with the ID), so that the order and the pages are defined.</p>
+<h3 id="4-commands-and-service">4. Commands and service<a class="headerlink" href="#4-commands-and-service" title="Permanent link">&para;</a></h3>
+<p><code>&lt;feature&gt;/&lt;Entity&gt;Service</code>, constructed with <code>Transactions</code>, the repository and the ports it needs (see <a href="#repositories-and-services">Repositories and services</a>). One public method per endpoint. Commands are records (<code>DeviceCreation</code>); the author of a change (user name) is a component of the command, since the service knows nothing of the security context. Copy the legacy logic <em>including its order</em>; replace <code>NetshotBadRequestException</code> by <code>NetshotException</code> with the same <code>ErrorCode</code> and message; make each unit of work one <code>Transactions</code> call; put the side effects after it. Move the validation helpers the use cases need to a <code>&lt;Entity&gt;Validation</code> class (static, throwing <code>NetshotException</code>); if other code still has its own copy of one, delete the copy and call the new one. A service method never receives a <code>DSLContext</code>, a DTO or a JAX-RS type.</p>
+<h3 id="5-wiring">5. Wiring<a class="headerlink" href="#5-wiring" title="Permanent link">&para;</a></h3>
+<p>Add the repository to <code>boot.Repositories</code> (built once: the other classes using it receive the same instance), the service to the module record of its feature (<code>boot.InventoryModule</code>...: a component, built in <code>create</code>), and, if the REST resources use the service, add it to <code>api.rest.RestDependencies</code>.</p>
+<h3 id="6-service-tests">6. Service tests<a class="headerlink" href="#6-service-tests" title="Permanent link">&para;</a></h3>
+<p>Write <code>&lt;Entity&gt;ServiceTest</code> in the package of the service, annotated <code>@DatabaseTest</code> (see <code>inventory.device.DeviceServiceTest</code>: its own database, migrated and wired by the extension, the service built in <code>@BeforeAll</code> with the transaction support of the test wiring, <code>TestWiring.get().core().transactions()</code>, its repositories (those of the wiring, <code>TestWiring.get().core().repositories()</code>) and a recording <code>TaskSubmitter</code>; see <a href="#test-layout">Test layout</a>). Cover each error code with its trigger, the order of the checks, the semantics of the null components, that a failing use case leaves nothing behind, and the side effects. This is where the logic of the use cases is tested; the contract tests only prove that the HTTP surface did not move.</p>
+<h3 id="7-dtos-and-mapper">7. DTOs and mapper<a class="headerlink" href="#7-dtos-and-mapper" title="Permanent link">&para;</a></h3>
+<p>In <code>api.rest.v0.&lt;feature&gt;</code>, following the <a href="#dto-conventions">DTO conventions</a>:</p>
+<ul>
+<li>one record per shape of the goldens, with the components named like the properties (the property names are the contract; the order does not matter, the goldens are normalized). A representation made of several nested types needs one record per nested type: let the golden of every case (and the entity annotations, for the cases the seed data doesn't hold) tell what is there;</li>
+<li>the full device is <code>DeviceDto</code> with <code>@JacksonXmlRootElement(localName = "Device")</code> (the XML root element is the simple class name otherwise); a summary is a separate record, not a subclass;</li>
+<li>the request records replace the request classes: same property names, same defaults (compact constructor or deserializer, see the conventions), without <code>@XmlRootElement</code> (see above);</li>
+<li>the mapper: <code>toDto(...)</code> from the domain record or the projection, <code>to&lt;Command&gt;(request, author)</code> for the requests. Compare against the domain records, not only against the goldens: write the DTO test (<code>DeviceDtoTest</code>) building an in-memory record with every variant, mapping it to its DTO, writing it with a plain <code>JsonMapper</code>/<code>XmlMapper</code> and comparing the canonical form (<code>Golden</code>) with a stored file (<code>DtoContract</code>).</li>
+</ul>
+<h3 id="8-resource">8. Resource<a class="headerlink" href="#8-resource" title="Permanent link">&para;</a></h3>
+<p>A class in <code>api.rest.v0.&lt;feature&gt;</code> annotated <code>@Path("/")</code>, with the <strong>full path on each method</strong>, and the service injected by an <code>@Inject</code> constructor. Copy for every method: <code>@RolesAllowed</code>, <code>@Consumes</code>/<code>@Produces</code>, <code>@Operation</code>, <code>@Tag</code>, <code>@Parameter</code> (also on the parameters the method ignores, like <code>details</code> of <code>GET /devices</code>) and the method <em>name</em> (it is the OpenAPI <code>operationId</code>). Declare concrete generic return types (<code>List&lt;DeviceSummaryDto&gt;</code>). The resource only: reads the principal (<code>SecurityContext</code>) for the author, builds the command, calls the service, maps the result, and chooses a status code other than 200 with <code>ResponseCodeFilter.suggest(request, status)</code>. It has no <code>DSLContext</code>, no repository, no <code>try</code>/<code>catch</code> of its own (a <code>NetshotException</code> is rendered by the exception mapper exactly like a <code>NetshotBadRequestException</code>). It answers with DTOs only.</p>
+<div class="admonition warning">
+<p class="admonition-title">Do not give the new resource a narrower @Path than the paths it takes over</p>
+<p>JAX-RS selects the root resource class <em>before</em> looking at the methods, with no fallback. A new class annotated <code>@Path("/devices")</code> hides every method of the other resources under <code>/devices/...</code> (they answer 404 or 405). Use <code>@Path("/")</code> with the full path on each method like the existing resources do (several root resources with the same <code>@Path("/")</code> and different method paths work fine), or move a whole path prefix at once. Declaring the same method and path in both classes fails at startup.</p>
+</div>
+<h3 id="9-remove-the-legacy-code">9. Remove the legacy code<a class="headerlink" href="#9-remove-the-legacy-code" title="Permanent link">&para;</a></h3>
+<p>In the same change, delete the migrated methods from where they were, the request classes, and every helper nothing uses anymore (the compiler and <code>checkstyle:check</code> report the unused imports). Keep what other endpoints still use. Classes only the tests still need (a former response class, the former exception) move to the test tree, as the reference the new code is compared with.</p>
+<h3 id="10-domain-records">10. Domain records<a class="headerlink" href="#10-domain-records" title="Permanent link">&para;</a></h3>
+<p>Domain records carry no <code>@JsonView</code>, JAXB or Jackson annotation: do not add any (<code>ArchitectureTest</code> refuses <code>@JsonView</code> and JAXB outside the API channels and the cluster wire format). If a new endpoint or payload needs a representation, write a DTO and a mapper.</p>
+<h3 id="11-run-the-checks">11. Run the checks<a class="headerlink" href="#11-run-the-checks" title="Permanent link">&para;</a></h3>
+<p><code>./mvnw checkstyle:check</code>, then <code>V0ContractTest</code>, <code>V0ContractCoverageTest</code>, <code>WebHookContractTest</code>, your two new test classes, <code>ArchitectureTest</code>, and finally the whole <code>./mvnw test</code>. For <code>ArchitectureTest</code>: the <code>NO_CYCLES_BETWEEN_FEATURE_SLICES</code> rule fails on any dependency of the new classes which closes a cycle between top-level packages or features; place the classes according to the layering described in <a href="#dependency-rules">Dependency rules</a>.</p>
+<h3 id="12-document">12. Document<a class="headerlink" href="#12-document" title="Permanent link">&para;</a></h3>
+<p>Update <a href="../../api/rest-api/">REST API</a> if the behavior changed (it should not), this page if a convention changed or a pitfall was found, and report what remains: anything deliberately preserved (the XML request quirk).</p>
+<h3 id="pitfalls-met-on-the-device-slice">Pitfalls met on the device slice<a class="headerlink" href="#pitfalls-met-on-the-device-slice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Lazy loading.</strong> The entity is serialized after the session is closed: anything the DTO reads must be in the fetch plan. <code>Device.getOwnerGroups()</code> is computed from the memberships, <code>isCompliant()</code> from the check results: read the <em>getters</em> the entity serialization called, not only the fields.</li>
+<li><strong>XML root names.</strong> A record is published under its class name (<code>DeviceDto</code>): <code>@JacksonXmlRootElement(localName = "Device")</code>.</li>
+<li><strong><code>@Path</code> shadowing.</strong> See the warning above.</li>
+<li><strong>Polymorphic attributes and credentials.</strong> <code>type</code> values are the contract; the list endpoints need the concrete generic type.</li>
+<li><strong>Request defaults.</strong> A bean field initialized to a value, or a primitive, behaves differently from a record component on an absent property (<code>autoDiscover</code> was true when absent, <code>sshHostKeyVerification</code> was <code>TRUST_ANY</code> when absent but <code>TRUST_KNOWN</code> when null). The contract goldens caught one of them: write the test for each.</li>
+<li><strong>Status codes.</strong> <code>DELETE</code> answered 204, or 404 with an empty body when the device does not exist, through <code>suggestReturnCode</code>: the service reports the missing device with its error (<code>NETSHOT_DEVICE_NOT_FOUND</code>), which the v0 resource turns into the empty 404 (<code>V0Errors.found</code>).</li>
+<li><strong>Swallowed exceptions.</strong> The legacy <code>deleteDevice</code> ended with <code>catch (Exception e) { log.error(...); }</code> (answering 204). The service does not reproduce it: an unexpected exception is a 500.</li>
+</ul>
+<h3 id="more-pitfalls-met-on-the-compliance-slice">More pitfalls, met on the compliance slice<a class="headerlink" href="#more-pitfalls-met-on-the-compliance-slice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Lists in a DTO test.</strong> The XML root element of a list is the class name of the collection (<code>ArrayList</code>): write an <code>ArrayList</code> of DTOs, not a <code>List.of(...)</code>.</li>
+<li><strong>A shape which is both composed and projected.</strong> <code>select new ExemptedDevice(new DeviceSummary(...), e.expirationDate)</code> works in HQL, so a REST type made of a summary and extra columns (<code>@JsonUnwrapped</code> around <code>DeviceSummaryDto</code>) has a service-level record made of the summary record and the extra components.</li>
+<li><strong>Records can't extend.</strong> A request which used to extend another one (<code>RsRuleTest extends RsRule</code>) repeats the components of the first (<code>RuleTestRequest</code>, <code>RuleRequest</code>).</li>
+<li><strong><code>Session.get</code> of an unknown ID returns null.</strong> Code which puts the result in a collection without checking (the target groups of a policy, the group of a software or hardware rule) silently accepts an ID that doesn't exist. The migrated use cases keep that, and the mappers have to cope with the null.</li>
+</ul>
+<h3 id="pitfalls-met-on-the-task-slice">Pitfalls met on the task slice<a class="headerlink" href="#pitfalls-met-on-the-task-slice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>A polymorphic family shares its common part.</strong> <code>TaskDto</code> is a sealed interface of twelve records, each composing the properties common to all tasks (<code>TaskBaseDto</code>, <code>@JsonUnwrapped</code>) with the ones of its type, and published under the simple name of the task class (<code>@JacksonXmlRootElement</code>). <code>TaskMapper.toDto(Task)</code> is the single way to represent a task: reuse it from any endpoint answering with a task (<code>POST /devices</code> does).</li>
+<li><strong>Protected getters.</strong> Some task getters (<code>getDeviceId</code>) are protected and serialized anyway by the entity mapper: read the value through public accessors (<code>task.getDevice().getId()</code>) in the mapper.</li>
+<li><strong>A request with many defaults stays a bean.</strong> <code>TaskRequest</code> (about thirty properties, each with a default for an absent property and another outcome for an explicit <code>null</code>) is not a record: a bean with initialized fields reproduces the three cases for free, a record would need one deserializer per property.</li>
+<li><strong>Authorization depending on the payload.</strong> The role needed to create a task depends on its <code>type</code>: the resource checks it before calling the service (the service knows nothing of roles), which is the order of the legacy code.</li>
+<li><strong>An unknown id is not always a 404.</strong> <code>GET /tasks/{id}</code> answers 204 for an unknown task (the service returns <code>null</code>), <code>PUT /tasks/{id}</code> answers 400 <code>NETSHOT_INVALID_TASK</code>, and the debug log answers 404: the goldens record them, keep them.</li>
+</ul>
+<h3 id="more-pitfalls-met-on-the-reports-slice">More pitfalls, met on the reports slice<a class="headerlink" href="#more-pitfalls-met-on-the-reports-slice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>MINIMAL_CLASS</code> type ids are not <code>NAME</code> ids in XML.</strong> Jackson's XML module rewrites the <code>$</code> of a <code>CLASS</code>/<code>MINIMAL_CLASS</code> type id as <code>..</code> (<code>.RestService..RsHardwareSupportEoSStat</code>) while JSON keeps it (<code>.RestService$RsHardwareSupportEoSStat</code>); a <code>NAME</code> id is the same in both. A DTO that must keep both forms (<code>HardwareSupportStatDto</code>) therefore carries the type as an explicit property with a format-aware serializer instead of <code>@JsonTypeInfo</code>.</li>
+<li><strong>Streaming exports.</strong> <code>ReportService.export</code> pushes rows to a <code>ReportExportSink</code> inside one read transaction, page by page (with <code>session.clear()</code> as before), and the REST layer's <code>XlsxReportWriter</code> turns them into a streaming workbook: data access stays in the service, presentation in <code>api</code>, and memory use is unchanged. The v1 device workbook calls it without the devices section (the summary and the optional sheets only) and writes its <code>Devices</code> sheet from the device list (<code>XlsxListWriter.writeSheet</code>), so its columns follow the list selection.</li>
+</ul>
+<h3 id="pitfalls-met-on-the-diagnostic-and-script-slices">Pitfalls met on the diagnostic and script slices<a class="headerlink" href="#pitfalls-met-on-the-diagnostic-and-script-slices" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>An entity used as a request body reads more than its setters.</strong> <code>POST /scripts</code> read a <code>DeviceJsScript</code>: Jackson also writes to a private field behind a getter (<code>userInputDefinitions</code>), so a posted map was accepted, kept (the script was then not evaluated) and returned. Probe the former class with a matrix of bodies before writing the request record (and before stripping its annotations), and store what the matrix is read into (<code>DiagnosticDtoTest</code>). The read-only <code>realDeviceType</code>, on the other hand, is refused as an unknown property.</li>
+<li><strong>A default for an absent property, null for an explicit null.</strong> A bean field initialized to <code>""</code> (<code>name</code>, <code>folder</code>) is <code>""</code> when absent and <code>null</code> when explicit: use <code>api.rest.v0.EmptyWhenAbsentDeserializer</code> rather than a compact constructor.</li>
+<li><strong>Polymorphic results.</strong> <code>DiagnosticResultDto</code> is published under the <code>NUMERIC</code>/<code>TEXT</code>/<code>LONGTEXT</code>/<code>BINARY</code> type ids (the entity's <code>@JsonSubTypes</code>), whereas <code>DiagnosticDto</code> uses the simple class names; the long text value is not part of the representation.</li>
+<li><strong>An unknown script is not an error.</strong> <code>GET /scripts/{id}</code> answers 204 (the service returns <code>null</code>), <code>DELETE</code> answers 400 <code>NETSHOT_SCRIPT_NOT_FOUND</code>, and an unknown diagnostic group is silently ignored (the diagnostic is created without group).</li>
+</ul>
+<h3 id="pitfalls-met-when-moving-the-execution-logic-out-of-the-entities">Pitfalls met when moving the execution logic out of the entities<a class="headerlink" href="#pitfalls-met-when-moving-the-execution-logic-out-of-the-entities" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Entities are equal by id, caches must be keyed by identity.</strong> The compiled state of a rule (text patterns, validity of a script) used to live in transient fields, so it lasted as long as the instance. The evaluators keep it in <code>RuleStateCache</code>, a weak map keyed by the identity of the rule instance: a <code>WeakHashMap</code> would use <code>Rule.equals</code> (the id) and share a stale state between two instances of the same rule (another session, or after an edit). A cached value must not reference the rule, or it is never released.</li>
+<li><strong>Evaluators and adapters are looked up by the real class.</strong> A rule or a diagnostic can be a Hibernate proxy: the registries (<code>RuleEvaluators</code>, <code>DiagnosticAdapters</code>) unproxy it first, and refuse to be built when a type listed in <code>Rule.getRuleClasses()</code> / <code>Diagnostic.getDiagnosticClasses()</code> has no evaluator or adapter (<code>ComplianceCheckTest</code> and <code>DiagnosticAdaptersTest</code> check it against a scan of the classes).</li>
+<li>
+<p><strong>Runtimes read their settings through bindings.</strong> <code>JsRuleRuntime</code> and <code>PyRuleRuntime</code> get the configuration store in their constructor and bind their settings (<code>netshot.javascript.maxexecutiontime</code>, <code>netshot.python.*</code>), so a configuration reload applies them (see <a href="#configuration-and-services">Configuration and services</a>).</p>
+</li>
+<li>
+<p><strong>A handler works on the task, not on a copy.</strong> <code>TaskJob</code> saves what the handler wrote on the task (<code>copyResultsTo</code>), so a handler keeps writing the status and the log on the <code>Task</code> it receives, and reads the entity fields through its getters (the fields stay <code>protected</code>). When the handler replaces the device by a fresh one loaded from the database, it also calls <code>task.setDevice(...)</code>.</p>
+</li>
+<li><strong>Settings belong to the component that uses them.</strong> <code>netshot.snapshots.auto.*</code> is declared and read by <code>AutoSnapshotScheduler</code> (not by the task). The syslog server, the SNMP trap receiver and the cluster manager receive the scheduler from the wiring.</li>
+</ul>
+<h3 id="pitfalls-met-on-the-inventory-slice">Pitfalls met on the inventory slice<a class="headerlink" href="#pitfalls-met-on-the-inventory-slice" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The class of a list is part of the XML.</strong> A query with a collection fetch and a page (<code>GET /devices/{id}/configs?limit=...</code>) is paginated in memory by Hibernate, which answers a sub list: XML publishes it as <code>&lt;SubList&gt;</code> instead of <code>&lt;ArrayList&gt;</code>. The mappers keep that (<code>ConfigMapper.toDtos</code>) by answering a sub list when the service result is not a plain <code>ArrayList</code>.</li>
+<li><strong>A download is not a JSON error.</strong> <code>GET /configs/{id}/{item}</code> answers its errors with bare <code>WebApplicationException</code> statuses (no body), not with an <code>ErrorCode</code>. The service throws a feature exception (<code>ConfigItemException</code>, with a reason) and the resource turns it into the same statuses.</li>
+<li><strong>Two shapes for one entity.</strong> A domain is <code>DomainDto</code> when nested (complete) and <code>DomainSummaryDto</code> when served by <code>/domains</code> (id, name, description and IPv4 address only). Check the golden of each endpoint before reusing a DTO.</li>
+<li><strong>A dynamic group is evaluated inside the transaction.</strong> Creating or editing one runs its query (<code>refreshCache</code>) before the commit, and a failing query rolls everything back; the order of the checks (devices or query before the name, on edit) is observable.</li>
+<li><strong>Read-only sessions.</strong> <code>POST /devices/search</code> has always used a read-write session; it is kept so (<code>Transactions.write</code>), not moved to the read pool.</li>
+</ul>
+<h3 id="pitfalls-met-on-the-credential-set-vault-instance-and-hook-slices">Pitfalls met on the credential set, Vault instance and hook slices<a class="headerlink" href="#pitfalls-met-on-the-credential-set-vault-instance-and-hook-slices" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Secrets stay masked, and unchanged means null.</strong> <code>HideSecretSerializer</code> writes <code>=</code> for any non-null secret (a missing one stays <code>null</code>) and <code>HideSecretDeserializer</code> reads <code>=</code> as <code>null</code>. In the services a <code>null</code> secret means "keep the stored value" for the passwords, communities, keys and AppRole/JWT secrets, but not for the username (cleared when not given) nor for the private key of a SSH key account, which is wiped when it is not given (a quirk of the legacy code, kept). The DTO tests assert that no secret value appears in the JSON, XML or YAML of any kind, and that every secret of every kind is read as <code>null</code> for <code>=</code>.</li>
+<li><strong>Do not replace the duplicate rule.</strong> These use cases recognize a duplicate name by the message of the cause of the Hibernate exception ("uplicate"), and a missing domain by the column name in it: <code>DatabaseErrors.causeMentions</code> keeps that rule. <code>Database.isDuplicateException</code> is not equivalent (it takes any constraint violation, a foreign key for instance, for a duplicate). Once migrated to jOOQ, the same cases are recognized by the SQL state of a unique violation (<code>DatabaseErrors.isUniqueViolation</code>, <code>23505</code>), which also doesn't depend on the language of the messages of the server.</li>
+<li><strong>Known but ignored properties.</strong> The entities have properties which are not part of the representation (<code>version</code>, <code>changeDate</code>, the <code>...Secret</code> bundles of the credential sets): they are silently skipped when a request holds them, whereas a really unknown property is refused. A request record or bean lists them in <code>@JsonIgnoreProperties</code> to keep that. Find them by introspecting the entity, and store what a matrix of bodies is read into (<code>CredentialSetDtoTest</code>).</li>
+<li><strong>A XML root element per record.</strong> The XML of a single credential set (<code>POST</code>, <code>PUT</code>) is rooted at the class name of the entity, whereas a list uses <code>item</code>: every record of a polymorphic family needs its <code>@JacksonXmlRootElement</code> (<code>DeviceSshAccount</code>, <code>HashicorpVaultKv2Instance</code>, <code>WebHook</code>...). The contract goldens only had JSON for these writes.</li>
+<li><strong>A request with defaults stays a bean, here too.</strong> The Vault instance (mount paths, CA trust mode) and the hook (<code>enabled</code>, the triggers, the CA trust mode) requests are beans with initialized fields: absent gives the default, explicit <code>null</code> gives <code>null</code> (<code>enabled: null</code> is <code>false</code>; <code>triggers: null</code> is accepted when creating a hook, and makes the update fail, as it did).</li>
+<li><strong>The order of the triggers means nothing.</strong> <code>HookTrigger.hashCode()</code> uses the identity hash of an enum, so the iteration order of a set of triggers changes from one JVM to the next: compare triggers as a set. The request keeps them in a list, to store them in the order of the request.</li>
+<li><strong>Side effects through ports.</strong> The cache invalidation and cluster notification of a Vault instance change (<code>VaultInstanceChangeNotifier</code>) and the login attempt of the connection test (<code>VaultConnectionTester</code>) are ports given by <code>Wiring</code>, so that the service tests can record and fake them.</li>
+<li><strong>Dead error paths.</strong> Deleting a credential set "in use" is practically unreachable now: the foreign keys of the device accesses and of the tasks cascade or set null. Deleting a Vault instance referenced by a credential field is the one which still fails (<code>NETSHOT_VAULT_INSTANCE_IN_USE</code>). The service tests inject a failing repository to cover the translation of the constraint violation.</li>
+<li><strong>A throwaway HTTP probe finds what the goldens miss.</strong> Before moving a group, send a few hundred requests (every kind, absent/null/<code>=</code> secrets, refused bodies, XML and JSON, paged lists) to the unchanged server, record the answers, and compare them with the ones of the migrated server (ignoring the order of the keys and elements). That is how the XML root names above were found.</li>
+</ul>
+<h3 id="pitfalls-met-on-the-first-jooq-slices-hooks-users-and-api-tokens">Pitfalls met on the first jOOQ slices (hooks, users and API tokens)<a class="headerlink" href="#pitfalls-met-on-the-first-jooq-slices-hooks-users-and-api-tokens" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Regenerate first.</strong> The generator (<code>-Pjooq-codegen</code>) runs from the compiled project: change the changelog, regenerate the jOOQ classes while the code still compiles (stash the code changes if needed), then adapt the code to the new classes.</li>
+<li><strong>An order which was none.</strong> A Hibernate query without <code>order by</code> answered in the order the database chose, which the goldens recorded (<code>GET /hooks</code> gave the hooks 2 then 1). A jOOQ list query is ordered explicitly (by ID): update the goldens of the lists whose order changes, and note it in the upgrade notes.</li>
+<li><strong>Keep the quirks the goldens hold.</strong> A paginated Hibernate query with a collection fetch answered a <code>SubList</code>, which XML publishes as <code>&lt;SubList&gt;</code>: the repository returns a sub list when the page restricts the result. The audit log describes a hook as <code>Hook [id=..., name=...]</code>: the record overrides <code>toString()</code> (which would otherwise also print the URL, possibly with credentials).</li>
+<li><strong>Records have no identity, and their own way to fail.</strong> A service returned the very object it was given (the update definition) and the tests checked it with <code>assertSame</code>: compare with <code>equals</code>. A null trigger in a request used to fail with a <code>NullPointerException</code> before the validation (create) or after the lookup (update): the service reproduces it at the same place, since the order of the checks decides the answer.</li>
+<li><strong>Describe records by their components.</strong> The stored descriptions of the DTO tests were built from the getters of the entities: describe the records from their components (same names), so that the stored files prove that the requests are still read the same way.</li>
+<li><strong>Run the nested classes.</strong> <code>-Dtest=DatabaseMigrationTest</code> runs none of its <code>@Nested</code> migration tests: use <code>-Dtest='DatabaseMigrationTest*'</code>. And after changing an API used by the tests, build from clean (<code>./mvnw clean test-compile</code>): the incremental build doesn't recompile the unchanged test classes.</li>
+<li><strong>Test the data migration.</strong> A changeset which reshapes a table (here <code>hook</code> + <code>web_hook</code> into <code>hook</code>, the ordinals into names) gets its <code>DatabaseMigrationTest</code> case: stop before it, insert rows in the former shape, resume and check.</li>
+<li><strong>Rename the getters with a tool.</strong> A record answers <code>username()</code>, not <code>getUsername()</code>: rename the getters of the entities to the component names with OpenRewrite (<code>org.openrewrite.java.ChangeMethodName</code>, with <code>matchOverrides</code> on the methods of an interface such as <code>User</code>) before turning the classes into records. It is type-aware, so the getters of the DTOs and other classes with the same name are left alone.</li>
+<li><strong>A record changed is a new record.</strong> The setters become <code>with...</code> methods, the password changes included (<code>withPassword(password, policy)</code> returns the user with the new hash and history): store what they return. A service which changed the object it was given (the level of a remote user overridden by its local entry) now returns a copy, which the tests compare with <code>equals</code>. The user kept in the HTTP session is the record read at login, as the detached entity was.</li>
+<li><strong>Keep secrets out of <code>toString()</code>.</strong> The default <code>toString()</code> of a record prints all its components: <code>UiUser</code> and <code>ApiToken</code> override it, as the entities did, so that the audit log doesn't get the password and token hashes.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../python-virtualenv/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Python virtualenv for additional packages">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Python virtualenv for additional packages
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/netshot-net/Netshot" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"search":"../../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.e886cdf1.min.js"></script>
+      
+    
+  </body>
+</html>

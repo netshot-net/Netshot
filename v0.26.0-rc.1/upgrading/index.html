@@ -1,0 +1,1916 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Configuration and Compliance Management Software for network devices">
+      
+      
+      
+        <link rel="canonical" href="https://docs.netshot.net/v0.26.0-rc.1/upgrading/">
+      
+      
+        <link rel="prev" href="../installation/building-from-source/">
+      
+      
+        <link rel="next" href="../user-guide/devices/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="zensical-0.0.55">
+    
+    
+      
+        <title>Upgrading Netshot - Netshot</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.20815dad.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#upgrading-netshot" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Netshot" class="md-header__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="Netshot">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Netshot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Upgrading Netshot
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Netshot" class="md-nav__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="Netshot">
+
+    </a>
+    Netshot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Installation
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/building-from-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building from source
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Upgrading
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Upgrading
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#common-instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Common instructions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#specific-update-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Specific update steps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Specific update steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0260" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.26.0+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0252" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.25.2+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0251" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.25.1+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.20+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.19+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.16+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Devices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/device-drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device drivers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Examples
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/compliance-rule-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: text-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/compliance-rule-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: script-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/diagnostic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostic example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clustering-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clustering and High Availability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API and integrations
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  API and integrations
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rest-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Webhooks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending Netshot
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Extending Netshot
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/writing-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a new driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/loading-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading an alternative driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/python-virtualenv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#common-instructions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Common instructions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#specific-update-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Specific update steps
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Specific update steps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0260" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.26.0+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0252" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.25.2+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-0251" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.25.1+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-020" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.20+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.19+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#any-version-to-016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Any version to 0.16+
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="upgrading-netshot">Upgrading Netshot<a class="headerlink" href="#upgrading-netshot" title="Permanent link">&para;</a></h1>
+<h2 id="common-instructions">Common instructions<a class="headerlink" href="#common-instructions" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Downgrades are only supported by restoring a backup of the database.</p>
+</div>
+<ol>
+<li>Get the version from the <a href="https://github.com/netshot-net/Netshot/releases">Netshot Release Page</a>, and unzip it on your Netshot server, in a temporary folder:</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>unzip<span class="w"> </span>netshot_x.y.z.zip
+</span></code></pre></div>
+<ol>
+<li>
+<p>Backup your data. Backup the following:</p>
+<ul>
+<li>Your installation folder, e.g. <code>/usr/local/netshot</code></li>
+<li>Your drivers (if you have customized any), e.g. <code>/usr/local/netshot/drivers</code></li>
+<li>Your database (using <code>pg_dump</code> for example)</li>
+<li>Your configuration file, e.g. <code>/etc/netshot.conf</code></li>
+</ul>
+</li>
+<li>
+<p>Stop Netshot</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>stop<span class="w"> </span>netshot
+</span></code></pre></div>
+<ol>
+<li>Copy the updated package</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>cp<span class="w"> </span>netshot.jar<span class="w"> </span>/usr/local/netshot
+</span></code></pre></div>
+<ol>
+<li>
+<p>Check the release notes for any required additional actions. You might have to upgrade the Java version on the system. See the special update notes section in the <code>UPDATE.txt</code> file distributed with the release.</p>
+</li>
+<li>
+<p>Ensure compatibility of your own drivers. If you have made local changes to your drivers, or have written your own drivers, you should ensure that they are compatible with the new version, and you might want to adapt them.</p>
+</li>
+<li>
+<p>Start Netshot</p>
+</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>netshot
+</span></code></pre></div>
+<p>At startup, Netshot updates the database schema if needed, which can take a while on large databases. A stop
+   requested during this update (<code>SIGTERM</code>: <code>systemctl stop</code>, <code>docker stop</code>, Kubernetes) waits for the update to end,
+   then Netshot stops without starting its services: give Netshot enough time to stop (stop timeout, Kubernetes
+   <code>terminationGracePeriodSeconds</code>) during an upgrade.</p>
+<div class="admonition note">
+<p class="admonition-title">Database schema update interrupted</p>
+<p>If Netshot is killed (<code>SIGKILL</code>, crash, host failure) while it updates the schema, the lock of the update stays set
+in the database (table <code>databasechangeloglock</code>), and the next start waits for it (about 5 minutes) then fails with
+<code>Could not acquire change log lock</code>. Once you have checked that no Netshot instance is running against the database
+(all the cluster members included), release the lock, then start Netshot again:</p>
+<div class="language-sql highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">UPDATE</span><span class="w"> </span><span class="n">databasechangeloglock</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">FALSE</span><span class="p">,</span><span class="w"> </span><span class="n">lockgranted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w"> </span><span class="n">lockedby</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</span></code></pre></div>
+</div>
+<h2 id="specific-update-steps">Specific update steps<a class="headerlink" href="#specific-update-steps" title="Permanent link">&para;</a></h2>
+<h3 id="any-version-to-0260">Any version to 0.26.0+<a class="headerlink" href="#any-version-to-0260" title="Permanent link">&para;</a></h3>
+<p><strong>Container image</strong>: the image no longer has built-in secrets (previous images had <code>netshot</code> as DB password and encryption password, and <code>Netsh01</code> as SNMP trap community). If you run the image without setting them yourself (the provided <code>compose.yaml</code> sets the passwords):</p>
+<ul>
+<li>Set the encryption password to <code>netshot</code> (<code>NETSHOT_DB_ENCRYPTIONPASSWORD</code>, or better <code>NETSHOT_DB_ENCRYPTIONPASSWORD_FILE</code>): the image now refuses to start without it, and a different value would make the stored device credentials unreadable.</li>
+<li>Set <code>NETSHOT_SNMPTRAP_COMMUNITY</code> to <code>Netsh01</code> if your devices send SNMP v1/v2c traps with this community: no community is accepted by default anymore. The provided <code>compose.yaml</code> now sets it.</li>
+<li>The DB password still defaults to <code>netshot</code>.</li>
+</ul>
+<p><strong>Kubernetes</strong>: the sample manifest now requires a <code>dbencryption</code> secret. If you deployed Netshot without it, set it to <code>netshot</code>.</p>
+<p><strong>Compression</strong>: Netshot doesn't compress its HTTP answers. The provided <code>compose.yaml</code> now lets Traefik do it, with two labels on the <code>netshot</code> service (<code>traefik.http.routers.netshot-https.middlewares</code> and <code>traefik.http.middlewares.netshot-compress.compress</code>): add them to your own copy of the file to benefit from it.</p>
+<p><strong>Secrets</strong>: secret parameters (DB password, encryption password, AAA secrets...) can now be read from files, see <a href="../configuration-reference/#secrets-in-files">Secrets in files</a>. This is recommended over environment variables, which are visible to anyone who can inspect the process or the container (and were visible to user-written Python scripts in previous versions). See <a href="../installation/docker/#using-secret-files-recommended">Running Netshot in Docker</a> to switch an existing Compose deployment.</p>
+<p><strong>Java/GraalVM</strong>: Netshot now runs on GraalVM for JDK 25 (25.0 LTS line), with the 25.0 GraalVM polyglot libraries (GraalJS, GraalPy). Upgrade the Java environment as described in the <a href="../installation/linux/#2-install-the-graalvm-jre">install guide</a> (the container image already ships it). Oracle GraalVM for JDK 21 updates are no longer provided under the free GraalVM license from October 2026. Use GraalVM 25.0.5.1 or newer, which fixes <a href="https://www.cve.org/CVERecord?id=CVE-2026-114938">CVE-2026-114938</a> (heap overflow in the JIT-compiled Base64 decoding, on x86-64 CPUs with AVX-512 VBMI); the container image ships it. Oracle now publishes the GraalVM downloads on <code>gds.oracle.com</code> (the 25.0.5 updates are not on <code>download.oracle.com</code>).</p>
+<p><strong>Python</strong>: the embedded Python version moves from 3.11 to 3.12. If you use a <a href="../extending/python-virtualenv/">Python virtualenv</a>, recreate it with the matching GraalPy version (see <a href="../installation/linux/#10-optional-graalpy">GraalPy</a>) and reinstall your packages. Python scripts can no longer see the environment variables of the Netshot process, and Python compliance rules can now import the modules of the Python standard library (such as <code>json</code>) with the default file system filter. With that filter, a Python script can no longer check whether a file exists outside the GraalPy libraries and the virtualenv, nor read its size, dates or link target.</p>
+<p><strong>Logging</strong>: the Java classes were moved to a new package layout, so <code>netshot.log.class.&lt;ClassName&gt;</code> settings referring to Netshot classes (<code>net.netshot.netshot.*</code>) must be updated to the new package names: the features are now under <code>net.netshot.netshot.feature</code> (for example <code>netshot.log.class.net.netshot.netshot.feature.access = DEBUG</code> for the device accesses), the REST API under <code>net.netshot.netshot.api.rest</code>.</p>
+<p><strong>Clustering</strong>: when <code>netshot.cluster.id</code> is not set, the member ID generated from the MAC address now ends with the HTTP port (it previously always ended with <code>0000</code>). Each such member therefore joins the cluster under a new ID after the upgrade; the tasks assigned to its former ID are handled like those of a lost member. Set <code>netshot.cluster.id</code> to keep a stable ID.</p>
+<p><strong>Webhooks</strong>: the YAML payload of a webhook now has the same content as the JSON one (it used to be the REST API representation of the task, without the embedded device and some other fields), including the <code>type</code> properties, which used to be written as YAML tags (<code>!&lt;TakeSnapshotTask&gt;</code>; the type ids with a space, such as <code>!&lt;SNMP v1&gt;</code>, were invalid YAML). Update the receivers which parse YAML payloads.</p>
+<p>Other changes:</p>
+<ul>
+<li><strong>REST API</strong>: the Web UI now uses the new <a href="../api/rest-api-v1/">REST API v1</a> (<code>/api/v1</code>). The legacy API (<code>/api</code>) is kept (with the fixes listed below) but <strong>disabled by default</strong>: if scripts or integrations use it, set <code>netshot.http.api.v0.enabled=true</code> (<code>NETSHOT_HTTP_API_V0_ENABLED=true</code>) to keep serving it, and plan their migration to the v1 API. A JWT access token of the OIDC identity provider can now authenticate API calls (<code>netshot.aaa.oidc.jwt.*</code>). Liveness/readiness probes can use the unauthenticated <code>GET /api/v1/health</code>.</li>
+<li><strong>Webhooks</strong>: the type of task is now named as in the REST API v1, in upper case: <code>TAKE_SNAPSHOT</code>, <code>RUN_DIAGNOSTICS</code>, <code>CHECK_COMPLIANCE</code>, <code>RUN_DEVICE_SCRIPT</code>... (see <a href="../api/webhooks/#content">Web hooks</a>). In the payload of a post-task hook, the <code>type</code> property (and the root element of the XML payload) is <code>TAKE_SNAPSHOT</code> where it was <code>TakeSnapshotTask</code>: update the receivers which read it. The upgrade converts the triggers of the existing hooks. The legacy API (<code>/api</code>) still names the types of task (and the hook triggers) by their former names.</li>
+<li>Stopping Netshot (<code>SIGTERM</code>: <code>systemctl stop</code>, <code>docker stop</code>, Kubernetes) is now graceful: the services are stopped in the reverse order of their start, and the running tasks get <code>netshot.shutdown.timeout</code> seconds (default <code>20</code>) to end; the tasks still running then are marked as failed, with "Netshot was stopped while the task was running." in their log. They were killed, and at the next start re-run or skipped as too late. With Docker, allow Netshot more time than its default 10 seconds to stop (<code>stop_grace_period: 30s</code> in the provided <code>compose.yaml</code>, or <code>docker stop -t 30</code>). A stop requested while Netshot updates the database schema at startup now waits for the update to end (Netshot stopped in the middle of it, leaving the lock of the update set in the database: the next start then failed until the lock was released by hand, see <a href="#common-instructions">above</a>).</li>
+<li>Configuration reload (<code>HUP</code> signal, <code>systemctl reload netshot</code>): the <a href="../configuration-reference/">configuration reference</a> now tells which parameters a reload applies (<strong>Reload</strong> column). If the configuration can't be read (missing or empty file, unreadable secret file), the current configuration is kept; it was replaced by an empty one, which disabled RADIUS, TACACS+ and OIDC and reset the password policy. A reload now also: removes the TACACS+ servers removed from the configuration, disables OIDC when <code>netshot.aaa.oidc.idp.url</code> is removed (and fetches the IdP metadata again when the IdP or the client changes), applies <code>netshot.aaa.maxidletime</code> to the new sessions (it was only applied at the next start), and reads the secret files again. A <code>HUP</code> signal received while Netshot starts now reloads the configuration (it stopped Netshot), and Netshot logs a warning at startup if it can't receive the signal (started with <code>nohup</code>). If the configuration can't be read at startup, the error printed on the console now tells which files were tried. If the log file (<code>netshot.log.file</code>) can't be written, Netshot now fails to start with the reason (it went on without any log); on a reload, it keeps logging as before and logs the error. A fatal startup error found once the logging is set up (invalid configuration, a missing required DB encryption password, a service which can't start) is now also written to the log, not only to the console, and a configuration error is printed without stack trace.</li>
+<li>Configuration: a warning is logged at startup and on each reload for every <code>netshot.*</code> parameter (or <code>NETSHOT_*</code> environment variable) which doesn't match any known parameter, typically a typo, and for every changed parameter which is only applied at the next start.</li>
+<li>Configuration: the numbered parameters (<code>netshot.aaa.radiusN.*</code>, <code>netshot.aaa.tacacsN.*</code>, <code>netshot.log.syslogN.*</code>) are no longer limited to 3 RADIUS or TACACS+ servers, and a gap in the numbers no longer ends the list of Syslog destinations (<code>syslog3</code> was ignored without <code>syslog2</code>), nor does an empty host (an empty <code>netshot.log.syslog1.host</code> disabled all the destinations, it now disables <code>syslog1</code> only): check that no forgotten item is now used. A number with a leading zero (<code>radius01</code>) is reported as an unknown parameter, and the parameters of an item without its main parameter (e.g. <code>netshot.aaa.radius2.secret</code> without <code>netshot.aaa.radius2.ip</code>) are reported as ignored. An empty RADIUS or TACACS+ server address now disables the server (it was read as the local host).</li>
+<li>Configuration: <code>netshot.syslog.disabled</code> and <code>netshot.snmptrap.disabled</code> are renamed <code>netshot.syslog.enabled</code> and <code>netshot.snmptrap.enabled</code> (inverted: <code>netshot.syslog.disabled = true</code> becomes <code>netshot.syslog.enabled = false</code>), like the other parameters which turn a feature on or off. The former names are still read, with a warning telling the new name; such a warning is now also logged for <code>netshot.db.driver_class</code> and <code>netshot.db.encryptionPassword</code>, renamed <code>netshot.db.driverclass</code> (0.21) and <code>netshot.db.encryptionpassword</code> (0.10). Update the configuration file (or the environment variables) to remove the warnings.</li>
+<li>Device SSH connections: the default key exchange algorithms (<code>netshot.cli.ssh.kexalgorithms</code>) now start with <code>curve25519-sha256</code>, <code>curve25519-sha256@libssh.org</code>, <code>ecdh-sha2-nistp256</code>, <code>ecdh-sha2-nistp384</code> and <code>ecdh-sha2-nistp521</code>, followed by the Diffie-Hellman algorithms of the former default. The former default offered the finite-field Diffie-Hellman algorithms only, which OpenSSH 10 (and later) servers refuse by default, so Netshot couldn't connect to them. A device offering both now negotiates an elliptic-curve key exchange. A <code>netshot.cli.ssh.kexalgorithms</code> set in the configuration, or a driver's own SSH configuration, still applies as is.</li>
+<li>SCP downloads from the devices (drivers): a download from a device which stops sending data (e.g. a device which doesn't answer the <code>scp</code> command) now fails after <code>netshot.cli.ssh.receivetimeout</code> (60 seconds by default); it could wait forever, keeping the task running and the device locked.</li>
+<li>SNMP requests to devices (device type discovery, drivers): an SNMP request without response is now sent again after 1.5 seconds, twice (<code>netshot.snmp.timeout</code>, <code>netshot.snmp.retries</code>); it was sent once, with a timeout of 1 second (SNMPv1/v2c) or 5 seconds (SNMPv3). A request to a device which doesn't answer now fails after 4.5 seconds.</li>
+<li>The embedded TFTP server is removed: it could not be started any more (the <code>netshot.tftpserver.disabled</code> parameter had no effect). Remove the <code>netshot.tftpserver.*</code> parameters from the configuration (they are now reported as unknown). The drivers upload files with SCP or SFTP, to the embedded SSH server.</li>
+<li>Startup: the Syslog server, the SNMP trap receiver and the SSH server are started after the task manager, so that a message received during the startup can trigger an automatic snapshot. The Syslog server no longer stops for good after an error on its socket: it keeps trying to open its port again. Like the SNMP trap receiver, the Syslog server now applies a configuration reload (<code>netshot.syslog.port</code>, <code>netshot.syslog.enabled</code>), and it can listen on a given address (<code>netshot.syslog.listenaddress</code>, all the addresses by default). The service status (<code>GET /api/v1/system/services</code>) gives each service by a stable identifier (<code>name</code>: <code>task-manager</code>, <code>syslog-server</code>...) and its label (<code>display</code>). If the embedded SSH server can't start (e.g. its port, <code>netshot.sshserver.port</code>, is used by another process), Netshot now fails to start with the reason, as for the Web/REST server (it started without SSH server, which broke the SCP/SFTP uploads of the drivers); set <code>netshot.sshserver.enabled = false</code> if the SSH server isn't needed.</li>
+<li>REST API: <code>GET /hooks</code>, <code>GET /users</code>, <code>GET /apitokens</code>, <code>GET /groups</code>, <code>GET /rules</code>, <code>GET /policies/{id}/rules</code>, <code>GET /hardwarerules</code>, <code>GET /scripts</code>, <code>GET /vaultinstances</code> and <code>GET /diagnostics</code> list the items by ID, <code>GET /rules/{id}/exempteddevices</code> by device ID, <code>GET /devices/{id}/complianceresults</code> by policy and rule ID, the target groups of a policy are listed by ID, and the compliance reports (<code>GET /reports/configcompliancedevicestatuses</code>, <code>GET /reports/groupconfignoncompliantdevices/{id}</code>) list the results by device, policy and rule ID (the order was the one the database chose).</li>
+<li>REST API: <code>PUT /tasks/{id}</code> with <code>"cancelled": true</code> now returns the task as stored once the cancellation is done (<code>CANCELLED</code> with the cancellation logged for a scheduled task, <code>cancelRequested</code> set for a running one), instead of the task as it was before. <code>GET /devices/{id}/tasks</code> lists the tasks with the same status and date by descending ID (the order was the one the database chose).</li>
+<li>REST API: <code>GET /devices</code>, <code>POST /devices/search</code> and <code>GET /devicefamilies</code> list the devices by ID (the order was the one the database chose, so a page given by <code>offset</code>/<code>limit</code> may now hold other devices), and <code>GET /devices/{id}/configs</code> lists the configurations with the same date by descending ID.</li>
+<li>Devices: a snapshot, a script or diagnostics no longer keep a database transaction open while they talk to the device; the device is saved at the end, only if it was not changed meanwhile. If the device was edited (for example through the web UI or the API) while the task ran, the task now fails instead of silently overwriting that edit: run it again.</li>
+<li>Database: Netshot now opens its PostgreSQL sessions without JIT compilation (<code>options=-c jit=off</code> connection parameter, see <a href="../configuration-reference/#database">Database</a>). Behind a connection pooler such as PgBouncer, make sure it accepts or ignores the <code>options</code> startup parameter (PgBouncer: <code>ignore_startup_parameters = options</code>), or Netshot can't connect.</li>
+<li>Compliance: a compliance check of a group or of several devices now also checks their software compliance and hardware support status, as the compliance check of a single device does (selecting several devices to check their compliance left their software and hardware status as is). The <em>Software &amp; hardware compliance</em> group task now also checks each device in its own transaction: an error on a device no longer undoes the check of the others.</li>
+<li>Devices: the SSH host key verification of a new access is <strong>Trust any</strong> by default, in the web UI and the REST API (v1 and v0); 0.25 preselected <strong>Trust known keys</strong> in the web UI, and applied it to an access given with a null mode. The accesses stored before the upgrade keep their mode. When an access has <strong>Trust known keys</strong>, the SSH sessions which drivers open to download files (SCP/SFTP) now verify the host key too (they accepted any key).</li>
+<li>Device comments: they can now be 4096 characters long (255 before). A script (compliance rule, diagnostic, device script or driver) setting longer comments now fails with a clear script error; before, comments over 255 characters set by a script made the save of the device fail with a database error. The REST API (v0 and v1) answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>) to longer comments in a device creation or update (it answered 500, with a database error).</li>
+<li>Interrupted tasks: a task found running when Netshot starts (Netshot crashed or was killed during its run), or running on a cluster member which is lost, is now marked as failed instead of being run again from the start (a script could be applied twice); the next occurrence of a repeating task is scheduled, and a group task still resumes. When Netshot stops, a repeating task interrupted now gets its next occurrence too (it was no longer scheduled), a group task interrupted now resumes at the next start (it was marked as failed), and a running task interrupted at a past fixed date is now failed instead of cancelled as "too late to run".</li>
+<li>Compliance: a compliance check of a group or of a list of devices now checks and saves each device in its own database transaction, instead of one transaction for the whole group (which locked the devices until the end, held back the other tasks on the same devices, and could exceed the connection timeout of large groups). When the check of a device fails, the other devices are still checked and keep their new results, and the task ends in failure with the failed devices listed in its log; before, the whole check was undone.</li>
+<li>Search: <code>[IP] contains &lt;address&gt;</code> (devices with an interface subnet containing the address) is now accepted; it was always refused.</li>
+<li>Search: the <code>%</code> and <code>_</code> characters of a value compared with <code>is</code>, <code>contains</code>, <code>containsnocase</code>, <code>startswith</code> or <code>endswith</code> now match literally; they were used as SQL wildcards, so <code>[Name] contains "a_b"</code> also found <code>axb</code>. Check the dynamic groups (and other saved searches) which relied on them as wildcards, and use <code>matches</code> with a regular expression instead.</li>
+<li>Purge: the configuration size filter of the database purge now also takes the size of the binary files of the configurations into account; only the long texts (such as the running configuration) were compared to it, so a configuration with only big binary files was never purged by size.</li>
+<li>Diagnostics: deleting a diagnostic, or changing its target group, deleted its results but left their long texts in the database (<code>long_text_configuration</code> table). They are now deleted with the results, and the upgrade deletes those left by earlier versions, which may take a while on a large database.</li>
+<li>PostgreSQL 15 or later is required, and PostgreSQL 18, the only version Netshot is now tested with, is recommended. Upgrade older database servers before upgrading Netshot.</li>
+<li>
+<p><strong>Docker Compose and Kubernetes</strong>: the provided <code>compose.yaml</code> and <code>kubernetes/postgres.yaml</code> now use PostgreSQL 18 (<code>postgres:18</code>; the Kubernetes example used PostgreSQL 10). Since PostgreSQL 18, the <code>postgres</code> image keeps its data in a subfolder per major version (<code>/var/lib/postgresql/18/docker</code>), so the database volume is now mounted on <code>/var/lib/postgresql</code> (it was <code>/var/lib/postgresql/data</code>). The new image refuses to start on the data of an earlier version: to keep a PostgreSQL 15 to 17 database, move it with a dump. With Compose, using the former <code>compose.yaml</code> (<code>docker compose</code> commands run in its folder):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>netshot
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>database<span class="w"> </span>pg_dump<span class="w"> </span>-U<span class="w"> </span>netshot<span class="w"> </span>-Fc<span class="w"> </span>netshot01<span class="w"> </span>&gt;<span class="w"> </span>netshot01.dump
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>down
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Keep netshot01.dump until the upgrade is checked: the next command deletes the former database</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>volume<span class="w"> </span>rm<span class="w"> </span>&lt;project&gt;_dbdata<span class="w">   </span><span class="c1"># see docker volume ls</span>
+</span></code></pre></div>
+<p>Then replace <code>compose.yaml</code> with the new one (keeping your passwords and other changes), and restore the dump before starting Netshot:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>database
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>database<span class="w"> </span>pg_restore<span class="w"> </span>-U<span class="w"> </span>netshot<span class="w"> </span>-d<span class="w"> </span>netshot01<span class="w"> </span>--no-owner<span class="w"> </span>&lt;<span class="w"> </span>netshot01.dump
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+</span></code></pre></div>
+<p>To keep PostgreSQL 17 instead, leave the <code>image</code> and the volume mount of the <code>database</code> service as they were.
+* Database: the foreign keys, unique constraints and indexes of foreign keys are renamed after their table and columns (<code>fk_device_mgmt_domain</code>, <code>uk_domain_name</code>, <code>ix_module_device</code>...) instead of generated names (<code>FK_6w0sgusprwk0sum7kho1yl9n7</code>); update any external script or tool referring to them by name. Deleting the last configuration of a device now clears the reference to it, instead of deleting the device.
+* Database: the rules, diagnostics and device groups are each stored in one table, with a <code>type</code> column (<code>TEXT</code>, <code>JAVASCRIPT</code>, <code>PYTHON</code>; <code>SIMPLE</code>, <code>JAVASCRIPT</code>, <code>PYTHON</code>; <code>STATIC</code>, <code>DYNAMIC</code>): the <code>text_rule</code>, <code>java_script_rule</code>, <code>python_rule</code>, <code>simple_diagnostic</code>, <code>java_script_diagnostic</code>, <code>python_diagnostic</code>, <code>static_device_group</code> and <code>dynamic_device_group</code> tables are merged into <code>rule</code>, <code>diagnostic</code> and <code>device_group</code>, and dropped. A row of these tables without a matching subtable row (which Netshot couldn't load) is deleted. The enumerations stored as numbers are stored as names (for example <code>device.status</code> holds <code>INPRODUCTION</code> instead of <code>1</code>; also the network class and software level of the devices, the task status, schedule type and schedule mode, the compliance results, the software rule levels, the diagnostic result types and the IP address usages). Update any external SQL query or report on these tables.
+* Database: the <code>version</code> column of <code>software_rule</code> (the software version the rule matches) is renamed <code>software_version</code>; the diagnostics, policies, rules, software and hardware rules, hooks, users and scripts get a <code>version</code> and a <code>change_date</code> column, the API tokens a <code>change_date</code> column. Update any external SQL query or report on the software rules.
+* Database: the <code>changeDateIndex_config</code>, <code>changeDateIndex_task</code>, <code>creationDateIndex</code> and <code>executionDateIndex</code> indexes are replaced by <code>ix_config_change_date</code>, <code>ix_task_change_date</code>, <code>ix_task_creation_date</code> and <code>ix_task_execution_date</code>, in the descending order (empty values last) the lists sort these dates in.
+* Database: the <code>ipv4_pfxlen</code>, <code>ipv4_usage</code>, <code>ipv6_pfxlen</code> and <code>ipv6_usage</code> columns of the <code>domain</code> table are dropped (a domain server address is a host address). The prefix length of the domains created before 0.24 (0 instead of 32) made <code>netshot.cluster.domainipoverride</code> ignore them: their override now applies.
+* Configuration and drivers: <code>netshot.cluster.domainipoverride</code>, the <code>sourceIp</code> option of <code>config.requestUpload</code> and the interface addresses given by the drivers must be IP addresses: a host name is no longer resolved, and is refused (with a warning or an error in the log). An empty interface address is no longer read as <code>127.0.0.1</code>. An invalid IPv4 mask given by a driver (such as <code>255.0.255.0</code>) is refused instead of rounded.
+* Addresses: the IP addresses which can't be the one of a host on the network (loopback, multicast, broadcast, <code>0.0.0.0/8</code>, <code>240.0.0.0/4</code>, <code>::/96</code>) are refused as management address, domain server address, subnet to scan and in <code>netshot.cluster.domainipoverride</code>. A host name whose last part is a number (such as <code>10.1</code>, which would be read as <code>10.0.0.1</code>) and <code>localhost</code> are refused as management address. The existing devices are kept, but no connection is opened to a name which resolves to a multicast, broadcast or reserved address. The connect address of an access may still be a loopback one.
+* REST API: a request body which can't be read (malformed JSON or XML, value of the wrong type, unknown property) now answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>, with the reason in the message) instead of an empty 500 response.
+* REST API: <code>GET /reports/hardwaresupportdevices/{type}/{date}</code> with a type other than <code>eos</code> or <code>eol</code> now answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>) instead of a database access error (500).
+* REST API: webhooks: a relative target URL is now refused with a 400 error (<code>NETSHOT_INVALID_HOOK_WEB_URL</code>) instead of 500, and <code>"triggers": null</code> in <code>PUT /hooks/{id}</code> now removes all the triggers (as on creation) instead of failing with a 500 error.
+* REST API: an <code>id</code> posted with a new credential set (<code>POST /credentialsets</code>) is now ignored, as for the other resources; it used to make the request fail with a 500 error.
+* REST API: <code>POST /domains</code> and <code>PUT /domains/{id}</code> with a malformed <code>ipAddress</code> now answer 400 (<code>NETSHOT_MALFORMED_IP_ADDRESS</code>), and without <code>ipAddress</code> 400 (<code>NETSHOT_INVALID_IP_ADDRESS</code>), instead of 500.
+* REST API: an unknown ID now answers 404 on <code>GET /tasks/{id}</code> (<code>NETSHOT_TASK_NOT_FOUND</code>) and <code>GET /scripts/{id}</code> (<code>NETSHOT_SCRIPT_NOT_FOUND</code>), which used to answer 204 with an empty body, and on <code>PUT /tasks/{id}</code> (<code>NETSHOT_TASK_NOT_FOUND</code>), which used to answer 400 (<code>NETSHOT_INVALID_TASK</code>).
+* REST API: the <code>userInputDefinitions</code> posted with a script (<code>POST /scripts</code>) are now ignored, and the script is always evaluated to extract them. Posting them used to skip the evaluation, so a script with a syntax error could be saved; object entries (as returned by <code>GET /scripts</code>) were refused.
+* REST API: a target group which doesn't exist is now refused (400, <code>NETSHOT_INVALID_GROUP</code>) when creating or updating a policy, a software rule, a hardware rule or a diagnostic. It used to be silently dropped: the policy had one group less, and the rule or diagnostic applied to all the devices.
+* REST API: <code>POST /apitokens</code> now refuses a token value which is already registered (409, <code>NETSHOT_DUPLICATE_API_TOKEN</code>). A token value registered several times never authenticated anyone; if you have such duplicates, delete them and register the token again.
+* Password policy: the <code>netshot.aaa.passwordpolicy.*</code> rules now also apply when an administrator creates a local user (<code>POST /users</code>, or the user dialog of the web UI); they used to apply only when a password was changed.
+* Users: changing or deleting a user now logs that user out. A user who was already logged in used to keep the permission level they had at login until they logged out or their session expired, even once their account was deleted, disabled (level 0), downgraded, renamed or had its password reset. Saving or deleting a user (web UI, <code>PUT</code>/<code>PATCH</code>/<code>DELETE /users/{id}</code> in both REST APIs) now ends that user's open sessions, on all the cluster members; creating a user ends the sessions of a remote (RADIUS, TACACS+, OIDC) user of that name, so that the level set in Netshot applies; changing one's password (own password change, or expired password renewed at login) ends one's other sessions. API tokens are not affected.
+* REST API: <code>PUT /credentialsets/{id}</code> with an unknown <code>mgmtDomain</code> is now refused (<code>NETSHOT_INVALID_DOMAIN</code>, as <code>POST /credentialsets</code> does), instead of silently removing the domain restriction of the credential set.
+* REST API: credential sets and Vault instances are now checked by the legacy API as by the v1 API (the web UI always sent valid ones). Their name is trimmed. <code>POST</code>/<code>PUT /credentialsets</code> refuse a credential set without the properties its type requires (username and password, private key, community, SNMPv3 keys of the protocols used) and SNMPv3 privacy without authentication (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), and <code>PUT /credentialsets/{id}</code> refuses to change a credential set specific to a device access (<code>NETSHOT_CREDENTIALS_IN_USE</code>: it is changed with its device). <code>POST</code>/<code>PUT /vaultinstances</code> and <code>POST /vaultinstances/test</code> refuse an invalid base URL, a missing authentication method and the missing properties of the authentication method (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), which the legacy API stored as they were (or reported as a database error).
+* REST API: the legacy API checks the credential set specific to a device access (<code>accesses[].specificCredentialSet</code> of <code>POST /devices</code> and <code>PUT /devices/{id}</code>) as the v1 API does: it refuses one without the properties its type requires (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), which it stored as it was. As before, a secret left out or given as <code>=</code> keeps its current value. <code>PUT /devices/{id}</code> no longer resolves the management address again when it is unchanged. <code>POST /softwarerules/{id}/sort</code> refuses to move a rule whose driver is no longer loaded (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), as the v1 API does to change its position.
+* REST API: <code>PUT /groups/{id}</code> of the legacy API keeps the query of a dynamic group when the request has no <code>query</code>; it failed with an internal error (500).
+* REST API: <code>GET /devices/{id}/complianceresults</code> of the legacy API lists each rule once; a rule was listed once per target group of its policy containing the device (which also shifted the pages).
+* REST API: <code>GET /devices?group={id}</code> of the legacy API lists the devices of a static group by ID, as the v1 API does (it followed the order of the group). <code>GET /devicefamilies</code>, <code>GET /partnumbers</code> and <code>GET /softwareversions</code> list each value once, in alphabetical order; they listed one item per device (or module), duplicates included, in the order of the devices.
+* REST API: the reports of the legacy API are computed as the reports of the web UI: <code>GET /reports/accessfailuredevices</code> reads the dates of the last successful and failed snapshots of the devices (kept by the snapshot tasks, so they survive the purge of the old tasks) instead of the task history; <code>GET /reports/hardwaresupportstats</code> lists the dates in order (the devices without date last); <code>GET /reports/hardwaresupportdevices/{type}/{date}</code> takes the day of <code>date</code> in UTC (it used the time zone of the database).
+* <strong>End-of-sale and end-of-life dates</strong>: these dates (hardware rules, devices) are now days, the same for every user, whatever the time zone. The Web UI used to store the midnight of the time zone of the user, so that a user in another time zone could see the day before. The upgrade moves the stored dates to the nearest midnight UTC. The day itself isn't counted as past anymore: a device is end of sale (or life) from the day after. The legacy API and the web hooks still give them as date and time.
+* <strong>Duplicate devices</strong>: two active (not disabled) devices can no longer have the same management address (whatever its case). Netshot already refused it, but two concurrent creations or edits could get round the check, and a device type discovery didn't check it at all (two discoveries of one address, or a device added by hand during a discovery, gave two devices). The database now enforces it. <strong>The upgrade disables the duplicates already stored</strong>: for each address, the oldest device (lowest ID) stays active, and the others become <em>disabled</em>, with "Disabled by the upgrade to Netshot 0.26: the active device <em>ID</em> has the same management address." at the start of their comments. To find them after the upgrade, search the devices whose comments contain <code>Disabled by the upgrade</code>; delete those you don't need, or change their address before enabling them again. A discovery which finds an address already used by an active device now fails, without creating the device (a discovery whose device couldn't be stored was reported as successful).
+* <strong>IPv6 device management</strong>: devices can be fully managed over IPv6 (see <a href="../user-guide/devices/#adding-devices">Adding devices</a>): HTTP accesses, uploads to Netshot, automatic snapshots triggered by Syslog messages and SNMP traps, subnet scans. What changes for an existing installation:
+* The IPv6 management addresses of the devices, and the specific addresses of their accesses, are stored in their canonical form (compressed, lower case): the upgrade rewrites them. <code>2001:db8:0:0:0:0:0:1</code> and <code>2001:db8::1</code> used to be two different addresses: if two active devices turn out to have the same one, the oldest one stays active and the others are disabled, with the comment described above.
+* The loopback (<code>::1</code>) and unspecified (<code>::</code>) addresses are now refused as management addresses, as their IPv4 counterparts already were, as well as an address in brackets (the upgrade removes the brackets).
+* A domain has an IPv4 server address, an IPv6 one or both: one of them can be missing (null), so a client of the REST API v1 must not expect <code>server4Address</code> to be always there. <code>server6Address</code> can now be written, and is null instead of <code>0:0:0:0:0:0:0:0</code> when there is none (in the webhook payloads too; the legacy API still gives the latter). <strong>A <code>PUT /api/v1/domains/{id}</code> without <code>server6Address</code> removes the IPv6 address</strong>; the legacy API only edits the IPv4 address, and keeps the IPv6 one. The server addresses must be literal IP addresses: a host name is no longer resolved.
+* The REST API v1 and the search queries give the IPv6 addresses in their canonical form. The legacy API still gives the addresses of the interfaces in the long form.
+* The Syslog server, the SNMP trap receiver and the embedded SSH server already listened on the IPv6 addresses of the host with the default listen address (<code>0.0.0.0</code>), but the Syslog messages and the traps received in IPv6 were ignored. They now trigger automatic snapshots: check that your firewall filters these ports in IPv6 as in IPv4.
+* When a Syslog message or a trap comes from an address several devices in production share (one added by IP address, another one by name), a snapshot is now scheduled for each of them; the message failed with an error before.
+* Docker: the containers need IPv6 to reach devices over it, see <a href="../installation/docker/#managing-devices-over-ipv6">Managing devices over IPv6</a>.
+* Vault: the Vault paths are now checked: a secret path (credential set fields) or a mount path (KV, AppRole and JWT mounts of a Vault instance) with an empty, <code>.</code> or <code>..</code> segment, or with a <code>%</code>, <code>?</code>, <code>#</code> or control character, is refused (400, <code>NETSHOT_INVALID_REQUEST_PARAMETER</code>), as is a secret path without a key (<code>&lt;secret path&gt;/&lt;key&gt;</code>, which never resolved), and a stored one fails to resolve (the connection to the device fails, with the reason in the task log). Netshot also no longer follows the HTTP redirections of the Vault server. Vault redirected such paths to their clean form (<code>app/../admin/creds</code> to <code>admin/creds</code>, even out of the KV mount), so a Vault path could read another secret than the one it named, within the limits of the Vault policy of Netshot. The other special characters of a path (spaces, accents...) are now URL-encoded. If a credential set uses such a path, give it the clean path of the secret.
+* API tokens: a token can now have an expiration date, chosen at its creation (1 year by default in the Web UI). The existing tokens, and the ones created by the legacy API, never expire.
+* Vault: a Vault instance now has a <strong>Non-admin use</strong> setting (<code>nonAdminUse</code> in the REST API v1), off by default: only the instances allowing it are visible to the users who are not administrators (web UI and REST API v1; the legacy API is unchanged and lists all the instances), can be used in the credentials specific to a device, and are offered in the device dialog (to the administrators too) (the global credential sets can use any instance). The upgrade turns it on for the instances which the specific credentials of a device access already use, so that they keep working. Check these instances: their Vault policy now bounds what a user who can edit a device can read (see <a href="../user-guide/administration/#vault-instances">Vault instances</a>).
+* XML request bodies (<code>Content-Type: application/xml</code>) used to be rejected with a 500 error on all <code>POST</code> and <code>PUT</code> endpoints, and are now accepted, with the same properties as the JSON bodies (the name of the root element is ignored). Clients which sent JSON are not affected. See <a href="../api/rest-api/#xml-requests">XML requests</a>.
+* Command line: <code>netshot.jar</code> now takes a command as first argument, <code>start</code> (the server) by default, so the existing command lines (<code>java -jar netshot.jar -c /etc/netshot.conf</code>) are unchanged; see <a href="../configuration-reference/#command-line">Command line</a>. The demo data are now loaded with the <code>demo generate</code> command (<code>java -jar netshot.jar demo generate</code>): the <code>net.netshot.netshot.tools.DemoDataCreator</code> class can no longer be run on its own. The device list extractor (<code>net.netshot.netshot.tools.DeviceListExtractor</code>, which printed the devices with their credentials in clear, in the CSV format of the Cisco Prime device import) is removed. The version is now printed by the <code>version</code> command (<code>java -jar netshot.jar version</code>): the <code>-v</code> (<code>--version</code>) option is removed. The configuration file option <code>-c</code> is a global option, given before the command (<code>java -jar netshot.jar -c /etc/netshot.conf start</code>). An invalid command line (unknown option...) now exits with code <code>2</code> (it was <code>1</code>), with the usage of the command.</p>
+</li>
+</ul>
+<h3 id="any-version-to-0252">Any version to 0.25.2+<a class="headerlink" href="#any-version-to-0252" title="Permanent link">&para;</a></h3>
+<p>The two notes below only apply to 0.25.2: Netshot 0.26.0 and newer require GraalVM for JDK 25 (see above), which includes the fix.</p>
+<p><strong>Java/GraalVM</strong>: the container image now ships Oracle GraalVM for JDK 21.0.12, for the latest Java security fixes. On a Linux installation, upgrade the Java environment to GraalVM 21.0.12 as described in the <a href="../installation/linux/#2-install-the-graalvm-jre">install guide</a>.</p>
+<p><strong>CVE-2026-114938</strong>: this Java vulnerability (heap overflow in the JIT-compiled Base64 decoding, on x86-64 CPUs with AVX-512 VBMI) also affects GraalVM 21.0.12. It is fixed in Oracle GraalVM for JDK 21.0.13.1, but that build is released under the GraalVM OTN license (no longer the GraalVM Free Terms and Conditions), so it can't be shipped in the container image; you may install it on your Linux server if your Oracle license allows. Netshot is now started with <code>-XX:-UseBASE64Intrinsics</code>, which disables the vulnerable code: the container image, <code>systemd-netshot</code> and <code>initd-netshot</code> include it. If you start Netshot with your own service file or command line, add <code>-XX:-UseBASE64Intrinsics</code> to the <code>java</code> options.</p>
+<h3 id="any-version-to-0251">Any version to 0.25.1+<a class="headerlink" href="#any-version-to-0251" title="Permanent link">&para;</a></h3>
+<p><strong>Clustering</strong>: the tasks working on a device (snapshot, diagnostics, compliance check) are now always assigned to the same runner while the set of available runners doesn't change; they went to a random runner, as the other tasks still do (according to the runner weights). The distribution of the tasks between the runners may change after the upgrade.</p>
+<p><strong>Reverse proxy</strong>: the session cookie is now marked as <code>Secure</code> (only sent over HTTPS) when <code>netshot.http.trustxforwardedfor</code> is enabled (as in the provided <code>compose.yaml</code>), in addition to when Netshot serves HTTPS itself. If users access Netshot over plain HTTP through a reverse proxy, set the new <code>netshot.http.securecookie</code> option to <code>false</code>, otherwise they won't be able to log in. If Netshot is accessed over HTTPS through a reverse proxy without <code>trustxforwardedfor</code>, set <code>netshot.http.securecookie</code> to <code>true</code>.</p>
+<p><strong>Static groups</strong>: since 0.25.0, a device was removed from all its static groups each time its dynamic groups were refreshed, that is after a snapshot, a compliance check, diagnostics, a script run, a device type discovery, or a device creation or update through the API (<a href="https://github.com/netshot-net/Netshot/issues/413">#413</a>). This is fixed, but the lost memberships can't be restored automatically: check your static groups after the upgrade, and add the missing devices again (or restore them from a database backup taken before the upgrade to 0.25).</p>
+<p><strong>Search by IP</strong>: since the upgrade to 0.25.0, the devices created with an earlier version were missing their resolved management IP address until their next successful snapshot. Until then, a search by IP (such as typing an address in the device search box) couldn't find them by their management address, and an SNMP trap or a syslog message from that address didn't trigger an automatic snapshot. A device that is never successfully snapshotted, such as a <code>[NONAME]</code> device, stayed in that state. The upgrade sets the missing address of all the devices whose management address is an IP address.</p>
+<p><strong>Tasks</strong>: the upgrade indexes the device columns of the task table, which lost their indexes in 0.25.0: listing the tasks of a device (device page) and deleting a device scanned the whole table, which got slower as the task history grew. Building the indexes may take a little while on a large task table.</p>
+<p><strong>HPE ArubaOS-Switch driver</strong>: the family of these switches is now <code>Aruba &lt;platform&gt;</code> (e.g. <code>Aruba 2530</code>) instead of <code>Avaya &lt;platform&gt;</code>, and the disabled ports are now shown as disabled (all the ports were shown as enabled). The family changes at the next snapshot of each device: update the dynamic groups, compliance rules and reports which select these switches by an <code>Avaya</code> family.</p>
+<p><strong>REST API</strong>: a <code>null</code> name in a domain or group request now answers 400 (<code>NETSHOT_INVALID_DOMAIN_NAME</code>, <code>NETSHOT_INVALID_GROUP_NAME</code>) instead of 500, and a <code>null</code> domain description is stored as empty. Updating a hook with <code>"triggers": null</code> (<code>PUT /hooks/{id}</code>) now removes all its triggers, as on creation, instead of failing with a 500 error.</p>
+<p><strong>Repeating tasks</strong>: the next run of a repeating task is now computed from its reference date by whole periods. When the reference date was in an earlier year, it was moved to the previous year (same month and day), so a weekly task changed its weekday each year (a task created on a Tuesday in 2023 ran on Fridays in 2026), a task every N days or weeks lost its phase, and a monthly task on the 31<sup>st</sup> moved to the 28<sup>th</sup> after February. Such tasks go back to their original schedule at their next run.</p>
+<p><strong>Device comments</strong>: they can now be 4096 characters long (255 before). A script (driver, device script or diagnostic) setting longer comments now fails with a clear script error; before, comments over 255 characters set by a script made the save of the device fail with a database error. The REST API answers 400 (<code>NETSHOT_INVALID_REQUEST_PARAMETER</code>) to longer comments in a device update (it answered 500, with a database error).</p>
+<p><strong>Interrupted tasks</strong>: a task found running when Netshot starts (Netshot was stopped, crashed or was killed during its run), or running on a cluster member which is lost, is now marked as failed instead of being run again from the start (a script could be applied twice); the next occurrence of a repeating task is scheduled, and a group task still resumes. A running task interrupted at a past fixed date is now failed instead of cancelled as "too late to run".</p>
+<h3 id="any-version-to-020">Any version to 0.20+<a class="headerlink" href="#any-version-to-020" title="Permanent link">&para;</a></h3>
+<p>Java environment must be upgraded to GraalVM for Java 21. Check the <a href="../installation/linux/">install guide</a> for version details.</p>
+<h3 id="any-version-to-019">Any version to 0.19+<a class="headerlink" href="#any-version-to-019" title="Permanent link">&para;</a></h3>
+<p>Java environment must be upgraded to GraalVM for Java 17. Check the <a href="../installation/linux/">install guide</a> for version details.</p>
+<h3 id="any-version-to-016">Any version to 0.16+<a class="headerlink" href="#any-version-to-016" title="Permanent link">&para;</a></h3>
+<p>Starting with version 0.16, Netshot relies on GraalVM capabilities to execute JavaScript and Python driver, compliance and diagnostic scripts. Thus the standard Oracle or OpenJDK JRE must be replaced by a GraalVM JRE.</p>
+<p>Please refer to the <a href="../installation/linux/">install guide</a> to set up GraalVM.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For each version, check the <a href="../installation/linux/">install guide</a> for the proper GraalVM version to use.</p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../installation/building-from-source/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Building from source">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Building from source
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../user-guide/devices/" class="md-footer__link md-footer__link--next" aria-label="Next: Devices">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Devices
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/netshot-net/Netshot" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"search":"../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e886cdf1.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,3165 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Configuration and Compliance Management Software for network devices">
+      
+      
+      
+        <link rel="canonical" href="https://docs.netshot.net/v0.26.0-rc.1/configuration-reference/">
+      
+      
+        <link rel="prev" href="../clustering-ha/">
+      
+      
+        <link rel="next" href="../api/rest-api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="zensical-0.0.55">
+    
+    
+      
+        <title>Configuration file (netshot.conf) reference - Netshot</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.20815dad.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.dfe2e883.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-file-netshotconf-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="Netshot" class="md-header__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="Netshot">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Netshot
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration file (netshot.conf) reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="Netshot" class="md-nav__button md-logo" aria-label="Netshot" data-md-component="logo">
+      
+  <img src="../assets/logo.svg" alt="Netshot">
+
+    </a>
+    Netshot
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/netshot-net/Netshot" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    netshot-net/Netshot
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Installation
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux server
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/building-from-source/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building from source
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Upgrading
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User guide
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/devices/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Devices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/compliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/script-toolbox/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Script toolbox
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reports
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/tasks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tasks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/administration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Administration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-guide/device-drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Device drivers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Examples
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/compliance-rule-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: text-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/compliance-rule-script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compliance rule: script-based
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/diagnostic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnostic example
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../clustering-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clustering and High Availability
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration reference
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration reference
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#secrets-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Secrets in files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logging
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Database
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#embedded-http-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedded HTTP server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ssl-tls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SSL / TLS
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#syslog-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Syslog server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snmp-trap-receiver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SNMP trap receiver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#embedded-ssh-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedded SSH server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        User authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vault-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vault integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device drivers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Snapshots
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tasks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-ssh-telnet-connections-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CLI (SSH / Telnet) connections to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#http-connections-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTP connections to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snmp-requests-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SNMP requests to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#javascript-vm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JavaScript VM
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-vm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python VM
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cryptographic-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cryptographic libraries
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API and integrations
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  API and integrations
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rest-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/rest-api-v1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  REST API v1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/webhooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Webhooks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Extending Netshot
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Extending Netshot
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/writing-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Writing a new driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/loading-a-driver/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Loading an alternative driver
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/python-virtualenv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python virtualenv for additional packages
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backend-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Backend architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Troubleshooting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Command line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#secrets-in-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Secrets in files
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Logging
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Database
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#embedded-http-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedded HTTP server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ssl-tls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SSL / TLS
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#syslog-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Syslog server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snmp-trap-receiver" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SNMP trap receiver
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#embedded-ssh-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Embedded SSH server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#user-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        User authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vault-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Vault integration
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#device-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Device drivers
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snapshots" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Snapshots
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tasks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cli-ssh-telnet-connections-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CLI (SSH / Telnet) connections to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#http-connections-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        HTTP connections to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#snmp-requests-to-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SNMP requests to devices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#javascript-vm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        JavaScript VM
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#python-vm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Python VM
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cryptographic-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cryptographic libraries
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clustering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Clustering
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="configuration-file-netshotconf-reference">Configuration file (netshot.conf) reference<a class="headerlink" href="#configuration-file-netshotconf-reference" title="Permanent link">&para;</a></h1>
+<p>Netshot's global settings are configured in a file called <code>netshot.conf</code>. On startup, Netshot looks for this file in the current directory, then in <code>/etc/netshot.conf</code>. Netshot won't start if no such file is found.</p>
+<p>Each line has the form:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>parameter = value
+</span></code></pre></div>
+<p>Lines starting with <code>#</code> are ignored.</p>
+<p>Netshot reloads its configuration when it receives a <code>HUP</code> signal (e.g. <code>systemctl reload netshot</code>). The <strong>Reload</strong> column of the tables below tells whether a parameter is applied by such a reload (<strong>Yes</strong>), or only at the next start of Netshot (<strong>Restart</strong>; Netshot logs a warning when such a parameter is changed by a reload). If the configuration can't be read on a reload (no readable configuration file, unreadable secret file), Netshot logs an error and keeps its current configuration. A reload reads the configuration file Netshot was started with (<code>-c</code> option, or the first readable one of <code>netshot.conf</code> and <code>/etc/netshot.conf</code>). A <code>HUP</code> signal received while Netshot starts reloads the configuration too (the services already started apply it, the next ones read it when they start). If Netshot is started with <code>nohup</code> (or with <code>HUP</code> ignored by another way), it can't receive the signal: Netshot logs a warning at startup, and the configuration is only applied at the next start.</p>
+<p>A warning is logged for each <code>netshot.*</code> parameter (or <code>NETSHOT_*</code> environment variable) which doesn't match any known parameter, typically a typo.</p>
+<p>Some parameters define the items of a numbered list, with <code>N</code> in their name: the RADIUS servers (<code>netshot.aaa.radiusN.*</code>), the TACACS+ servers (<code>netshot.aaa.tacacsN.*</code>) and the remote Syslog destinations (<code>netshot.log.syslogN.*</code>). <code>N</code> is a number starting at <code>1</code>, without leading zero (<code>radius1</code>, <code>radius2</code>, ...). The number of items isn't limited, and the numbers don't need to follow each other: they only give the order of the items. An item is defined by its main parameter (the IP address of a server, the host of a Syslog destination): when it isn't set, or is empty, the other parameters of the item are ignored, with a warning at startup and on each reload. Setting the main parameter alone to an empty value (e.g. with an environment variable) disables an item, without warning.</p>
+<p>A renamed parameter is still read under its former name (when the new one isn't set), with a warning at startup and on each reload telling the new name: <code>netshot.db.driver_class</code> (now <code>netshot.db.driverclass</code>), <code>netshot.db.encryptionPassword</code> (now <code>netshot.db.encryptionpassword</code>), <code>netshot.syslog.disabled</code> (now <code>netshot.syslog.enabled</code>, inverted) and <code>netshot.snmptrap.disabled</code> (now <code>netshot.snmptrap.enabled</code>, inverted).</p>
+<p>Every parameter can also be passed as an environment variable: replace <code>.</code> with <code>_</code> and upper-case it. For example, <code>netshot.log.file</code> becomes <code>NETSHOT_LOG_FILE</code>. The environment variables take precedence over the configuration file. To ignore them (e.g. when the environment of the process can't be controlled), start Netshot with the <code>-E</code> (<code>--ignore-env</code>) <a href="#command-line">global option</a>.</p>
+<h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>java -jar netshot.jar [-c &lt;file&gt;] [-E] [command] [options]
+</span></code></pre></div>
+<p>The global options come first, then the command, <code>start</code> if none is given (<code>demo</code> is a group of commands: its command follows it, e.g. <code>demo generate</code>), then the options of the command:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start</code></td>
+<td>Starts the Netshot server (the default: <code>java -jar netshot.jar -c /etc/netshot.conf</code> starts the server).</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Prints the version of Netshot, then exits.</td>
+</tr>
+<tr>
+<td><code>demo generate</code></td>
+<td>Fills the database with demo data (domains, about 5000 devices with configurations, groups, a diagnostic), then exits. It updates the database schema first, and refuses to run if the database already has a domain, unless <code>--force</code> is given. For tests and demos only.</td>
+</tr>
+</tbody>
+</table>
+<p>Global options (before the command):</p>
+<ul>
+<li><code>-c &lt;file&gt;</code> (or <code>--config &lt;file&gt;</code>): the configuration file, by default <code>netshot.conf</code> in the current directory, then <code>/etc/netshot.conf</code>, e.g. <code>java -jar netshot.jar -c /etc/netshot.conf demo generate</code>.</li>
+<li><code>-E</code> (or <code>--ignore-env</code>): ignores the <code>NETSHOT_*</code> environment variables (including the <code>NETSHOT_*_FILE</code> secret file variables): the configuration comes from the configuration file only, at startup and on each reload. The variables stay in the environment of the process (visible e.g. to user-written Python scripts if <code>netshot.python.allowallaccess</code> is enabled).</li>
+</ul>
+<p>Options of the commands:</p>
+<ul>
+<li><code>-h</code> (or <code>--help</code>, any command, and without command): prints the help of the command (e.g. <code>java -jar netshot.jar demo generate -h</code>), and exits. The help without command lists the commands.</li>
+<li><code>--force</code> (<code>demo generate</code> only): creates the demo data even if the database already has domains. The demo data are created in a single transaction: if one of their names is already taken (the domains <code>Domain 1</code> to <code>Domain 3</code>, the group <code>All</code>, the diagnostic <code>Reload reason</code>, e.g. when the demo data are already loaded), nothing is created.</li>
+</ul>
+<p>The exit code is <code>0</code> on success, <code>1</code> if the command fails (e.g. the server can't start), <code>2</code> if the command line is invalid (unknown command or option, the usage is printed).</p>
+<p>In a container, run the commands in the Netshot container, e.g. <code>docker compose exec netshot java -jar /usr/local/netshot/netshot.jar demo generate</code> (the <code>NETSHOT_*</code> environment variables of the container apply). The commands must be run with <code>java -jar</code> (not with <code>java -cp netshot.jar &lt;class&gt;</code>): Netshot needs the Java agent the jar declares.</p>
+<h2 id="secrets-in-files">Secrets in files<a class="headerlink" href="#secrets-in-files" title="Permanent link">&para;</a></h2>
+<p>Secret parameters can be read from a file instead of being set inline: set the parameter name followed by <code>.file</code> (or <code>_FILE</code> for the environment variable) to the path of the file containing the secret. For example, <code>NETSHOT_DB_PASSWORD_FILE=/run/secrets/db_password</code> makes Netshot read the database password from <code>/run/secrets/db_password</code>. This is the recommended way to pass secrets to a container (Docker/Compose secrets, Kubernetes secrets mounted as files).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Prefer secret files over environment variables: the environment of the Netshot process is visible to anyone who can inspect the process or the container, and to user-written Python scripts if <code>netshot.python.allowallaccess</code> is enabled (or with Netshot versions older than 0.25.1).</p>
+</div>
+<p>This applies to the following parameters:</p>
+<ul>
+<li><code>netshot.db.url</code>, <code>netshot.db.readurl</code>, <code>netshot.db.username</code>, <code>netshot.db.password</code>, <code>netshot.db.encryptionpassword</code></li>
+<li><code>netshot.http.ssl.keystore.pass</code></li>
+<li><code>netshot.snmptrap.community</code>, <code>netshot.snmptrap.user</code></li>
+<li><code>netshot.aaa.radiusN.secret</code>, <code>netshot.aaa.tacacsN.secret</code>, <code>netshot.aaa.oidc.clientsecret</code></li>
+</ul>
+<p>Rules:</p>
+<ul>
+<li>The file takes precedence over the inline parameter. A warning is logged if the parameter is also set as an environment variable, which should then be removed.</li>
+<li>The whole file content is used as the secret, except trailing line breaks.</li>
+<li>If the file is set but can't be read, is empty, or is larger than 64 KB, Netshot fails to start, or keeps its current configuration on a reload (it doesn't fall back to the inline value or to the default value).</li>
+<li>Secrets are read again on each reload, like the other parameters: a changed secret is applied by a reload if its parameter is reloadable (see the <strong>Reload</strong> column).</li>
+</ul>
+<h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.log.file</code></td>
+<td>Location of the main log file. Use <code>CONSOLE</code> to log to stdout instead (useful for debugging or container deployments). Default: <code>netshot.log</code> in the current directory.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.maxsize</code></td>
+<td>Maximum size (MB) of the log file before rotation. Default: <code>2</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.count</code></td>
+<td>Number of rotated log files to keep. Default: <code>5</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.level</code></td>
+<td>Global log level: <code>OFF</code>, <code>ERROR</code>, <code>WARN</code>, <code>INFO</code>, <code>DEBUG</code>, <code>TRACE</code>, <code>ALL</code>. Default: <code>WARN</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.class.&lt;ClassName&gt;</code></td>
+<td>Overrides the log level for a specific class or package logger, e.g. <code>netshot.log.class.org.apache.sshd = DEBUG</code>. Only read from the configuration file, not from environment variables. An invalid level is reported as an error and leaves the logger level unchanged.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.audit.file</code></td>
+<td>Enables audit logging (authentication, authorization) to the given file. Also requires <code>netshot.log.audit.level</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.audit.level</code></td>
+<td>Log level for audit messages.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.audit.count</code></td>
+<td>Number of rotated audit log files to keep. Default: <code>5</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.audit.maxsize</code></td>
+<td>Maximum size (MB) of the audit log file before rotation. Default: <code>2</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.syslogN.host</code></td>
+<td>Enables remote Syslog logging to the given host. Use other numbers (<code>syslog1</code>, <code>syslog2</code>, ...) for more destinations, see the numbered parameters at the top of this page.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.syslogN.port</code></td>
+<td>Remote Syslog port.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.log.syslogN.facility</code></td>
+<td>Remote Syslog facility.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.db.url</code></td>
+<td>JDBC URI of the database, e.g. <code>jdbc:postgresql://localhost:5432/netshot01?sslmode=disable</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.username</code></td>
+<td>Database username.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.password</code></td>
+<td>Database password.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.encryptionpassword</code></td>
+<td>Password used to encrypt sensitive data (such as device credentials) stored in the database. Default: <code>NETSHOT</code> — <strong>change this in production</strong>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.encryptionpassword.required</code></td>
+<td>Set to <code>true</code> to prevent Netshot from starting if <code>netshot.db.encryptionpassword</code> isn't set (instead of using the default value). Enabled in the container image. Default: <code>false</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.readurl</code></td>
+<td>JDBC URI of a secondary, read-only database. See <a href="../clustering-ha/">Clustering and High Availability</a>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.driverclass</code></td>
+<td>JDBC driver class. Default: <code>org.postgresql.Driver</code>.</td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<p>Netshot opens its PostgreSQL sessions without JIT compilation (<code>jit=off</code>, given to the JDBC driver as the <code>options</code> connection parameter, <code>-c jit=off</code>): its queries are short, and compiling the plans of its large generated statements (device searches, dynamic groups) took longer than running them. An <code>options</code> parameter in <code>netshot.db.url</code> (e.g. <code>?options=-c%20jit%3Don</code>) replaces it. If a connection pooler such as PgBouncer sits between Netshot and PostgreSQL, it must accept the <code>options</code> startup parameter (or ignore it, with PgBouncer's <code>ignore_startup_parameters = options</code>).</p>
+<p>Advanced connection pool tuning (see the <a href="https://www.mchange.com/projects/c3p0/#configuration">c3p0 documentation</a> for details):</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.db.pooler.minpoolsize</code></td>
+<td><code>5</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.maxpoolsize</code></td>
+<td><code>50</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.maxstatements</code></td>
+<td><code>50</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.maxidletimeout</code></td>
+<td><code>1800</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.maxconnectionage</code></td>
+<td><code>0</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.testconnectiononcheckout</code></td>
+<td><code>true</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.testconnectiononcheckin</code></td>
+<td><code>false</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.idleconnectiontestperiod</code></td>
+<td><code>0</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.connectionisvalidtimeout</code></td>
+<td><code>0</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.unreturnedconnectiontimeout</code></td>
+<td><code>1800</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.checkouttimeout</code></td>
+<td><code>0</code> (ms to wait for a free connection when the pool is exhausted, <code>0</code> = wait indefinitely)</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.system.minpoolsize</code></td>
+<td><code>1</code></td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.db.pooler.system.maxpoolsize</code></td>
+<td><code>5</code></td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<p>A running device task (snapshot, diagnostics, script) holds a connection of the main pool for most of its execution, so <code>netshot.db.pooler.maxpoolsize</code> must comfortably exceed <code>netshot.tasks.threadcount</code> (at least 10 more; Netshot logs a warning at startup otherwise). The <code>system</code> pool is a small, separate pool used for task dispatch and cluster bookkeeping, so that these can't be starved by running tasks. Make sure the total number of connections (each Netshot instance: main pool + system pool + 2, plus the read-only pool if configured) stays below PostgreSQL's <code>max_connections</code>.</p>
+<h2 id="embedded-http-server">Embedded HTTP server<a class="headerlink" href="#embedded-http-server" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.http.enabled</code></td>
+<td>Enables the embedded HTTP(S) server (the Web UI/REST API listener). Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.ssl.enabled</code></td>
+<td>Enables HTTPS (vs plain HTTP). Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.ssl.keystore.file</code></td>
+<td>Path to the keystore holding the HTTPS certificate. Default: <code>netshot.jks</code> in the current directory — required when SSL is enabled.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.ssl.keystore.pass</code></td>
+<td>Password of the HTTPS keystore. Default: <code>netshotpass</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.baseurl</code></td>
+<td>Base URL Netshot advertises itself as, e.g. behind a reverse proxy. Default: <code>http://localhost:8443</code> (SSL) or <code>http://localhost:8080</code> (plain).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.baseport</code></td>
+<td>TCP port of the embedded server. Default: <code>8443</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.staticpath</code></td>
+<td>URL path under which the Web UI static assets are served. Default: <code>/</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.apipath</code></td>
+<td>URL path under which the REST API is served (the v1 API is served under <code>&lt;apipath&gt;/v1</code>). Default: <code>/api</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.api.v0.enabled</code></td>
+<td>Serves the <a href="../api/rest-api/">legacy REST API</a> (v0, under <code>netshot.http.apipath</code>), for the existing integrations; the Web UI uses the <a href="../api/rest-api-v1/">v1 API</a>. Default: <code>false</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.api.pagesize.default</code></td>
+<td>Number of items of a page of a v1 API list when the request gives no <code>limit</code>. Default: <code>100</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.http.api.export.maxrows</code></td>
+<td>Maximum number of rows of a list exported as CSV or Excel by the v1 API (an export isn't paginated; a larger one is refused with a 400 error). Default: <code>100000</code> (1 to 5000000).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.http.trustxforwardedfor</code></td>
+<td>Trust the <code>X-Forwarded-For</code> header to log the real client IP (used in AAA audit) when behind a proxy. Default: <code>false</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.http.sessioncookiename</code></td>
+<td>Name of the session cookie.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.http.securecookie</code></td>
+<td>Sets the <code>Secure</code> flag on the session cookie, so that browsers only send it over HTTPS. Default: <code>true</code> if <code>netshot.http.ssl.enabled</code> or <code>netshot.http.trustxforwardedfor</code> is enabled (Netshot serving HTTPS, or behind a reverse proxy, expected to serve HTTPS), <code>false</code> otherwise. Set to <code>false</code> if users access Netshot over plain HTTP through a reverse proxy, otherwise browsers won't keep the session.</td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ssl-tls">SSL / TLS<a class="headerlink" href="#ssl-tls" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.ssl.truststore.file</code></td>
+<td>Path to an additional Java truststore to use, e.g. to trust an internal CA when Netshot makes outbound HTTPS calls (Vault, webhooks, device HTTPS access).</td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<h2 id="syslog-server">Syslog server<a class="headerlink" href="#syslog-server" title="Permanent link">&para;</a></h2>
+<p>The embedded Syslog server listens for messages that indicate a device configuration may have changed.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.syslog.port</code></td>
+<td>UDP port to listen on. Default: <code>514</code> (requires root on Linux).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.syslog.listenaddress</code></td>
+<td>IP address to bind to. Default: <code>0.0.0.0</code> (every IPv4 and IPv6 address of the host).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.syslog.enabled</code></td>
+<td>Enables the embedded Syslog server. Default: <code>true</code>. Formerly <code>netshot.syslog.disabled</code> (inverted), still read.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>To avoid running as root, listen on a high port (e.g. <code>1514</code>) and redirect with <code>iptables</code>, as described in the <a href="../installation/linux/">installation guide</a>.</p>
+<h2 id="snmp-trap-receiver">SNMP trap receiver<a class="headerlink" href="#snmp-trap-receiver" title="Permanent link">&para;</a></h2>
+<p>The embedded SNMP trap receiver listens for traps that indicate a device configuration may have changed.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.snmptrap.port</code></td>
+<td>UDP port to listen on. Default: <code>162</code> (requires root on Linux).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.listenaddress</code></td>
+<td>IP address to bind to. Default: <code>0.0.0.0</code> (every IPv4 and IPv6 address of the host).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.community</code></td>
+<td>SNMP community (or space-separated list of communities) accepted from devices. No SNMP v1/v2c trap is accepted unless set.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.engineid</code></td>
+<td>SNMP engine ID, as hexadecimal bytes separated by colons (e.g. <code>80:00:1f:88:80:...</code>). Default: auto-generated at startup.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.user</code></td>
+<td>SNMPv3 user(s) allowed to send traps, space-separated for multiple entries. Format: <code>username protocols [authkey] [privkey]</code>, where <code>protocols</code> is a pipe-separated list of auth (<code>MD5</code>, <code>SHA</code>, <code>HMAC128SHA224</code>, <code>HMAC192SHA256</code>, <code>HMAC256SHA384</code>, <code>HMAC384SHA512</code>) and privacy (<code>DES</code>, <code>3DES</code>, <code>AES128</code>, <code>AES192</code>, <code>AES256</code>) protocols. No SNMPv3 user is defined by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.threadcount</code></td>
+<td>Number of worker threads processing incoming traps. Default: <code>2</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmptrap.enabled</code></td>
+<td>Enables the embedded SNMP trap receiver. Default: <code>true</code>. Formerly <code>netshot.snmptrap.disabled</code> (inverted), still read.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>As with Syslog, listen on a high port and redirect with <code>iptables</code> to avoid running as root.</p>
+<h2 id="embedded-ssh-server">Embedded SSH server<a class="headerlink" href="#embedded-ssh-server" title="Permanent link">&para;</a></h2>
+<p>Netshot embeds an SSH server, primarily so managed devices can push their backup archive to Netshot over SCP or SFTP (e.g. Fortinet FortiManager/FortiAnalyzer).</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.sshserver.enabled</code></td>
+<td>Enables the embedded SSH server. Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.sftp.enabled</code></td>
+<td>Enables the SFTP server (requires the SSH server). Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.scp.enabled</code></td>
+<td>Enables the SCP server (requires the SSH server). Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.port</code></td>
+<td>TCP port to listen on. Default: <code>2022</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.externalport</code></td>
+<td>External TCP port as seen by managed devices, if different from <code>.port</code> (e.g. behind NAT). Defaults to <code>.port</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.listenaddress</code></td>
+<td>IP address to bind to. Default: <code>0.0.0.0</code> (every IPv4 and IPv6 address of the host).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.hostkeypath</code></td>
+<td>Path to persist SSH host keys. Defaults to the system temp folder (keys regenerate on reboot) — set this explicitly in production so device-side host key pinning stays valid across restarts.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.maxconcurrentsessions</code></td>
+<td>Maximum concurrent SSH server sessions. Default: <code>10</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.kexalgorithms</code></td>
+<td>Comma-separated list of key exchange algorithms.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.hostkeyalgorithms</code></td>
+<td>Comma-separated list of host key algorithms.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.ciphers</code></td>
+<td>Comma-separated list of ciphers.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.macs</code></td>
+<td>Comma-separated list of MAC algorithms.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.sshserver.compressionalgorithms</code></td>
+<td>Comma-separated list of compression algorithms.</td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<p>Some devices (e.g. Cisco ISE) require the server on TCP/22. To avoid binding the reserved port directly or conflicting with the system's own OpenSSH server, listen on a high port and redirect with <code>iptables</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>netshot.sshserver.port = 11022
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>netshot.sshserver.externalport = 22
+</span></code></pre></div>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>iptables<span class="w"> </span>-t<span class="w"> </span>nat<span class="w"> </span>-A<span class="w"> </span>PREROUTING<span class="w"> </span>-p<span class="w"> </span>tcp<span class="w"> </span>--dport<span class="w"> </span><span class="m">22</span><span class="w"> </span>-j<span class="w"> </span>REDIRECT<span class="w"> </span>--to-port<span class="w"> </span><span class="m">11022</span><span class="w"> </span>-s<span class="w"> </span><span class="m">10</span>.255.255.0/24
+</span></code></pre></div>
+<h2 id="user-authentication">User authentication<a class="headerlink" href="#user-authentication" title="Permanent link">&para;</a></h2>
+<p>Local authentication / password policy:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.maxhistory</code></td>
+<td>Number of previous password hashes kept per user, to prevent reuse.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.maxduration</code></td>
+<td>Days before a local user must change their password.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.mintotalchars</code></td>
+<td>Minimum password length.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.minspecialchars</code></td>
+<td>Minimum number of special characters (<code>!"#$%&amp;'()*+,-./:;&lt;=&gt;?@\[\]^_{}|~</code>).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.minnumericalchars</code></td>
+<td>Minimum number of digits.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.minlowercasechars</code></td>
+<td>Minimum number of lower-case letters.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.passwordpolicy.minuppercasechars</code></td>
+<td>Minimum number of upper-case letters.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>RADIUS authentication:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.aaa.radiusN.ip</code>, <code>.authport</code>, <code>.acctport</code>, <code>.secret</code></td>
+<td>Defines RADIUS server <code>N</code> (<code>radius1</code>, <code>radius2</code>, ..., without limit). The servers are first tried in the order of their numbers; after a failover, the server which answered is tried first. Ports default to <code>1812</code> (authentication) and <code>1813</code> (accounting).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.radiusN.timeout</code></td>
+<td>Timeout (seconds) for that server. Default: <code>5</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.radius.method</code></td>
+<td>Auth method: <code>mschapv2</code> (default), <code>pap</code>, <code>chap</code>, <code>eap-md5</code>, or <code>eap-mschapv2</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.radius.nasidentifier</code></td>
+<td>NAS-Identifier attribute added to requests. Unset by default.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>TACACS+ authentication:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.aaa.tacacsN.ip</code>, <code>.port</code>, <code>.secret</code></td>
+<td>Defines TACACS+ server <code>N</code> (<code>tacacs1</code>, <code>tacacs2</code>, ..., without limit), listed in the order of their numbers. Port defaults to <code>49</code>. Authentication always uses the ASCII method.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.timeout</code></td>
+<td>Timeout (seconds) for TACACS+ requests. Default: <code>5</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.accounting</code></td>
+<td>Logs all write requests as TACACS+ accounting messages.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.attributename</code></td>
+<td>Name of the server-returned attribute holding the user's role.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.readonlyrole</code></td>
+<td>Role value that maps to the Read-only permission level. Default: <code>read-only</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.operatorrole</code></td>
+<td>Role value that maps to the Operator permission level. Default: <code>operator</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.readwriterole</code></td>
+<td>Role value that maps to the Read-write permission level. Default: <code>read-write</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.executereadwriterole</code></td>
+<td>Role value that maps to the Execute-scripts permission level. Default: <code>execute-read-write</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.tacacs.role.adminrole</code></td>
+<td>Role value that maps to the Admin permission level. Default: <code>admin</code>.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Single Sign-On / OIDC authentication — see <a href="../user-guide/administration/#single-sign-on-oidc">Single Sign-On (OIDC)</a> for the full setup walkthrough:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.aaa.oidc.idp.url</code></td>
+<td>URL of the OIDC Identity Provider.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.clientid</code></td>
+<td>OIDC client ID. With the client secret, enables the OIDC login (SSO) of the Web UI; without them, the IdP can still be used for the JWT access tokens of the API only (<code>netshot.aaa.oidc.jwt.enabled</code>).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.clientsecret</code></td>
+<td>OIDC client secret.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.usernameclaimname</code></td>
+<td>ID token claim used as the Netshot username.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.defaultlevel</code></td>
+<td>Default permission level for an OIDC user when no role claim is present.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.claimname</code></td>
+<td>Name of the ID token claim carrying the user's role.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.readonlyrole</code></td>
+<td>Role claim value that maps to the Read-only permission level. Default: <code>read-only</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.operatorrole</code></td>
+<td>Role claim value that maps to the Operator permission level. Default: <code>operator</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.readwriterole</code></td>
+<td>Role claim value that maps to the Read-write permission level. Default: <code>read-write</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.executereadwriterole</code></td>
+<td>Role claim value that maps to the Execute-scripts permission level. Default: <code>execute-read-write</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.role.adminrole</code></td>
+<td>Role claim value that maps to the Admin permission level. Default: <code>admin</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.idp.refreshinterval</code></td>
+<td>How often (ms) Netshot refreshes the IdP's published metadata/keys. Default: <code>43200000</code> (12h).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.idp.retryinterval</code></td>
+<td>Retry interval (ms) after a failed metadata fetch. Default: <code>30000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.jwt.enabled</code></td>
+<td>Accepts the JWT access tokens issued by the OIDC IdP on the REST API (<code>Authorization: Bearer &lt;token&gt;</code>), for instance obtained by a script with the client credentials grant: the signature (keys published by the IdP), the issuer, the audience and the expiration are checked, the username and the permission level are read from the same claims as an OIDC login (the username claim falls back to <code>sub</code>). Default: <code>false</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.aaa.oidc.jwt.audience</code></td>
+<td>Audience (<code>aud</code> claim) the JWT access tokens must be issued for. Default: the OIDC client ID; required when no client is configured (JWT only, without SSO), the tokens are refused otherwise.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>Other:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.aaa.maxidletime</code></td>
+<td>Idle time (seconds) before a logged-in user is disconnected. Default: <code>1800</code>.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vault-integration">Vault integration<a class="headerlink" href="#vault-integration" title="Permanent link">&para;</a></h2>
+<p>Optional integration with a HashiCorp Vault-compatible backend for externally-stored device credentials — see <a href="../user-guide/administration/#vault-instances">Vault instances</a> for how to configure a Vault instance and point credentials at it. These settings tune the client behavior; Vault instance connection details (URL, auth method, mount paths) are configured through the Web UI, not <code>netshot.conf</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.vault.token.renewmarginms</code></td>
+<td>How long (ms) before expiry Netshot renews a Vault auth token, at most half the token's lease (a token without lease is kept until Vault refuses it). Default: <code>30000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.vault.secret.cachettlms</code></td>
+<td>How long (ms) a secret fetched from Vault is cached before being re-fetched. Default: <code>60000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.vault.http.connecttimeoutms</code></td>
+<td>HTTP connect timeout (ms) for calls to Vault, and to the identity provider issuing the JWT (JWT authentication). Default: <code>5000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.vault.http.readtimeoutms</code></td>
+<td>HTTP read timeout (ms) for calls to Vault, and to the identity provider issuing the JWT (JWT authentication). Default: <code>10000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.vault.token.refreshpollintervalseconds</code></td>
+<td>How often (seconds) the background daemon checks whether Vault auth tokens need renewing. Default: <code>60</code> (minimum <code>5</code>).</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="device-drivers">Device drivers<a class="headerlink" href="#device-drivers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.drivers.path</code></td>
+<td>Extra directory to load <a href="../user-guide/device-drivers/">device drivers</a> from, in addition to the embedded ones. If it doesn't exist, no extra driver is loaded (logged at <code>INFO</code>).</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="snapshots">Snapshots<a class="headerlink" href="#snapshots" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.snapshots.dump</code></td>
+<td>Directory to save a copy of each device configuration after every snapshot, in a file named after the device (path separators in the name are replaced by <code>_</code>). No dump is written unless set.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snapshots.auto.interval</code></td>
+<td>Minutes to wait after a detected change before triggering an automatic snapshot. Default: <code>10</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snapshots.auto.anyip</code></td>
+<td>Match a device by any of its known IP addresses (not just management IPs) when identifying the source of a trap/Syslog message. Disabled by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snapshots.binary.path</code></td>
+<td>Directory to save binary file extracts from devices, for drivers that support this.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.tasks.threadcount</code></td>
+<td>Number of tasks that can run concurrently. Default: <code>10</code>. Keep it well below <code>netshot.db.pooler.maxpoolsize</code> (see <a href="#database">Database</a>).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.tasks.devicelock.pollintervalms</code></td>
+<td>Interval (ms) at which a task waiting for its turn on a device checks whether the device is free. Default: <code>3000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.tasks.sequentialpollintervalms</code></td>
+<td>Interval (ms) at which a group task running its devices sequentially checks whether the current device task has finished. Default: <code>3000</code> (range <code>500</code>–<code>60000</code>).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.shutdown.timeout</code></td>
+<td>Max time (seconds) Netshot waits, when it stops (<code>SIGTERM</code>, e.g. <code>systemctl stop</code> or <code>docker stop</code>), for the running tasks to end; the tasks still running after it are marked as failed (the next occurrence of a repeating task is scheduled; a group task resumes at the next start, see <a href="../user-guide/tasks/#interrupted-tasks">Tasks</a>). Default: <code>20</code>. Keep it below the stop timeout of the service manager (Docker: 10 s by default, see <code>stop_grace_period</code>; Kubernetes: <code>terminationGracePeriodSeconds</code>, 30 s by default; systemd: <code>TimeoutStopSec</code>, 90 s by default).</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cli-ssh-telnet-connections-to-devices">CLI (SSH / Telnet) connections to devices<a class="headerlink" href="#cli-ssh-telnet-connections-to-devices" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.cli.telnet.connectiontimeout</code></td>
+<td>Max time (ms) to establish a Telnet session.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.telnet.receivetimeout</code></td>
+<td>Max time (ms) to wait for data on a Telnet session.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.telnet.commandtimeout</code></td>
+<td>Max time (ms) to wait for a command's output over Telnet.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.connectiontimeout</code></td>
+<td>Max time (ms) to establish an SSH session, and for the device to complete the authentication. A device which doesn't answer in time is reported as unreachable ("Unable to connect"), not as rejecting the credentials, and the other credential sets of the access aren't tried.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.receivetimeout</code></td>
+<td>Max time (ms) to wait for data on an SSH session, also between two reads of an SCP download (a device which doesn't answer the <code>scp</code> command).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.commandtimeout</code></td>
+<td>Max time (ms) to wait for a command's output over SSH.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.kexalgorithms</code></td>
+<td>Comma-separated key exchange algorithms for device SSH connections. Default: <code>curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group18-sha512, diffie-hellman-group16-sha512, diffie-hellman-group14-sha256, diffie-hellman-group14-sha1, diffie-hellman-group-exchange-sha256, diffie-hellman-group-exchange-sha1, diffie-hellman-group1-sha1</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.hostkeyalgorithms</code></td>
+<td>Comma-separated host key algorithms for device SSH connections.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.ciphers</code></td>
+<td>Comma-separated ciphers for device SSH connections.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.macs</code></td>
+<td>Comma-separated MAC algorithms for device SSH connections.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.compressionalgorithms</code></td>
+<td>Comma-separated compression algorithms for device SSH connections.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.rekeytimelimit</code></td>
+<td>Re-key device SSH sessions after this time (ms). Default: <code>3600000</code> (1h). <code>0</code> disables this limit.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.rekeydatalimit</code></td>
+<td>Re-key device SSH sessions after this amount of data (bytes). Default: <code>1073741824</code> (1 GiB). <code>0</code> disables this limit.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.rekeyblockslimit</code></td>
+<td>Re-key device SSH sessions after this number of cipher blocks. Default: <code>0</code> (no limit).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.cli.ssh.rekeypacketslimit</code></td>
+<td>Re-key device SSH sessions after this number of packets. Default: <code>2147483648</code> (2³¹). <code>0</code> disables this limit.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="http-connections-to-devices">HTTP connections to devices<a class="headerlink" href="#http-connections-to-devices" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.httpclient.connectiontimeout</code></td>
+<td>Max time (ms) to establish the connection to a device's HTTP(S) API. Default: <code>5000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.httpclient.receivetimeout</code></td>
+<td>Max time (ms) to wait for data from a device's HTTP(S) API (between two reads, not for the whole response). Default: <code>60000</code>.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="snmp-requests-to-devices">SNMP requests to devices<a class="headerlink" href="#snmp-requests-to-devices" title="Permanent link">&para;</a></h2>
+<p>Used by the device type discovery and by the drivers' SNMP requests (SNMPv1, v2c and v3).</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.snmp.timeout</code></td>
+<td>Max time (ms) to wait for the response to an SNMP request, before sending it again. Default: <code>1500</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.snmp.retries</code></td>
+<td>Number of times an SNMP request without response is sent again (<code>0</code> to <code>100</code>). Default: <code>2</code>.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="javascript-vm">JavaScript VM<a class="headerlink" href="#javascript-vm" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.javascript.maxexecutiontime</code></td>
+<td>Max time (ms) a JavaScript compliance rule may run. Default: <code>60000</code>.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="python-vm">Python VM<a class="headerlink" href="#python-vm" title="Permanent link">&para;</a></h2>
+<p>These options apply to Python compliance rules (not to Python diagnostics). To use additional packages, see <a href="../extending/python-virtualenv/">Python virtualenv for additional packages</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.python.virtualenv</code></td>
+<td>Path to the (Graal) Python virtual environment.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.maxexecutiontime</code></td>
+<td>Max time (ms) a Python compliance rule may run. Default: <code>60000</code>.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allowallaccess</code></td>
+<td>Allow all types of host access from Python scripts. <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.filesystemfilter</code></td>
+<td>Set to <code>false</code> to disable filesystem access restrictions for Python scripts. <strong>Insecure</strong> — restrictions are on by default (read-only access to the GraalPy libraries, the virtualenv, and system-wide <code>/proc</code> entries, but not to the Netshot process's own <code>/proc</code> entries; the other files can't be listed, and their existence, size, dates and link targets aren't visible either).</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allowcreateprocess</code></td>
+<td>Allow Python scripts to spawn OS processes. <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allowcreatethread</code></td>
+<td>Allow Python scripts to create threads (needed by some packages, see <a href="../extending/python-virtualenv/#troubleshooting">Python virtualenv</a>). <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allowhostfileaccess</code></td>
+<td>Allow Python scripts to access the host filesystem. <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allowhostsocketaccess</code></td>
+<td>Allow Python scripts to open host sockets. <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>netshot.python.allownativeaccess</code></td>
+<td>Allow Python scripts native access. <strong>Insecure</strong> — off by default.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cryptographic-libraries">Cryptographic libraries<a class="headerlink" href="#cryptographic-libraries" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.cryptolibs.load</code></td>
+<td>Loads additional embedded crypto libraries (Bouncy Castle) needed for certain device SSH algorithms. Default: <code>true</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cryptolibs.tmppath</code></td>
+<td>Temporary directory used to extract those libraries at startup.</td>
+<td>Restart</td>
+</tr>
+</tbody>
+</table>
+<h2 id="clustering">Clustering<a class="headerlink" href="#clustering" title="Permanent link">&para;</a></h2>
+<p>See <a href="../clustering-ha/">Clustering and High Availability</a> for the full model.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+<th>Reload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>netshot.cluster.enabled</code></td>
+<td>Enables clustering mode. Default: <code>false</code>.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cluster.id</code></td>
+<td>Statically assigns this instance's cluster member ID (20 lowercase letters/digits). Recommended when clustering is enabled. Without it, the ID is generated from the main MAC address and the HTTP port (or randomly, if no MAC address is available).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cluster.master.priority</code></td>
+<td>Priority to become cluster master (higher wins).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cluster.runner.priority</code></td>
+<td>Priority to be selected as a task runner (higher wins).</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cluster.runner.weight</code></td>
+<td>Relative weight for task distribution once selected as a runner.</td>
+<td>Restart</td>
+</tr>
+<tr>
+<td><code>netshot.cluster.domainipoverride</code></td>
+<td>Overrides the domain IP address advertised by this node (e.g. for the embedded SSH server), formatted as <code>real_ip\|advertised_ip</code> pairs separated by spaces, e.g. <code>10.0.0.1\|10.0.0.2 2001:db8::1\|2001:db8::2</code>. Each pair applies to the IPv4 or the IPv6 address of the domains; both IP addresses of a domain can be overridden. Only unicast IP addresses are accepted: a pair with another address or a host name is ignored, with a warning in the log.</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../clustering-ha/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Clustering and High Availability">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Clustering and High Availability
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../api/rest-api/" class="md-footer__link md-footer__link--next" aria-label="Next: REST API">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                REST API
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/netshot-net/Netshot" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.sections","navigation.top","navigation.tracking","search.highlight"],"search":"../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.e886cdf1.min.js"></script>
+      
+    
+  </body>
+</html>
