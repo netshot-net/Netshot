@@ -21,6 +21,7 @@ package net.netshot.netshot.feature.vault;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -79,6 +80,9 @@ class VaultManagerTest {
 	/** How long the fake Vault takes to answer a read (ms). */
 	private volatile int readDelay;
 
+	/** How long the fake identity provider takes to answer (ms). */
+	private volatile int idpDelay;
+
 	@BeforeEach
 	void start() throws IOException {
 		this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -112,6 +116,15 @@ class VaultManagerTest {
 		exchange.close();
 	}
 
+	private static void sleep(int delay) {
+		try {
+			Thread.sleep(delay);
+		}
+		catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
 	private String newToken() {
 		String token = "token-" + this.tokenCounter.incrementAndGet();
 		this.validTokens.add(token);
@@ -128,6 +141,7 @@ class VaultManagerTest {
 		String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 		switch (path) {
 			case "/idp/token" -> {
+				sleep(this.idpDelay);
 				String basic = "Basic " + Base64.getEncoder().encodeToString("netshot:client-secret".getBytes(StandardCharsets.UTF_8));
 				if (basic.equals(exchange.getRequestHeaders().getFirst("Authorization")) && body.contains("grant_type=client_credentials")) {
 					reply(exchange, 200, Map.of("access_token", "idp-jwt", "token_type", "Bearer", "expires_in", 300));
@@ -162,12 +176,7 @@ class VaultManagerTest {
 					reply(exchange, 404, Map.of("errors", List.of()));
 					return;
 				}
-				try {
-					Thread.sleep(this.readDelay);
-				}
-				catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-				}
+				sleep(this.readDelay);
 				if (!this.validTokens.contains(exchange.getRequestHeaders().getFirst("X-Vault-Token"))) {
 					reply(exchange, 403, Map.of("errors", List.of("permission denied")));
 				}
@@ -358,6 +367,23 @@ class VaultManagerTest {
 		VaultException error = Assertions.assertThrows(VaultException.class, () -> refused.resolve(Secret.vault(2, "lab/device1/password")));
 		Assertions.assertTrue(error.getMessage().contains("Failed to obtain JWT from IdP for Vault instance 'lab-vault-jwt': Unknown client"),
 			error.getMessage());
+	}
+
+	@Test
+	@DisplayName("JWT: an identity provider which doesn't answer fails the login after the read timeout, the next one tries again")
+	void jwtIdpTimeout() throws Exception {
+		Properties config = new Properties();
+		config.setProperty("netshot.vault.http.readtimeoutms", "300");
+		TestConfig.init(config);
+		this.idpDelay = 10000;
+		VaultManager vault = manager(this.jwt("client-secret"));
+		VaultException error = Assertions.assertTimeoutPreemptively(Duration.ofSeconds(5), () -> Assertions.assertThrows(
+			VaultException.class, () -> vault.resolve(Secret.vault(2, "lab/device1/password"))));
+		Assertions.assertTrue(error.getMessage().contains("Error while obtaining JWT from IdP for Vault instance 'lab-vault-jwt'"),
+			error.getMessage());
+
+		this.idpDelay = 0;
+		Assertions.assertEquals("Secret1", vault.resolve(Secret.vault(2, "lab/device1/password")));
 	}
 
 	@Test

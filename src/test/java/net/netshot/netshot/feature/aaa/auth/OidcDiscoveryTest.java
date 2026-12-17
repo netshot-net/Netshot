@@ -18,10 +18,16 @@
  */
 package net.netshot.netshot.feature.aaa.auth;
 
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
 import java.net.URI;
+import java.net.URL;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +35,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.oauth2.sdk.id.Issuer;
+import com.nimbusds.openid.connect.sdk.SubjectType;
+import com.nimbusds.openid.connect.sdk.op.OIDCProviderMetadata;
 
 import net.netshot.netshot.testing.TestConfig;
 import net.netshot.netshot.feature.aaa.user.UiUser;
@@ -114,6 +125,30 @@ class OidcDiscoveryTest {
 		await(this.oidc::isAvailable, "OIDC wasn't enabled with the reachable IdP");
 		this.discovery.stop();
 		Assertions.assertFalse(this.oidc.isAvailable(), "OIDC still enabled after the stop of the service");
+	}
+
+	@Test
+	@DisplayName("An IdP which accepts the connections but doesn't answer doesn't block the discovery nor the login")
+	void silentIdp() throws Exception {
+		this.discovery.start();
+		// The connections are accepted by the system, nothing answers the requests
+		try (ServerSocket silent = new ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))) {
+			URI uri = URI.create("http://127.0.0.1:%d/".formatted(silent.getLocalPort()));
+			OIDCProviderMetadata metadata = new OIDCProviderMetadata(new Issuer(uri), List.of(SubjectType.PUBLIC), uri.resolve("jwks"));
+			metadata.setTokenEndpointURI(uri.resolve("token"));
+			metadata.setIDTokenJWSAlgs(List.of(JWSAlgorithm.RS256));
+			this.oidc.setClient("netshot", "secret");
+			this.oidc.setIdpMetadata(metadata);
+			// Together, as each one waits for the read timeout (10 s)
+			CompletableFuture<UiUser> login = new CompletableFuture<>();
+			URL redirectUrl = URI.create("http://localhost:8080/").toURL();
+			Thread.ofVirtual().start(() -> login.complete(this.oidc.authenticateWithCode("code", redirectUrl)));
+			Assertions.assertTimeoutPreemptively(Duration.ofSeconds(20), () -> {
+				Exception error = Assertions.assertThrows(Exception.class, () -> Oidc.fetchIdpMetadata(uri.toString()));
+				Assertions.assertTrue(error instanceof SocketTimeoutException || error.getMessage().contains("timed out"), error::toString);
+				Assertions.assertNull(login.get(), "Logged in without answer of the IdP");
+			});
+		}
 	}
 
 	@Test

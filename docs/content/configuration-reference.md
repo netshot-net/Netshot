@@ -275,8 +275,8 @@ Optional integration with a HashiCorp Vault-compatible backend for externally-st
 |---|---|---|
 | `netshot.vault.token.renewmarginms` | How long (ms) before expiry Netshot renews a Vault auth token, at most half the token's lease (a token without lease is kept until Vault refuses it). Default: `30000`. | Yes |
 | `netshot.vault.secret.cachettlms` | How long (ms) a secret fetched from Vault is cached before being re-fetched. Default: `60000`. | Yes |
-| `netshot.vault.http.connecttimeoutms` | HTTP connect timeout (ms) for calls to Vault. Default: `5000`. | Yes |
-| `netshot.vault.http.readtimeoutms` | HTTP read timeout (ms) for calls to Vault. Default: `10000`. | Yes |
+| `netshot.vault.http.connecttimeoutms` | HTTP connect timeout (ms) for calls to Vault, and to the identity provider issuing the JWT (JWT authentication). Default: `5000`. | Yes |
+| `netshot.vault.http.readtimeoutms` | HTTP read timeout (ms) for calls to Vault, and to the identity provider issuing the JWT (JWT authentication). Default: `10000`. | Yes |
 | `netshot.vault.token.refreshpollintervalseconds` | How often (seconds) the background daemon checks whether Vault auth tokens need renewing. Default: `60` (minimum `5`). | Yes |
 
 ## Device drivers

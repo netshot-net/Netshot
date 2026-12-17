@@ -37,6 +37,7 @@ import com.nimbusds.oauth2.sdk.TokenResponse;
 import com.nimbusds.oauth2.sdk.auth.ClientAuthentication;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
 import com.nimbusds.oauth2.sdk.auth.Secret;
+import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.http.HTTPResponse;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 
@@ -106,7 +107,7 @@ final class VaultClient {
 	static VaultToken login(HashicorpVaultKv2Instance instance, VaultManager.Settings settings) throws VaultException {
 		log.trace("Logging in to Vault instance '{}' using {} auth.", instance.name(), instance.authMethod());
 		if (instance.authMethod() == AuthMethod.JWT) {
-			String jwt = obtainJwtFromIdp(instance);
+			String jwt = obtainJwtFromIdp(instance, settings);
 			return loginWithPayload(instance, settings, instance.jwtMountPath(), Map.of(
 				"role", instance.jwtVaultRole(),
 				"jwt", jwt
@@ -120,7 +121,7 @@ final class VaultClient {
 		}
 	}
 
-	private static String obtainJwtFromIdp(HashicorpVaultKv2Instance instance) throws VaultException {
+	private static String obtainJwtFromIdp(HashicorpVaultKv2Instance instance, VaultManager.Settings settings) throws VaultException {
 		try {
 			log.trace("Obtaining a JWT from IdP token endpoint '{}' for Vault instance '{}'.",
 				instance.jwtIdpTokenEndpoint(), instance.name());
@@ -132,7 +133,11 @@ final class VaultClient {
 			if (instance.jwtScope() != null && !instance.jwtScope().isBlank()) {
 				builder.scope(new Scope(instance.jwtScope()));
 			}
-			HTTPResponse httpResponse = builder.build().toHTTPRequest().send();
+			HTTPRequest httpRequest = builder.build().toHTTPRequest();
+			// No timeout by default: the login, shared by the tasks using the instance, would wait forever
+			httpRequest.setConnectTimeout(settings.httpConnectTimeoutMs());
+			httpRequest.setReadTimeout(settings.httpReadTimeoutMs());
+			HTTPResponse httpResponse = httpRequest.send();
 			TokenResponse tokenResponse = TokenResponse.parse(httpResponse);
 			if (!tokenResponse.indicatesSuccess()) {
 				TokenErrorResponse errorResponse = tokenResponse.toErrorResponse();

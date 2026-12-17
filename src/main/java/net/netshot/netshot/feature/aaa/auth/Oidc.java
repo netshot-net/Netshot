@@ -83,6 +83,12 @@ public final class Oidc {
 	/** The AAA logger. */
 	private static final Logger AAA_LOG = LoggerFactory.getLogger("AAA");
 
+	/** Max time (ms) to connect to the IdP. */
+	private static final int IDP_CONNECT_TIMEOUT = 5000;
+
+	/** Max time (ms) to wait for data from the IdP. */
+	private static final int IDP_READ_TIMEOUT = 10000;
+
 	/** IdP metadata (retrieved from issuer endpoint URL). */
 	private OIDCProviderMetadata idpMetadata;
 
@@ -211,7 +217,7 @@ public final class Oidc {
 	 */
 	static OIDCProviderMetadata fetchIdpMetadata(String endpoint) throws Exception {
 		log.debug("Retrieving OIDC metatada from issuer endpoint {}...", endpoint);
-		OIDCProviderMetadata metadata = OIDCProviderMetadata.resolve(new Issuer(endpoint));
+		OIDCProviderMetadata metadata = OIDCProviderMetadata.resolve(new Issuer(endpoint), IDP_CONNECT_TIMEOUT, IDP_READ_TIMEOUT);
 		log.trace("OIDC IDP metadata {}", metadata);
 		return metadata;
 	}
@@ -350,6 +356,8 @@ public final class Oidc {
 			.scope(new Scope(OIDCScopeValue.OPENID))
 			.build();
 		HTTPRequest request = tokenRequest.toHTTPRequest();
+		request.setConnectTimeout(IDP_CONNECT_TIMEOUT);
+		request.setReadTimeout(IDP_READ_TIMEOUT);
 		// Send request
 		HTTPResponse response = request.send();
 		OIDCTokenResponse tokenResponse = OIDCTokenResponse.parse(response);
