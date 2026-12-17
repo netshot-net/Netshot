@@ -581,14 +581,15 @@ interface ComplianceResult {
 type DebugFn = (message: string) => void;
 
 /** Configuration syntaxes supported by Toolbox.ConfigTree.parse(). */
-type ConfigSyntax = "indent" | "braces" | "fortios";
+type ConfigSyntax = "indent" | "braces" | "fortios" | "tmsh";
 
 /** Options accepted by Toolbox.ConfigTree.parse(). */
 interface ConfigParseOptions {
   /**
    * "indent" (default - Cisco IOS, NX-OS, Arista EOS, Aruba...: children are more indented),
-   * "braces" (Juniper Junos, Palo Alto PAN-OS: { } blocks) or
-   * "fortios" (Fortinet: config/edit blocks ended by end/next).
+   * "braces" (Juniper Junos, Palo Alto PAN-OS: { } blocks),
+   * "fortios" (Fortinet: config/edit blocks ended by end/next) or
+   * "tmsh" (F5 TMOS: { } blocks, lists, quoted values and scripts).
    */
   syntax?: ConfigSyntax;
   /**
@@ -610,7 +611,7 @@ interface ConfigQueryOptions {
  * holds the top-level lines as children. Queries match their regex against the node \`text\`.
  */
 interface ConfigNode {
-  /** The line text, trimmed (without the { and ; delimiters with the "braces" syntax), or indented with the indented option. */
+  /** The line text, trimmed (without the { and ; delimiters with the "braces" and "tmsh" syntaxes), or indented with the indented option. */
   readonly text: string;
   /** The original line(s), as found in the configuration. */
   readonly raw: string;
@@ -674,21 +675,22 @@ interface ConfigNode {
    */
   filter(predicate: (node: ConfigNode) => boolean, options?: ConfigQueryOptions): ConfigNode[];
   /**
-   * The settings ("set <key> <values...>" direct child lines, FortiOS-style), as a key -> values map.
+   * The properties, as a key -> values map: the "set <key> <values...>" direct child lines (FortiOS-style),
+   * or the properties and lists of the block with the "tmsh" syntax.
    * Values are unquoted; a later line overrides an earlier one, "unset <key>" removes the key.
    */
-  settings(): Record<string, string[]>;
+  properties(): Record<string, string[]>;
   /**
-   * The unquoted values of a setting ("set <key> <values...>" direct child line), empty if not found.
+   * The unquoted values of a property (see properties()), empty if not found.
    * @param key e.g. "allowaccess"
    */
-  settingValues(key: string): string[];
+  propertyValues(key: string): string[];
   /**
-   * The unquoted value of a setting ("set <key> <values...>" direct child line),
+   * The unquoted value of a property (see properties()),
    * multiple values joined with a space, or null if not found.
    * @param key e.g. "role"
    */
-  setting(key: string): string | null;
+  property(key: string): string | null;
 }
 
 /** The configuration parser. */
@@ -823,7 +825,7 @@ const RESULT_OPTION_MEMBERS: PyMember[] = [
 ]
 
 const CONFIG_TREE_MEMBERS: PyMember[] = [
-  method("parse", "parse($1)", 'parse(text, syntax="indent", indented=False) -> ConfigNode', 'Parse a configuration into a tree, returns the root node. syntax: "indent" (IOS-like), "braces" (Junos, PAN-OS) or "fortios". indented=True keeps the indentation in the node text (as ciscoconfparse).'),
+  method("parse", "parse($1)", 'parse(text, syntax="indent", indented=False) -> ConfigNode', 'Parse a configuration into a tree, returns the root node. syntax: "indent" (IOS-like), "braces" (Junos, PAN-OS), "fortios" or "tmsh" (F5). indented=True keeps the indentation in the node text (as ciscoconfparse).'),
   field("SYNTAXES", "tuple of the supported syntaxes"),
 ]
 
@@ -855,9 +857,9 @@ const CONFIG_NODE_MEMBERS: PyMember[] = [
   method("find_value", 'find_value(r"$1")', "find_value(regex, recursive=False) -> str | None", "First capture group (or whole match) of the first matching child node."),
   method("find_values", 'find_values(r"$1")', "find_values(regex, recursive=False) -> list", "First capture group (or whole match) of each matching child node."),
   method("filter", "filter(lambda node: $1)", "filter(predicate, recursive=False) -> list"),
-  method("settings", "settings()", "settings() -> dict", "The \"set <key> <values...>\" direct child lines, as a key -> list of unquoted values dict."),
-  method("setting", 'setting("$1")', "setting(key) -> str | None", "Unquoted value of a \"set <key> ...\" direct child line (multiple values joined with a space)."),
-  method("setting_values", 'setting_values("$1")', "setting_values(key) -> list", "Unquoted values of a \"set <key> ...\" direct child line (empty if not found)."),
+  method("properties", "properties()", "properties() -> dict", "The \"set <key> <values...>\" direct child lines (or the block properties with the tmsh syntax), as a key -> list of unquoted values dict."),
+  method("property", 'property("$1")', "property(key) -> str | None", "Unquoted value of a \"set <key> ...\" direct child line, or of a property with the tmsh syntax (multiple values joined with a space)."),
+  method("property_values", 'property_values("$1")', "property_values(key) -> list", "Unquoted values of a \"set <key> ...\" direct child line, or of a property or list with the tmsh syntax (empty if not found)."),
   field("text", "str - the line text, trimmed"),
   field("raw", "str - the original line(s)"),
   field("line", "int - the line number (1-based)"),

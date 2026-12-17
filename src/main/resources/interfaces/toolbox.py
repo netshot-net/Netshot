@@ -37,7 +37,7 @@ def _netshot_register_toolbox():
     if "netshot.toolbox" in sys.modules:
         return
 
-    _SYNTAXES = ("indent", "braces", "fortios")
+    _SYNTAXES = ("indent", "braces", "fortios", "tmsh")
 
     def _to_pattern(regex, function_name):
         if isinstance(regex, str):
@@ -84,6 +84,17 @@ def _netshot_register_toolbox():
             return None
         return (m.group(2), m.group(1) == "unset", _split_values(m.group(3) or ""))
 
+    def _split_tmsh_words(text):
+        # Words of a tmsh property, unquoted. A backslash is kept before a letter or a digit
+        # (it belongs to the value, e.g. "GET /\r\n"), and removed otherwise (\", \\, \?).
+        words = []
+        for token in _scan_tmsh_statement([text], 0)[2]:
+            word = token.text
+            if len(word) >= 2 and word[0] == "\"" and word[-1] == "\"":
+                word = word[1:-1]
+            words.append(re.sub(r"\\([^A-Za-z0-9])", r"\1", word))
+        return words
+
     def _leading_spaces(line):
         m = re.search(r"\S", line)
         return m.start() if m else -1
@@ -112,6 +123,10 @@ def _netshot_register_toolbox():
             self.closing = None
             # Whether this is a comment line
             self.is_comment = False
+            # With the tmsh syntax: "property", "block", "script" (object holding a script, and its lines)
+            self._kind = None
+            # Whether the block is written on a single line, i.e. raw includes the child nodes
+            self._inline = False
             # ciscoconfparse-compatible line number: 0-based index among the non-empty lines
             self.linenum = -1
 
@@ -122,6 +137,8 @@ def _netshot_register_toolbox():
             def walk(node):
                 for child in node.children:
                     lines.append(child.raw)
+                    if child._inline:
+                        continue
                     walk(child)
                     if child.closing is not None:
                         lines.append(child.closing)
@@ -214,34 +231,44 @@ def _netshot_register_toolbox():
                 raise TypeError("Invalid predicate function in filter")
             return [n for n in self._candidates(recursive) if predicate(n)]
 
-        def settings(self):
-            """Get the settings ("set <key> <values...>" direct child lines, FortiOS-style) of this node,
-            as a key -> list of values dict. The values are unquoted, a later line overrides an earlier
-            one with the same key, and "unset <key>" removes the key."""
-            settings = {}
+        @property
+        def _is_list(self):
+            # Whether this is a tmsh list, e.g. vlans { /Common/v1 /Common/v2 }: a block only made of single words
+            return self._kind == "block" and len(self.children) > 0 and all(
+                c.is_comment or (c._kind == "property" and len(_split_tmsh_words(c.text)) == 1)
+                for c in self.children)
+
+        def properties(self):
+            """Get the properties of this node, as a key -> list of values dict: the "set <key> <values...>"
+            direct child lines (FortiOS-style), or the properties and lists of the block with the tmsh syntax.
+            The values are unquoted, a later line overrides an earlier one with the same key,
+            and "unset <key>" removes the key."""
+            properties = {}
             for child in self.children:
                 if child.is_comment:
+                    continue
+                if child._kind is not None:
+                    if child._kind == "property" or child._is_list:
+                        words = _split_tmsh_words(child.text)
+                        for item in (child.children if child._kind == "block" else []):
+                            if not item.is_comment:
+                                words.extend(_split_tmsh_words(item.text))
+                        properties[words[0]] = words[1:]
                     continue
                 setting = _parse_setting(child.text)
                 if setting is None:
                     continue
                 key, unset, values = setting
                 if unset:
-                    settings.pop(key, None)
+                    properties.pop(key, None)
                 else:
-                    settings[key] = values
-            return settings
+                    properties[key] = values
+            return properties
 
-        def setting_values(self, key):
-            """Get the values of a setting ("set <key> <values...>" direct child line), unquoted,
-            as a list (empty if the setting is not found)."""
-            return self.settings().get(key, [])
-
-        def setting(self, key):
-            """Get the value of a setting ("set <key> <values...>" direct child line), unquoted,
-            multiple values being joined with a space, or None if the setting is not found."""
-            values = self.settings().get(key)
-            return None if values is None else " ".join(values)
+        def property_values(self, key):
+            """Get the values of a property (see properties), unquoted,
+            as a list (empty if the property is not found)."""
+            return self.properties().get(key, [])
 
         def __str__(self):
             return self.text
@@ -449,6 +476,13 @@ def _netshot_register_toolbox():
                 raise ValueError("linespec must be unique")
             return [n.text for n in nodes[0].lineage]
 
+        # Last method of the class: from here, the name hides the property builtin (decorator)
+        def property(self, key):
+            """Get the value of a property (see properties), unquoted,
+            multiple values being joined with a space, or None if the property is not found."""
+            values = self.properties().get(key)
+            return None if values is None else " ".join(values)
+
     def _space_tolerant(regex):
         return re.sub(r"\s+", r"\\s+", regex)
 
@@ -602,10 +636,278 @@ def _netshot_register_toolbox():
                 stack.append(node)
         return root
 
+    class _TmshToken:
+
+        def __init__(self, text, delimiter, start, end):
+            self.text = text
+            # Whether this is a block delimiter: { or }
+            self.delimiter = delimiter
+            self.start = start
+            self.end = end
+
+    _NON_SPACE_PATTERN = re.compile(r"\S")
+    _QUOTE_PATTERN = re.compile(r'\\[\s\S]?|"')
+    _WORD_PATTERN = re.compile(r"(?:\\[^\n]|\S)*")
+    _QUOTED_WORD_PATTERN = re.compile(r"(?:\\[^\n]|[^\s{}])*")
+
+    def _find_closing_quote(raw, start):
+        # Position after the next quote, skipping the escaped characters: (found, position)
+        position = start
+        while True:
+            m = _QUOTE_PATTERN.search(raw, position)
+            if m is None:
+                return (False, max(position, len(raw)))
+            position = m.end()
+            if m.group(0) == "\"":
+                return (True, position)
+            if len(m.group(0)) == 1:
+                # Backslash at the end of the text: escapes the line break to come
+                return (False, position + 1)
+
+    def _scan_tmsh_statement(lines, start):
+        # Read the tokens of a tmsh statement, starting at the given line: the words, and the { and }
+        # delimiters. A statement is a single line, unless a quoted word spans multiple lines.
+        # The special characters are ignored within quotes, or when following a backslash.
+        # Returns the source line(s), the index of the last one, and the tokens
+        raw = lines[start]
+        end = start
+        tokens = []
+        i = 0
+        while True:
+            m = _NON_SPACE_PATTERN.search(raw, i)
+            if m is None:
+                break
+            i = m.start()
+            token_start = i
+            if raw[i] in "{}":
+                following = raw[i + 1:i + 2]
+                if (following == "" or following == "}" or following.isspace()
+                        or (following == "\"" and raw[i] == "{")):
+                    tokens.append(_TmshToken(raw[i], True, i, i + 1))
+                    i += 1
+                    continue
+            if raw[i] == "#" and len(tokens) > 0 and tokens[-1].text == "}":
+                # Trailing comment
+                break
+            if raw[i] == "\"":
+                quoted_raw = raw
+                quoted_end = end
+                found, j = _find_closing_quote(quoted_raw, i + 1)
+                while not found and quoted_end + 1 < len(lines):
+                    # Add the lines up to the next quote
+                    added = [quoted_raw]
+                    while True:
+                        quoted_end += 1
+                        added.append(lines[quoted_end])
+                        if quoted_end + 1 >= len(lines) or "\"" in lines[quoted_end]:
+                            break
+                    quoted_raw = "\n".join(added)
+                    found, j = _find_closing_quote(quoted_raw, j)
+                if found:
+                    raw = quoted_raw
+                    end = quoted_end
+                    i = j
+                else:
+                    # Never closed: an ordinary character
+                    i += 1
+            word_pattern = _QUOTED_WORD_PATTERN if i > token_start + 1 else _WORD_PATTERN
+            i = word_pattern.match(raw, i).end()
+            tokens.append(_TmshToken(raw[token_start:i], False, token_start, i))
+        return (raw, end, tokens)
+
+    # The opening line of a top-level tmsh object, e.g. "ltm virtual /Common/vs1 {"
+    _TMSH_OBJECT = re.compile(
+        r"^(analytics|api-protection|apm|asm|auth|cli|cm|gtm|ilx|ltm|mgmt|net|pem|saas"
+        r"|security|sys|vcmp|wam|wom)\s+[^\s{][^{]*\{")
+
+    # The top-level objects whose content is a script
+    _TMSH_SCRIPT_OBJECT = re.compile(
+        r"^\s*((?:ltm rule|gtm rule|pem irule|cli script|sys application apl-script)"
+        r'\s+(?:"(?:\\.|[^"\\])*"|\S+))\s*\{(.*)$')
+
+    # The blocks holding a script within other objects: (top-level object, block)
+    _TMSH_SCRIPT_BLOCKS = (
+        (re.compile(r"^sys icall script\s"), re.compile(r"^\s*(definition)\s*\{(.*)$")),
+        (re.compile(r"^sys application template\s"),
+            re.compile(r"^\s*(html-help|implementation|macro|presentation)\s*\{(.*)$")),
+    )
+
+    _TCL_SPECIAL = re.compile(r"\\.|[{}]")
+
+    def _find_tcl_block_end(lines, start, column, limit):
+        # Find the end of a script, by counting the braces as Tcl does.
+        # Returns the position (line, column) of the closing brace, None if not found
+        depth = 1
+        for l in range(start, limit):
+            for m in _TCL_SPECIAL.finditer(lines[l], column if l == start else 0):
+                if m.group(0) == "{":
+                    depth += 1
+                elif m.group(0) == "}":
+                    depth -= 1
+                    if depth == 0:
+                        return (l, m.start())
+        return None
+
+    def _parse_tmsh(text):
+        # F5 TMOS configuration (tmsh syntax): nested "name { ... }" blocks of properties.
+        # The block delimiters are removed from node text, and the items of a single-line
+        # block (e.g. "vlans { /Common/v1 /Common/v2 }") are child nodes, as if they were on their
+        # own line. Quoted values may span multiple lines. # lines are flagged as comments.
+        # The scripts (e.g. iRules) are not parsed: each line is a child node of the object.
+        root = _new_root()
+        lines = _split_lines(text)
+        current = root
+        top_object = None
+
+        def add_node(parent, kind, node_text, raw, l, indent):
+            node = ConfigNode(node_text, raw, l + 1, indent, parent)
+            node._kind = kind
+            parent.children.append(node)
+            return node
+
+        def add_script_line(node, content, raw, l, indent):
+            if content != "":
+                add_node(node, "script", content, raw, l, indent).is_comment = content.startswith("#")
+
+        def add_script(start, name, first_line, block_pattern):
+            # Add a script node, and return the index of its last line
+            raw = lines[start]
+            indent = _leading_spaces(raw)
+            node = add_node(current, "script", name, raw, start, indent)
+            first_column = len(raw) - len(first_line)
+            inline_end = _find_tcl_block_end(lines, start, first_column, start + 1)
+            if inline_end is not None:
+                content = raw[first_column:inline_end[1]].strip()
+                add_script_line(node, content, content, start, 0)
+                node._inline = True
+                return start
+            # The script can't go beyond the next top-level object, or the next script of the same object
+            def is_next_script(line):
+                return (block_pattern is not None and _leading_spaces(line) == indent
+                    and block_pattern.match(line) is not None)
+            limit = start + 1
+            while (limit < len(lines) and not _TMSH_OBJECT.match(lines[limit])
+                    and not is_next_script(lines[limit])):
+                limit += 1
+            # The closing brace is on its own line, with the same indentation as the opening line
+            def is_closing(line):
+                return line.strip() == "}" and _leading_spaces(line) == indent
+            end = -1
+            if current is root:
+                # The last closing brace before the next object: more reliable than counting the braces,
+                # which may be unbalanced in the comments of the script
+                for l in range(limit - 1, start, -1):
+                    if is_closing(lines[l]):
+                        end = l
+                        break
+            else:
+                block_end = _find_tcl_block_end(lines, start, first_column, limit)
+                if block_end is not None and is_closing(lines[block_end[0]]):
+                    end = block_end[0]
+                else:
+                    for l in range(start + 1, limit):
+                        if is_closing(lines[l]):
+                            end = l
+                            break
+            add_script_line(node, first_line.strip(), first_line.strip(), start, 0)
+            for l in range(start + 1, limit if end < 0 else end):
+                add_script_line(node, lines[l].strip(), lines[l], l, _leading_spaces(lines[l]))
+            if end < 0:
+                return limit - 1
+            node.closing = lines[end]
+            return end
+
+        def add_properties(words, opened, raw, start, indent):
+            if len(words) > 0 and len(opened) == 0:
+                node_text = raw[words[0].start:words[-1].end]
+                add_node(current, "property", node_text, raw, start, indent)
+            else:
+                for word in words:
+                    add_node(current, "property", word.text, word.text, start, 0)
+
+        l = -1
+        while l + 1 < len(lines):
+            l += 1
+            content = lines[l].strip()
+            if content == "":
+                continue
+            indent = _leading_spaces(lines[l])
+            if content.startswith("#"):
+                add_node(current, None, content, lines[l], l, indent).is_comment = True
+                continue
+
+            script = None
+            script_pattern = None
+            if current is root:
+                script = _TMSH_SCRIPT_OBJECT.match(lines[l])
+            else:
+                for object_pattern, block_pattern in _TMSH_SCRIPT_BLOCKS:
+                    if object_pattern.match(top_object.text):
+                        script_pattern = block_pattern
+                        script = block_pattern.match(lines[l])
+            if script is not None:
+                l = add_script(l, script.group(1), script.group(2), script_pattern)
+                continue
+
+            start = l
+            raw, l, tokens = _scan_tmsh_statement(lines, start)
+
+            if all(t.delimiter and t.text == "}" for t in tokens):
+                for t in range(len(tokens)):
+                    if current is root:
+                        break
+                    if t == len(tokens) - 1 or current.parent is root:
+                        current.closing = raw
+                    current = current.parent
+                continue
+
+            if len(tokens) > 1 and tokens[-1].text == "{":
+                # A brace may also be a value (e.g. "data {"): then the enclosing block ends right after
+                following = l + 1
+                while following < len(lines) and lines[following].strip() == "":
+                    following += 1
+                if (following < len(lines) and lines[following].strip() == "}"
+                        and _leading_spaces(lines[following]) < indent):
+                    tokens[-1].delimiter = False
+
+            # The blocks opened on this line (with their start position), and the pending words
+            opened = []
+            words = []
+            for token in tokens:
+                if token.delimiter and token.text == "{":
+                    name = words
+                    is_nested = len(opened) > 0
+                    if is_nested:
+                        # Within a single-line block, the previous words are other items
+                        name = words[-1:]
+                        add_properties(words[:-1], opened, raw, start, indent)
+                    words = []
+                    node_start = name[0].start if len(name) > 0 else token.start
+                    node_text = raw[node_start:name[-1].end] if len(name) > 0 else ""
+                    current = add_node(current, "block", node_text, raw[node_start:] if is_nested else raw,
+                        start, 0 if is_nested else indent)
+                    if current.parent is root:
+                        top_object = current
+                    opened.append((current, node_start))
+                elif token.delimiter and len(opened) > 0:
+                    add_properties(words, opened, raw, start, indent)
+                    words = []
+                    node, node_start = opened.pop()
+                    node._inline = True
+                    if len(opened) > 0:
+                        node.raw = raw[node_start:token.end]
+                    current = node.parent
+                else:
+                    # A closing brace without any opening one is a value (e.g. "data }")
+                    words.append(token)
+            add_properties(words, opened, raw, start, indent)
+        return root
+
     _PARSERS = {
         "indent": _parse_indent,
         "braces": _parse_braces,
         "fortios": _parse_fortios,
+        "tmsh": _parse_tmsh,
     }
 
     class ConfigTree:
@@ -617,7 +919,7 @@ def _netshot_register_toolbox():
         @staticmethod
         def parse(text, syntax="indent", indented=False):
             """Parse a configuration text into a tree.
-            syntax is one of "indent" (default), "braces" or "fortios".
+            syntax is one of "indent" (default), "braces", "fortios" or "tmsh".
             Set indented to True to keep the original indentation in the node text
             (and match it in the queries), as ciscoconfparse does.
             Returns the root node, whose children are the top-level configuration lines."""
