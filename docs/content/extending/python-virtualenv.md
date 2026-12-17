@@ -11,7 +11,7 @@ Python compliance rules can import packages which are not part of the Python sta
 !!! note
     The virtual environment (and the other `netshot.python.*` options) only applies to Python **compliance rules**, not to Python diagnostics.
 
-The virtual environment must be created with the GraalPy version matching the one embedded in Netshot (see the [compatibility matrix](../installation/linux.md#2-install-the-graalvm-jre) and the [GraalPy section](../installation/linux.md#10-optional-graalpy) of the installation guide). After upgrading to a Netshot version embedding a different Python version (e.g. 3.11 to 3.12 with Netshot 0.26.0), recreate the virtual environment and reinstall the packages.
+The virtual environment must be created with the GraalPy version matching the one embedded in Netshot (see the [GraalPy section](../installation/linux.md#10-optional-graalpy) of the installation guide). After upgrading to a Netshot version embedding a different Python version (e.g. 3.11 to 3.12 with Netshot 0.26.0), recreate the virtual environment and reinstall the packages.
 
 ## Linux installation
 
@@ -87,7 +87,3 @@ netshot.python.allowcreatethread = true
 netshot.python.allowallaccess = true
 netshot.python.filesystemfilter = false
 ```
-
-## Older versions
-
-For Netshot versions between 0.16.2 and 0.20.0 (excluded), Python was part of the GraalVM JDK: create the virtual environment with `graalpython -m venv venv` instead.

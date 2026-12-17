@@ -40,22 +40,7 @@ host    all             all             ::1/128                 md5
 
 ## 2. Install the GraalVM JRE
 
-Netshot requires the [GraalVM](https://www.graalvm.org) JRE (in order to run JavaScript and Python scripts).
-
-Compatibility matrix:
-
-| Netshot | Graal | Polyglot |
-|---------|-------|----------|
-| 0.16.0 - 0.16.3 | 21.1.0 (former numbering) | - |
-| 0.16.4 - 0.18.x | 21.3.0 (former numbering) | - |
-| 0.19.x | 17.0.8-graal | - |
-| 0.20.x | 21.0.4-graal | 23.1.5 |
-| 0.21.x - 0.23.x | 21.0.6-graal | 24.1.2 |
-| 0.24.0 - 0.25.1 | 21.0.9-graal | 24.1.2 |
-| 0.25.2 | 21.0.12-graal | 24.1.2 |
-| 0.26.0 and newer | 25.0.5.1-graal (or newer 25.0.x) | 25.0.5.1 |
-
-For modern GraalVM versions:
+Netshot requires **Oracle GraalVM for JDK 25** (which runs the JavaScript and Python scripts), version 25.0.5.1 or a newer 25.0.x. This is the runtime of the container image. It is distributed under the [GraalVM Free Terms and Conditions](https://www.oracle.com/downloads/licenses/graal-free-license.html).
 
 ```bash
 GRAALVM_VERSION="25.0.5.1"
@@ -68,7 +53,7 @@ wget --quiet https://gds.oracle.com/download/graal/${GRAALVM_VERSION%%.*}/archiv
 sudo update-alternatives --install /usr/bin/java java /usr/lib/jvm/${JDIR}/bin/java 92200
 sudo update-alternatives --set java /usr/lib/jvm/${JDIR}/bin/java
 # OR
-sudo alternatives --install /usr/bin/java java /usr/lib/jvm/graalvm/bin/java 92200
+sudo alternatives --install /usr/bin/java java /usr/lib/jvm/${JDIR}/bin/java 92200
 ```
 
 Check that `java` now points to the GraalVM JRE:
@@ -84,13 +69,7 @@ Java(TM) SE Runtime Environment Oracle GraalVM 25.0.5.1+4.1 (build 25.0.5.1+4-LT
 ```
 
 !!! note
-    Use the GraalVM version of the 25.0 (LTS) line: the polyglot libraries bundled in Netshot only get the optimizing (JIT) runtime on a GraalVM 25.0.x JDK. GraalVM 25.1+ ("Innovation" releases) is not compatible, and a standard OpenJDK or older GraalVM falls back to a much slower interpreter-only mode (Netshot then logs a warning about the fallback runtime).
-
-For GraalVM 17, install the JS and Python languages from GraalVM (ignore for GraalVM 21+):
-
-```bash
-sudo /usr/lib/jvm/graalvm/bin/gu install js python
-```
+    Use a version of the 25.0 (LTS) line: the polyglot libraries bundled in Netshot only get the optimizing (JIT) runtime on a GraalVM 25.0.x JDK. GraalVM 25.1+ ("Innovation" releases) is not compatible, and a standard OpenJDK or older GraalVM falls back to a much slower interpreter-only mode (Netshot then logs a warning about the fallback runtime). GraalVM Community Edition is not recommended: its 25.0 line ended with 25.0.2, without the later security fixes.
 
 ## 3. Other prerequisites
 
@@ -119,7 +98,7 @@ sudo useradd --system -k /dev/null --create-home --home /usr/local/netshot -s /b
 This certificate will be used by the embedded HTTP server. See [Security considerations](#8-security-considerations) below for more information.
 
 ```bash
-sudo /usr/lib/jvm/graalvm/bin/keytool -genkey -keyalg RSA -alias selfsigned -keystore /usr/local/netshot/netshot.pfx -storepass password -validity 820 -keysize 4096 -storetype pkcs12 -ext san=dns:localhost -dname "CN=localhost, OU=Netshot, O=Netshot, L=A, ST=OCC, C=FR" -ext KeyUsage=nonRepudiation,digitalSignature,keyEncipherment -ext ExtendedKeyUsage=serverAuth
+sudo $(dirname $(readlink -f /usr/bin/java))/keytool -genkey -keyalg RSA -alias selfsigned -keystore /usr/local/netshot/netshot.pfx -storepass password -validity 820 -keysize 4096 -storetype pkcs12 -ext san=dns:localhost -dname "CN=localhost, OU=Netshot, O=Netshot, L=A, ST=OCC, C=FR" -ext KeyUsage=nonRepudiation,digitalSignature,keyEncipherment -ext ExtendedKeyUsage=serverAuth
 ```
 
 Press Enter when asked for a password (we don't use an additional password to protect the key in the keystore).
@@ -206,16 +185,14 @@ Although running as a non-root user, Netshot should be able to listen to privile
 
 ## 10. Optional - GraalPy
 
-If you are willing to use Python scripts within Netshot along with extra packages, you may want to install GraalPy locally:
+If you are willing to use Python scripts within Netshot along with extra packages, you may want to install GraalPy locally. Use the Community build of GraalPy 25.0.3 (Python 3.12), as the container image does: it is the closest standalone release to the version embedded in Netshot.
 
 ```bash
-GRAALPY_VERSION="25.0.3" # Closest GraalPy standalone release to the 'Polyglot' column of the compatibility matrix above
+GRAALPY_VERSION="25.0.3"
 wget --quiet https://github.com/oracle/graalpython/releases/download/graal-${GRAALPY_VERSION}/graalpy-community-${GRAALPY_VERSION}-linux-amd64.tar.gz && \
     tar xzf graalpy-community-${GRAALPY_VERSION}-linux-amd64.tar.gz && \
     mv graalpy-community-${GRAALPY_VERSION}-linux-amd64 /usr/lib/graalpy
 ```
-
-For Netshot 0.24.x - 0.25.x, use `GRAALPY_VERSION="24.1.2"` and the `graalpy-jvm-${GRAALPY_VERSION}-linux-amd64.tar.gz` archive (extracted folder `graalpy-${GRAALPY_VERSION}-linux-amd64`) instead.
 
 Once GraalPy is installed, you can create a virtualenv to install external packages: see the [Python virtualenv](../extending/python-virtualenv.md) page.
 
