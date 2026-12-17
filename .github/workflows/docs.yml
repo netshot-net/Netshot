@@ -58,6 +58,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
+      - name: Set the Netshot version in the installation guide
+        # "X.Y.Z" in the sources (and the dev docs), the released version in the docs of a release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          sed -i "s/^NETSHOT_VERSION=\"X\.Y\.Z\"$/NETSHOT_VERSION=\"${TAG#v}\"/" docs/content/installation/linux.md
+          grep -qxF "NETSHOT_VERSION=\"${TAG#v}\"" docs/content/installation/linux.md
+
       - name: Deploy the docs of a release candidate
         # The "latest" alias and the default version stay on the last stable release
         if: github.event.release.prerelease
