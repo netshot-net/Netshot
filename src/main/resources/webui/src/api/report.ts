@@ -230,7 +230,7 @@ async function getNonCompliantResults(groupId: number) {
  * reports).
  */
 export const EXPORT_DEVICE_FIELDS =
-  "name,mgmtAddress,mgmtDomain,status,family,driverDescription,networkClass,softwareVersion,softwareLevel,serialNumber," +
+  "name,mgmtAddress,mgmtDomain,status,family,driver.description,networkClass,softwareVersion,softwareLevel,serialNumber," +
   "compliant,endOfSale,eosDate,endOfLife,eolDate,location,contact,tags,comments,creationDate,changeDate"
 
 /**

@@ -82,8 +82,8 @@ public class DeviceDriverResource {
 	@RolesAllowed(User.ROLE_READONLY)
 	@Produces({MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML, V1Mappers.APPLICATION_YAML})
 	@Operation(summary = "List the device drivers", description = "Lists the device drivers loaded by the server, in their brief view by default "
-		+ "(name, description, version). View full adds the attributes, options, accesses... Items have no id "
-		+ "nor url: the name is what the devices refer to.")
+		+ "(name, description). View full adds the version, attributes, options, accesses... Items have no id "
+		+ "nor url: the name is what the other objects refer to.")
 	@ListFilters(ListSchema.DEVICE_DRIVERS)
 	public ListResponse<DeviceDriverDto> listDeviceDrivers() {
 		MultivaluedMap<String, String> params = this.uriInfo.getQueryParameters();

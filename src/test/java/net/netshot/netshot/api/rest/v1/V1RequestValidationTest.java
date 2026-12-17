@@ -147,6 +147,11 @@ class V1RequestValidationTest {
 		this.refused("driver", "POST", "/diagnostics", simple + "}");
 		this.refused("driver", "POST", "/diagnostics", simple + ", \"driver\": \"\"}");
 		this.refused("driver", "POST", "/diagnostics", simple + ", \"driver\": \"NoSuchDriver\"}");
+		this.refused("driver", "POST", "/diagnostics", simple + ", \"driver\": {\"name\": \"NoSuchDriver\"}}");
+		// Neither the name of a driver nor an object with a name
+		for (String driver : new String[] {"12", "true", "[]", "{}", "{\"name\": null}", "{\"name\": 12}", "{\"description\": \"x\"}"}) {
+			this.refused("driver", "POST", "/diagnostics", simple + ", \"driver\": %s}".formatted(driver));
+		}
 		this.refused("modifierPattern", "POST", "/diagnostics", simple + ", \"driver\": \"CiscoIOS12\", \"modifierPattern\": \"(\"}");
 		this.refused("script", "POST", "/diagnostics", simple + ", \"driver\": \"CiscoIOS12\", \"script\": \"x\"}");
 		for (String property : new String[] {"driver", "cliMode", "command", "modifierPattern", "modifierReplacement"}) {

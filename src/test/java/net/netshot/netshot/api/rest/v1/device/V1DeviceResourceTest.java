@@ -119,8 +119,8 @@ class V1DeviceResourceTest {
 		JsonNode page = this.admin.get("/devices").json();
 		Assertions.assertEquals(3, page.get("results").size());
 		Assertions.assertEquals(List.of("router00001", "router00002", "router00003"), names(page));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver", "driverDescription",
-			"networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale"), keys(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver",
+			"networkClass"), keys(page.get("results").get(0)));
 
 		Assertions.assertEquals(List.of("router00001", "router00002"), this.list("?status=INPRODUCTION"));
 		Assertions.assertEquals(List.of("router00003"), this.list("?status__n=INPRODUCTION"));
@@ -190,13 +190,14 @@ class V1DeviceResourceTest {
 	void listViews() throws Exception {
 		JsonNode full = this.admin.get("/devices?view=full&name=router00001").json().get("results").get(0);
 		Assertions.assertEquals("Paris 1", textOf(full.get("location")));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), keys(full.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description"), keys(full.get("mgmtDomain")));
 		Assertions.assertEquals(3, full.get("attributes").size());
 		Assertions.assertTrue(full.get("ownerGroups").get(0).has("folder"));
 		Assertions.assertFalse(full.get("ownerGroups").get(0).has("hiddenFromReports"));
 
-		JsonNode light = this.admin.get("/devices?fields=name,family,driverDescription&name=router00002").json().get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "name", "family", "driverDescription"), keys(light));
+		JsonNode light = this.admin.get("/devices?fields=name,family,driver.description,softwareLevel&name=router00002").json().get("results").get(0);
+		Assertions.assertEquals(Set.of("id", "name", "family", "driver", "softwareLevel"), keys(light));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(light.get("driver").get("description")));
 		Assertions.assertEquals("Cisco ISR", textOf(light.get("family")));
 
 		JsonNode located = this.admin.get("/devices?fields=name,location,mgmtDomain.description&name=router00003").json()
@@ -234,7 +235,7 @@ class V1DeviceResourceTest {
 		JsonNode device = answer.json();
 		Assertions.assertEquals("router00001", textOf(device.get("name")));
 		Assertions.assertEquals("/api/v1/devices/" + this.router1.id(), textOf(device.get("url")));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), keys(device.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description"), keys(device.get("mgmtDomain")));
 		Assertions.assertEquals(List.of("core", "edge"), List.of(textOf(device.get("tags").get(0)), textOf(device.get("tags").get(1))));
 		Assertions.assertEquals("TEXT", textOf(device.get("attributes").get(1).get("type")));
 		Assertions.assertEquals("0x1202", textOf(device.get("attributes").get(1).get("value")));
@@ -257,6 +258,34 @@ class V1DeviceResourceTest {
 		Answer missing = this.admin.get("/devices/" + TestServer.UNKNOWN_ID);
 		Assertions.assertEquals(404, missing.status());
 		Assertions.assertEquals("NETSHOT_DEVICE_NOT_FOUND", textOf(missing.json().get("code")));
+	}
+
+	@Test
+	@DisplayName("Driver: an object like the other references, brief unless expanded, with its name only when it isn't loaded")
+	void driver() throws Exception {
+		JsonNode device = this.admin.get("/devices/" + this.router1.id()).json();
+		Assertions.assertEquals(Set.of("name", "description"), keys(device.get("driver")));
+		Assertions.assertEquals("CiscoIOS12", textOf(device.get("driver").get("name")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(device.get("driver").get("description")));
+
+		JsonNode expanded = this.admin.get("/devices?expand=driver&name=router00001").json().get("results").get(0);
+		Assertions.assertTrue(expanded.get("driver").get("protocols").toString().contains("SSH"), expanded.toString());
+		Assertions.assertFalse(expanded.has("location"), "brief view of the device");
+
+		JsonNode named = this.admin.get("/devices?fields=driver.name&name=router00001").json().get("results").get(0);
+		Assertions.assertEquals(Set.of("name"), keys(named.get("driver")));
+
+		// The filters and the sort take the name of the driver
+		Assertions.assertEquals(3, this.list("?driver=CiscoIOS12&sort=driver").size());
+		Assertions.assertEquals(List.of(), this.list("?driver=Nothing"));
+
+		Device orphan = TestDevices.add(FakeDeviceFactory.getFakeCiscoIosDevice(this.paris, null, 4).toBuilder().driver("RemovedDriver").build());
+		for (String query : List.of("", "?expand=driver")) {
+			Answer answer = this.admin.get("/devices/" + orphan.id() + query);
+			Assertions.assertEquals(200, answer.status(), answer.toString());
+			Assertions.assertEquals("RemovedDriver", textOf(answer.json().get("driver").get("name")));
+			Assertions.assertTrue(answer.json().get("driver").get("description").isNull(), answer.toString());
+		}
 	}
 
 	@Test

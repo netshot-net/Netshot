@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
+import net.netshot.netshot.api.rest.v1.device.DeviceDriverDto;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 
 /**
@@ -41,8 +42,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param enabled whether the diagnostic is run
  * @param targetGroup the group of devices the diagnostic is run on (null for none)
  * @param script the script (JAVASCRIPT and PYTHON)
- * @param driver the name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)
- * @param driverDescription the description of the driver (SIMPLE)
+ * @param driver the driver the command is for (SIMPLE; null if it has none: it doesn't run)
  * @param cliMode the CLI mode the command is run in (SIMPLE)
  * @param command the CLI command (SIMPLE)
  * @param modifierPattern the regular expression replaced in the output (SIMPLE)
@@ -67,13 +67,11 @@ public record DiagnosticDto(
 	@Schema(description = "Whether the diagnostic is run")
 	@Brief boolean enabled,
 	@Schema(description = "The group of devices the diagnostic is run on (null for none)")
-	@Brief @Ref GroupDto targetGroup,
+	@Ref GroupDto targetGroup,
 	@Schema(description = "The script (JAVASCRIPT and PYTHON)")
 	String script,
-	@Schema(description = "The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run)")
-	String driver,
-	@Schema(description = "The description of the driver (SIMPLE)")
-	String driverDescription,
+	@Schema(description = "The driver the command is for, with its name only if it isn't loaded (SIMPLE; null if it has none: it doesn't run)")
+	@Ref DeviceDriverDto driver,
 	@Schema(description = "The CLI mode the command is run in (SIMPLE)")
 	String cliMode,
 	@Schema(description = "The CLI command (SIMPLE)")

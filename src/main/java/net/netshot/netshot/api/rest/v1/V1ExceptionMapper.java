@@ -270,6 +270,9 @@ public class V1ExceptionMapper implements ExceptionMapper<Throwable> {
 		if (type == RefId.class) {
 			return "an ID, or an object with an id,";
 		}
+		if (type == DriverRef.class) {
+			return "the name of a driver, or an object with a name,";
+		}
 		return Collection.class.isAssignableFrom(type) ? "a list" : "an object";
 	}
 

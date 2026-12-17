@@ -54,7 +54,7 @@ public record DomainDto(
 	@Schema(description = "The description")
 	@Brief String description,
 	@Schema(description = "The IPv4 address of Netshot as seen by the devices of the domain")
-	@Brief String server4Address,
+	String server4Address,
 	@Schema(description = "The IPv6 address of Netshot as seen by the devices of the domain")
-	@Brief String server6Address) {
+	String server6Address) {
 }

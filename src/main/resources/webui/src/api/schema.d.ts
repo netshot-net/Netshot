@@ -650,7 +650,7 @@ export interface paths {
         };
         /**
          * List the device drivers
-         * @description Lists the device drivers loaded by the server, in their brief view by default (name, description, version). View full adds the attributes, options, accesses... Items have no id nor url: the name is what the devices refer to. Required permission level: read-only (10).
+         * @description Lists the device drivers loaded by the server, in their brief view by default (name, description). View full adds the version, attributes, options, accesses... Items have no id nor url: the name is what the other objects refer to. Required permission level: read-only (10).
          */
         get: operations["listDeviceDrivers"];
         put?: never;
@@ -730,7 +730,7 @@ export interface paths {
         };
         /**
          * List the modules of a device
-         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).
+         * @description Lists the hardware modules of a device, in their brief view by default (slot, part number, serial number, removed): the current ones only. With includeRemoved=true, the modules removed from the device (kept for the history) too, flagged removed; with removed=true, the removed ones only. Required permission level: read-only (10).
          */
         get: operations["listDeviceModules"];
         put?: never;
@@ -2056,7 +2056,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        ConfigDiffExpand: "original" | "original.device" | "original.device.mgmtDomain" | "original.device.accesses.globalCredentialSet" | "original.device.accesses.globalCredentialSet.mgmtDomain" | "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.mgmtDomain" | "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "original.device.ownerGroups" | "revised" | "revised.device" | "revised.device.mgmtDomain" | "revised.device.accesses.globalCredentialSet" | "revised.device.accesses.globalCredentialSet.mgmtDomain" | "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.mgmtDomain" | "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "revised.device.ownerGroups";
+        ConfigDiffExpand: "original" | "original.device" | "original.device.mgmtDomain" | "original.device.driver" | "original.device.accesses.globalCredentialSet" | "original.device.accesses.globalCredentialSet.mgmtDomain" | "original.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "original.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.mgmtDomain" | "original.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "original.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "original.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "original.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "original.device.ownerGroups" | "revised" | "revised.device" | "revised.device.mgmtDomain" | "revised.device.driver" | "revised.device.accesses.globalCredentialSet" | "revised.device.accesses.globalCredentialSet.mgmtDomain" | "revised.device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.mgmtDomain" | "revised.device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.communityVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "revised.device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "revised.device.ownerGroups";
         /** @description Line of a configuration, with its position */
         ConfigDiffLine: {
             /** @description The line */
@@ -2071,7 +2071,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        ConfigExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
+        ConfigExpand: "device" | "device.mgmtDomain" | "device.driver" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
         /** @description Long text attribute of a configuration (downloaded apart) */
         ConfigLongTextAttribute: {
             /**
@@ -2197,8 +2197,6 @@ export interface components {
             name: string;
             /** @description The type (SSH, SSH_KEY, TELNET, HTTP, SNMP_V1, SNMP_V2C, SNMP_V3) */
             type: components["schemas"]["CredentialSetType"];
-            /** @description The domain the set is restricted to (null for all) */
-            mgmtDomain: components["schemas"]["DomainBrief"] | null;
         };
         /**
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
@@ -2412,10 +2410,8 @@ export interface components {
             mgmtDomain: components["schemas"]["DomainBrief"];
             /** @description The family (model range) */
             family: string | null;
-            /** @description The name of the driver */
-            driver: string | null;
-            /** @description The description of the driver */
-            driverDescription: string;
+            /** @description The driver (with its name only if it isn't loaded) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The network class */
             networkClass: components["schemas"]["DeviceNetworkClass"] | null;
             /** @description The software version */
@@ -2575,20 +2571,10 @@ export interface components {
             status: components["schemas"]["DeviceStatus"];
             /** @description The family (model range) */
             family: string | null;
-            /** @description The name of the driver */
-            driver: string | null;
-            /** @description The description of the driver */
-            driverDescription: string;
+            /** @description The driver (with its name only if it isn't loaded) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The network class */
             networkClass: components["schemas"]["DeviceNetworkClass"] | null;
-            /** @description The software compliance level */
-            softwareLevel: components["schemas"]["ConformanceLevel"] | null;
-            /** @description Whether the device has no non-conforming configuration compliance result */
-            compliant: boolean | null;
-            /** @description Whether the device is past its end of life date */
-            endOfLife: boolean;
-            /** @description Whether the device is past its end of sale date */
-            endOfSale: boolean;
         };
         /** @description Compliance state of a device for a rule */
         DeviceComplianceResult: {
@@ -2633,7 +2619,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        DeviceComplianceResultExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "rule" | "rule.policy" | "rule.policy.targetGroups" | "policy" | "policy.targetGroups";
+        DeviceComplianceResultExpand: "device" | "device.mgmtDomain" | "device.driver" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "rule" | "rule.policy" | "rule.policy.targetGroups" | "rule.driver" | "policy" | "policy.targetGroups";
         /** @description Device to add */
         DeviceCreationRequest: {
             /** @description The management address (IP address or host name) */
@@ -2641,7 +2627,7 @@ export interface components {
             /** @description The management domain */
             mgmtDomain: components["schemas"]["RefId"];
             /** @description Name of the device driver; if absent, the driver is auto discovered */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The comments */
             comments?: string | null;
             /** @description The tags */
@@ -2735,8 +2721,8 @@ export interface components {
             cliMainModes: string[];
             /** @description The hash of the source of the driver */
             sourceHash: string | null;
-            /** @description Where the driver comes from */
-            location: components["schemas"]["DriverLocation"];
+            /** @description Where the driver comes from (null for a driver which isn't loaded) */
+            location: components["schemas"]["DriverLocation"] | null;
             /** @description The attributes the driver collects */
             attributes: components["schemas"]["DriverAttribute"][];
             /** @description The options the driver declares */
@@ -2750,18 +2736,16 @@ export interface components {
             name: string;
             /** @description The description of the driver */
             description: string | null;
-            /** @description The version of the driver */
-            version: string | null;
         };
         /**
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        DeviceExpand: "mgmtDomain" | "accesses.globalCredentialSet" | "accesses.globalCredentialSet.mgmtDomain" | "accesses.globalCredentialSet.usernameVault.vaultInstance" | "accesses.globalCredentialSet.passwordVault.vaultInstance" | "accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "accesses.globalCredentialSet.communityVault.vaultInstance" | "accesses.globalCredentialSet.authKeyVault.vaultInstance" | "accesses.globalCredentialSet.privKeyVault.vaultInstance" | "accesses.specificCredentialSet.mgmtDomain" | "accesses.specificCredentialSet.usernameVault.vaultInstance" | "accesses.specificCredentialSet.passwordVault.vaultInstance" | "accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "accesses.specificCredentialSet.communityVault.vaultInstance" | "accesses.specificCredentialSet.authKeyVault.vaultInstance" | "accesses.specificCredentialSet.privKeyVault.vaultInstance" | "ownerGroups";
+        DeviceExpand: "mgmtDomain" | "driver" | "accesses.globalCredentialSet" | "accesses.globalCredentialSet.mgmtDomain" | "accesses.globalCredentialSet.usernameVault.vaultInstance" | "accesses.globalCredentialSet.passwordVault.vaultInstance" | "accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "accesses.globalCredentialSet.communityVault.vaultInstance" | "accesses.globalCredentialSet.authKeyVault.vaultInstance" | "accesses.globalCredentialSet.privKeyVault.vaultInstance" | "accesses.specificCredentialSet.mgmtDomain" | "accesses.specificCredentialSet.usernameVault.vaultInstance" | "accesses.specificCredentialSet.passwordVault.vaultInstance" | "accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "accesses.specificCredentialSet.communityVault.vaultInstance" | "accesses.specificCredentialSet.authKeyVault.vaultInstance" | "accesses.specificCredentialSet.privKeyVault.vaultInstance" | "ownerGroups";
         /** @description Device family (driver and family) with its number of devices */
         DeviceFamily: {
-            /** @description The name of the device driver */
-            driver: string | null;
+            /** @description The device driver (with its name only if it isn't loaded) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The family (null for the devices which have none) */
             family: string | null;
             /**
@@ -2770,6 +2754,11 @@ export interface components {
              */
             deviceCount: number;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        DeviceFamilyExpand: "driver";
         /** @description Network interface of a device */
         DeviceInterface: {
             /**
@@ -2855,6 +2844,8 @@ export interface components {
             partNumber: string;
             /** @description The serial number */
             serialNumber: string | null;
+            /** @description Whether the module isn't in the device anymore (kept for the history) */
+            removed: boolean;
         };
         /**
          * @description Kind of network device:
@@ -2964,10 +2955,8 @@ export interface components {
             targetGroup: components["schemas"]["GroupBrief"] | null;
             /** @description The script (JAVASCRIPT and PYTHON) */
             script: string | null;
-            /** @description The name of the driver the command is for (SIMPLE; empty if it has none: it doesn't run) */
-            driver: string | null;
-            /** @description The description of the driver (SIMPLE) */
-            driverDescription: string | null;
+            /** @description The driver the command is for, with its name only if it isn't loaded (SIMPLE; null if it has none: it doesn't run) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The CLI mode the command is run in (SIMPLE) */
             cliMode: string | null;
             /** @description The CLI command (SIMPLE) */
@@ -2996,14 +2985,12 @@ export interface components {
             resultType: components["schemas"]["DiagnosticResultType"] | null;
             /** @description Whether the diagnostic is run */
             enabled: boolean;
-            /** @description The group of devices the diagnostic is run on (null for none) */
-            targetGroup: components["schemas"]["GroupBrief"] | null;
         };
         /**
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        DiagnosticExpand: "targetGroup";
+        DiagnosticExpand: "targetGroup" | "driver";
         /** @description JSON merge patch (RFC 7396) of DiagnosticRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         DiagnosticPatch: {
             /** @description The name */
@@ -3019,7 +3006,7 @@ export interface components {
             /** @description The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE) */
             script?: string | null;
             /** @description The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The CLI mode the command is run in (SIMPLE: required) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE: required) */
@@ -3047,7 +3034,7 @@ export interface components {
             /** @description The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE) */
             script?: string | null;
             /** @description The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The CLI mode the command is run in (SIMPLE: required) */
             cliMode?: string | null;
             /** @description The CLI command (SIMPLE: required) */
@@ -3082,7 +3069,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        DiagnosticResultExpand: "diagnostic" | "diagnostic.targetGroup";
+        DiagnosticResultExpand: "diagnostic" | "diagnostic.targetGroup" | "diagnostic.driver";
         /**
          * @description Type of the result of a diagnostic:
          *     - `TEXT`: short text
@@ -3182,10 +3169,6 @@ export interface components {
             name: string;
             /** @description The description */
             description: string | null;
-            /** @description The IPv4 address of Netshot as seen by the devices of the domain */
-            server4Address: string | null;
-            /** @description The IPv6 address of Netshot as seen by the devices of the domain */
-            server6Address: string | null;
         };
         /** @description JSON merge patch (RFC 7396) of DomainRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         DomainPatch: {
@@ -3286,6 +3269,13 @@ export interface components {
          * @enum {string}
          */
         DriverProtocol: "TELNET" | "SSH" | "SNMP_V1" | "SNMP_V2C" | "SNMP_V3" | "HTTP" | "HTTPS";
+        /** @description Reference to a device driver: its name, or an object with its name (such as the one read) */
+        DriverRef: string | components["schemas"]["DriverRefObject"];
+        /** @description A reference to a device driver by its name */
+        DriverRefObject: {
+            /** @description The name of the driver */
+            name: string;
+        };
         /**
          * @description Type of an option of a driver, or of an input of a script:
          *     - `TEXT`: text
@@ -3307,7 +3297,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        ExemptionExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
+        ExemptionExpand: "device" | "device.mgmtDomain" | "device.driver" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups";
         /** @description Exemption of a device from a compliance rule */
         ExemptionRequest: {
             /** @description The ID of the exempted device (the object of a previous read is accepted too) */
@@ -3457,8 +3447,8 @@ export interface components {
             eolDate: string | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
-            /** @description The name of the driver of the devices (null for any) */
-            driver: string | null;
+            /** @description The driver of the devices (null for any) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The family of the devices (empty for any) */
             family: string | null;
             /** @description Whether the family is a regular expression */
@@ -3491,8 +3481,8 @@ export interface components {
             eolDate: string | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
-            /** @description The name of the driver of the devices (null for any) */
-            driver: string | null;
+            /** @description The driver of the devices (null for any) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The family of the devices (empty for any) */
             family: string | null;
             /** @description Whether the family is a regular expression */
@@ -3504,7 +3494,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        HardwareRuleExpand: "targetGroup";
+        HardwareRuleExpand: "targetGroup" | "driver";
         /** @description JSON merge patch (RFC 7396) of HardwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         HardwareRulePatch: {
             /** @description The part number of the modules (null: any) */
@@ -3522,7 +3512,7 @@ export interface components {
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The family of the devices (null: any) */
             family?: string | null;
             /** @description Whether the family is a regular expression */
@@ -3547,7 +3537,7 @@ export interface components {
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The family of the devices (null: any) */
             family?: string | null;
             /**
@@ -3687,8 +3677,6 @@ export interface components {
             name: string;
             /** @description Whether the rule is checked */
             enabled: boolean;
-            /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of JavaScriptRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         JavaScriptRulePatch: {
@@ -4337,8 +4325,6 @@ export interface components {
             name: string;
             /** @description Whether the rule is checked */
             enabled: boolean;
-            /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of PythonRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         PythonRulePatch: {
@@ -4396,7 +4382,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        RuleExpand: "policy" | "policy.targetGroups";
+        RuleExpand: "policy" | "policy.targetGroups" | "driver";
         /** @description JSON merge patch (RFC 7396) of RuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         RulePatch: components["schemas"]["TextRulePatch"] | components["schemas"]["JavaScriptRulePatch"] | components["schemas"]["PythonRulePatch"];
         /** @description Definition of a compliance rule */
@@ -4445,10 +4431,8 @@ export interface components {
             name: string;
             /** @description The folder */
             folder: string | null;
-            /** @description The name of the device driver the script is written for */
-            driver: string | null;
-            /** @description The description of the driver */
-            driverDescription: string | null;
+            /** @description The device driver the script is written for (with its name only if it isn't loaded) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The user who created the script */
             creator: string | null;
             /** @description The JavaScript code */
@@ -4473,13 +4457,16 @@ export interface components {
             name: string;
             /** @description The folder */
             folder: string | null;
-            /** @description The name of the device driver the script is written for */
-            driver: string | null;
-            /** @description The description of the driver */
-            driverDescription: string | null;
+            /** @description The device driver the script is written for (with its name only if it isn't loaded) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The user who created the script */
             creator: string | null;
         };
+        /**
+         * @description The references of a representation which can be expanded (dotted paths for the nested ones)
+         * @enum {string}
+         */
+        ScriptExpand: "driver";
         /** @description JSON merge patch (RFC 7396) of ScriptRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         ScriptPatch: {
             /** @description The name */
@@ -4487,7 +4474,7 @@ export interface components {
             /** @description The folder (null: the root folder) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
-            driver?: string;
+            driver?: components["schemas"]["DriverRef"];
             /** @description The JavaScript code */
             script?: string;
         };
@@ -4498,7 +4485,7 @@ export interface components {
             /** @description The folder (null: the root folder) */
             folder?: string | null;
             /** @description The name of the device driver the script is written for */
-            driver: string;
+            driver: components["schemas"]["DriverRef"];
             /** @description The JavaScript code */
             script: string;
         };
@@ -4509,7 +4496,7 @@ export interface components {
             /** @description The text of the script to run */
             script?: string | null;
             /** @description The name of the driver the script is written for */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The values of the inputs the script asks for (the secret ones included: they are stored encrypted, and erased when the task ends) */
             userInputValues?: {
                 [key: string]: string;
@@ -4725,8 +4712,8 @@ export interface components {
             level: components["schemas"]["ConformanceLevel"] | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
-            /** @description The name of the driver of the devices (null for any) */
-            driver: string | null;
+            /** @description The driver of the devices (null for any) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The family of the devices (empty for any) */
             family: string | null;
             /** @description Whether the family is a regular expression */
@@ -4760,8 +4747,8 @@ export interface components {
             level: components["schemas"]["ConformanceLevel"] | null;
             /** @description The group the rule applies to (null for all the devices) */
             targetGroup: components["schemas"]["GroupBrief"] | null;
-            /** @description The name of the driver of the devices (null for any) */
-            driver: string | null;
+            /** @description The driver of the devices (null for any) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
             /** @description The family of the devices (empty for any) */
             family: string | null;
             /** @description Whether the family is a regular expression */
@@ -4779,7 +4766,7 @@ export interface components {
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        SoftwareRuleExpand: "targetGroup";
+        SoftwareRuleExpand: "targetGroup" | "driver";
         /** @description JSON merge patch (RFC 7396) of SoftwareRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         SoftwareRulePatch: {
             /**
@@ -4792,7 +4779,7 @@ export interface components {
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The family of the devices (null: any) */
             family?: string | null;
             /** @description Whether the family is a regular expression */
@@ -4818,7 +4805,7 @@ export interface components {
             /** @description The ID of the group the rule applies to (null: all the devices) */
             targetGroup?: components["schemas"]["RefId"] | null;
             /** @description The name of the driver of the devices (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
             /** @description The family of the devices (null: any) */
             family?: string | null;
             /**
@@ -5029,12 +5016,22 @@ export interface components {
             type: components["schemas"]["TaskType"];
             /** @description The status */
             status: components["schemas"]["TaskStatus"];
+            /**
+             * Format: date-time
+             * @description The creation date
+             */
+            creationDate: Date | null;
+            /**
+             * Format: date-time
+             * @description The date of the (last) execution
+             */
+            executionDate: Date | null;
         };
         /**
          * @description The references of a representation which can be expanded (dotted paths for the nested ones)
          * @enum {string}
          */
-        TaskExpand: "device" | "device.mgmtDomain" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "group" | "parentTask";
+        TaskExpand: "device" | "device.mgmtDomain" | "device.driver" | "device.accesses.globalCredentialSet" | "device.accesses.globalCredentialSet.mgmtDomain" | "device.accesses.globalCredentialSet.usernameVault.vaultInstance" | "device.accesses.globalCredentialSet.passwordVault.vaultInstance" | "device.accesses.globalCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.globalCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.communityVault.vaultInstance" | "device.accesses.globalCredentialSet.authKeyVault.vaultInstance" | "device.accesses.globalCredentialSet.privKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.mgmtDomain" | "device.accesses.specificCredentialSet.usernameVault.vaultInstance" | "device.accesses.specificCredentialSet.passwordVault.vaultInstance" | "device.accesses.specificCredentialSet.superPasswordVault.vaultInstance" | "device.accesses.specificCredentialSet.privateKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.communityVault.vaultInstance" | "device.accesses.specificCredentialSet.authKeyVault.vaultInstance" | "device.accesses.specificCredentialSet.privKeyVault.vaultInstance" | "device.ownerGroups" | "group" | "parentTask";
         /** @description Task to create */
         TaskRequest: {
             /** @description The type of task (see the type of a task; DISCOVER_DEVICE_TYPE can't be created) */
@@ -5203,8 +5200,8 @@ export interface components {
             matchAll: boolean;
             /** @description Whether the white spaces of the field are normalized first */
             normalize: boolean;
-            /** @description The name of the driver the rule applies to (null for any) */
-            driver: string | null;
+            /** @description The driver the rule applies to (null for any) */
+            driver: components["schemas"]["DeviceDriverBrief"] | null;
         };
         /** @description Brief view of TextRule (the default view of the lists, and the form of a reference) */
         TextRuleBrief: {
@@ -5226,8 +5223,6 @@ export interface components {
             name: string;
             /** @description Whether the rule is checked */
             enabled: boolean;
-            /** @description The policy of the rule */
-            policy: components["schemas"]["PolicyBrief"];
         };
         /** @description JSON merge patch (RFC 7396) of TextRuleRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         TextRulePatch: {
@@ -5259,7 +5254,7 @@ export interface components {
             /** @description Whether to normalize the white spaces of the field first */
             normalize?: boolean | null;
             /** @description The name of the driver the rule applies to (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
         };
         /** @description Definition of a text compliance rule */
         TextRuleRequest: {
@@ -5309,7 +5304,7 @@ export interface components {
              */
             normalize?: boolean | null;
             /** @description The name of the driver the rule applies to (null: any) */
-            driver?: string | null;
+            driver?: components["schemas"]["DriverRef"] | null;
         };
         /** @description Netshot user */
         User: {
@@ -5518,14 +5513,6 @@ export interface components {
              * @enum {string}
              */
             type: "HASHICORP_KV2";
-            /** @description The base URL of the server (null, as the other settings, in a reference to an instance the user can't see) */
-            baseUrl: string | null;
-            /** @description How the HTTPS certificate of the server is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
-            /** @description The authentication method (APPROLE or JWT) */
-            authMethod: components["schemas"]["VaultAuthMethod"] | null;
-            /** @description Whether the users who are not administrators can use the instance to declare secrets on the devices (credentials specific to a device); they only see these instances */
-            nonAdminUse: boolean;
         };
         /** @description JSON merge patch (RFC 7396) of VaultInstanceRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         VaultInstancePatch: {
@@ -5723,8 +5710,6 @@ export interface components {
             enabled: boolean;
             /** @description The URL called (HTTP or HTTPS); it is returned as it is stored, so it should not carry credentials */
             targetUrl: string | null;
-            /** @description How the certificate of the target is trusted */
-            httpsCaTrustMode: components["schemas"]["HttpsCaTrustMode"] | null;
         };
         /** @description JSON merge patch (RFC 7396) of WebHookRequest: the properties to change only; null clears an optional one, a list is replaced as a whole */
         WebHookPatch: {
@@ -9596,6 +9581,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["DeviceFamilyExpand"][];
                 /** @description Filter: driver equal to */
                 driver?: string[];
                 /** @description Filter: driver not equal to */
@@ -13567,6 +13554,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
                 /** @description Filter: id equal to */
                 id?: number[];
                 /** @description Filter: id not equal to */
@@ -13720,6 +13709,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
             };
             header?: never;
             path?: never;
@@ -13761,6 +13752,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
             };
             header?: never;
             path: {
@@ -13798,6 +13791,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13876,6 +13871,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
             };
             header?: {
                 /** @description The revision (ETag, "3") the object must still be at, or the change is refused (412) */
@@ -13926,6 +13923,8 @@ export interface operations {
                 fields?: components["parameters"]["Fields"];
                 /** @description Properties not to write, even required, comma-separated */
                 omit?: components["parameters"]["Omit"];
+                /** @description References to write in their full view (written even when the view or the fields don't include them), comma-separated */
+                expand?: components["schemas"]["ScriptExpand"][];
             };
             header?: never;
             path?: never;

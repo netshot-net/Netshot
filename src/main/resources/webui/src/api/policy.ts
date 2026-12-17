@@ -1,11 +1,11 @@
 import { client, listAll, replace, Schemas } from "./client"
-import rule, { Rule } from "./rule"
+import rule, { Rule, RuleBrief } from "./rule"
 
 /** A compliance policy, as the list gives it (fields name and targetGroups). */
 export type Policy = Pick<Schemas["Policy"], "id" | "name" | "targetGroups">
 
 /** A policy with the (brief) rules it contains. */
-export type PolicyWithRules = Policy & { rules: Rule[] }
+export type PolicyWithRules = Policy & { rules: Array<RuleBrief & Pick<Rule, "policy">> }
 
 async function getAll() {
   return listAll<Policy>("/compliance/policies", { fields: "name,targetGroups", sort: "name" })

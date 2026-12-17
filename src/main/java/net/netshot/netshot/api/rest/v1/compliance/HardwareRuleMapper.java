@@ -22,10 +22,12 @@ import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.api.rest.v1.device.DriverRefs;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.feature.compliance.HardwareRule;
 import net.netshot.netshot.platform.query.Days;
@@ -42,14 +44,19 @@ public class HardwareRuleMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** Gives the device drivers the objects refer to. */
+	private final DriverRefs driverRefs;
+
 	/**
 	 * Instantiates the mapper.
 	 *
 	 * @param links the paths of the v1 objects
+	 * @param driverRefs gives the device drivers the objects refer to
 	 */
 	@Inject
-	public HardwareRuleMapper(V1Links links) {
+	public HardwareRuleMapper(V1Links links, DriverRefs driverRefs) {
 		this.links = links;
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -71,7 +78,7 @@ public class HardwareRuleMapper {
 		}
 		return new HardwareRuleDto(rule.id(), this.links.of(PATH, rule.id()), display.toString(), rule.version(), rule.changeDate(),
 			rule.partNumber(), Days.of(rule.endOfSale()),
-			Days.of(rule.endOfLife()), rule.targetGroupId() == null ? null : groups.apply(rule.targetGroupId()), rule.driver(), rule.family(),
+			Days.of(rule.endOfLife()), rule.targetGroupId() == null ? null : groups.apply(rule.targetGroupId()), this.driverRefs.byName(rule.driver()), rule.family(),
 			rule.familyRegExp(), rule.partNumberRegExp());
 	}
 
@@ -83,7 +90,7 @@ public class HardwareRuleMapper {
 	 */
 	public HardwareRuleRequest toRequest(HardwareRule rule) {
 		return new HardwareRuleRequest(rule.partNumber(), Days.of(rule.endOfSale()), Days.of(rule.endOfLife()),
-			rule.targetGroupId() == null ? null : new RefId(rule.targetGroupId()), rule.driver(),
+			rule.targetGroupId() == null ? null : new RefId(rule.targetGroupId()), DriverRef.of(rule.driver()),
 			rule.family(), rule.familyRegExp(), rule.partNumberRegExp());
 	}
 
@@ -106,7 +113,7 @@ public class HardwareRuleMapper {
 		}
 		return HardwareRule.builder()
 			.targetGroupId(request.targetGroup() == null ? null : request.targetGroup().id())
-			.driver(request.driver() == null || request.driver().isEmpty() ? null : request.driver())
+			.driver(DriverRef.nameOf(request.driver()))
 			.family(orEmpty(request.family()))
 			.familyRegExp(request.familyRegExp())
 			.partNumber(orEmpty(request.partNumber()))

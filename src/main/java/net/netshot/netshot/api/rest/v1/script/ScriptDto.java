@@ -24,6 +24,8 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
+import net.netshot.netshot.api.rest.v1.Ref;
+import net.netshot.netshot.api.rest.v1.device.DeviceDriverDto;
 
 /**
  * A command script (a script to be later run over devices). The user inputs are extracted by evaluating the
@@ -36,8 +38,7 @@ import net.netshot.netshot.api.rest.v1.Brief;
  * @param changeDate the date of the last change (null for a script validated but not saved)
  * @param name the name
  * @param folder the folder
- * @param driver the name of the device driver the script is written for
- * @param driverDescription the description of the driver
+ * @param driver the device driver the script is written for
  * @param creator the user who created the script
  * @param script the JavaScript code
  * @param userInputDefinitions the user inputs the script asks for, by name (null if they couldn't be extracted)
@@ -58,10 +59,8 @@ public record ScriptDto(
 	@Brief @Nonnull String name,
 	@Schema(description = "The folder")
 	@Brief String folder,
-	@Schema(description = "The name of the device driver the script is written for")
-	@Brief String driver,
-	@Schema(description = "The description of the driver")
-	@Brief String driverDescription,
+	@Schema(description = "The device driver the script is written for (with its name only if it isn't loaded)")
+	@Brief @Ref DeviceDriverDto driver,
 	@Schema(description = "The user who created the script")
 	@Brief String creator,
 	@Schema(description = "The JavaScript code")

@@ -23,11 +23,13 @@ import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefDto;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.StatsResponse;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.api.rest.v1.device.DriverRefs;
 import net.netshot.netshot.feature.compliance.JavaScriptRule;
 import net.netshot.netshot.feature.compliance.PythonRule;
 import net.netshot.netshot.feature.compliance.Rule;
@@ -47,14 +49,19 @@ public class RuleMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** Gives the device drivers the objects refer to. */
+	private final DriverRefs driverRefs;
+
 	/**
 	 * Instantiates the mapper.
 	 *
 	 * @param links the paths of the v1 objects
+	 * @param driverRefs gives the device drivers the objects refer to
 	 */
 	@Inject
-	public RuleMapper(V1Links links) {
+	public RuleMapper(V1Links links, DriverRefs driverRefs) {
 		this.links = links;
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -69,7 +76,7 @@ public class RuleMapper {
 			case null -> null;
 			case TextRule r -> new TextRuleDto(r.id(), this.links.of(PATH, r.id()), r.name(), r.version(), r.changeDate(), "TEXT", r.name(), r.enabled(),
 				policies.apply(r.policyId()), r.field(), r.context(), r.text(), r.regExp(), r.invert(), r.anyBlock(), r.matchAll(),
-				r.normalize(), r.deviceDriver());
+				r.normalize(), this.driverRefs.byName(r.deviceDriver()));
 			case JavaScriptRule r -> new JavaScriptRuleDto(r.id(), this.links.of(PATH, r.id()), r.name(), r.version(), r.changeDate(), "JAVASCRIPT", r.name(), r.enabled(),
 				policies.apply(r.policyId()), r.script());
 			case PythonRule r -> new PythonRuleDto(r.id(), this.links.of(PATH, r.id()), r.name(), r.version(), r.changeDate(), "PYTHON", r.name(), r.enabled(),
@@ -86,7 +93,7 @@ public class RuleMapper {
 	public RuleRequest toRequest(Rule rule) {
 		return switch (rule) {
 			case TextRule r -> new TextRuleRequest(r.name(), r.enabled(), new RefId(r.policyId()), r.field(), r.context(), r.text(), r.regExp(),
-				r.invert(), r.anyBlock(), r.matchAll(), r.normalize(), r.deviceDriver());
+				r.invert(), r.anyBlock(), r.matchAll(), r.normalize(), DriverRef.of(r.deviceDriver()));
 			case JavaScriptRule r -> new JavaScriptRuleRequest(r.name(), r.enabled(), new RefId(r.policyId()), r.script());
 			case PythonRule r -> new PythonRuleRequest(r.name(), r.enabled(), new RefId(r.policyId()), r.script());
 		};
@@ -123,7 +130,7 @@ public class RuleMapper {
 				.anyBlock(r.anyBlock())
 				.matchAll(r.matchAll())
 				.normalize(r.normalize())
-				.deviceDriver(r.driver() == null || r.driver().isEmpty() ? null : r.driver())
+				.deviceDriver(DriverRef.nameOf(r.driver()))
 				.build();
 			case JavaScriptRuleRequest r -> new JavaScriptRule(0, 0, null, name, enabled, policyId,
 				r.script() == null ? JavaScriptRule.TEMPLATE : r.script().trim());

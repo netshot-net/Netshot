@@ -3,7 +3,7 @@ import { NetshotError } from "@/api/httpClient"
 import { QUERIES as GLOBAL_QUERIES, MUTATIONS } from "@/constants"
 import { useConfirmDialogWithMutation } from "@/dialog"
 import { useToast } from "@/hooks"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import { Stack, Text } from "@chakra-ui/react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRef } from "react"
@@ -13,7 +13,7 @@ import Slot from "@/components/Slot"
 import { QUERIES as DEVICE_QUERIES } from "../constants"
 import DeviceNamesPreview from "./DeviceNamesPreview"
 
-export type EnableDeviceTriggerProps = { devices: Device[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
+export type EnableDeviceTriggerProps = { devices: DeviceItem[]; children: React.ReactElement<Record<string, unknown>> } & Record<string, unknown>
 
 export default function EnableDeviceTrigger({ devices, children, ...rest }: EnableDeviceTriggerProps) {
   const { t } = useTranslation()
@@ -29,7 +29,7 @@ export default function EnableDeviceTrigger({ devices, children, ...rest }: Enab
   })
 
   const isMultiple = devices.length > 1
-  const orderedDevicesRef = useRef<Device[]>(devices)
+  const orderedDevicesRef = useRef<DeviceItem[]>(devices)
 
   const open = () => {
     orderedDevicesRef.current = devices

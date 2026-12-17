@@ -12,6 +12,9 @@ import { Link } from "react-router"
 import { QUERIES } from "../constants"
 import { tKey } from "@/i18n/tKey"
 
+/** The properties of the devices the table shows. */
+type DeviceRow = Pick<Schemas["Device"], "id" | "name" | "networkClass" | "family">
+
 export type HardwareDeviceListButtonProps = {
   type: "eos" | "eol"
   date: string | null
@@ -19,7 +22,7 @@ export type HardwareDeviceListButtonProps = {
   group?: number[]
 }
 
-const columnHelper = createColumnHelper<Schemas["Device"]>()
+const columnHelper = createColumnHelper<DeviceRow>()
 
 export default function HardwareDeviceListDialog(props: HardwareDeviceListButtonProps) {
   const { type, date, domain, group } = props
@@ -30,7 +33,7 @@ export default function HardwareDeviceListDialog(props: HardwareDeviceListButton
   const formattedDate = isNever ? t("common.never") : formatDay(date)
 
   const dateField = `${type}Date`
-  const { rows: data, isPending } = useListAll<Schemas["Device"]>(
+  const { rows: data, isPending } = useListAll<DeviceRow>(
     [QUERIES.DEVICE_HARDWARE_STATUS, type, date, domain, group],
     "/devices",
     {

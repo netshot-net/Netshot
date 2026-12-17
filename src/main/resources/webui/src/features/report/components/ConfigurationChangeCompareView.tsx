@@ -32,7 +32,7 @@ export default function ConfigurationChangeCompareView(
   })
 
   const isLoading = isDiffLoading || isDriversLoading || isDeviceLoading
-  const driver = drivers?.find((t) => t.name === device?.driver)
+  const driver = drivers?.find((t) => t.name === device?.driver?.name)
 
   const attributeDefinitions = driver
     ? getConfigDeviceAttributeDefinitions(driver.attributes)

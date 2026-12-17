@@ -11,13 +11,16 @@ import { useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router"
 import { QUERIES } from "../constants"
 
+/** The properties of the devices the table shows. */
+type DeviceRow = Pick<Schemas["Device"], "id" | "name" | "networkClass" | "family" | "softwareVersion">
+
 export type SoftwareComplianceDialogProps = {
   groupId: number
   groupName: string
   level: DeviceSoftwareLevel
 }
 
-const columnHelper = createColumnHelper<Schemas["Device"]>()
+const columnHelper = createColumnHelper<DeviceRow>()
 
 export default function SoftwareComplianceDialog(props: SoftwareComplianceDialogProps) {
   const { groupId, groupName, level } = props
@@ -25,7 +28,7 @@ export default function SoftwareComplianceDialog(props: SoftwareComplianceDialog
   const dialogConfig = useDialogConfig()
   const navigate = useNavigate()
 
-  const { rows: data, isPending } = useListAll<Schemas["Device"]>(
+  const { rows: data, isPending } = useListAll<DeviceRow>(
     [QUERIES.SOFTWARE_COMPLIANCE_DEVICES, groupId, level],
     "/devices",
     {
@@ -37,7 +40,7 @@ export default function SoftwareComplianceDialog(props: SoftwareComplianceDialog
     }
   )
 
-  function goToDevice(device: Schemas["Device"]) {
+  function goToDevice(device: DeviceRow) {
     dialogConfig.close()
     navigate(`/app/devices/${device.id}/compliance?open=software&group=${groupId}`)
   }

@@ -1,11 +1,11 @@
 import Slot from "@/components/Slot"
 import { useCustomDialog } from "@/dialog"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import React, { MouseEvent } from "react"
 import RunDeviceScriptDialog from "./runScript/RunDeviceScriptDialog"
 
 export type RunDeviceScriptTriggerProps = {
-  devices: Device[]
+  devices: DeviceItem[]
   children: React.ReactElement<Record<string, unknown>>
 } & Record<string, unknown>
 

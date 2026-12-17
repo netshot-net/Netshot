@@ -83,6 +83,9 @@ final class V1OpenApiSchemas {
 	/** The schema of a reference in a request. */
 	static final String REF_ID_SCHEMA = "RefId";
 
+	/** The schema of a reference to a driver in a request. */
+	static final String DRIVER_REF_SCHEMA = "DriverRef";
+
 	/** The schema of a row of the statistics. */
 	private static final String STATS_ROW_SCHEMA = "StatsRow";
 
@@ -185,6 +188,13 @@ final class V1OpenApiSchemas {
 					_ -> new ObjectSchema().addProperty("id", new IntegerSchema().format("int64").description("The ID")).required(List.of("id"))
 						.description("A reference to an object by its ID"));
 			}
+			else if (element == DriverRef.class) {
+				shared = DRIVER_REF_SCHEMA;
+				added.computeIfAbsent(DRIVER_REF_SCHEMA, _ -> driverRefSchema());
+				added.computeIfAbsent(DriverRef.NameObject.class.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class).name(),
+					_ -> new ObjectSchema().addProperty("name", new StringSchema().description("The name of the driver")).required(List.of("name"))
+						.description("A reference to a device driver by its name"));
+			}
 			else if (element != null && element.isEnum()) {
 				shared = enumName(element);
 				Class<?> enumType = element;
@@ -254,6 +264,13 @@ final class V1OpenApiSchemas {
 		Schema<?> schema = new Schema<>();
 		schema.setOneOf(List.of(new IntegerSchema().format("int64"), new Schema<>().$ref(SCHEMAS + "RefObject")));
 		schema.setDescription("Reference to another object: its ID, or an object with its ID (such as the one read)");
+		return schema;
+	}
+
+	private static Schema<?> driverRefSchema() {
+		Schema<?> schema = new Schema<>();
+		schema.setOneOf(List.of(new StringSchema(), new Schema<>().$ref(SCHEMAS + "DriverRefObject")));
+		schema.setDescription("Reference to a device driver: its name, or an object with its name (such as the one read)");
 		return schema;
 	}
 

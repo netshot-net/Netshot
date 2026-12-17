@@ -52,8 +52,8 @@ export default function DeviceDetailScreen() {
   const isDisabled = useMemo(() => device?.status === DeviceStatus.Disabled, [device?.status])
 
   const driver = useMemo<DeviceDriver | undefined>(() => {
-    return drivers?.find((t) => t.name === device?.driver)
-  }, [device?.driver, drivers])
+    return drivers?.find((t) => t.name === device?.driver?.name)
+  }, [device?.driver?.name, drivers])
 
   if (isDeviceNotFound) {
     return (

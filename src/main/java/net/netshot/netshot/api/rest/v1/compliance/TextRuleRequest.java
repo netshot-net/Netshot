@@ -22,6 +22,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.TextLimits;
@@ -68,6 +69,6 @@ public record TextRuleRequest(
 	boolean matchAll,
 	@Schema(description = "Whether to normalize the white spaces of the field first", defaultValue = "false")
 	boolean normalize,
-	@Schema(description = "The name of the driver the rule applies to (null: any)", maxLength = TextLimits.TEXT)
-	String driver) implements RuleRequest {
+	@Schema(description = "The name of the driver the rule applies to (null: any)")
+	DriverRef driver) implements RuleRequest {
 }

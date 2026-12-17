@@ -1,13 +1,13 @@
 import { useCustomDialog } from "@/dialog"
-import { Device } from "@/types"
+import { DeviceItem } from "@/types"
 import { Button, Stack, Text } from "@chakra-ui/react"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import DeviceReorderDialog from "./DeviceReorderDialog"
 
 export type DeviceNamesPreviewProps = {
-  devices: Device[]
-  onReorder?(devices: Device[]): void
+  devices: DeviceItem[]
+  onReorder?(devices: DeviceItem[]): void
 }
 
 const PREVIEW_LIMIT = 5

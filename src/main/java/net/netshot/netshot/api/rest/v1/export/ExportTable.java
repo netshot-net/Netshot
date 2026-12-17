@@ -21,8 +21,8 @@ package net.netshot.netshot.api.rest.v1.export;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -65,7 +65,8 @@ public record ExportTable(List<String> columns, List<List<JsonNode>> rows) {
 	 * @return the table
 	 */
 	public static ExportTable of(JsonNode items) {
-		Set<String> columns = new LinkedHashSet<>();
+		Set<String> names = new HashSet<>();
+		List<String> columns = new ArrayList<>();
 		List<Map<String, JsonNode>> flat = new ArrayList<>();
 		if (items != null) {
 			for (JsonNode item : items) {
@@ -76,11 +77,14 @@ public record ExportTable(List<String> columns, List<List<JsonNode>> rows) {
 				else {
 					row.put("value", item);
 				}
-				columns.addAll(row.keySet());
+				row.keySet().stream().filter(names::add).forEach(name -> addColumn(columns, name));
 				flat.add(row);
 			}
 		}
-		List<String> header = List.copyOf(columns);
+		// An object which is null in some rows and not in others: only its dotted columns are kept
+		List<String> header = columns.stream()
+			.filter(name -> columns.stream().noneMatch(other -> other.startsWith(name + ".")) || flat.stream().anyMatch(row -> !isNull(row.get(name))))
+			.toList();
 		List<List<JsonNode>> rows = new ArrayList<>(flat.size());
 		for (Map<String, JsonNode> row : flat) {
 			List<JsonNode> cells = new ArrayList<>(header.size());
@@ -90,6 +94,23 @@ public record ExportTable(List<String> columns, List<List<JsonNode>> rows) {
 			rows.add(cells);
 		}
 		return new ExportTable(header, rows);
+	}
+
+	// The columns of an object stay together, at the place of the object (which can be null in the first rows)
+	private static void addColumn(List<String> columns, String name) {
+		int dot = name.lastIndexOf('.');
+		String parent = dot < 0 ? null : name.substring(0, dot);
+		for (int i = columns.size() - 1; parent != null && i >= 0; i--) {
+			if (columns.get(i).equals(parent) || columns.get(i).startsWith(parent + ".")) {
+				columns.add(i + 1, name);
+				return;
+			}
+		}
+		columns.add(name);
+	}
+
+	private static boolean isNull(JsonNode cell) {
+		return cell == null || cell.isNull();
 	}
 
 	private static void flatten(String prefix, JsonNode node, Map<String, JsonNode> row) {

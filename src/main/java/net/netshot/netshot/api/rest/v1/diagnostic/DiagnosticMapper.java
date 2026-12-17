@@ -23,10 +23,12 @@ import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.api.rest.v1.device.DriverRefs;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.api.rest.v1.group.GroupMapper;
 import net.netshot.netshot.feature.diagnostic.Diagnostic;
@@ -34,8 +36,6 @@ import net.netshot.netshot.feature.diagnostic.DiagnosticDefinition;
 import net.netshot.netshot.feature.diagnostic.JavaScriptDiagnostic;
 import net.netshot.netshot.feature.diagnostic.PythonDiagnostic;
 import net.netshot.netshot.feature.diagnostic.SimpleDiagnostic;
-import net.netshot.netshot.feature.driver.DeviceDriver;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticBinaryResult;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticLongTextResult;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticNumericResult;
@@ -59,14 +59,19 @@ public class DiagnosticMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** Gives the device drivers the objects refer to. */
+	private final DriverRefs driverRefs;
+
 	/**
 	 * Instantiates the mapper.
 	 *
 	 * @param links the paths of the v1 objects
+	 * @param driverRefs gives the device drivers the objects refer to
 	 */
 	@Inject
-	public DiagnosticMapper(V1Links links) {
+	public DiagnosticMapper(V1Links links, DriverRefs driverRefs) {
 		this.links = links;
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -79,34 +84,25 @@ public class DiagnosticMapper {
 		return new GroupDto(id, this.links.of(GroupMapper.PATH, id), null, 0, null, null, null, null, false, null);
 	}
 
-	private String driverDescription(DriverRegistry driverRegistry, String driverName) {
-		if (driverName == null || driverName.isEmpty()) {
-			return "";
-		}
-		DeviceDriver driver = driverRegistry.getDriverByName(driverName);
-		return driver == null ? "Unknown driver" : driver.getDescription();
-	}
-
 	/**
 	 * Maps a diagnostic.
 	 *
-	 * @param driverRegistry the loaded device drivers
 	 * @param diagnostic the diagnostic
 	 * @param groups the target groups, already mapped
 	 * @return the representation
 	 */
-	public DiagnosticDto toDto(DriverRegistry driverRegistry, Diagnostic diagnostic, LongFunction<GroupDto> groups) {
+	public DiagnosticDto toDto(Diagnostic diagnostic, LongFunction<GroupDto> groups) {
 		GroupDto group = diagnostic.targetGroupId() == null ? null : groups.apply(diagnostic.targetGroupId());
 		String resultType = diagnostic.resultType() == null ? null : diagnostic.resultType().name();
 		String url = this.links.of(PATH, diagnostic.id());
 		return switch (diagnostic) {
 			case SimpleDiagnostic d -> new DiagnosticDto(d.id(), url, d.name(), d.version(), d.changeDate(), d.name(), "SIMPLE", resultType, d.enabled(), group,
-				null, d.deviceDriver(), driverDescription(driverRegistry, d.deviceDriver()), d.cliMode(), d.command(),
+				null, this.driverRefs.byName(d.deviceDriver()), d.cliMode(), d.command(),
 				d.modifierPattern(), d.modifierReplacement());
 			case JavaScriptDiagnostic d -> new DiagnosticDto(d.id(), url, d.name(), d.version(), d.changeDate(), d.name(), "JAVASCRIPT", resultType, d.enabled(),
-				group, d.script(), null, null, null, null, null, null);
+				group, d.script(), null, null, null, null, null);
 			case PythonDiagnostic d -> new DiagnosticDto(d.id(), url, d.name(), d.version(), d.changeDate(), d.name(), "PYTHON", resultType, d.enabled(),
-				group, d.script(), null, null, null, null, null, null);
+				group, d.script(), null, null, null, null, null);
 		};
 	}
 
@@ -121,7 +117,7 @@ public class DiagnosticMapper {
 		String resultType = diagnostic.resultType() == null ? null : diagnostic.resultType().name();
 		return switch (diagnostic) {
 			case SimpleDiagnostic d -> new DiagnosticRequest(d.name(), "SIMPLE", resultType, d.enabled(), group, null,
-				d.deviceDriver(), d.cliMode(), d.command(), d.modifierPattern(), d.modifierReplacement());
+				DriverRef.of(d.deviceDriver()), d.cliMode(), d.command(), d.modifierPattern(), d.modifierReplacement());
 			case JavaScriptDiagnostic d -> new DiagnosticRequest(d.name(), "JAVASCRIPT", resultType, d.enabled(), group, d.script(),
 				null, null, null, null, null);
 			case PythonDiagnostic d -> new DiagnosticRequest(d.name(), "PYTHON", resultType, d.enabled(), group, d.script(),
@@ -163,7 +159,7 @@ public class DiagnosticMapper {
 		String pattern = request.modifierPattern();
 		String replacement = request.modifierReplacement() == null && pattern != null ? "" : request.modifierReplacement();
 		return new DiagnosticDefinition(type, request.name(), request.targetGroup() == null ? -1 : request.targetGroup().id(),
-			request.enabled(), request.resultType(), request.script(), request.driver() == null ? "" : request.driver(),
+			request.enabled(), request.resultType(), request.script(), request.driver() == null ? "" : request.driver().name(),
 			request.cliMode(), request.command(), pattern, replacement);
 	}
 

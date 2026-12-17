@@ -16,17 +16,20 @@ import { QUERIES } from "../constants"
 import { useDeviceCredentialSetTypeOptions } from "../hooks"
 import TableButtonStack from "../components/TableButtonStack"
 
-const columnHelper = createColumnHelper<Schemas["CredentialSetBrief"]>()
+/** The properties of the credential sets the table shows. */
+type DeviceCredentialSetRow = Schemas["CredentialSetBrief"] & Pick<Schemas["CredentialSet"], "mgmtDomain">
+
+const columnHelper = createColumnHelper<DeviceCredentialSetRow>()
 
 export default function AdministrationDeviceCredentialSetScreen() {
   const { t } = useTranslation()
   const searchBox = useSearchQuery()
   const credentialSetTypeOptions = useDeviceCredentialSetTypeOptions()
 
-  const { rows: data, isPending } = useListAll<Schemas["CredentialSetBrief"]>(
+  const { rows: data, isPending } = useListAll<DeviceCredentialSetRow>(
     [QUERIES.ADMIN_DEVICE_CREDENTIALS],
     "/credential-sets",
-    { q: searchBox.query, sort: "name" }
+    { q: searchBox.query, sort: "name", fields: "display,url,name,type,mgmtDomain" }
   )
 
   const isSearching = Boolean(searchBox.query?.trim())

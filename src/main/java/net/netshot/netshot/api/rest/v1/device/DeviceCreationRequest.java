@@ -25,6 +25,7 @@ import java.util.Set;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.TextLimits;
 import net.netshot.netshot.feature.inventory.device.Device;
@@ -47,7 +48,7 @@ public record DeviceCreationRequest(
 	@JsonProperty(required = true) String mgmtAddress,
 	@Schema(description = "The management domain")
 	@JsonProperty(required = true) RefId mgmtDomain,
-	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered", maxLength = TextLimits.TEXT) String driver,
+	@Schema(description = "Name of the device driver; if absent, the driver is auto discovered") DriverRef driver,
 	@Schema(description = "The comments", maxLength = Device.MAX_COMMENTS_LENGTH)
 	String comments,
 	@Schema(description = "The tags")

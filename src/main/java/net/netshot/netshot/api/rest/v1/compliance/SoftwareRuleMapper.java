@@ -22,10 +22,12 @@ import java.util.function.LongFunction;
 
 import jakarta.inject.Inject;
 
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.RequestChecks;
 import net.netshot.netshot.api.rest.v1.V1Component;
 import net.netshot.netshot.api.rest.v1.V1Links;
+import net.netshot.netshot.api.rest.v1.device.DriverRefs;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 import net.netshot.netshot.feature.compliance.RankedSoftwareRule;
 import net.netshot.netshot.feature.compliance.SoftwareRule;
@@ -44,14 +46,19 @@ public class SoftwareRuleMapper {
 	/** The paths of the v1 objects. */
 	private final V1Links links;
 
+	/** Gives the device drivers the objects refer to. */
+	private final DriverRefs driverRefs;
+
 	/**
 	 * Instantiates the mapper.
 	 *
 	 * @param links the paths of the v1 objects
+	 * @param driverRefs gives the device drivers the objects refer to
 	 */
 	@Inject
-	public SoftwareRuleMapper(V1Links links) {
+	public SoftwareRuleMapper(V1Links links, DriverRefs driverRefs) {
 		this.links = links;
+		this.driverRefs = driverRefs;
 	}
 
 	/**
@@ -73,7 +80,7 @@ public class SoftwareRuleMapper {
 			}
 		}
 		return new SoftwareRuleDto(r.id(), this.links.of(PATH, r.id()), display.toString(), r.version(), r.changeDate(), ranked.rank(), r.level(),
-			r.targetGroupId() == null ? null : groups.apply(r.targetGroupId()), r.driver(), r.family(), r.familyRegExp(), r.softwareVersion(),
+			r.targetGroupId() == null ? null : groups.apply(r.targetGroupId()), this.driverRefs.byName(r.driver()), r.family(), r.familyRegExp(), r.softwareVersion(),
 			r.softwareVersionRegExp(), r.partNumber(), r.partNumberRegExp());
 	}
 
@@ -85,7 +92,8 @@ public class SoftwareRuleMapper {
 	 */
 	public SoftwareRuleRequest toRequest(RankedSoftwareRule ranked) {
 		SoftwareRule r = ranked.rule();
-		return new SoftwareRuleRequest(ranked.rank(), r.level(), r.targetGroupId() == null ? null : new RefId(r.targetGroupId()), r.driver(), r.family(), r.familyRegExp(), r.softwareVersion(),
+		return new SoftwareRuleRequest(ranked.rank(), r.level(), r.targetGroupId() == null ? null : new RefId(r.targetGroupId()), DriverRef.of(r.driver()),
+			r.family(), r.familyRegExp(), r.softwareVersion(),
 			r.softwareVersionRegExp(), r.partNumber(), r.partNumberRegExp());
 	}
 
@@ -115,7 +123,7 @@ public class SoftwareRuleMapper {
 		}
 		return SoftwareRule.builder()
 			.targetGroupId(request.targetGroup() == null ? null : request.targetGroup().id())
-			.driver(request.driver() == null || request.driver().isEmpty() ? null : request.driver())
+			.driver(DriverRef.nameOf(request.driver()))
 			.family(orEmpty(request.family()))
 			.familyRegExp(request.familyRegExp())
 			.softwareVersion(orEmpty(request.softwareVersion()))

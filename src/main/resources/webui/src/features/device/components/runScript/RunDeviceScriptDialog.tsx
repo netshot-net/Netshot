@@ -12,7 +12,7 @@ import { MUTATIONS } from "@/constants"
 import { useCustomDialog, useDialogConfig } from "@/dialog"
 import { useDeviceDriverOptions } from "@/features/device/hooks"
 import { useToast } from "@/hooks"
-import { Device, DriverProtocol, DriverOptionType, Script, ScriptUserInputDefinition } from "@/types"
+import { DeviceItem, DriverProtocol, DriverOptionType, Script, ScriptUserInputDefinition } from "@/types"
 import DriverValueField from "@/features/device/components/DriverValueField"
 import { useVaultInstanceChoices } from "@/features/device/api"
 import VaultableInput from "@/components/VaultableInput"
@@ -193,8 +193,8 @@ function ConfigureStep(props: ConfigureStepProps) {
 }
 
 type RunStepProps = {
-  devices: Device[]
-  onReorderDevices(devices: Device[]): void
+  devices: DeviceItem[]
+  onReorderDevices(devices: DeviceItem[]): void
   inputs: ScriptUserInputDefinition[]
 }
 
@@ -306,7 +306,7 @@ function RunStep(props: RunStepProps) {
 }
 
 export type RunDeviceScriptDialogProps = {
-  devices: Device[]
+  devices: DeviceItem[]
 }
 
 export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps) {
@@ -326,7 +326,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
   const form = useForm<RunDeviceScriptForm>({
     mode: "onChange",
     defaultValues: {
-      driver: devices?.[0]?.driver ?? null,
+      driver: devices?.[0]?.driver?.name ?? null,
       script: "",
       userInputs: {},
       secretInputs: {},
@@ -363,7 +363,7 @@ export default function RunDeviceScriptDialog(props: RunDeviceScriptDialogProps)
 
   function loadScript(script: Script) {
     form.setValue("script", script.script ?? "", { shouldValidate: true })
-    form.setValue("driver", script.driver, { shouldValidate: true })
+    form.setValue("driver", script.driver?.name ?? null, { shouldValidate: true })
     setScriptMeta({ id: script.id, name: script.name, folder: script.folder ?? "" })
     setIsNewScript(false)
     setOriginalContent(script.script ?? "")

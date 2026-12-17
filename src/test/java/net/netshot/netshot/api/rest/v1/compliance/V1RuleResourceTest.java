@@ -128,8 +128,9 @@ class V1RuleResourceTest {
 		Assertions.assertEquals(3, page.get("results").size());
 		Assertions.assertEquals(List.of("Text rule", "JS rule", "Python rule"), values(page, "name"), "without sort: by ID");
 		JsonNode js = page.get("results").get(1);
-		Assertions.assertEquals(Set.of("id", "url", "display", "type", "name", "enabled", "policy"), keys(js));
+		Assertions.assertEquals(Set.of("id", "url", "display", "type", "name", "enabled"), keys(js));
 		Assertions.assertEquals("JAVASCRIPT", textOf(js.get("type")));
+		js = this.reader.get("/compliance/rules?fields=policy&type=JAVASCRIPT").json().get("results").get(0);
 		Assertions.assertEquals(this.policy.id(), longOf(js.get("policy").get("id")));
 		Assertions.assertEquals("Security", textOf(js.get("policy").get("name")));
 		Assertions.assertEquals(Set.of("id", "url", "display", "name"), keys(js.get("policy")));
@@ -166,9 +167,10 @@ class V1RuleResourceTest {
 		Assertions.assertEquals("TEXT", textOf(rule.get("type")));
 		Assertions.assertFalse(boolOf(rule.get("enabled")));
 		Assertions.assertTrue(boolOf(rule.get("invert")));
-		Assertions.assertEquals("CiscoIOS12", textOf(rule.get("driver")));
+		Assertions.assertEquals("CiscoIOS12", textOf(rule.get("driver").get("name")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(rule.get("driver").get("description")));
 
-		// GET -> PUT round trip (the policy is sent back as an object)
+		// GET -> PUT round trip (the policy and the driver are sent back as objects)
 		JsonNode read = this.admin.get("/compliance/rules/" + id).json();
 		((ObjectNode) read).put("enabled", true);
 		((ObjectNode) read).put("text", "transport input ssh");
@@ -176,6 +178,7 @@ class V1RuleResourceTest {
 		Assertions.assertEquals(200, replaced.status(), replaced.toString());
 		Assertions.assertTrue(boolOf(replaced.json().get("enabled")));
 		Assertions.assertEquals("transport input ssh", textOf(replaced.json().get("text")));
+		Assertions.assertEquals("CiscoIOS12", textOf(replaced.json().get("driver").get("name")));
 
 		// PUT is a full replacement: the optional properties not given are cleared
 		Answer cleared = this.admin.put("/compliance/rules/" + id, object("type", "TEXT", "name", "No telnet", "field", "x"));

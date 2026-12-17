@@ -102,10 +102,11 @@ public class DeviceInventoryMapper {
 	 * Maps a device family.
 	 *
 	 * @param family the family and its number of devices
+	 * @param driver the driver of the family
 	 * @return the representation
 	 */
-	public DeviceFamilyDto toDto(DeviceFamilyCount family) {
-		return new DeviceFamilyDto(family.driver(), family.family(), family.deviceCount());
+	public DeviceFamilyDto toDto(DeviceFamilyCount family, DeviceDriverDto driver) {
+		return new DeviceFamilyDto(driver, family.family(), family.deviceCount());
 	}
 
 	/**

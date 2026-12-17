@@ -108,7 +108,7 @@ class V1ScriptResourceTest {
 		Assertions.assertEquals("/api/v1/scripts/" + id, created.header("Location"));
 		Assertions.assertEquals("Clock", textOf(script.get("name")));
 		Assertions.assertEquals("Basics", textOf(script.get("folder")));
-		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(script.get("driverDescription")));
+		Assertions.assertEquals("Cisco IOS and IOS-XE", textOf(script.get("driver").get("description")));
 		Assertions.assertFalse(textOf(script.get("creator")).isEmpty());
 		Assertions.assertTrue(script.get("userInputDefinitions").isObject());
 		Assertions.assertTrue(textOf(script.get("script")).contains("show clock"));
@@ -120,7 +120,7 @@ class V1ScriptResourceTest {
 		JsonNode page = this.admin.get("/scripts").json();
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(List.of("Clock", "Other"), values(page, "name"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "folder", "driver", "driverDescription", "creator"), keys(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "folder", "driver", "creator"), keys(page.get("results").get(0)));
 		Assertions.assertEquals(List.of("Clock"), values(this.admin.get("/scripts?folder=Basics").json(), "name"));
 		Assertions.assertEquals(List.of("Other", "Clock"), values(this.admin.get("/scripts?sort=-name").json(), "name"));
 		Assertions.assertEquals(List.of("Other"), values(this.admin.get("/scripts?q=oth").json(), "name"));
@@ -160,6 +160,13 @@ class V1ScriptResourceTest {
 		Assertions.assertEquals("Clock 2", textOf(patched.json().get("name")));
 		Assertions.assertEquals("Basics", textOf(patched.json().get("folder")));
 		Assertions.assertEquals(412, this.admin.patch("/scripts/" + id, object("folder", "X"), "If-Match", replaced.header("ETag")).status());
+
+		// The driver: its name or an object with its name, so that the script read can be sent back
+		Answer back = this.admin.put("/scripts/" + id, patched.json());
+		Assertions.assertEquals(200, back.status(), back.toString());
+		Assertions.assertEquals("CiscoIOS12", textOf(back.json().get("driver").get("name")));
+		Assertions.assertEquals(200, this.admin.patch("/scripts/" + id, object("driver", object("name", "CiscoIOS12"))).status());
+		Assertions.assertEquals(400, this.admin.patch("/scripts/" + id, object("driver", object("name", "NoSuchDriver"))).status());
 
 		Assertions.assertEquals(400, this.admin.patch("/scripts/" + id, object("script", "function run( {")).status());
 		Assertions.assertEquals(409, this.admin.patch("/scripts/" + id, object("name", "Other", "folder", "")).status());

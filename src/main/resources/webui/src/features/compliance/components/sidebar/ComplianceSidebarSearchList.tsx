@@ -1,6 +1,6 @@
 import { useArrowKeyNavigation } from "@/hooks"
 import type { PolicyWithRules } from "@/api/policy"
-import type { Rule } from "@/api/rule"
+import type { RuleBrief } from "@/api/rule"
 import { Center, Spinner, Stack, Text } from "@chakra-ui/react"
 import { useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
@@ -9,7 +9,7 @@ import { usePoliciesWithSearch } from "../../api"
 import { useComplianceSidebar } from "../../contexts/ComplianceSidebarProvider"
 import PolicyItem from "./PolicyItem"
 
-type FlatItem = { policy: PolicyWithRules; rule?: Rule }
+type FlatItem = { policy: PolicyWithRules; rule?: RuleBrief }
 
 export default function ComplianceSidebarSearchList() {
   const ctx = useComplianceSidebar()

@@ -173,7 +173,7 @@ class V1DomainResourceTest {
 		Assertions.assertTrue(next.startsWith("/api/v1/domains?") && next.contains("count=true") && next.contains("limit=2")
 			&& next.contains("cursor="), next);
 		Assertions.assertEquals(List.of("D1", "D2"), values(page, "name"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(page.get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description"), names(page.get("results").get(0)));
 
 		// The next page follows the last item, even if the list changed meanwhile (an offset would skip D3)
 		this.admin.delete("/domains/" + longOf(page.get("results").get(1).get("id")));
@@ -263,7 +263,7 @@ class V1DomainResourceTest {
 			"server4Address", "server6Address"), names(this.admin.get("/domains?view=full").json().get("results").get(0)));
 		Assertions.assertEquals(Set.of("id", "name", "description"),
 			names(this.admin.get("/domains?fields=name,description").json().get("results").get(0)));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(this.admin.get("/domains/" + id + "?view=brief").json()));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description"), names(this.admin.get("/domains/" + id + "?view=brief").json()));
 		Assertions.assertEquals(Set.of("id", "server4Address"), names(this.admin.get("/domains/" + id + "?fields=server4Address").json()));
 		Assertions.assertEquals(Set.of("id", "url", "display", "revision", "changeDate", "name", "server4Address", "server6Address"),
 			names(this.admin.get("/domains/" + id + "?omit=description").json()));

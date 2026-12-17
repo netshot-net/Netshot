@@ -104,7 +104,7 @@ export default function DeviceGeneralScreen() {
               <Text color="grey.400">{t("device.driver")}</Text>
             </Box>
             <Skeleton loading={!!isLoading}>
-              <Text>{device?.driverDescription ?? t("common.nA")}</Text>
+              <Text>{device?.driver?.description ?? device?.driver?.name ?? t("common.nA")}</Text>
             </Skeleton>
           </Flex>
           <Flex alignItems="center">

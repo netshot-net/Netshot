@@ -56,6 +56,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.api.rest.v1.ListFilters;
 import net.netshot.netshot.api.rest.v1.ListParams;
@@ -557,7 +558,7 @@ public class DeviceResource {
 			throw NetshotException.invalidParameter(null, "A script to run is required.");
 		}
 		String script = scriptRunRequest.script();
-		String driver = scriptRunRequest.driver();
+		String driver = DriverRef.nameOf(scriptRunRequest.driver());
 		if (scriptRunRequest.savedScript() != null) {
 			if (script != null || driver != null) {
 				throw NetshotException.invalidParameter("savedScript", "Give either 'savedScript', or 'script' and 'driver'.");

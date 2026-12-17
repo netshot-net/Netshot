@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nonnull;
 import net.netshot.netshot.api.rest.v1.Brief;
 import net.netshot.netshot.api.rest.v1.Ref;
+import net.netshot.netshot.api.rest.v1.device.DeviceDriverDto;
 import net.netshot.netshot.api.rest.v1.group.GroupDto;
 
 /**
@@ -39,7 +40,7 @@ import net.netshot.netshot.api.rest.v1.group.GroupDto;
  * @param eosDate the end-of-sale date of the matching modules
  * @param eolDate the end-of-life date of the matching modules
  * @param targetGroup the group the rule applies to (null for all the devices)
- * @param driver the name of the driver of the devices (null for any)
+ * @param driver the driver of the devices (null for any)
  * @param family the family of the devices (empty for any)
  * @param familyRegExp whether the family is a regular expression
  * @param partNumberRegExp whether the part number is a regular expression
@@ -64,8 +65,8 @@ public record HardwareRuleDto(
 	@Brief LocalDate eolDate,
 	@Schema(description = "The group the rule applies to (null for all the devices)")
 	@Brief @Ref GroupDto targetGroup,
-	@Schema(description = "The name of the driver of the devices (null for any)")
-	@Brief String driver,
+	@Schema(description = "The driver of the devices (null for any)")
+	@Brief @Ref DeviceDriverDto driver,
 	@Schema(description = "The family of the devices (empty for any)")
 	@Brief String family,
 	@Schema(description = "Whether the family is a regular expression")

@@ -178,7 +178,7 @@ class V1DeviceInventoryResourceTest {
 		Assertions.assertEquals(2, page.get("results").size());
 		Assertions.assertEquals(List.of("chassis", "slot"), values(page, "slot"));
 		JsonNode first = page.get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "display", "slot", "partNumber", "serialNumber"), keys(first));
+		Assertions.assertEquals(Set.of("id", "display", "slot", "partNumber", "serialNumber", "removed"), keys(first));
 		Assertions.assertEquals("chassis (TESTCHASSIS)", textOf(first.get("display")));
 		Assertions.assertEquals("16161616TEST16", textOf(first.get("serialNumber")));
 

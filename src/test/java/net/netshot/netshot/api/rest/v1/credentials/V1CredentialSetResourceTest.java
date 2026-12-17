@@ -241,7 +241,7 @@ class V1CredentialSetResourceTest {
 		Assertions.assertEquals(200, all.status(), all.toString());
 		this.assertNoSecret(all);
 		Assertions.assertEquals(List.of("Alpha SSH", "Beta SSH", "Gamma SNMP"), values(all.json(), "name"));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type", "mgmtDomain"), names(all.json().get("results").get(0)));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type"), names(all.json().get("results").get(0)));
 		Assertions.assertEquals(3, all.json().get("results").size());
 
 		Assertions.assertEquals(List.of("DEVICESPECIFIC-1"), values(this.admin.get("/credential-sets?deviceSpecific=true").json(), "name"));
@@ -265,7 +265,7 @@ class V1CredentialSetResourceTest {
 			"username", "usernameVault", "hasPassword", "passwordVault", "hasSuperPassword", "superPasswordVault", "hasPrivateKey",
 			"privateKeyVault", "hasCommunity", "communityVault", "authType", "hasAuthKey", "authKeyVault", "privType", "hasPrivKey",
 			"privKeyVault"), names(full));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description", "server4Address", "server6Address"), names(full.get("mgmtDomain")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "description"), names(full.get("mgmtDomain")));
 
 		Answer get = this.admin.get("/credential-sets/" + ssh1);
 		Assertions.assertEquals(200, get.status());
@@ -454,20 +454,24 @@ class V1CredentialSetResourceTest {
 		long id = this.create(object("name", "Vaulted", "type", "SSH", "username", "a",
 			"passwordVault", object("vaultInstance", vaultId, "path", "app/a")));
 		V1Client reader = new V1Client(this.server, UiUser.LEVEL_EXECUTEREADWRITE);
-		for (String path : List.of("/credential-sets/" + id, "/credential-sets/%d?expand=passwordVault.vaultInstance".formatted(id))) {
+		String expanded = "/credential-sets/%d?expand=passwordVault.vaultInstance".formatted(id);
+		for (String path : List.of("/credential-sets/" + id, expanded)) {
 			Answer hidden = reader.get(path);
 			JsonNode instance = hidden.json().get("passwordVault").get("vaultInstance");
 			Assertions.assertEquals("Hidden", textOf(instance.get("name")), hidden.toString());
 			Assertions.assertEquals(vaultId, longOf(instance.get("id")));
-			Assertions.assertTrue(instance.get("baseUrl").isNull(), hidden.toString());
-			Assertions.assertTrue(instance.get("authMethod").isNull(), hidden.toString());
 			Assertions.assertFalse(hidden.body().contains("127.0.0.1"), hidden.toString());
 			Assertions.assertFalse(hidden.body().contains("approle"), hidden.toString());
-			Assertions.assertEquals("http://127.0.0.1:1",
-				textOf(this.admin.get(path).json().get("passwordVault").get("vaultInstance").get("baseUrl")));
 		}
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "type"),
+			names(this.admin.get("/credential-sets/" + id).json().get("passwordVault").get("vaultInstance")));
+		JsonNode instance = reader.get(expanded).json().get("passwordVault").get("vaultInstance");
+		Assertions.assertTrue(instance.get("baseUrl").isNull(), instance.toString());
+		Assertions.assertTrue(instance.get("authMethod").isNull(), instance.toString());
+		Assertions.assertEquals("http://127.0.0.1:1",
+			textOf(this.admin.get(expanded).json().get("passwordVault").get("vaultInstance").get("baseUrl")));
 		Assertions.assertEquals(200, this.admin.patch("/vault-instances/" + vaultId, object("nonAdminUse", true)).status());
-		Assertions.assertEquals("http://127.0.0.1:1", textOf(reader.get("/credential-sets/" + id).json()
+		Assertions.assertEquals("http://127.0.0.1:1", textOf(reader.get(expanded).json()
 			.get("passwordVault").get("vaultInstance").get("baseUrl")));
 	}
 

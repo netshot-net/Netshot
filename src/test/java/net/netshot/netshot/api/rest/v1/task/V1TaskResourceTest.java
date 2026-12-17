@@ -125,7 +125,7 @@ class V1TaskResourceTest {
 		Assertions.assertEquals(3, page.get("results").size());
 		Assertions.assertEquals(List.of(this.deviceTask.id(), this.childTask.id(), this.groupTask.id()), ids(page));
 		JsonNode first = page.get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(first));
+		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status", "creationDate", "executionDate"), keys(first));
 		Assertions.assertEquals("TAKE_SNAPSHOT", textOf(first.get("type")));
 		Assertions.assertTrue(textOf(first.get("display")).startsWith("Device snapshot - "), first.toString());
 
@@ -145,11 +145,12 @@ class V1TaskResourceTest {
 	void references() throws Exception {
 		JsonNode child = this.reader.get("/tasks?parentTask=%d&fields=device,group,parentTask".formatted(this.groupTask.id()))
 			.json().get("results").get(0);
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver", "driverDescription",
-			"networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale"), keys(child.get("device")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver",
+			"networkClass"), keys(child.get("device")));
 		Assertions.assertEquals("router00001", textOf(child.get("device").get("name")));
 		Assertions.assertTrue(child.get("group").isNull());
-		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status"), keys(child.get("parentTask")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "type", "status", "creationDate", "executionDate"),
+			keys(child.get("parentTask")));
 		Assertions.assertEquals("TAKE_GROUP_SNAPSHOT", textOf(child.get("parentTask").get("type")));
 
 		JsonNode expanded = this.reader.get("/tasks/%d?expand=device&fields=device".formatted(this.childTask.id())).json();

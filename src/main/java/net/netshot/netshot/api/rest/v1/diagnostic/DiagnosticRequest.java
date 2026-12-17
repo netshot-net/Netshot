@@ -21,6 +21,7 @@ package net.netshot.netshot.api.rest.v1.diagnostic;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import net.netshot.netshot.api.rest.v1.DriverRef;
 import net.netshot.netshot.api.rest.v1.ReadOnlyFrom;
 import net.netshot.netshot.api.rest.v1.RefId;
 import net.netshot.netshot.api.rest.v1.TextLimits;
@@ -54,8 +55,8 @@ public record DiagnosticRequest(
 	@Schema(description = "The target group: its ID, or an object with its ID (such as the one read)") RefId targetGroup,
 	@Schema(description = "The script (JAVASCRIPT and PYTHON: required; refused for SIMPLE)")
 	String script,
-	@Schema(description = "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)", maxLength = TextLimits.TEXT)
-	String driver,
+	@Schema(description = "The name of the driver the command is for: the diagnostic only runs on the devices with this driver (SIMPLE: required)")
+	DriverRef driver,
 	@Schema(description = "The CLI mode the command is run in (SIMPLE: required)", maxLength = TextLimits.TEXT)
 	String cliMode,
 	@Schema(description = "The CLI command (SIMPLE: required)", maxLength = TextLimits.TEXT)

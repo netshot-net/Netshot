@@ -34,7 +34,7 @@ export default function HardwareRuleForm(props: HardwareRuleFormProps) {
       return
     }
 
-    form.setValue("driver", rule.driver ?? null)
+    form.setValue("driver", rule.driver?.name ?? null)
   }, [isPending, rule, form])
 
   const familyRegExp = useWatch({

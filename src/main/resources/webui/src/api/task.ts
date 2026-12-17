@@ -6,7 +6,7 @@ export type Task = Schemas["Task"]
 export type TaskRequest = Schemas["TaskRequest"]
 
 /**
- * The properties a task list needs. The brief view only has the type and the status; these ones keep the answer to the
+ * The properties a task list needs. The brief view only has the type, the status and the dates; these ones keep the answer to the
  * light summary of the tasks (without the log, the parameters and the next execution).
  */
 export const TASK_LIST_FIELDS =

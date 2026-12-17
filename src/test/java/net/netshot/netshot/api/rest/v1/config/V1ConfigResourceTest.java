@@ -149,8 +149,8 @@ class V1ConfigResourceTest {
 		Assertions.assertTrue(textOf(item.get("url")).endsWith("/api/v1/configs/" + this.second), item.toString());
 		Assertions.assertEquals(FEBRUARY, Instant.parse(textOf(item.get("changeDate"))));
 		Assertions.assertEquals("bob", textOf(item.get("author")));
-		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver", "driverDescription",
-			"networkClass", "softwareLevel", "compliant", "endOfLife", "endOfSale"), keys(item.get("device")));
+		Assertions.assertEquals(Set.of("id", "url", "display", "name", "mgmtAddress", "status", "family", "driver",
+			"networkClass"), keys(item.get("device")));
 		Assertions.assertEquals(this.router1.id(), longOf(item.get("device").get("id")));
 		Assertions.assertEquals(this.router1.name(), textOf(item.get("device").get("name")));
 

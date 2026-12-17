@@ -52,7 +52,6 @@ import net.netshot.netshot.api.rest.v1.group.GroupMapper;
 import net.netshot.netshot.feature.aaa.user.User;
 import net.netshot.netshot.feature.diagnostic.Diagnostic;
 import net.netshot.netshot.feature.diagnostic.DiagnosticService;
-import net.netshot.netshot.feature.driver.DriverRegistry;
 import net.netshot.netshot.feature.inventory.device.DeviceService;
 import net.netshot.netshot.feature.inventory.diagnostic.DiagnosticResult;
 import net.netshot.netshot.feature.inventory.group.GroupService;
@@ -71,7 +70,6 @@ public class DiagnosticResultResource {
 	private final DiagnosticService diagnosticService;
 	private final DeviceService deviceService;
 	private final GroupService groupService;
-	private final DriverRegistry driverRegistry;
 	private final ListParams lists;
 	private final DiagnosticMapper diagnosticMapper;
 	private final GroupMapper groupMapper;
@@ -88,18 +86,16 @@ public class DiagnosticResultResource {
 	 * @param diagnosticService the diagnostic use cases
 	 * @param deviceService the device use cases
 	 * @param groupService the group use cases
-	 * @param driverRegistry the loaded device drivers
 	 * @param lists the reader of the list parameters
 	 * @param diagnosticMapper maps the diagnostic objects
 	 * @param groupMapper maps the group objects
 	 */
 	@Inject
 	public DiagnosticResultResource(DiagnosticService diagnosticService, DeviceService deviceService, GroupService groupService,
-		DriverRegistry driverRegistry, ListParams lists, DiagnosticMapper diagnosticMapper, GroupMapper groupMapper) {
+		ListParams lists, DiagnosticMapper diagnosticMapper, GroupMapper groupMapper) {
 		this.diagnosticService = diagnosticService;
 		this.deviceService = deviceService;
 		this.groupService = groupService;
-		this.driverRegistry = driverRegistry;
 		this.lists = lists;
 		this.diagnosticMapper = diagnosticMapper;
 		this.groupMapper = groupMapper;
@@ -128,8 +124,9 @@ public class DiagnosticResultResource {
 		Map<Long, DiagnosticDto> diagnostics = new HashMap<>();
 		if (!ids.isEmpty() && selection.includes("diagnostic")) {
 			List<Diagnostic> loaded = this.diagnosticService.list(ListQuery.byIds(ids)).items();
-			LongFunction<GroupDto> groups = DiagnosticResource.groups(this.groupService, this.groupMapper, this.diagnosticMapper, true, loaded);
-			loaded.forEach(d -> diagnostics.put(d.id(), this.diagnosticMapper.toDto(this.driverRegistry, d, groups)));
+			LongFunction<GroupDto> groups = DiagnosticResource.groups(this.groupService, this.groupMapper, this.diagnosticMapper,
+				selection.nested("diagnostic").includes("targetGroup"), loaded);
+			loaded.forEach(d -> diagnostics.put(d.id(), this.diagnosticMapper.toDto(d, groups)));
 		}
 		return ListResponse.of(this.uriInfo, query, results,
 			r -> this.diagnosticMapper.toDto(r, diagnosticId -> diagnostics.get(diagnosticId)));
