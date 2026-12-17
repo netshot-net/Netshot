@@ -58,7 +58,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
+      - name: Deploy the docs of a release candidate
+        # The "latest" alias and the default version stay on the last stable release
+        if: github.event.release.prerelease
+        run: uv run --project docs mike deploy --push "${{ github.event.release.tag_name }}"
+
       - name: Deploy release docs and update latest alias
+        if: ${{ !github.event.release.prerelease }}
         run: |
           uv run --project docs mike deploy --push --update-aliases "${{ github.event.release.tag_name }}" latest
           uv run --project docs mike set-default --push latest
