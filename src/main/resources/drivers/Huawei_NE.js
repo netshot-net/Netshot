@@ -21,7 +21,7 @@ var Info = {
 	name: "HuaweiNE",
 	description: "Huawei NE Router",
 	author: "Netshot Team",
-	version: "1.2"
+	version: "1.3"
 };
 
 var Config = {
@@ -217,7 +217,18 @@ function snapshot(cli, device, config) {
 	}
 
 
-	device.set("networkClass", "SWITCHROUTER");
+	if (deviceType && /AirEngine|AP\d/i.test(deviceType[1])) {
+		device.set("networkClass", "ACCESSPOINT");
+	}
+	else if (deviceType && /(S\d{4}|CE\d{4})/i.test(deviceType[1])) {
+		device.set("networkClass", "SWITCH");
+	}
+	else if (deviceType && /(AR\d|NE\d)/i.test(deviceType[1])) {
+		device.set("networkClass", "ROUTER");
+	}
+	else {
+		device.set("networkClass", "SWITCHROUTER");
+	}
 	
 	var platform = displayVersion.match(/^(.*) version information/m);
 	if (platform) {
