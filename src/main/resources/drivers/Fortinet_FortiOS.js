@@ -24,7 +24,7 @@ const Info = {
 	name: "FortinetFortiOS", /* Unique identifier of the driver within Netshot. */
 	description: "Fortinet FortiOS", /* Description to be used in the UI. */
 	author: "Netshot Team",
-	version: "7.5" /* Version will appear in the Admin tab. */
+	version: "7.6" /* Version will appear in the Admin tab. */
 };
 
 /**
@@ -201,9 +201,21 @@ function snapshot(cli, device, config) {
 	// Store the SNMP config block
 	const showSystemSnmp = cli.command("show system snmp sysinfo | grep .");
 	// Store the HA status
-	const getHa = cli.command("get system ha status | grep .");
+	let getHa = "";
+	try {
+		getHa = cli.command("get system ha status | grep .");
+	}
+	catch (e) {
+		cli.debug("HA status command failed, ignoring.");
+	}
 	// Store the HA config block
-	const showHa = cli.command("show full-configuration system ha | grep .");
+	let showHa = "";
+	try {
+		showHa = cli.command("show full-configuration system ha | grep .");
+	}
+	catch (e) {
+		cli.debug("HA configuration command failed, ignoring.");
+	}
 
 	if (vdomMode) {
 		if (!useScp && osVersion.match(/^6\.2\..*/)) {
@@ -440,5 +452,5 @@ function analyzeTrap(trap) {
  * @returns true if the scanned device is supported by this driver.
  */
 function snmpAutoDiscover(sysObjectID, sysDesc) {
-	return (sysObjectID.substring(0, 22) == "1.3.6.1.4.1.12356.101.");
+	return (sysObjectID && sysObjectID.substring(0, 22) == "1.3.6.1.4.1.12356.101." && !(sysDesc && /FortiSwitch/i.test(sysDesc)));
 }
